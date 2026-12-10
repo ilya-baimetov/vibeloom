@@ -17,12 +17,34 @@
     button.addEventListener('click', async () => {
       const source = document.querySelector(button.dataset.copy);
       if (!source) return;
-      try {
-        await navigator.clipboard.writeText(source.textContent.trim());
+      const text = source.textContent.trim();
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch {
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const sel = getSelection();
+        sel.removeAllRanges(); sel.addRange(range);
+        try { ok = document.execCommand('copy'); } catch {}
+        sel.removeAllRanges();
+      }
+      if (ok) {
         const label = button.textContent;
         button.textContent = 'Copied';
         setTimeout(() => { button.textContent = label; }, 1600);
-      } catch {}
+      }
     });
   }
+})();
+
+// Contents drawer (mobile): close it when a section link is chosen.
+(() => {
+  const sidebar = document.querySelector('.vl-sidebar');
+  const scrim = document.querySelector('.vl-scrim');
+  if (!sidebar) return;
+  sidebar.addEventListener('click', (e) => {
+    if (e.target.closest('a[href^="#"]') && sidebar.classList.contains('is-open')) {
+      sidebar.classList.remove('is-open');
+      if (scrim) scrim.classList.remove('is-show');
+    }
+  });
 })();

@@ -163,8 +163,9 @@
             <path d="M 640 200 C 570 252, 276 252, 126 200" stroke-width="1.5" stroke-dasharray="6 5" fill="none" class="edge edge-strong" />
             <text x="383" y="262" style="font-size:10px" class="dg-mono txt-1 dg-center">drift, failures, deltas — surfaced to the contract for repair</text>
           </svg>
-          <p class="flow-caption"><strong>The dark-factory loop.</strong> Humans maintain the contract. Agents operate the factory. Generated implementation is an output, not the primary maintenance surface. Drift returns to the contract — never to the factory floor.</p>
-        </div>
+</div>
+<figcaption><strong>The dark-factory loop.</strong> Humans maintain the contract. Agents operate the factory. Generated implementation is an output, not the primary maintenance surface. Drift returns to the contract — never to the factory floor.</figcaption>
+</figure>
 
         <p>
           The pattern is already shipping. In February 2026, Spotify's co-CEO confirmed the company's best engineers hadn't written a line of code since December — instead merging hundreds of agent-authored PRs per month through Spotify's internal coding-agent platform, Honk.<sup class="cite"><a href="#ref-17">17</a></sup> Two weeks later, BCG Platinion's Dark Software Factory report named the threshold: "as few as three engineers can run a software factory where humans no longer write code… The moat is not the code. The moat is the specification and the scenario architecture that validates it."<sup class="cite"><a href="#ref-11">11</a></sup> Demis Hassabis describes the same shift from the model side in his 2026 YC talk: research-grade autonomy at lengthening horizons.<sup class="cite"><a href="#ref-23">23</a></sup>
@@ -367,8 +368,9 @@
           The contract is a different shape — it captures what the system <strong>is</strong>, what must remain true, and what generated artifacts must satisfy. A small set of concepts at the right abstraction level governs a much larger set of implementation paths. That is why the contract, not the code, is the human-mendable surface.
         </p>
 
-        <div class="fig">
-          <svg viewBox="0 0 640 280" role="img" aria-label="Cognitive surface comparison: a tall code mountain at left versus a short, structured contract at right; a horizontal red dashed line marks the human comprehension ceiling, well below the top of the code column.">
+        <figure class="vl-figure">
+<div class="vl-figure__body">
+<svg viewBox="0 0 640 280" role="img" aria-label="Cognitive surface comparison: a tall code mountain at left versus a short, structured contract at right; a horizontal red dashed line marks the human comprehension ceiling, well below the top of the code column.">
             <line x1="20" y1="80" x2="600" y2="80" stroke-width="1.5" stroke-dasharray="6 4" class="stroke-1" />
             <text x="608" y="84" style="font-size:10px" class="dg-mono dg-b txt-1 dg-end">human comprehension ceiling</text>
 
