@@ -144,7 +144,7 @@ sup.cite a:hover{text-decoration:underline}
 /* ---------- Method home ---------- */
 .ms-home-title.vl-hero__title{font-size:clamp(40px,6vw,76px);text-transform:uppercase;line-height:1.2}
 .ms-hero--home .vl-hero__sub{margin-bottom:var(--vl-space-5)}
-.ms-hero--home .vl-hero__hl{background:var(--vl-brand-strong)}
+.ms-hero--home .vl-hero__hl{background:var(--vl-brand-strong);padding:0 .14em}
 .ms-actions{display:flex;flex-wrap:wrap;gap:var(--vl-space-3);margin-top:var(--vl-space-5)}
 .ms-actions .vl-btn{display:inline-flex;align-items:center;gap:8px}
 .ms-actions .vl-btn svg{flex:none}
