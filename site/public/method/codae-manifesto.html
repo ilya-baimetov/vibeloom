@@ -1,812 +1,107 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
+<!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>codæ — Contract-Driven Agentic Engineering · Dark-Factory AI Coding</title>
-
+<title>codæ: the full whitepaper | VibeLoom Method</title>
 <meta name="description" content="A 2026 manifesto for codæ: contract-driven agentic engineering for dark-factory AI coding. Contract in, production system out. Humans mend the contract; agents operate the factory. Grounded in 2026 evidence from Spotify, BCG Platinion, Anthropic, Sequoia, Karpathy.">
 <meta name="author" content="Ilya Baimetov">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#ffffff">
-
+<link rel="canonical" href="https://vibeloom.ai/method/codae-manifesto">
 <meta property="og:type" content="article">
-<meta property="og:title" content="codæ — Contract-Driven Agentic Engineering · Dark-Factory AI Coding">
-<meta property="og:description" content="Contract-driven agentic engineering: the control surface for dark-factory software development. Contract in, production system out. Humans mend; agents operate the factory.">
+<meta property="og:site_name" content="VibeLoom Method">
 <meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://vibeloom.ai/method/codae-manifesto">
+<meta property="og:title" content="codæ: the full whitepaper | VibeLoom Method">
+<meta property="og:description" content="Contract-driven agentic engineering: the control surface for dark-factory software development. Contract in, production system out. Humans mend; agents operate the factory.">
+<meta property="og:image" content="https://vibeloom.ai/method/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VibeLoom Method | Contract-Driven Agentic Engineering">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="codæ — Contract-Driven Agentic Engineering · Dark-Factory AI Coding">
+<meta name="twitter:title" content="codæ: the full whitepaper | VibeLoom Method">
 <meta name="twitter:description" content="A manifesto for contract-driven agentic engineering. Contract in. Production system out.">
-
+<meta name="twitter:image" content="https://vibeloom.ai/method/assets/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/method/assets/vibeloom-logo-loom.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/method/assets/vl.css">
+<link rel="stylesheet" href="/method/assets/vl-layout.css">
+<link rel="stylesheet" href="/method/assets/site.css">
+<script>(function(){try{var s=localStorage.getItem("vl-theme");document.documentElement.dataset.theme=s==="dark"?"dark":"light";}catch(e){}})();</script>
+<!-- /chrome:head -->
 
-<style>
-:root {
-  --c-bg:        #ffffff;
-  --c-bg-soft:   #f7f7f6;
-  --c-bg-mute:   #efeeec;
-  --c-ink:       #0a0a0a;
-  --c-ink-2:     #1a1a1a;
-  --c-ink-3:     #3a3a3a;
-  --c-ink-4:     #5a5a5a;
-  --c-ink-5:     #707070;
-  --c-line:      #e6e4e0;
-  --c-line-2:    #d6d3cd;
-
-  --c-red:       #e84057;
-  --c-red-deep:  #c43a50;
-  --c-red-soft:  #fbe6ea;
-  --c-red-tint:  rgba(232, 64, 87, 0.08);
-
-  --f-sans:      "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --f-mono:      "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
-  --f-serif:     "Fraunces", "Iowan Old Style", "Apple Garamond", "Baskerville", Georgia, serif;
-
-  --w-site:      1200px;
-  --w-content:   780px;
-  --w-prose:     720px;
-  --nav-h:       64px;
-
-  --shadow-soft: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
-  --shadow-card: 0 1px 0 rgba(0,0,0,0.02), 0 2px 8px rgba(0,0,0,0.04), 0 16px 48px rgba(0,0,0,0.06);
-}
-
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body {
-  font-family: var(--f-sans);
-  background: var(--c-bg);
-  color: var(--c-ink);
-  line-height: 1.6;
-  font-feature-settings: "ss01", "cv11";
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-::selection { background: var(--c-red); color: #fff; }
-img, svg { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
-
-/* ===== skip link ===== */
-.skip {
-  position: absolute; left: -9999px; top: 0; z-index: 200;
-  padding: 10px 16px;
-  background: var(--c-ink); color: #fff;
-  font-weight: 600; font-size: 0.88rem;
-  border-radius: 0 0 8px 0;
-}
-.skip:focus { left: 0; outline: 2px solid var(--c-red); outline-offset: 2px; }
-
-/* ===== nav ===== */
-nav.site-nav {
-  position: sticky; top: 0; z-index: 50;
-  height: var(--nav-h);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 32px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: saturate(180%) blur(14px);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  border-bottom: 1px solid var(--c-line);
-}
-nav.site-nav .brand {
-  display: inline-block;
-  font-weight: 700; font-size: 1.04rem; letter-spacing: -0.025em;
-  color: var(--c-ink);
-}
-nav.site-nav .brand .b-mark {
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.2rem;
-  color: var(--c-red);
-  margin-right: 1px;
-}
-nav.site-nav .links {
-  display: flex; align-items: center; gap: 22px;
-  font-size: 0.88rem; font-weight: 500; color: var(--c-ink-3);
-}
-nav.site-nav .links a { transition: color 0.15s; }
-nav.site-nav .links a:hover { color: var(--c-ink); }
-nav.site-nav .badge {
-  font-family: var(--f-mono); font-size: 0.7rem;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--c-red-deep); font-weight: 700;
-  padding: 4px 10px;
-  border: 1px solid var(--c-red-soft);
-  border-radius: 100px;
-  background: var(--c-red-tint);
-  white-space: nowrap;
-}
-
-/* ===== layout primitives ===== */
-.wrap   { max-width: var(--w-site); margin: 0 auto; padding: 0 32px; }
-.wrap-md { max-width: var(--w-content); margin: 0 auto; padding: 0 32px; }
-.wrap-sm { max-width: var(--w-prose); margin: 0 auto; padding: 0 32px; }
-
-/* ===== typography ===== */
-h1, h2, h3, h4 {
-  font-family: var(--f-sans);
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  color: var(--c-ink);
-  font-weight: 800;
-}
-h2 { font-size: clamp(1.7rem, 2.8vw, 2.2rem); letter-spacing: -0.03em; }
-h3 { font-size: 1.18rem; font-weight: 700; }
-h4 { font-size: 0.98rem; font-weight: 700; }
-
-.eyebrow {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--f-mono);
-  font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--c-red-deep); font-weight: 700;
-  margin-bottom: 14px;
-}
-.eyebrow::before {
-  content: ""; width: 18px; height: 1px; background: var(--c-red-deep);
-}
-
-p { color: var(--c-ink-3); }
-p strong { color: var(--c-ink); font-weight: 600; }
-em { font-style: italic; }
-
-/* ===== codæ wordmark ===== */
-.codae {
-  font-family: var(--f-mono);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.ae { color: var(--c-red); }
-
-code {
-  font-family: var(--f-mono);
-  font-size: 0.86em;
-  background: var(--c-bg-mute);
-  color: var(--c-ink-2);
-  padding: 1px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--c-line);
-}
-
-a.linky {
-  color: var(--c-ink);
-  border-bottom: 1px solid var(--c-line-2);
-  transition: border-color 0.15s, color 0.15s;
-}
-a.linky:hover { color: var(--c-red); border-color: var(--c-red); }
-
-sup.cite {
-  font-family: var(--f-mono);
-  font-size: 0.62em;
-  font-weight: 700;
-  color: var(--c-red-deep);
-  margin-left: 1px;
-  vertical-align: super;
-  line-height: 0;
-}
-sup.cite a {
-  border-bottom: 1px dotted var(--c-red-soft);
-  transition: border-color 0.15s;
-}
-sup.cite a:hover { border-color: var(--c-red); }
-
-/* ===== hero ===== */
-.hero {
-  position: relative;
-  padding: 96px 0 72px;
-  overflow: hidden;
-  border-bottom: 1px solid var(--c-line);
-}
-.hero::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(10,10,10,0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10,10,10,0.025) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000, transparent 75%);
-  pointer-events: none;
-}
-.hero-inner { position: relative; z-index: 1; max-width: 880px; }
-.hero-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 12px 6px 8px;
-  border: 1px solid var(--c-line-2);
-  border-radius: 100px;
-  background: #fff;
-  font-size: 0.78rem; font-weight: 500; color: var(--c-ink-3);
-  margin-bottom: 28px;
-}
-.hero-badge .dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--c-red);
-  box-shadow: 0 0 0 4px rgba(232,64,87,0.18);
-}
-.hero h1 {
-  font-family: var(--f-sans);
-  font-style: normal;
-  font-weight: 800;
-  font-size: clamp(4.2rem, 11vw, 8rem);
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-  margin-bottom: 24px;
-  color: var(--c-ink);
-}
-.hero h1 .accent,
-nav.site-nav .brand .accent,
-footer .accent { color: var(--c-red); }
-.hero .sub {
-  font-family: var(--f-sans);
-  font-style: normal;
-  font-weight: 800;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-  letter-spacing: -0.035em;
-  line-height: 1.12;
-  max-width: 22ch;
-  color: var(--c-ink);
-  margin-bottom: 28px;
-}
-.hero .lead {
-  font-size: clamp(1.05rem, 1.5vw, 1.18rem);
-  color: var(--c-ink-3);
-  line-height: 1.65;
-  max-width: 60ch;
-  margin-bottom: 32px;
-}
-.hero-meta {
-  display: flex; flex-wrap: wrap; gap: 12px 28px;
-  margin-top: 32px; padding-top: 22px;
-  border-top: 1px solid var(--c-line);
-  font-size: 0.82rem; color: var(--c-ink-4);
-  font-family: var(--f-mono);
-}
-.hero-meta span strong { color: var(--c-ink); font-weight: 600; }
-
-/* ===== doc layout ===== */
-.doc-layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 64px;
-  align-items: start;
-  padding-top: 64px;
-  padding-bottom: 96px;
-}
-.doc-toc {
-  position: sticky; top: calc(var(--nav-h) + 32px);
-  font-size: 0.86rem;
-}
-.doc-toc .label {
-  font-family: var(--f-mono);
-  font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--c-ink-5); font-weight: 700;
-  margin-bottom: 14px;
-}
-.doc-toc ol {
-  list-style: none;
-  display: grid; gap: 4px;
-  counter-reset: tocnum;
-}
-.doc-toc ol li { counter-increment: tocnum; }
-.doc-toc ol a {
-  display: block;
-  padding: 5px 0 5px 28px;
-  color: var(--c-ink-4);
-  border-left: 2px solid var(--c-line);
-  position: relative;
-  transition: color 0.15s, border-color 0.15s;
-  line-height: 1.35;
-}
-.doc-toc ol a::before {
-  content: "§" counter(tocnum);
-  position: absolute; left: 8px; top: 5px;
-  font-family: var(--f-mono); font-size: 0.7rem;
-  color: var(--c-ink-5); font-weight: 600;
-}
-.doc-toc ol a:hover { color: var(--c-ink); border-color: var(--c-ink-5); }
-.doc-toc ol a.is-active {
-  color: var(--c-ink); font-weight: 600;
-  border-left-color: var(--c-red);
-}
-
-.doc-body { max-width: var(--w-prose); }
-.doc-body section {
-  padding: 56px 0 64px;
-  border-top: 1px solid var(--c-line);
-}
-.doc-body section:first-child {
-  border-top: 0;
-  padding-top: 8px;
-}
-.doc-body h2 {
-  margin-bottom: 22px;
-  scroll-margin-top: calc(var(--nav-h) + 24px);
-}
-.doc-body h2 .num {
-  font-family: var(--f-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--c-red-deep);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 10px;
-}
-.doc-body h3 {
-  margin-top: 36px;
-  margin-bottom: 12px;
-}
-.doc-body p {
-  font-size: 1.04rem;
-  line-height: 1.75;
-}
-.doc-body p + p { margin-top: 14px; }
-.doc-body ul, .doc-body ol {
-  padding-left: 22px;
-  margin: 18px 0;
-}
-.doc-body li {
-  color: var(--c-ink-3);
-  margin: 10px 0;
-  line-height: 1.65;
-  font-size: 1.02rem;
-}
-.doc-body li strong { color: var(--c-ink); font-weight: 600; }
-
-/* ===== stats strip ===== */
-.stats-strip {
-  margin: 28px 0 8px;
-  padding: 28px 32px;
-  border: 1px solid var(--c-line);
-  border-left: 3px solid var(--c-red);
-  border-radius: 12px;
-  background: var(--c-bg-soft);
-}
-.stats-strip-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-}
-.stats-strip .stat {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.stat-num {
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
-  color: var(--c-ink);
-  line-height: 1.15;
-}
-.stat-label {
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--c-ink-3);
-}
-.stat-label strong { color: var(--c-ink); font-weight: 600; }
-.stat-src {
-  font-family: var(--f-mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.02em;
-  line-height: 1.5;
-  color: var(--c-red);
-  text-decoration: underline dotted var(--c-red);
-  text-underline-offset: 3px;
-  margin-top: auto;
-  padding-top: 12px;
-  align-self: flex-start;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
-}
-.stat-src:hover { color: var(--c-red-deep); text-decoration-color: var(--c-red-deep); }
-
-/* ===== pull quotes ===== */
-blockquote.pull {
-  margin: 30px 0;
-  padding: 14px 0 14px 24px;
-  border-left: 3px solid var(--c-red);
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(1.18rem, 2vw, 1.35rem);
-  line-height: 1.5;
-  color: var(--c-ink);
-  letter-spacing: -0.01em;
-}
-blockquote.pull p { color: var(--c-ink); margin: 0 0 10px 0; font-size: inherit; line-height: inherit; }
-blockquote.pull cite {
-  display: block;
-  font-family: var(--f-mono);
-  font-style: normal;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--c-ink-4);
-  letter-spacing: 0.02em;
-  margin-top: 8px;
-}
-
-/* ===== figure ===== */
-.fig {
-  margin: 32px 0;
-  padding: 28px;
-  border: 1px solid var(--c-line);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: var(--shadow-soft);
-}
-.fig svg { width: 100%; height: auto; }
-.fig-caption {
-  margin-top: 16px;
-  font-family: var(--f-mono);
-  font-size: 0.76rem;
-  color: var(--c-ink-4);
-  line-height: 1.55;
-}
-.fig-caption strong { color: var(--c-ink); font-weight: 600; }
-
-/* ===== next links ===== */
-.next-grid {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 24px;
-}
-.next-card {
-  display: block;
-  padding: 24px;
-  border: 1px solid var(--c-line);
-  border-radius: 14px;
-  background: #fff;
-  transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-.next-card:hover {
-  border-color: var(--c-ink);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-card);
-}
-.next-card .eyebrow { margin-bottom: 12px; }
-.next-card h3 { margin-bottom: 8px; margin-top: 0; }
-.next-card p { font-size: 0.94rem; line-height: 1.55; margin-bottom: 0; }
-.next-card .arr {
-  display: inline-block;
-  margin-top: 14px;
-  color: var(--c-red-deep);
-  font-family: var(--f-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-/* ===== references ===== */
-.refs ol {
-  list-style: none;
-  counter-reset: ref;
-  padding-left: 0;
-  display: grid; gap: 16px;
-}
-.refs ol li {
-  counter-increment: ref;
-  padding-left: 42px;
-  position: relative;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--c-ink-3);
-}
-.refs ol li::before {
-  content: counter(ref);
-  position: absolute; left: 0; top: 1px;
-  width: 30px; height: 30px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--c-bg-mute);
-  border: 1px solid var(--c-line);
-  border-radius: 6px;
-  font-family: var(--f-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--c-ink-2);
-}
-.refs ol li .meta {
-  font-family: var(--f-mono);
-  font-size: 0.76rem;
-  color: var(--c-ink-5);
-  margin-top: 2px;
-  display: block;
-}
-.refs ol li .title { font-weight: 600; color: var(--c-ink); }
-.refs ol li a {
-  color: var(--c-red-deep);
-  border-bottom: 1px dotted var(--c-red-soft);
-  word-break: break-all;
-}
-.refs ol li a:hover { border-color: var(--c-red); color: var(--c-red); }
-.refs-note {
-  margin-bottom: 24px;
-  font-size: 0.94rem;
-  line-height: 1.65;
-  color: var(--c-ink-3);
-}
-
-/* ===== footer ===== */
-footer {
-  border-top: 1px solid var(--c-line);
-  padding: 32px 0 40px;
-  background: var(--c-bg-soft);
-  font-size: 0.82rem;
-  color: var(--c-ink-4);
-}
-footer .row {
-  display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 16px;
-}
-footer .row .b-mark {
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 600;
-  color: var(--c-red);
-}
-footer a {
-  color: var(--c-ink-3);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.15s, color 0.15s;
-}
-footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
-
-/* ===== responsive ===== */
-@media (max-width: 920px) {
-  .doc-layout { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; padding-bottom: 56px; }
-  .doc-toc {
-    position: static;
-    margin-bottom: 8px;
-    padding: 16px 18px;
-    border: 1px solid var(--c-line);
-    border-radius: 12px;
-    background: var(--c-bg-soft);
-  }
-  .doc-toc ol { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-  .doc-toc ol a {
-    padding: 6px 10px;
-    border-left: 0;
-    border: 1px solid var(--c-line);
-    border-radius: 100px;
-    background: #fff;
-    font-size: 0.82rem;
-  }
-  .doc-toc ol a::before { display: none; }
-  .doc-toc ol a.is-active {
-    border-color: var(--c-red);
-    color: var(--c-red-deep);
-  }
-  .next-grid { grid-template-columns: 1fr; }
-  .hero { padding: 56px 0 44px; }
-  nav.site-nav { padding: 0 16px; }
-  nav.site-nav .links { gap: 14px; }
-  nav.site-nav .links a:not(.badge) { display: none; }
-  .wrap { padding: 0 20px; }
-  .stats-strip { padding: 22px; }
-  .stats-strip-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 520px) {
-  .doc-body p { font-size: 1rem; line-height: 1.7; }
-  .doc-body li { font-size: 0.98rem; }
-  .stats-strip-grid { grid-template-columns: 1fr; gap: 20px; }
-  blockquote.pull { padding-left: 18px; font-size: 1.1rem; }
-}
-
-/* ===== contract-manifesto additions ===== */
-.definition-card,
-.callout-card {
-  margin: 28px 0;
-  padding: 26px 28px;
-  border: 1px solid var(--c-line);
-  border-radius: 16px;
-  background: var(--c-bg-soft);
-  box-shadow: var(--shadow-soft);
-}
-.definition-card { border-left: 3px solid var(--c-red); }
-.definition-card .term,
-.callout-card .term {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-red-deep);
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-.definition-card p,
-.callout-card p { margin: 0; font-size: 1.04rem; line-height: 1.7; }
-.definition-card p + p,
-.callout-card p + p { margin-top: 12px; }
-.definition-card ul {
-  margin: 12px 0 6px 0;
-  padding-left: 20px;
-}
-.definition-card ul li {
-  font-size: 0.98rem;
-  line-height: 1.6;
-  margin: 6px 0;
-  color: var(--c-ink-3);
-}
-.definition-card ul li strong { color: var(--c-ink); font-weight: 600; }
-
-.schema-grid,
-.principle-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin: 26px 0;
-}
-.schema-card,
-.principle-card {
-  padding: 18px;
-  border: 1px solid var(--c-line);
-  border-radius: 14px;
-  background: #fff;
-}
-.schema-card h3,
-.principle-card h3 { margin: 0 0 8px 0; font-size: 1rem; }
-.schema-card p,
-.principle-card p { font-size: 0.95rem; line-height: 1.6; margin: 0; color: var(--c-ink-3); }
-
-.table-wrap {
-  margin: 28px 0;
-  overflow-x: auto;
-  border: 1px solid var(--c-line);
-  border-radius: 14px;
-  background: #fff;
-}
-.doc-body table { width: 100%; border-collapse: collapse; min-width: 620px; }
-.doc-body th,
-.doc-body td {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--c-line);
-  vertical-align: top;
-  text-align: left;
-  font-size: 0.94rem;
-  line-height: 1.55;
-  color: var(--c-ink-3);
-}
-.doc-body th {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-ink);
-  background: var(--c-bg-soft);
-  font-weight: 700;
-}
-.doc-body tr:last-child td { border-bottom: 0; }
-.doc-body td strong { color: var(--c-ink); font-weight: 600; }
-
-.flow-caption {
-  margin-top: 14px;
-  font-family: var(--f-mono);
-  font-size: 0.76rem;
-  line-height: 1.55;
-  color: var(--c-ink-4);
-}
-.flow-caption strong { color: var(--c-ink); font-weight: 600; }
-
-.ladder { display: grid; gap: 12px; margin: 26px 0; }
-.ladder-step {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  padding: 18px;
-  border: 1px solid var(--c-line);
-  border-radius: 14px;
-  background: #fff;
-}
-.ladder-step .rung {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-red-deep);
-  font-weight: 700;
-}
-.ladder-step h3 { margin: 0 0 6px 0; }
-.ladder-step p { margin: 0; font-size: 0.96rem; line-height: 1.6; color: var(--c-ink-3); }
-
-.thesis-card {
-  margin: 32px 0 8px 0;
-  padding: 26px 28px;
-  border: 1px solid var(--c-line-2);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: var(--shadow-card);
-}
-.thesis-card .term {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-red-deep);
-  font-weight: 700;
-  margin-bottom: 14px;
-}
-.thesis-card .lines {
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(1.2rem, 2vw, 1.45rem);
-  line-height: 1.45;
-  color: var(--c-ink);
-  letter-spacing: -0.01em;
-}
-.thesis-card .lines strong { color: var(--c-red-deep); font-weight: 600; }
-
-@media (max-width: 640px) {
-  .schema-grid,
-  .principle-grid { grid-template-columns: 1fr; }
-  .ladder-step { grid-template-columns: 1fr; gap: 6px; }
-}
-</style>
 </head>
-<body>
-
-<a class="skip" href="#main">Skip to content</a>
-
-<nav class="site-nav" aria-label="Primary">
-  <a class="brand" href="#"><span class="codae">cod<span class="ae">æ</span></span></a>
-  <div class="links">
-    <span class="badge">Whitepaper · v0.3 · May 2026</span>
-  </div>
-</nav>
-
-<main id="main">
-
-<!-- ░░ HERO ░░ -->
-<header class="hero">
-  <div class="wrap hero-inner">
-    <h1 class="codae-hero">cod<span class="ae">æ</span></h1>
-
-    <p class="sub"><span class="ae">Co</span>ntract-<span class="ae">d</span>riven <span class="ae">a</span>gentic <span class="ae">e</span>ngineering for dark-factory AI coding.</p>
-
-    <p class="lead">
-      The end-state of AI coding is not autocomplete or faster pull requests. It is a dark factory: <strong>contract in, production system out</strong>. Humans govern intent and constraints. Agents derive, generate, verify, repair, and regenerate the implementation. By early 2026 the pattern is shipping in pioneering organizations.
-    </p>
-
-    <p class="lead">
-      Today, the factory doesn't stay dark. Agents produce code at machine speed but cannot preserve meaning across long-running systems. The failure modes have names: AI slop, semantic drift, comprehension debt. The blocker is coherence. <span class="codae">cod<span class="ae">æ</span></span> proposes the missing control surface: a human-mendable, machine-checkable <strong>contract</strong> — mutually-derived specs tied by a graph.
-    </p>
-
-    <div class="hero-meta">
-      <span><strong>Author</strong> Ilya Baimetov</span>
-      <span><strong>Published</strong> v0.3 · May 2026</span>
-      <span><strong>Read time</strong> ~16 min</span>
-      <span><strong>Thesis</strong> contract in · production system out</span>
+<body class="vl-page">
+<div class="vl-progress"></div>
+<!-- chrome:nav -->
+<a class="ms-skip" href="#main">Skip to content</a>
+<nav class="ms-nav" aria-label="Primary">
+  <div class="ms-wrap ms-nav__in">
+    <a class="ms-logo" href="/method" aria-label="VibeLoom Method home"><img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="28" height="28"><span class="ms-logo__wm">VibeLoom</span><span class="ms-logo__tag">Method</span></a>
+    <div class="ms-nav__links">
+      <a href="/method/methodology">Methodology</a>
+      <a href="/method/implementation">Implementation</a>
+      <a href="/method/codae" aria-current="page"><span class="codae">cod<span class="ae">æ</span></span></a>
+      <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+      <span class="site-sep" aria-hidden="true"></span>
+      <a class="site-switch" href="/" title="VibeLoom consulting">VibeLoom <span aria-hidden="true">&#8599;</span></a>
+      <button class="ms-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode">Theme</button>
+      <a class="vl-btn vl-btn--solid vl-btn--sm" href="/method/get-started">Get started</a>
+      <details class="ms-menu">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="ms-menu__panel">
+          <a href="/method/methodology">Methodology</a>
+          <a href="/method/implementation">Implementation</a>
+          <a href="/method/codae" aria-current="page"><span class="codae">cod<span class="ae">æ</span></span></a>
+          <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+          <a href="/method/get-started">Get started</a>
+          <a class="ms-menu__site" href="/">VibeLoom site <span aria-hidden="true">&#8599;</span></a>
+        </div>
+      </details>
     </div>
   </div>
-</header>
-
-<!-- ░░ DOC LAYOUT ░░ -->
-<div class="wrap">
-  <div class="doc-layout">
-
-    <aside class="doc-toc" aria-label="Contents">
-      <div class="label">Contents</div>
-      <ol>
-        <li><a href="#destination">The destination</a></li>
-        <li><a href="#contract">The contract</a></li>
-        <li><a href="#paradigm">The <span class="codae">cod<span class="ae">æ</span></span> paradigm</a></li>
-        <li><a href="#blocker">The blocker</a></li>
-        <li><a href="#surface">The mendable surface</a></li>
-        <li><a href="#memory-eval">The durable object</a></li>
-        <li><a href="#ladder">The ladder</a></li>
-        <li><a href="#bet">The bet</a></li>
-      </ol>
-      <p style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--c-line); font-size: 0.82rem;"><a href="#references" style="color: var(--c-ink-4); border-bottom: 1px dotted var(--c-line-2);">References ↓</a></p>
-    </aside>
-
-    <article class="doc-body">
-
+</nav>
+<!-- /chrome:nav -->
+<div class="vl-topbar"><button class="vl-menu-btn" type="button">Contents</button><span class="ms-topbar__title">codæ whitepaper</span></div>
+<div class="vl-scrim"></div>
+<div class="vl-doc">
+  <aside class="vl-sidebar" aria-label="Contents">
+    <nav>
+    <ul class="vl-toc">
+      <li class="vl-toc__part">Contents</li>
+      <li><a href="#destination">The destination</a></li>
+      <li><a href="#contract">The contract</a></li>
+      <li><a href="#paradigm">The <span class="codae">cod<span class="ae">æ</span></span> paradigm</a></li>
+      <li><a href="#blocker">The blocker</a></li>
+      <li><a href="#surface">The mendable surface</a></li>
+      <li><a href="#memory-eval">The durable object</a></li>
+      <li><a href="#ladder">The ladder</a></li>
+      <li><a href="#bet">The bet</a></li>
+    </ul>
+    <ul class="vl-toc ms-toc-foot"><li><a href="#references">References ↓</a></li></ul>
+    </nav>
+  </aside>
+  <main id="main" class="vl-main">
+    <header class="vl-hero ms-hero ms-hero--codae">
+      <h1 class="vl-hero__title ms-codae-title">cod<span class="ae">æ</span></h1>
+      <p class="ms-codae-tagline"><span class="ae">Co</span>ntract-<span class="ae">d</span>riven <span class="ae">a</span>gentic <span class="ae">e</span>ngineering for dark-factory AI coding.</p>
+      <p class="vl-hero__lede">The end-state of AI coding is not autocomplete or faster pull requests. It is a dark factory: <strong>contract in, production system out</strong>. Humans govern intent and constraints. Agents derive, generate, verify, repair, and regenerate the implementation. By early 2026 the pattern is shipping in pioneering organizations.</p>
+      <p class="vl-hero__lede">Today, the factory doesn't stay dark. Agents produce code at machine speed but cannot preserve meaning across long-running systems. The failure modes have names: AI slop, semantic drift, comprehension debt. The blocker is coherence. <span class="codae">cod<span class="ae">æ</span></span> proposes the missing control surface: a human-mendable, machine-checkable <strong>contract</strong> — mutually-derived specs tied by a graph.</p>
+      <div class="vl-hero__meta">
+        <span><b>Author</b>&nbsp;Ilya Baimetov</span>
+        <span><b>Published</b>&nbsp;v0.3 · May 2026</span>
+        <span><b>Read time</b>&nbsp;~16 min</span>
+        <span><b>Thesis</b>&nbsp;contract in · production system out</span>
+      </div>
+    </header>
+    <article class="vl-prose ms-article">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="vl-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5a5a5a"></path></marker>
+  <marker id="vl-arrowB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e84057"></path></marker>
+</defs></svg>
       <!-- §1 DESTINATION -->
       <section id="destination">
         <h2><span class="num">§1 — The destination</span>Software wants a dark factory.</h2>
@@ -815,7 +110,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           AI coding is usually described as assistance: autocomplete, chat, pair programming, faster pull requests. That is the transitional form. The destination is production-system synthesis — an approved contract goes in, a production system comes out.
         </p>
 
-        <blockquote class="pull">
+        <blockquote>
           <p>Contract in. Production system out.</p>
           <cite>— the dark-factory target</cite>
         </blockquote>
@@ -824,63 +119,59 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           A dark factory does not mean humans disappear. It means humans leave the implementation floor. They govern the contract — intent, product behavior, domain rules, architectural constraints, operational requirements, tradeoffs. Agents derive, build, test, configure, check, diagnose, regenerate.
         </p>
 
-        <div class="fig">
-          <svg viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dark-factory loop: humans mend the contract; the contract enters an agentic factory of derive/build/verify steps; a production system comes out; failures, traces, and deltas return to the contract.">
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#c43a50"/>
-              </marker>
-            </defs>
-
+        <figure class="vl-figure">
+<div class="vl-figure__body">
+<svg viewBox="0 0 720 280" role="img" aria-label="Dark-factory loop: humans mend the contract; the contract enters an agentic factory of derive/build/verify steps; a production system comes out; failures, traces, and deltas return to the contract.">
             <!-- humans -->
-            <text x="114" y="32" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#5a5a5a" text-anchor="middle">HUMANS · mend</text>
+            <text x="114" y="32" style="font-size:10px" class="dg-mono dg-b dg-muted dg-center">HUMANS · mend</text>
 
             <!-- contract box -->
-            <rect x="28" y="64" width="172" height="120" rx="14" fill="#ffffff" stroke="#d6d3cd"/>
-            <text x="114" y="94" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0a0a0a" text-anchor="middle">Contract</text>
-            <text x="114" y="121" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a5a" text-anchor="middle">specs + graph</text>
-            <text x="114" y="139" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a5a" text-anchor="middle">obligations + checks</text>
-            <text x="114" y="165" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#c43a50" text-anchor="middle">human-mendable</text>
+            <rect x="28" y="64" width="172" height="120" rx="14" class="fill-white stroke-s" />
+            <text x="114" y="94" style="font-size:15px" class="dg-t dg-b dg-ink dg-center">Contract</text>
+            <text x="114" y="121" style="font-size:10px" class="dg-mono dg-muted dg-center">specs + graph</text>
+            <text x="114" y="139" style="font-size:10px" class="dg-mono dg-muted dg-center">obligations + checks</text>
+            <text x="114" y="165" style="font-size:9px" class="dg-mono dg-b txt-1 dg-center">human-mendable</text>
 
             <!-- arrow contract → factory -->
-            <line x1="216" y1="124" x2="296" y2="124" stroke="#c43a50" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="216" y1="124" x2="296" y2="124" class="edge edge-strong edge-thick" />
 
             <!-- agentic factory -->
-            <text x="401" y="32" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#5a5a5a" text-anchor="middle">AGENTS · operate</text>
-            <rect x="306" y="50" width="190" height="170" rx="18" fill="#0a0a0a"/>
-            <text x="401" y="78" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">Agentic factory</text>
-            <circle cx="352" cy="118" r="23" fill="#e84057"/>
-            <circle cx="401" cy="118" r="23" fill="#3a3a3a"/>
-            <circle cx="450" cy="118" r="23" fill="#707070"/>
-            <text x="352" y="122" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">derive</text>
-            <text x="401" y="122" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">build</text>
-            <text x="450" y="122" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">verify</text>
-            <text x="401" y="166" font-family="JetBrains Mono, monospace" font-size="10" fill="#efeeec" text-anchor="middle">orchestrated against</text>
-            <text x="401" y="184" font-family="JetBrains Mono, monospace" font-size="10" fill="#efeeec" text-anchor="middle">the contract</text>
+            <text x="401" y="32" style="font-size:10px" class="dg-mono dg-b dg-muted dg-center">AGENTS · operate</text>
+            <rect x="306" y="50" width="190" height="170" rx="18" class="solid-2" />
+            <text x="401" y="78" style="font-size:15px" class="dg-t dg-b dg-inv dg-center">Agentic factory</text>
+            <circle cx="352" cy="118" r="23" class="solid-1" />
+            <circle cx="401" cy="118" r="23" class="solid-6" />
+            <circle cx="450" cy="118" r="23" class="solid-4" />
+            <text x="352" y="122" style="font-size:10px" class="dg-mono dg-b dg-inv dg-center">derive</text>
+            <text x="401" y="122" style="font-size:10px" class="dg-mono dg-b dg-inv dg-center">build</text>
+            <text x="450" y="122" style="font-size:10px" class="dg-mono dg-b dg-inv dg-center">verify</text>
+            <text x="401" y="166" style="font-size:10px" class="dg-inv dg-mono dg-center">orchestrated against</text>
+            <text x="401" y="184" style="font-size:10px" class="dg-inv dg-mono dg-center">the contract</text>
 
             <!-- arrow factory → system -->
-            <line x1="510" y1="124" x2="586" y2="124" stroke="#c43a50" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="510" y1="124" x2="586" y2="124" class="edge edge-strong edge-thick" />
 
             <!-- system -->
-            <rect x="600" y="64" width="92" height="120" rx="14" fill="#ffffff" stroke="#d6d3cd"/>
-            <text x="646" y="94" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0a0a0a" text-anchor="middle">System</text>
-            <text x="646" y="121" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a5a" text-anchor="middle">code</text>
-            <text x="646" y="139" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a5a" text-anchor="middle">tests</text>
-            <text x="646" y="157" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a5a" text-anchor="middle">infra</text>
-            <text x="646" y="175" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#5a5a5a" text-anchor="middle">regenerable</text>
+            <rect x="600" y="64" width="92" height="120" rx="14" class="fill-white stroke-s" />
+            <text x="646" y="94" style="font-size:15px" class="dg-t dg-b dg-ink dg-center">System</text>
+            <text x="646" y="121" style="font-size:10px" class="dg-mono dg-muted dg-center">code</text>
+            <text x="646" y="139" style="font-size:10px" class="dg-mono dg-muted dg-center">tests</text>
+            <text x="646" y="157" style="font-size:10px" class="dg-mono dg-muted dg-center">infra</text>
+            <text x="646" y="175" style="font-size:9px" class="dg-mono dg-b dg-muted dg-center">regenerable</text>
 
             <!-- feedback curve system → contract -->
-            <path d="M 640 200 C 570 252, 276 252, 126 200" fill="none" stroke="#e84057" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
-            <text x="383" y="262" font-family="JetBrains Mono, monospace" font-size="10" fill="#c43a50" text-anchor="middle">drift, failures, deltas — surfaced to the contract for repair</text>
+            <path d="M 640 200 C 570 252, 276 252, 126 200" stroke-width="1.5" stroke-dasharray="6 5" fill="none" class="edge edge-strong" />
+            <text x="383" y="262" style="font-size:10px" class="dg-mono txt-1 dg-center">drift, failures, deltas — surfaced to the contract for repair</text>
           </svg>
-          <p class="flow-caption"><strong>The dark-factory loop.</strong> Humans maintain the contract. Agents operate the factory. Generated implementation is an output, not the primary maintenance surface. Drift returns to the contract — never to the factory floor.</p>
-        </div>
+</div>
+<figcaption><strong>The dark-factory loop.</strong> Humans maintain the contract. Agents operate the factory. Generated implementation is an output, not the primary maintenance surface. Drift returns to the contract — never to the factory floor.</figcaption>
+</figure>
 
         <p>
-          The pattern is already shipping. In February 2026, Spotify's co-CEO confirmed the company's best engineers hadn't written a line of code since December — instead merging hundreds of agent-authored PRs per month through Spotify's internal coding-agent platform, <em>Honk</em>.<sup class="cite"><a href="#ref-17">17</a></sup> Two weeks later, BCG Platinion's <em>Dark Software Factory</em> report named the threshold: <em>"as few as three engineers can run a software factory where humans no longer write code… The moat is not the code. The moat is the specification and the scenario architecture that validates it."</em><sup class="cite"><a href="#ref-11">11</a></sup> Demis Hassabis describes the same shift from the model side in his 2026 YC talk: research-grade autonomy at lengthening horizons.<sup class="cite"><a href="#ref-23">23</a></sup>
+          The pattern is already shipping. In February 2026, Spotify's co-CEO confirmed the company's best engineers hadn't written a line of code since December — instead merging hundreds of agent-authored PRs per month through Spotify's internal coding-agent platform, Honk.<sup class="cite"><a href="#ref-17">17</a></sup> Two weeks later, BCG Platinion's Dark Software Factory report named the threshold: "as few as three engineers can run a software factory where humans no longer write code… The moat is not the code. The moat is the specification and the scenario architecture that validates it."<sup class="cite"><a href="#ref-11">11</a></sup> Demis Hassabis describes the same shift from the model side in his 2026 YC talk: research-grade autonomy at lengthening horizons.<sup class="cite"><a href="#ref-23">23</a></sup>
         </p>
 
-        <blockquote class="pull">
+        <blockquote>
           <p>"You have to be in charge of the aesthetics, the judgment, the taste, and the oversight. People have to be in charge of this spec, this plan."</p>
           <cite>— Andrej Karpathy, "From Vibe Coding to Agentic Engineering," Sequoia AI Ascent 2025<sup class="cite"><a href="#ref-25">25</a></sup></cite>
         </blockquote>
@@ -907,33 +198,35 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           consume, and small enough for humans to mend.
         </p>
 
-        <div class="definition-card">
-          <div class="term">Definition</div>
+        <div class="vl-callout vl-callout--def">
+          <div class="vl-callout__head"><span class="vl-callout__icon" aria-hidden="true">&#167;</span>Definition</div>
+          <div class="vl-callout__body">
           <p>
             A <strong><span class="codae">cod<span class="ae">æ</span></span> contract</strong> is the authoritative control surface of an agentic engineering system: <strong>human-mendable, agent-legible, machine-checkable, traceable</strong> end-to-end from intent to running code.
           </p>
           <p>
-            A contract is <em>not</em> documentation, a prompt, a requirements file, or annotations on generated code. None of those govern. Only a contract does.
+            A contract is <strong>not</strong> documentation, a prompt, a requirements file, or annotations on generated code. None of those govern. Only a contract does.
           </p>
+          </div>
         </div>
 
         <p>
           A contract has four parts. <strong>Specs</strong> are the atoms. The <strong>graph</strong> is the structure. <strong>Obligations</strong> and <strong>checks</strong> make it load-bearing.
         </p>
 
-        <div class="schema-grid" aria-label="Contract anatomy">
-          <div class="schema-card"><h3>Specs</h3><p>The atoms. Typed artifacts each carrying one obligation: a requirement, a capability, a flow, an interface, an invariant, a decision, an acceptance criterion, an operational rule.</p></div>
-          <div class="schema-card"><h3>Graph</h3><p>The structure. Typed edges connecting specs — derivation, refinement, satisfaction, conflict, traceability.</p></div>
-          <div class="schema-card"><h3>Obligations</h3><p>The force. What every generated artifact must satisfy to count as a faithful realization of the contract.</p></div>
-          <div class="schema-card"><h3>Checks</h3><p>The enforcement. Structural, mechanical, and semantic verifications that detect contract violations before they enter the working tree.</p></div>
+        <div class="vl-cols ms-cards" aria-label="Contract anatomy">
+          <div class="vl-card"><h3 class="vl-card__title">Specs</h3><div class="vl-card__body"><p>The atoms. Typed artifacts each carrying one obligation: a requirement, a capability, a flow, an interface, an invariant, a decision, an acceptance criterion, an operational rule.</p></div></div>
+          <div class="vl-card"><h3 class="vl-card__title">Graph</h3><div class="vl-card__body"><p>The structure. Typed edges connecting specs — derivation, refinement, satisfaction, conflict, traceability.</p></div></div>
+          <div class="vl-card"><h3 class="vl-card__title">Obligations</h3><div class="vl-card__body"><p>The force. What every generated artifact must satisfy to count as a faithful realization of the contract.</p></div></div>
+          <div class="vl-card"><h3 class="vl-card__title">Checks</h3><div class="vl-card__body"><p>The enforcement. Structural, mechanical, and semantic verifications that detect contract violations before they enter the working tree.</p></div></div>
         </div>
 
         <p>
-          The contract inherits two foundational lineages. Its <strong>domain layer</strong> — bounded contexts, ubiquitous language, aggregates, invariants — extends Eric Evans's Domain-Driven Design vocabulary<sup class="cite"><a href="#ref-44">44</a></sup>: the model humans agree on is the model the code is generated to satisfy. Its <strong>form</strong> — structured artifacts with typed obligations and a graph of derivations — extends the Domain-Specific Languages tradition traced by Fowler and Parsons<sup class="cite"><a href="#ref-43">43</a></sup>: the canonical answer to <em>"how do you write a specification more rigorous than prose but cheaper than first-order logic?"</em> A <span class="codae">cod<span class="ae">æ</span></span> contract is a multi-tier internal DSL, with each tier (intent, product, UX, system, runtime) a small, opinionated language for one aspect of what the system must be — designed for human authors and machine consumers at once.
+          The contract inherits two foundational lineages. Its <strong>domain layer</strong> — bounded contexts, ubiquitous language, aggregates, invariants — extends Eric Evans's Domain-Driven Design vocabulary<sup class="cite"><a href="#ref-44">44</a></sup>: the model humans agree on is the model the code is generated to satisfy. Its <strong>form</strong> — structured artifacts with typed obligations and a graph of derivations — extends the Domain-Specific Languages tradition traced by Fowler and Parsons<sup class="cite"><a href="#ref-43">43</a></sup>: the canonical answer to "how do you write a specification more rigorous than prose but cheaper than first-order logic?" A <span class="codae">cod<span class="ae">æ</span></span> contract is a multi-tier internal DSL, with each tier (intent, product, UX, system, runtime) a small, opinionated language for one aspect of what the system must be — designed for human authors and machine consumers at once.
         </p>
 
         <p>
-          After the contract exists, the primary noun is <em>contract</em>, not <em>specs</em>. Specs are building blocks; the contract is what holds the factory together.
+          After the contract exists, the primary noun is <strong>contract</strong>, not <strong>specs</strong>. Specs are building blocks; the contract is what holds the factory together.
         </p>
       </section>
 
@@ -946,7 +239,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           <span class="codae">cod<span class="ae">æ</span></span> is the discipline of building production systems through intelligently orchestrated coding agents governed by a contract. The contract is not documentation around the code — it is the source of truth the code is generated to satisfy.
         </p>
 
-        <blockquote class="pull">
+        <blockquote>
           <p><span class="codae">cod<span class="ae">æ</span></span> makes dark-factory coding possible by moving human control from code to contract.</p>
           <cite>— <span class="codae">cod<span class="ae">æ</span></span> thesis</cite>
         </blockquote>
@@ -956,20 +249,20 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </p>
 
         <p>
-          The pattern already takes primitive shape inside today's agents. Anthropic's Claude Code best-practices describes the entry-level case: <em>"Claude doesn't really have memory. The main way we share state across sessions or across our team is this CLAUDE.md file."</em><sup class="cite"><a href="#ref-24">24</a></sup> A single markdown file is the proto-contract. <span class="codae">cod<span class="ae">æ</span></span> is the structured generalization — not one file but a tiered Contract Graph; not implicit guidance but typed obligations and checks.
+          The pattern already takes primitive shape inside today's agents. Anthropic's Claude Code best-practices describes the entry-level case: "Claude doesn't really have memory. The main way we share state across sessions or across our team is this CLAUDE.md file."<sup class="cite"><a href="#ref-24">24</a></sup> A single markdown file is the proto-contract. <span class="codae">cod<span class="ae">æ</span></span> is the structured generalization — not one file but a tiered Contract Graph; not implicit guidance but typed obligations and checks.
         </p>
 
-        <div class="principle-grid" aria-label="codæ commitments">
-          <div class="principle-card"><h3>One contract</h3><p>The maintained source of truth. Generated code, tests, infrastructure, and traces are downstream artifacts subordinate to it.</p></div>
-          <div class="principle-card"><h3>Many specs</h3><p>Atomic obligations expressing requirements, domain meaning, interfaces, behaviors, constraints, and decisions at the right level of abstraction.</p></div>
-          <div class="principle-card"><h3>Many agents</h3><p>Specialized roles — derive, implement, test, inspect, repair, refactor, deploy, observe, explain — orchestrated against the same contract.</p></div>
-          <div class="principle-card"><h3>Many checks</h3><p>Structural, mechanical, and semantic verifications that continuously test whether generated artifacts satisfy the contract.</p></div>
+        <div class="vl-cols ms-cards" aria-label="codæ commitments">
+          <div class="vl-card"><h3 class="vl-card__title">One contract</h3><div class="vl-card__body"><p>The maintained source of truth. Generated code, tests, infrastructure, and traces are downstream artifacts subordinate to it.</p></div></div>
+          <div class="vl-card"><h3 class="vl-card__title">Many specs</h3><div class="vl-card__body"><p>Atomic obligations expressing requirements, domain meaning, interfaces, behaviors, constraints, and decisions at the right level of abstraction.</p></div></div>
+          <div class="vl-card"><h3 class="vl-card__title">Many agents</h3><div class="vl-card__body"><p>Specialized roles — derive, implement, test, inspect, repair, refactor, deploy, observe, explain — orchestrated against the same contract.</p></div></div>
+          <div class="vl-card"><h3 class="vl-card__title">Many checks</h3><div class="vl-card__body"><p>Structural, mechanical, and semantic verifications that continuously test whether generated artifacts satisfy the contract.</p></div></div>
         </div>
 
         <h3>From spec-driven to contract-driven</h3>
 
         <p>
-          <span class="codae">cod<span class="ae">æ</span></span> is adjacent to spec-driven development but a step beyond it. The 2026 SDD taxonomy<sup class="cite"><a href="#ref-20">20</a></sup> places existing approaches at three rigor levels: <em>spec-first</em> (specs guide, then drift), <em>spec-anchored</em> (specs and code co-evolve with enforcement), <em>spec-as-source</em> (specs alone are edited; code is regenerated). All three are progress over prompt-only generation. AWS Kiro, GitHub Spec Kit, and BMAD live in this band.
+          <span class="codae">cod<span class="ae">æ</span></span> is adjacent to spec-driven development but a step beyond it. The 2026 SDD taxonomy<sup class="cite"><a href="#ref-20">20</a></sup> places existing approaches at three rigor levels: <strong>spec-first</strong> (specs guide, then drift), <strong>spec-anchored</strong> (specs and code co-evolve with enforcement), <strong>spec-as-source</strong> (specs alone are edited; code is regenerated). All three are progress over prompt-only generation. AWS Kiro, GitHub Spec Kit, and BMad Method live in this band.
         </p>
 
         <p>
@@ -977,7 +270,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </p>
 
         <p>
-          The academic literature is arriving at the same destination by another route. Margaret-Anne Storey — Canada Research Chair in Human and Social Aspects of Software Engineering — proposes a <strong>Triple Debt Model</strong> for AI-era software health<sup class="cite"><a href="#ref-9">9</a></sup>: <em>technical debt</em> in code, <em>cognitive debt</em> in developers' minds, and <strong><em>intent debt</em></strong> — the absence of externalized rationale that developers and AI agents need to work safely with code. The codæ contract <em>is</em> that externalized intent. Storey names the debt that accumulates without a contract; <span class="codae">cod<span class="ae">æ</span></span> is the maintained surface that pays it down.
+          The academic literature is arriving at the same destination by another route. Margaret-Anne Storey — Canada Research Chair in Human and Social Aspects of Software Engineering — proposes a <strong>Triple Debt Model</strong> for AI-era software health<sup class="cite"><a href="#ref-9">9</a></sup>: <strong>technical debt</strong> in code, <strong>cognitive debt</strong> in developers' minds, and <strong><strong>intent debt</strong></strong> — the absence of externalized rationale that developers and AI agents need to work safely with code. The codæ contract <strong>is</strong> that externalized intent. Storey names the debt that accumulates without a contract; <span class="codae">cod<span class="ae">æ</span></span> is the maintained surface that pays it down.
         </p>
       </section>
 
@@ -998,7 +291,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </ul>
 
         <p>
-          These are evidence that the current factory has no durable control surface. Nicole Forsgren — DORA-research lead, co-author of <em>Accelerate</em> — frames the team-level corollary in her 2026 Pragmatic Engineer talk: high-performing teams systematize what was previously tacit context.<sup class="cite"><a href="#ref-22">22</a></sup>
+          These are evidence that the current factory has no durable control surface. Nicole Forsgren — DORA-research lead, co-author of Accelerate — frames the team-level corollary in her 2026 Pragmatic Engineer talk: high-performing teams systematize what was previously tacit context.<sup class="cite"><a href="#ref-22">22</a></sup>
         </p>
 
         <aside class="stats-strip" aria-label="Evidence that ungoverned agentic generation loses coherence">
@@ -1015,10 +308,10 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </p>
 
         <p>
-          The same pattern appears in live code. Liu et al.<sup class="cite"><a href="#ref-10">10</a></sup> tracked 302.6k AI-authored commits across 6,299 repositories; of 484,366 introduced issues, 22.7% survive. Baltes, Cheong, and Treude<sup class="cite"><a href="#ref-6">6</a></sup> name the social cost: gains for one developer become review and maintenance costs for everyone else. The upstream mechanism is documented in Chroma's <em>Context Rot</em> report<sup class="cite"><a href="#ref-26">26</a></sup>: every frontier model becomes unreliable as input length grows. SWE Context Bench<sup class="cite"><a href="#ref-13">13</a></sup> adds the corollary — quality of context, not quantity, improves accuracy and cost.
+          The same pattern appears in live code. Liu et al.<sup class="cite"><a href="#ref-10">10</a></sup> tracked 302.6k AI-authored commits across 6,299 repositories; of 484,366 introduced issues, 22.7% survive. Baltes, Cheong, and Treude<sup class="cite"><a href="#ref-6">6</a></sup> name the social cost: gains for one developer become review and maintenance costs for everyone else. The upstream mechanism is documented in Chroma's Context Rot report<sup class="cite"><a href="#ref-26">26</a></sup>: every frontier model becomes unreliable as input length grows. SWE Context Bench<sup class="cite"><a href="#ref-13">13</a></sup> adds the corollary — quality of context, not quantity, improves accuracy and cost.
         </p>
 
-        <blockquote class="pull">
+        <blockquote>
           <p>AI amplifies the quality of the engineering system it operates within.</p>
           <cite>— DORA 2025 report on AI-assisted development<sup class="cite"><a href="#ref-8">8</a></sup></cite>
         </blockquote>
@@ -1028,7 +321,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </p>
 
         <p>
-          The diagnosis has converged across academia and industry inside a five-month window. Kos'myna et al. at MIT Media Lab<sup class="cite"><a href="#ref-27">27</a></sup> introduce the term <em>cognitive debt</em> with EEG evidence: across four sessions, LLM users showed the weakest brain connectivity and underperformed at neural, linguistic, and behavioral levels. Simon Willison<sup class="cite"><a href="#ref-15">15</a></sup> operationalizes it from 30 years of practitioner experience: <em>"losing a firm mental model of what the applications can do, which means each additional feature becomes harder to reason about."</em> Storey<sup class="cite"><a href="#ref-9">9</a></sup> extends to the Triple Debt Model and names <em>intent debt</em> as the load-bearing missing object. Martin Fowler endorses the framing at the Thoughtworks Future of Software Development Retreat<sup class="cite"><a href="#ref-16">16</a></sup>, mapping cognitive cruft to <em>"ignorance — both of the code and the domain the code is supporting"</em> — the same object codæ externalizes as intent. Lee et al. at Microsoft Research and Carnegie Mellon<sup class="cite"><a href="#ref-28">28</a></sup> survey 319 knowledge workers and document the mechanism — by automating routine work and leaving exception-handling to humans, AI atrophies the very judgment exception-handling requires. Anthropic's own sociotechnical study of work inside Anthropic<sup class="cite"><a href="#ref-19">19</a></sup> names this contradiction the <em>paradox of supervision</em>: effectively using Claude requires supervision, and supervising Claude requires the very coding skills AI overuse erodes. Six different names — cognitive debt, intent debt, comprehension debt, paradox of supervision, scaffolding fragility, slop — for the same gap. The field has converged on the diagnosis. It has not converged on the implementation. <span class="codae">cod<span class="ae">æ</span></span> is the implementation.
+          The diagnosis has converged across academia and industry inside a five-month window. Kos'myna et al. at MIT Media Lab<sup class="cite"><a href="#ref-27">27</a></sup> introduce the term <strong>cognitive debt</strong> with EEG evidence: across four sessions, LLM users showed the weakest brain connectivity and underperformed at neural, linguistic, and behavioral levels. Simon Willison<sup class="cite"><a href="#ref-15">15</a></sup> operationalizes it from 30 years of practitioner experience: "losing a firm mental model of what the applications can do, which means each additional feature becomes harder to reason about." Storey<sup class="cite"><a href="#ref-9">9</a></sup> extends to the Triple Debt Model and names <strong>intent debt</strong> as the load-bearing missing object. Martin Fowler endorses the framing at the Thoughtworks Future of Software Development Retreat<sup class="cite"><a href="#ref-16">16</a></sup>, mapping cognitive cruft to "ignorance — both of the code and the domain the code is supporting" — the same object codæ externalizes as intent. Lee et al. at Microsoft Research and Carnegie Mellon<sup class="cite"><a href="#ref-28">28</a></sup> survey 319 knowledge workers and document the mechanism — by automating routine work and leaving exception-handling to humans, AI atrophies the very judgment exception-handling requires. Anthropic's own sociotechnical study of work inside Anthropic<sup class="cite"><a href="#ref-19">19</a></sup> names this contradiction the <strong>paradox of supervision</strong>: effectively using Claude requires supervision, and supervising Claude requires the very coding skills AI overuse erodes. Six different names — cognitive debt, intent debt, comprehension debt, paradox of supervision, scaffolding fragility, slop — for the same gap. The field has converged on the diagnosis. It has not converged on the implementation. <span class="codae">cod<span class="ae">æ</span></span> is the implementation.
         </p>
 
         <h3>Why local fixes fail</h3>
@@ -1038,20 +331,20 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </p>
 
         <p>
-          Chat history is not memory. A prompt is not authority. The next agent does not reliably inherit what the last one was told; every cycle re-derives the system from partial context, and the durable artifact becomes the codebase itself — too large for any human or agent to re-internalize. Karpathy, in the same talk that named "agentic engineering," concedes the point: <em>"agent workflows need docs, memory, project files, rules, tests, and clear feedback loops."</em><sup class="cite"><a href="#ref-25">25</a></sup> That sentence is the requirement spec for a contract.
+          Chat history is not memory. A prompt is not authority. The next agent does not reliably inherit what the last one was told; every cycle re-derives the system from partial context, and the durable artifact becomes the codebase itself — too large for any human or agent to re-internalize. Karpathy, in the same talk that named "agentic engineering," concedes the point: "agent workflows need docs, memory, project files, rules, tests, and clear feedback loops."<sup class="cite"><a href="#ref-25">25</a></sup> That sentence is the requirement spec for a contract.
         </p>
 
         <p>
           Code review is not the control system either. If humans must repeatedly enter generated implementation to restore coherence, the factory is not dark — and the speedup collapses into manual inspection. The cost is measurable: an Anthropic study cited by O'Reilly<sup class="cite"><a href="#ref-5">5</a></sup> finds developers using AI assistance score <strong>17% lower on comprehension</strong> after equivalent tasks, with the largest decline in debugging.
         </p>
 
-        <blockquote class="pull">
+        <blockquote>
           <p>Making code cheap to generate doesn't make understanding cheap to skip. The comprehension work is the job.</p>
           <cite>— Addy Osmani, O'Reilly Radar, Apr 2026<sup class="cite"><a href="#ref-5">5</a></sup></cite>
         </blockquote>
 
         <p>
-          The strongest contemporary critique of spec-driven approaches reaches the same conclusion from the opposite direction. Lars Faye's <em>Agentic Coding is a Trap</em><sup class="cite"><a href="#ref-1">1</a></sup> — viral in May 2026 (~391 HN points) — argues that current SDD scaffolding fails because <em>"what you say is often not what you mean, and LLMs fill in ambiguity with assumptions (or hallucinations) — more review, more agent revisions, more tokens burned, more disconnection."</em> The diagnosis is right: prose specs leak intent at every ambiguity surface, and probabilistic generators amplify the leakage. Faye's prescription is to retreat — keep humans writing code by hand, treat AI as a delegation utility. <span class="codae">cod<span class="ae">æ</span></span> shares the diagnosis and rejects the prescription. The right answer to fragile scaffolding is not "no scaffolding"; it is scaffolding that does not fail his test — a multi-tier contract graph with stable IDs, typed obligations, explicit derivation links, and structural checks that close the ambiguity surfaces prose leaves open. The trap is not contract-driven engineering; the trap is contract-driven engineering done with a prose-shaped contract.
+          The strongest contemporary critique of spec-driven approaches reaches the same conclusion from the opposite direction. Lars Faye's Agentic Coding is a Trap<sup class="cite"><a href="#ref-1">1</a></sup> — viral in May 2026 (~391 HN points) — argues that current SDD scaffolding fails because "what you say is often not what you mean, and LLMs fill in ambiguity with assumptions (or hallucinations) — more review, more agent revisions, more tokens burned, more disconnection." The diagnosis is right: prose specs leak intent at every ambiguity surface, and probabilistic generators amplify the leakage. Faye's prescription is to retreat — keep humans writing code by hand, treat AI as a delegation utility. <span class="codae">cod<span class="ae">æ</span></span> shares the diagnosis and rejects the prescription. The right answer to fragile scaffolding is not "no scaffolding"; it is scaffolding that does not fail his test — a multi-tier contract graph with stable IDs, typed obligations, explicit derivation links, and structural checks that close the ambiguity surfaces prose leaves open. The trap is not contract-driven engineering; the trap is contract-driven engineering done with a prose-shaped contract.
         </p>
 
         <p>
@@ -1068,82 +361,84 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </p>
 
         <p>
-          Code grows as features × accumulation: every branch, retry path, glue layer, integration adds items. Human comprehension does not scale linearly with it. The working-memory ceiling is hard — humans plateau around 7±2 elements. Brooks's classic distinction between the <em>essential</em> complexity of specifying what a system must do and the <em>accidental</em> complexity of implementing it<sup class="cite"><a href="#ref-45">45</a></sup> names the partition the contract relies on: the contract holds the essential at human scale; agents handle the accidental.
+          Code grows as features × accumulation: every branch, retry path, glue layer, integration adds items. Human comprehension does not scale linearly with it. The working-memory ceiling is hard — humans plateau around 7±2 elements. Brooks's classic distinction between the <strong>essential</strong> complexity of specifying what a system must do and the <strong>accidental</strong> complexity of implementing it<sup class="cite"><a href="#ref-45">45</a></sup> names the partition the contract relies on: the contract holds the essential at human scale; agents handle the accidental.
         </p>
 
         <p>
-          The contract is a different shape — it captures what the system <em>is</em>, what must remain true, and what generated artifacts must satisfy. A small set of concepts at the right abstraction level governs a much larger set of implementation paths. That is why the contract, not the code, is the human-mendable surface.
+          The contract is a different shape — it captures what the system <strong>is</strong>, what must remain true, and what generated artifacts must satisfy. A small set of concepts at the right abstraction level governs a much larger set of implementation paths. That is why the contract, not the code, is the human-mendable surface.
         </p>
 
-        <div class="fig">
-          <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cognitive surface comparison: a tall code mountain at left versus a short, structured contract at right; a horizontal red dashed line marks the human comprehension ceiling, well below the top of the code column.">
-            <line x1="20" y1="80" x2="600" y2="80" stroke="#e84057" stroke-width="1.5" stroke-dasharray="6 4"/>
-            <text x="608" y="84" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#c43a50" text-anchor="end">human comprehension ceiling</text>
+        <figure class="vl-figure">
+<div class="vl-figure__body">
+<svg viewBox="0 0 640 280" role="img" aria-label="Cognitive surface comparison: a tall code mountain at left versus a short, structured contract at right; a horizontal red dashed line marks the human comprehension ceiling, well below the top of the code column.">
+            <line x1="20" y1="80" x2="600" y2="80" stroke-width="1.5" stroke-dasharray="6 4" class="stroke-1" />
+            <text x="608" y="84" style="font-size:10px" class="dg-mono dg-b txt-1 dg-end">human comprehension ceiling</text>
 
             <g transform="translate(40, 30)">
-              <text x="100" y="-12" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#0a0a0a" text-anchor="middle">Code</text>
-              <g fill="#3a3a3a">
-                <rect x="20" y="0" width="160" height="3" rx="1"/>
-                <rect x="20" y="6" width="140" height="3" rx="1"/>
-                <rect x="20" y="12" width="170" height="3" rx="1"/>
-                <rect x="20" y="18" width="130" height="3" rx="1"/>
-                <rect x="20" y="24" width="155" height="3" rx="1"/>
-                <rect x="20" y="30" width="145" height="3" rx="1"/>
-                <rect x="20" y="36" width="170" height="3" rx="1"/>
-                <rect x="20" y="42" width="120" height="3" rx="1"/>
-                <rect x="20" y="48" width="160" height="3" rx="1"/>
-                <rect x="20" y="54" width="135" height="3" rx="1"/>
-                <rect x="20" y="60" width="150" height="3" rx="1"/>
-                <rect x="20" y="66" width="170" height="3" rx="1"/>
-                <rect x="20" y="72" width="125" height="3" rx="1"/>
-                <rect x="20" y="78" width="155" height="3" rx="1"/>
-                <rect x="20" y="84" width="140" height="3" rx="1"/>
-                <rect x="20" y="90" width="160" height="3" rx="1"/>
-                <rect x="20" y="96" width="135" height="3" rx="1"/>
-                <rect x="20" y="102" width="170" height="3" rx="1"/>
-                <rect x="20" y="108" width="145" height="3" rx="1"/>
-                <rect x="20" y="114" width="150" height="3" rx="1"/>
-                <rect x="20" y="120" width="160" height="3" rx="1"/>
-                <rect x="20" y="126" width="130" height="3" rx="1"/>
-                <rect x="20" y="132" width="170" height="3" rx="1"/>
-                <rect x="20" y="138" width="155" height="3" rx="1"/>
-                <rect x="20" y="144" width="140" height="3" rx="1"/>
-                <rect x="20" y="150" width="160" height="3" rx="1"/>
-                <rect x="20" y="156" width="135" height="3" rx="1"/>
-                <rect x="20" y="162" width="170" height="3" rx="1"/>
-                <rect x="20" y="168" width="145" height="3" rx="1"/>
-                <rect x="20" y="174" width="160" height="3" rx="1"/>
-                <rect x="20" y="180" width="135" height="3" rx="1"/>
-                <rect x="20" y="186" width="170" height="3" rx="1"/>
+              <text x="100" y="-12" style="font-size:13px" class="dg-t dg-b dg-ink dg-center">Code</text>
+              <g class="solid-6">
+                <rect x="20" y="0" width="160" height="3" rx="1" />
+                <rect x="20" y="6" width="140" height="3" rx="1" />
+                <rect x="20" y="12" width="170" height="3" rx="1" />
+                <rect x="20" y="18" width="130" height="3" rx="1" />
+                <rect x="20" y="24" width="155" height="3" rx="1" />
+                <rect x="20" y="30" width="145" height="3" rx="1" />
+                <rect x="20" y="36" width="170" height="3" rx="1" />
+                <rect x="20" y="42" width="120" height="3" rx="1" />
+                <rect x="20" y="48" width="160" height="3" rx="1" />
+                <rect x="20" y="54" width="135" height="3" rx="1" />
+                <rect x="20" y="60" width="150" height="3" rx="1" />
+                <rect x="20" y="66" width="170" height="3" rx="1" />
+                <rect x="20" y="72" width="125" height="3" rx="1" />
+                <rect x="20" y="78" width="155" height="3" rx="1" />
+                <rect x="20" y="84" width="140" height="3" rx="1" />
+                <rect x="20" y="90" width="160" height="3" rx="1" />
+                <rect x="20" y="96" width="135" height="3" rx="1" />
+                <rect x="20" y="102" width="170" height="3" rx="1" />
+                <rect x="20" y="108" width="145" height="3" rx="1" />
+                <rect x="20" y="114" width="150" height="3" rx="1" />
+                <rect x="20" y="120" width="160" height="3" rx="1" />
+                <rect x="20" y="126" width="130" height="3" rx="1" />
+                <rect x="20" y="132" width="170" height="3" rx="1" />
+                <rect x="20" y="138" width="155" height="3" rx="1" />
+                <rect x="20" y="144" width="140" height="3" rx="1" />
+                <rect x="20" y="150" width="160" height="3" rx="1" />
+                <rect x="20" y="156" width="135" height="3" rx="1" />
+                <rect x="20" y="162" width="170" height="3" rx="1" />
+                <rect x="20" y="168" width="145" height="3" rx="1" />
+                <rect x="20" y="174" width="160" height="3" rx="1" />
+                <rect x="20" y="180" width="135" height="3" rx="1" />
+                <rect x="20" y="186" width="170" height="3" rx="1" />
               </g>
-              <text x="100" y="218" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a5a" text-anchor="middle">~108K LOC · all branches</text>
+              <text x="100" y="218" style="font-size:10px" class="dg-mono dg-muted dg-center">~108K LOC · all branches</text>
             </g>
 
             <g transform="translate(380, 30)">
-              <text x="120" y="-12" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#0a0a0a" text-anchor="middle">Contract</text>
-              <g>
-                <rect x="40" y="0" width="200" height="14" rx="2" fill="#e84057"/>
-                <text x="50" y="11" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#fff">intent</text>
+              <text x="120" y="-12" style="font-size:13px" class="dg-t dg-b dg-ink dg-center">Contract</text>
+              <g >
+                <rect x="40" y="0" width="200" height="14" rx="2" class="solid-1" />
+                <text x="50" y="11" style="font-size:9px" class="dg-t dg-b dg-inv">intent</text>
 
-                <rect x="40" y="20" width="200" height="20" rx="2" fill="#1a1a1a"/>
-                <text x="50" y="33" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#fff">requirements / domain</text>
+                <rect x="40" y="20" width="200" height="20" rx="2" class="solid-2" />
+                <text x="50" y="33" style="font-size:9px" class="dg-t dg-sb dg-inv">requirements / domain</text>
 
-                <rect x="40" y="46" width="200" height="20" rx="2" fill="#3a3a3a"/>
-                <text x="50" y="59" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#fff">structure / interfaces</text>
+                <rect x="40" y="46" width="200" height="20" rx="2" class="solid-6" />
+                <text x="50" y="59" style="font-size:9px" class="dg-t dg-sb dg-inv">structure / interfaces</text>
 
-                <rect x="40" y="72" width="200" height="14" rx="2" fill="#5a5a5a"/>
-                <text x="50" y="83" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#fff">behavior / decisions</text>
+                <rect x="40" y="72" width="200" height="14" rx="2" class="solid-3" />
+                <text x="50" y="83" style="font-size:9px" class="dg-t dg-sb dg-inv">behavior / decisions</text>
 
-                <rect x="40" y="92" width="200" height="14" rx="2" fill="#707070"/>
-                <text x="50" y="103" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#fff">execution config</text>
+                <rect x="40" y="92" width="200" height="14" rx="2" class="solid-4" />
+                <text x="50" y="103" style="font-size:9px" class="dg-t dg-sb dg-inv">execution config</text>
               </g>
-              <text x="140" y="218" font-family="JetBrains Mono, monospace" font-size="10" fill="#5a5a5a" text-anchor="middle">~16K lines · ~24% of code</text>
+              <text x="140" y="218" style="font-size:10px" class="dg-mono dg-muted dg-center">~16K lines · ~24% of code</text>
             </g>
 
-            <text x="320" y="265" font-family="JetBrains Mono, monospace" font-size="9" fill="#707070" text-anchor="middle">empirical ratio from a real 108K-line system, Vasilopoulos 2026 [8]</text>
+            <text x="320" y="265" style="font-size:9px" class="dg-mono dg-faint dg-center">empirical ratio from a real 108K-line system, Vasilopoulos 2026 [8]</text>
           </svg>
-          <p class="fig-caption"><strong>Cognitive surface, to scale.</strong> A 108K-line system lies far above any human comprehension ceiling. The contract governing it — intent, requirements, structure, behavior, config — is roughly 24% of the code volume and fits below the ceiling. Humans mend the contract. Agents extend the implementation.<sup class="cite"><a href="#ref-14">14</a></sup></p>
-        </div>
+</div>
+<figcaption><strong>Cognitive surface, to scale.</strong> A 108K-line system lies far above any human comprehension ceiling. The contract governing it — intent, requirements, structure, behavior, config — is roughly 24% of the code volume and fits below the ceiling. Humans mend the contract. Agents extend the implementation.<sup class="cite"><a href="#ref-14">14</a></sup></figcaption>
+</figure>
 
         <p>
           One empirical anchor — using lines as a coarse proxy for items: Vasilopoulos's 2026 field study reports a 108K-line C# distributed system governed by ~660 lines of hot-memory constitution, 19 specialized agents (~9,300 lines), and 34 on-demand spec documents (~16,250 lines), across 283 sessions.<sup class="cite"><a href="#ref-14">14</a></sup> Even by the cruder line-based proxy, the contract is a fraction of the code and is sufficient to keep agents pattern-adherent at scale.
@@ -1153,7 +448,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           Cognitive-load-aware refactoring research<sup class="cite"><a href="#ref-3">3</a></sup> confirms it from another angle. Across 974 MBPP programs, 5,000 APPS programs, and a human study of 20 programmers, structures aligned to working-memory limits reduce failures by 54–71% versus unconstrained prompting and improve comprehension scores by 17–31%. Structure that fits the cognitive surface is not decoration — it is a performance lever.
         </p>
 
-        <blockquote class="pull">
+        <blockquote>
           <p>"Treating project documentation as infrastructure rather than artifact: living specifications that AI agents depend on to produce correct, convention-adherent code."</p>
           <cite>— Vasilopoulos, Codified Context, Feb 2026<sup class="cite"><a href="#ref-14">14</a></sup></cite>
         </blockquote>
@@ -1173,13 +468,13 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           When chat is cheap and context is rotting, the only persistent representation of "what this system is supposed to be" is the contract. Anthropic's 2026 Agentic Coding Trends Report<sup class="cite"><a href="#ref-12">12</a></sup> puts it bluntly: engineers use AI in ~60% of work but can fully delegate only 0–20%. The constraint isn't model capability — it's context.
         </p>
 
-        <blockquote class="pull">
+        <blockquote>
           <p>The gap isn't capability. The gap is that fully delegating a task requires the agent to have the right context to complete it.</p>
           <cite>— Anthropic, 2026 Agentic Coding Trends Report<sup class="cite"><a href="#ref-12">12</a></sup></cite>
         </blockquote>
 
         <p>
-          SWE Context Bench<sup class="cite"><a href="#ref-13">13</a></sup> tests the same mechanism on 1,100 tasks across 51 repositories and 9 languages: correctly selected, summarized context — distilled intent and structure — improves resolution accuracy <em>and</em> reduces runtime/token cost. Unfiltered context provides negative benefit. The contract <em>is</em> curated, high-signal context, durable across agents and sessions.
+          SWE Context Bench<sup class="cite"><a href="#ref-13">13</a></sup> tests the same mechanism on 1,100 tasks across 51 repositories and 9 languages: correctly selected, summarized context — distilled intent and structure — improves resolution accuracy <strong>and</strong> reduces runtime/token cost. Unfiltered context provides negative benefit. The contract <strong>is</strong> curated, high-signal context, durable across agents and sessions.
         </p>
 
         <h3>The contract as eval signal</h3>
@@ -1195,11 +490,11 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         <h3>The contract is the right layer to delegate from</h3>
 
         <p>
-          The empirical case against dark-factory coding is usually framed as <em>"humans atrophy when they let AI do the work."</em> Anthropic's coding-skills RCT<sup class="cite"><a href="#ref-18">18</a></sup> tested the claim — and the finding is sharper than the framing. Across 52 engineers learning the unfamiliar Trio async library, the AI group scored 17% lower on mastery (50% vs 67%), with the largest gap in <em>debugging</em>. The load-bearing sub-finding: <strong>those who used AI for conceptual inquiry scored 65%+; those delegating code generation scored below 40%.</strong> The data does not say AI assistance causes atrophy — it says <em>the layer at which work is delegated determines whether skill is preserved</em>. Conceptual delegation (asking the agent to explain, compare, clarify intent) leaves cognitive musculature intact; code-generation delegation does not.
+          The empirical case against dark-factory coding is usually framed as "humans atrophy when they let AI do the work." Anthropic's coding-skills RCT<sup class="cite"><a href="#ref-18">18</a></sup> tested the claim — and the finding is sharper than the framing. Across 52 engineers learning the unfamiliar Trio async library, the AI group scored 17% lower on mastery (50% vs 67%), with the largest gap in <strong>debugging</strong>. The load-bearing sub-finding: <strong>those who used AI for conceptual inquiry scored 65%+; those delegating code generation scored below 40%.</strong> The data does not say AI assistance causes atrophy — it says <strong>the layer at which work is delegated determines whether skill is preserved</strong>. Conceptual delegation (asking the agent to explain, compare, clarify intent) leaves cognitive musculature intact; code-generation delegation does not.
         </p>
 
-        <blockquote class="pull">
-          <p>The atrophy is not about <em>whether</em> humans delegate to agents. It is about <em>at which layer</em>.</p>
+        <blockquote>
+          <p>The atrophy is not about <strong>whether</strong> humans delegate to agents. It is about <strong>at which layer</strong>.</p>
           <cite>— Reading of Anthropic's coding-skills RCT<sup class="cite"><a href="#ref-18">18</a></sup></cite>
         </blockquote>
 
@@ -1217,7 +512,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         <h2><span class="num">§7 — The ladder</span>Toward a decidable contract.</h2>
 
         <p>
-          <span class="codae">cod<span class="ae">æ</span></span> is an hommage to Bertrand Meyer's Design by Contract<sup class="cite"><a href="#ref-46">46</a></sup>, not an equivalence. Meyer made obligations explicit between software elements through preconditions, postconditions, and invariants — and made many of those obligations <em>decidable</em>: boolean-checkable at runtime, sound for the property they encoded. <span class="codae">cod<span class="ae">æ</span></span> inherits the discipline of explicit obligations and the principle that downstream artifacts must satisfy upstream contracts. Full decidability is not inherited yet — the trajectory is to climb toward it.
+          <span class="codae">cod<span class="ae">æ</span></span> is an hommage to Bertrand Meyer's Design by Contract<sup class="cite"><a href="#ref-46">46</a></sup>, not an equivalence. Meyer made obligations explicit between software elements through preconditions, postconditions, and invariants — and made many of those obligations <strong>decidable</strong>: boolean-checkable at runtime, sound for the property they encoded. <span class="codae">cod<span class="ae">æ</span></span> inherits the discipline of explicit obligations and the principle that downstream artifacts must satisfy upstream contracts. Full decidability is not inherited yet — the trajectory is to climb toward it.
         </p>
 
         <div class="ladder" aria-label="Verification ladder">
@@ -1256,7 +551,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
         </p>
 
         <div class="table-wrap" aria-label="Shift from code-maintained to contract-driven engineering">
-          <table>
+          <div class="ms-scroll"><table>
             <thead><tr><th>Old surface</th><th>Contract-driven surface</th><th>Why it matters</th></tr></thead>
             <tbody>
               <tr><td><strong>Prompt</strong> as instruction</td><td><strong>Contract</strong> as authority</td><td>Prompts steer one run. Contracts govern the lifecycle.</td></tr>
@@ -1266,16 +561,17 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
               <tr><td><strong>Per-feature</strong> spec scope</td><td><strong>Whole-system</strong> contract scope</td><td>Specs alone govern one cycle. A graph-tied contract governs the lifecycle.</td></tr>
               <tr><td><strong>Tacit</strong> team memory</td><td><strong>Durable</strong> contract memory</td><td>State survives the next agent, the next session, the next contributor.</td></tr>
             </tbody>
-          </table>
+          </table></div>
         </div>
 
-        <blockquote class="pull">
+        <blockquote>
           <p>The goal is not less slop. The goal is a factory that stays dark.</p>
           <cite>— <span class="codae">cod<span class="ae">æ</span></span> thesis</cite>
         </blockquote>
 
-        <div class="thesis-card">
-          <div class="term">The <span class="codae">cod<span class="ae">æ</span></span> thesis</div>
+        <div class="vl-callout vl-callout--key">
+          <div class="vl-callout__head"><span class="vl-callout__icon" aria-hidden="true">&#9733;</span>The <span class="codae">cod<span class="ae">æ</span></span> thesis</div>
+          <div class="vl-callout__body">
           <p class="lines">
             Dark-factory AI coding is the destination.<br>
             Coherence is the gating constraint.<br>
@@ -1283,10 +579,11 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
             <strong>Contract in. Production system out.</strong><br>
             Humans mend. Agents compile.
           </p>
+          </div>
         </div>
 
         <p>
-          The methodology spells out how each property is implemented at the artifact level — see <a class="linky" href="vibeloom-methodology.md"><code>vibeloom-methodology.md</code></a>. This manifesto stops at the paradigm.
+          The methodology spells out how each property is implemented at the artifact level — see <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-methodology.md"><code>vibeloom-methodology.md</code></a>. This manifesto stops at the paradigm.
         </p>
       </section>
 
@@ -1299,11 +596,11 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           88 contemporary citations (2025-2026) plus 4 foundational references. Sourced from the codæ References database; rows with Status = Approved or Tier = Foundations, excluding Retired/Replaced. arXiv items are preprints unless a peer-reviewed venue is named. List reflects 2026-09-19.
         </p>
 
-        <p class="refs-note" style="margin-top: 8px;">
+        <p class="refs-note">
           <strong>Dated-evidence policy.</strong> Contemporary citations are dated and may age out. When a figure is superseded by newer data, the citation is updated in place rather than versioned. The thesis itself is intentionally separable from any single citation — no claim in the manifesto depends on a single source. If you are reading this after late 2027 and the Contemporary set has not been refreshed, treat it as historical rather than current.
         </p>
 
-        <h3 style="margin: 14px 0 18px 0; font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-ink-5); font-weight: 700;">Contemporary &middot; 2025&ndash;2026</h3>
+        <h3 class="ms-refs-label">Contemporary &middot; 2025&ndash;2026</h3>
         <ol>
           <li id="ref-1">
             <span class="title">Governed AI-Assisted Engineering: Graduated Human Oversight for Agentic Code Generation in Regulated Domains.</span>
@@ -1747,7 +1044,7 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           </li>
         </ol>
 
-        <h3 style="margin: 32px 0 18px 0; font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-ink-5); font-weight: 700;">Foundations</h3>
+        <h3 class="ms-refs-label">Foundations</h3>
         <ol start="89">
           <li id="ref-89">
             <span class="title">Programming as Theory Building.</span>
@@ -1771,44 +1068,26 @@ footer a:hover { color: var(--c-ink); border-color: var(--c-ink); }
           </li>
         </ol>
       </section>
-
     </article>
-  </div>
+  </main>
 </div>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="row">
-      <span>© 2026 <span class="codae">cod<span class="ae">æ</span></span> — contract-driven agentic engineering · whitepaper v0.3</span>
-      <span>By <a href="mailto:info@vibeloom.ai">Ilya Baimetov</a> · <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a></span>
-    </div>
+<!-- chrome:foot -->
+<footer class="ms-foot">
+  <div class="ms-wrap ms-foot__in">
+    <a class="ms-logo" href="/method" aria-label="VibeLoom Method home"><img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="28" height="28"><span class="ms-logo__wm">VibeLoom</span><span class="ms-logo__tag">Method</span></a>
+    <a href="/method/methodology">Methodology</a>
+    <a href="/method/implementation">Implementation</a>
+    <a href="/method/codae"><span class="codae">cod<span class="ae">æ</span></span></a>
+    <a href="/method/get-started">Get started</a>
+    <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:info@vibeloom.ai">info@vibeloom.ai</a>
+    <a href="/">VibeLoom consulting <span aria-hidden="true">&#8599;</span></a>
   </div>
+  <div class="ms-wrap ms-foot__legal">&copy; 2026 VibeLoom · Contract-driven agentic engineering · v0.3 · MIT licensed · Built by Ilya Baimetov.</div>
 </footer>
-
-<script>
-(function () {
-  var toc = document.querySelector('.doc-toc');
-  if (!toc) return;
-  var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
-  var sections = links.map(function (a) {
-    var id = a.getAttribute('href').slice(1);
-    return { a: a, el: document.getElementById(id) };
-  }).filter(function (s) { return s.el; });
-  function update() {
-    var probe = window.scrollY + 140;
-    var current = sections[0];
-    for (var i = 0; i < sections.length; i++) {
-      if (sections[i].el.offsetTop <= probe) current = sections[i];
-    }
-    links.forEach(function (a) { a.classList.remove('is-active'); });
-    current && current.a.classList.add('is-active');
-  }
-  window.addEventListener('scroll', update, { passive: true });
-  update();
-})();
-</script>
-
+<button class="vl-scrolltop" type="button" aria-label="Scroll to top">&#8593;</button>
+<script src="/method/assets/vl-layout.js" defer></script>
+<script src="/method/assets/site.js" defer></script>
+<!-- /chrome:foot -->
 </body>
 </html>

@@ -2,153 +2,35 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>VibeLoom OG card source</title>
+<title>VibeLoom Method OG card source</title>
+<!-- Rendered to public/method/assets/og-image.png (1200x630) by scripts/render-og-image.cjs.
+     VibeLoom UI: Oswald / Inter / JetBrains Mono, one crimson accent, no italics, no gradients. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@500;600&family=Fraunces:ital,wght@1,500;1,600&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=block">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    width: 1200px;
-    height: 630px;
-    overflow: hidden;
-  }
-  body {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #ffffff;
-    color: #0a0a0a;
-    -webkit-font-smoothing: antialiased;
-    position: relative;
-  }
-
-  .stack-bg {
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 380px;
-    background-image:
-      linear-gradient(to right, rgba(232, 64, 87, 0.05), rgba(232, 64, 87, 0));
-    pointer-events: none;
-  }
-  .stack-bg::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 70px,
-        rgba(232, 64, 87, 0.18) 70px,
-        rgba(232, 64, 87, 0.18) 71px,
-        transparent 71px,
-        transparent 130px
-      );
-  }
-
-  .top {
-    position: absolute;
-    top: 56px;
-    left: 64px;
-    right: 64px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    z-index: 2;
-  }
-  .top svg { width: 56px; height: 56px; flex: 0 0 auto; }
-  .wordmark {
-    font-family: "Inter";
-    font-weight: 800;
-    font-size: 38px;
-    letter-spacing: -0.02em;
-    color: #0a0a0a;
-  }
-  .v-version {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 14px;
-    color: #7a7a7a;
-    letter-spacing: 0.04em;
-    margin-left: auto;
-  }
-
-  .center {
-    position: absolute;
-    top: 200px;
-    left: 64px;
-    right: 64px;
-    z-index: 2;
-  }
-  h1 {
-    font-family: "Inter";
-    font-weight: 800;
-    font-size: 80px;
-    line-height: 1.0;
-    letter-spacing: -0.035em;
-    color: #0a0a0a;
-    margin-bottom: 22px;
-    max-width: 900px;
-  }
-  h1 .accent { color: #e84057; }
-  .sub {
-    font-family: "Fraunces";
-    font-style: italic;
-    font-weight: 500;
-    font-size: 28px;
-    line-height: 1.32;
-    letter-spacing: -0.015em;
-    color: #3a3a3a;
-    max-width: 780px;
-  }
-
-  .bottom {
-    position: absolute;
-    bottom: 50px;
-    left: 64px;
-    right: 64px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    z-index: 2;
-  }
-  .badges {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .badge {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 14px;
-    color: #1a1a1a;
-    border: 1px solid #d6d3cd;
-    border-radius: 999px;
-    padding: 7px 14px;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-  }
-  .badge .glyph {
-    color: #e84057;
-    margin-right: 6px;
-  }
-  .url {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 18px;
-    font-weight: 600;
-    color: #0a0a0a;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-  }
-  .url::before {
-    content: "→ ";
-    color: #e84057;
-  }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { font-family: "Inter", sans-serif; background: #ffffff; color: #0a0a0a; -webkit-font-smoothing: antialiased; position: relative; }
+  .frame { position: absolute; inset: 0; border-left: 14px solid #c43a50; }
+  .top { position: absolute; top: 56px; left: 78px; right: 64px; display: flex; align-items: center; gap: 14px; }
+  .top svg { width: 48px; height: 48px; flex: none; }
+  .wordmark { font-family: "Oswald"; font-weight: 700; font-size: 34px; letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
+  .tag { font-family: "Oswald"; font-weight: 600; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #5a5a5a; border: 1.5px solid #c9c6c0; border-radius: 3px; padding: 6px 8px 5px; line-height: 1; }
+  .ver { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 15px; color: #5a5a5a; }
+  .center { position: absolute; top: 172px; left: 78px; right: 64px; }
+  h1 { font-family: "Oswald"; font-weight: 700; font-size: 84px; line-height: 1.04; text-transform: uppercase; letter-spacing: .005em; margin-bottom: 26px; }
+  h1 .hl { background: #c43a50; color: #fff; padding: 0 .14em; }
+  .sub { font-size: 27px; line-height: 1.4; color: #2a2a2a; max-width: 900px; }
+  .bottom { position: absolute; bottom: 50px; left: 78px; right: 64px; display: flex; align-items: center; justify-content: space-between; border-top: 2px solid #0a0a0a; padding-top: 22px; }
+  .badges { display: flex; gap: 10px; }
+  .badge { font-family: "JetBrains Mono", monospace; font-size: 15px; color: #1a1a1a; background: #efeeec; border-radius: 999px; padding: 7px 14px; }
+  .badge b { color: #c43a50; font-weight: 600; margin-right: 6px; }
+  .url { font-family: "Oswald"; font-weight: 600; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; }
 </style>
 </head>
 <body>
-  <div class="stack-bg" aria-hidden="true"></div>
-
+  <div class="frame" aria-hidden="true"></div>
   <header class="top">
     <svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -172,29 +54,24 @@
       </g>
     </svg>
     <span class="wordmark">VibeLoom</span>
-    <span class="v-version">v0.2 · MIT licensed</span>
+    <span class="tag">Method</span>
+    <span class="ver">v0.3 · MIT licensed</span>
   </header>
-
   <section class="center">
-    <h1><span class="accent">Contract</span>-driven<br>agentic engineering.</h1>
+    <h1><span class="hl">Contract</span>-driven<br>agentic engineering.</h1>
     <p class="sub">The next step beyond spec-driven development. A living contract stack that governs AI-coded systems as they evolve.</p>
   </section>
-
   <footer class="bottom">
     <div class="badges">
-      <span class="badge"><span class="glyph">▸</span>Claude Code</span>
-      <span class="badge"><span class="glyph">▸</span>Codex</span>
-      <span class="badge"><span class="glyph">▸</span>Zero install</span>
-      <span class="badge"><span class="glyph">▸</span>Drift detection</span>
+      <span class="badge"><b>▸</b>Claude Code</span>
+      <span class="badge"><b>▸</b>Codex</span>
+      <span class="badge"><b>▸</b>Zero install</span>
+      <span class="badge"><b>▸</b>Drift detection</span>
     </div>
-    <div class="url">vibeloom.ai</div>
+    <div class="url">vibeloom.ai/method</div>
   </footer>
-
   <script>
-    // Tell headless Chrome the page is ready by setting a flag once fonts load.
-    document.fonts.ready.then(() => {
-      document.documentElement.setAttribute('data-fonts-ready', '1');
-    });
+    document.fonts.ready.then(() => { document.documentElement.setAttribute('data-fonts-ready', '1'); });
   </script>
 </body>
 </html>

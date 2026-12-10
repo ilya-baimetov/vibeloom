@@ -1,47 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
+<!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VibeLoom — Implementation</title>
+<title>Implementation | VibeLoom Method</title>
 <meta name="description" content="How VibeLoom is built: the Claude Code / Codex Skill, the zero-dependency Python engine, and the runtime substrate that ties them together.">
 <meta name="keywords" content="vibeloom-engine, Claude Code skill, deterministic substrate, contract graph, approval traces, dispatch plan">
 <meta name="author" content="Ilya Baimetov">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#ffffff">
-<meta property="og:locale" content="en_US">
-<link rel="canonical" href="https://vibeloom.ai/implementation">
-
+<link rel="canonical" href="https://vibeloom.ai/method/implementation">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="VibeLoom">
-<meta property="og:url" content="https://vibeloom.ai/implementation">
-<meta property="og:title" content="VibeLoom — Implementation">
+<meta property="og:site_name" content="VibeLoom Method">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://vibeloom.ai/method/implementation">
+<meta property="og:title" content="Implementation | VibeLoom Method">
 <meta property="og:description" content="The Claude Code / Codex Skill, the zero-dependency Python engine, and the runtime substrate.">
-<meta property="og:image" content="https://vibeloom.ai/og-image.png">
+<meta property="og:image" content="https://vibeloom.ai/method/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="VibeLoom — Contract-Driven Agentic Engineering">
+<meta property="og:image:alt" content="VibeLoom Method | Contract-Driven Agentic Engineering">
 <meta property="article:author" content="Ilya Baimetov">
 <meta property="article:published_time" content="2026-04-17T00:00:00Z">
 <meta property="article:modified_time" content="2026-05-06T00:00:00Z">
-
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="VibeLoom — Implementation">
+<meta name="twitter:title" content="Implementation | VibeLoom Method">
 <meta name="twitter:description" content="The Claude Code / Codex Skill, the zero-dependency Python engine, and the runtime substrate.">
-<meta name="twitter:image" content="https://vibeloom.ai/og-image.png">
-<meta name="twitter:image:alt" content="VibeLoom — Contract-Driven Agentic Engineering">
-
-<link rel="icon" type="image/svg+xml" href="vibeloom-logo-loom.svg">
-
-<!-- Fonts: non-blocking parallel fetch -->
+<meta name="twitter:image" content="https://vibeloom.ai/method/assets/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/method/assets/vibeloom-logo-loom.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,wght@1,500;1,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,wght@1,500;1,600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,wght@1,500;1,600&display=swap"></noscript>
-
-<link rel="stylesheet" href="styles.css">
-
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/method/assets/vl.css">
+<link rel="stylesheet" href="/method/assets/vl-layout.css">
+<link rel="stylesheet" href="/method/assets/site.css">
+<script>(function(){try{var s=localStorage.getItem("vl-theme");document.documentElement.dataset.theme=s==="dark"?"dark":"light";}catch(e){}})();</script>
+<!-- /chrome:head -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -51,10 +45,10 @@
       "headline": "VibeLoom Implementation",
       "description": "Skill + engine + runtime substrate for the VibeLoom methodology. Pure Python, zero runtime dependencies.",
       "author": {"@type":"Person","name":"Ilya Baimetov"},
-      "publisher": {"@type":"Organization","name":"VibeLoom","logo":{"@type":"ImageObject","url":"https://vibeloom.ai/vibeloom-logo-loom.svg"}},
-      "image": "https://vibeloom.ai/og-image.png",
-      "url": "https://vibeloom.ai/implementation",
-      "mainEntityOfPage": "https://vibeloom.ai/implementation",
+      "publisher": {"@type":"Organization","name":"VibeLoom","logo":{"@type":"ImageObject","url":"https://vibeloom.ai/method/assets/vibeloom-logo-loom.svg"}},
+      "image": "https://vibeloom.ai/method/assets/og-image.png",
+      "url": "https://vibeloom.ai/method/implementation",
+      "mainEntityOfPage": "https://vibeloom.ai/method/implementation",
       "datePublished": "2026-04-17",
       "dateModified": "2026-05-06",
       "inLanguage": "en-US"
@@ -62,90 +56,92 @@
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        {"@type":"ListItem","position":1,"name":"Overview","item":"https://vibeloom.ai/"},
-        {"@type":"ListItem","position":2,"name":"Implementation","item":"https://vibeloom.ai/implementation"}
+        {"@type":"ListItem","position":1,"name":"Method","item":"https://vibeloom.ai/method"},
+        {"@type":"ListItem","position":2,"name":"Implementation","item":"https://vibeloom.ai/method/implementation"}
       ]
     }
   ]
 }
 </script>
 </head>
-<body>
-
-<a class="skip" href="#main">Skip to content</a>
-<nav class="site-nav" aria-label="Primary">
-  <a class="brand" href="index.html" aria-label="VibeLoom home"><img src="vibeloom-logo-loom.svg" alt="" width="26" height="26"> VibeLoom</a>
-  <div class="links">
-    <a href="index.html">Overview</a>
-    <a href="codae.html"><span class="codae">cod<span class="ae">æ</span></span></a>
-    <a href="methodology.html">Methodology</a>
-    <a href="implementation.html" class="is-active" aria-current="page">Implementation</a>
-    <a href="contact.html">Contact Us</a>
-    <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener" aria-label="VibeLoom on GitHub">GitHub</a>
-    <a class="cta" href="get-started.html">Get started</a>
-  </div>
-  <details class="menu">
-    <summary aria-label="Open menu">Menu
-      <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </summary>
-    <div class="panel">
-      <a href="index.html">Overview</a>
-      <a href="codae.html"><span class="codae">cod<span class="ae">æ</span></span></a>
-      <a href="methodology.html">Methodology</a>
-      <a href="implementation.html" class="is-active" aria-current="page">Implementation</a>
-      <a href="contact.html">Contact Us</a>
+<body class="vl-page">
+<div class="vl-progress"></div>
+<!-- chrome:nav -->
+<a class="ms-skip" href="#main">Skip to content</a>
+<nav class="ms-nav" aria-label="Primary">
+  <div class="ms-wrap ms-nav__in">
+    <a class="ms-logo" href="/method" aria-label="VibeLoom Method home"><img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="28" height="28"><span class="ms-logo__wm">VibeLoom</span><span class="ms-logo__tag">Method</span></a>
+    <div class="ms-nav__links">
+      <a href="/method/methodology">Methodology</a>
+      <a href="/method/implementation" aria-current="page">Implementation</a>
+      <a href="/method/codae"><span class="codae">cod<span class="ae">æ</span></span></a>
       <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
-      <a class="cta" href="get-started.html">Get started</a>
-    </div>
-  </details>
-</nav>
-
-<main id="main">
-<header class="page-hero">
-  <div class="wrap">
-    <span class="eyebrow">Implementation · v0.3</span>
-    <h1>The Skill and the engine.</h1>
-    <p class="lead">The Skill handles natural language, orchestration, semantic judgment, approvals, scoped subagent dispatch. The engine provides the deterministic substrate: parsing, graph construction, eval, staleness, affected sets, dispatch planning, status. Both ship together; both stay in their lane.</p>
-    <aside class="thesis">
-      <span class="thesis-label">Boundary</span>
-      The engine never decides product meaning or approval outcomes. It emits JSON facts; the Skill and user make every semantic decision. Mix the two and you get software that's neither deterministic nor smart.
-    </aside>
-    <div class="meta">
-      <span>~10 min read</span>
-      <span>Source of truth: <a class="linky" href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-implementation.md" target="_blank" rel="noopener"><code>vibeloom-implementation.md</code></a></span>
-      <span>Python 3.10+</span>
+      <span class="site-sep" aria-hidden="true"></span>
+      <a class="site-switch" href="/" title="VibeLoom consulting">VibeLoom <span aria-hidden="true">&#8599;</span></a>
+      <button class="ms-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode">Theme</button>
+      <a class="vl-btn vl-btn--solid vl-btn--sm" href="/method/get-started">Get started</a>
+      <details class="ms-menu">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="ms-menu__panel">
+          <a href="/method/methodology">Methodology</a>
+          <a href="/method/implementation" aria-current="page">Implementation</a>
+          <a href="/method/codae"><span class="codae">cod<span class="ae">æ</span></span></a>
+          <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+          <a href="/method/get-started">Get started</a>
+          <a class="ms-menu__site" href="/">VibeLoom site <span aria-hidden="true">&#8599;</span></a>
+        </div>
+      </details>
     </div>
   </div>
-</header>
-
-<div class="wrap">
-  <div class="doc-layout">
-    <aside class="doc-toc" aria-label="Implementation table of contents">
-      <div class="label">Contents</div>
-      <ol>
-        <li><a href="#overview" class="is-active">Skill and engine, one substrate</a></li>
-        <li><a href="#substrate">Cache + traces</a></li>
-        <li><a href="#skill">The Skill</a></li>
-        <li><a href="#engine">The engine</a></li>
-        <li><a href="#cli">Engine CLI</a></li>
-        <li><a href="#approval-traces">Approval traces and drift detection</a></li>
-        <li><a href="#graph">The Contract Graph</a></li>
-        <li><a href="#ids">IDs and frontmatter</a></li>
-        <li><a href="#traces">Trace families</a></li>
-        <li><a href="#dispatch">Subagent dispatch</a></li>
-        <li><a href="#install">Install + Quickstart</a></li>
-        <li><a href="#layout">Source layout</a></li>
-        <li><a href="#testing">Testing</a></li>
-        <li><a href="#full">Full spec on GitHub</a></li>
-      </ol>
-    </aside>
-
-    <article class="doc-body">
-      <aside class="exec-summary" aria-label="What this page tells you">
-        <span class="eyebrow">In 60 seconds</span>
+</nav>
+<!-- /chrome:nav -->
+<div class="vl-topbar"><button class="vl-menu-btn" type="button">Contents</button><span class="ms-topbar__title">Implementation</span></div>
+<div class="vl-scrim"></div>
+<div class="vl-doc">
+  <aside class="vl-sidebar" aria-label="Implementation table of contents">
+    <nav>
+    <ul class="vl-toc">
+      <li class="vl-toc__part">Contents</li>
+      <li><a href="#overview">Skill and engine, one substrate</a></li>
+      <li><a href="#substrate">Cache + traces</a></li>
+      <li><a href="#skill">The Skill</a></li>
+      <li><a href="#engine">The engine</a></li>
+      <li><a href="#cli">Engine CLI</a></li>
+      <li><a href="#approval-traces">Approval traces and drift detection</a></li>
+      <li><a href="#graph">The Contract Graph</a></li>
+      <li><a href="#ids">IDs and frontmatter</a></li>
+      <li><a href="#traces">Trace families</a></li>
+      <li><a href="#dispatch">Subagent dispatch</a></li>
+      <li><a href="#install">Install + Quickstart</a></li>
+      <li><a href="#layout">Source layout</a></li>
+      <li><a href="#testing">Testing</a></li>
+      <li><a href="#full">Full spec on GitHub</a></li>
+    </ul>
+    </nav>
+  </aside>
+  <main id="main" class="vl-main">
+    <header class="vl-hero ms-hero">
+      <span class="vl-hero__sub">Implementation · v0.3</span>
+      <h1 class="vl-hero__title">The Skill and the engine.</h1>
+      <p class="vl-hero__lede">The Skill handles natural language, orchestration, semantic judgment, approvals, scoped subagent dispatch. The engine provides the deterministic substrate: parsing, graph construction, eval, staleness, affected sets, dispatch planning, status. Both ship together; both stay in their lane.</p>
+      <div class="vl-callout vl-callout--key">
+        <div class="vl-callout__head"><span class="vl-callout__icon" aria-hidden="true">&#9733;</span>Boundary</div>
+        <div class="vl-callout__body"><p>The engine never decides product meaning or approval outcomes. It emits JSON facts; the Skill and user make every semantic decision. Mix the two and you get software that's neither deterministic nor smart.</p></div>
+      </div>
+      <div class="vl-hero__meta">
+          <span>~10 min read</span>
+          <span>Source of truth: <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-implementation.md" target="_blank" rel="noopener"><code>vibeloom-implementation.md</code></a></span>
+          <span>Python 3.10+</span>
+      </div>
+    </header>
+    <article class="vl-prose ms-article">
+      <div class="vl-callout vl-callout--take" role="note" aria-label="What this page tells you">
+        <div class="vl-callout__head"><span class="vl-callout__icon" aria-hidden="true">!</span>In 60 seconds</div>
+        <div class="vl-callout__body">
         <p>VibeLoom is a <strong>Skill</strong> for Claude Code / Codex plus a <strong>deterministic Python engine</strong>. The Skill judges and orchestrates; the engine parses, validates, detects drift. They cooperate through a shared substrate — a regenerable cache and durable append-only traces. Pure Python, zero runtime dependencies.</p>
-        <p class="exec-meta">New? Start with the <a class="linky" href="methodology.html">methodology page</a> for the <em>why</em>; this page is the <em>how</em>.</p>
-      </aside>
+        <p class="ms-meta">New? Start with the <a href="/method/methodology">methodology page</a> for the <strong>why</strong>; this page is the <strong>how</strong>.</p>
+        </div>
+      </div>
 
       <h2 id="overview">Skill and engine, one substrate</h2>
       <p>VibeLoom is delivered as two cooperating layers:</p>
@@ -154,9 +150,7 @@
         <li><strong>The engine</strong> — a deterministic Python package that parses artifacts, validates schemas, builds the Contract Graph, computes affected sets, plans dispatch waves, and detects structural and lifecycle drift. It makes no semantic judgments and never asks a model for an answer.</li>
       </ul>
       <p>They cooperate through a shared substrate at <code>.vibeloom/</code> — regenerable cache + durable append-only traces (next section). The engine writes state into both; the Skill reads them, decides, generates, invokes the engine again on the result. No other channel exists between them.</p>
-      <div class="callout">
-        <strong>Why split it.</strong> Load-bearing work — hash diffs, derivation walks, schema validation, dispatch planning — must be deterministic and auditable. Judgment work — semantic eval, mode selection, conflict resolution — needs a model. Mix them and you get neither.
-      </div>
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Why split it.</strong> Load-bearing work — hash diffs, derivation walks, schema validation, dispatch planning — must be deterministic and auditable. Judgment work — semantic eval, mode selection, conflict resolution — needs a model. Mix them and you get neither.</p></div></div>
 
       <hr>
 
@@ -191,7 +185,7 @@
       <p>The engine's responsibilities, in scope and out:</p>
       <ul>
         <li><strong>In scope:</strong> parsing artifacts; assigning and validating stable IDs; validating frontmatter and schemas; building and querying the Contract Graph; computing affected sets; reading and writing trace files for deterministic events; planning dispatch waves; computing status across the lifecycle / freshness / coverage axes.</li>
-        <li><strong>Out of scope:</strong> deciding what items <em>mean</em>; deciding which fix direction is correct; choosing modes; talking to users.</li>
+        <li><strong>Out of scope:</strong> deciding what items <strong>mean</strong>; deciding which fix direction is correct; choosing modes; talking to users.</li>
       </ul>
       <p>All engine commands emit JSON on stdout. Non-zero exit codes indicate blocking findings or errors. The Skill consumes the JSON and renders human-facing output.</p>
 
@@ -199,7 +193,7 @@
 
       <h2 id="cli">Engine CLI</h2>
       <p>The deterministic surface is exposed through these CLI commands.</p>
-      <pre><code>parse        --repo &lt;path&gt;                       # Parse all artifacts; emit JSON inventory
+      <pre class="vl-code"><code>parse        --repo &lt;path&gt;                       # Parse all artifacts; emit JSON inventory
 graph        --repo &lt;path&gt;                       # Build + persist .vibeloom/cache/contract-graph.json
 eval         --repo &lt;path&gt; [--target &lt;tier&gt;]     # Run structural checks; non-zero exit on blockers
 affected     --repo &lt;path&gt; --ids &lt;IDs...&gt;        # Compute affected set from changed item IDs
@@ -220,7 +214,7 @@ status       --repo &lt;path&gt;                       # Emit + persist status a
         <li>Per-artifact hashes alongside the items.</li>
         <li>Approval mode (user or delegated), run ID, timestamp, author.</li>
       </ul>
-      <p>The trace is append-only and never regenerated. Future passes compare current per-item hashes against the most recent approval trace; the diff <em>is</em> the set of changed items.</p>
+      <p>The trace is append-only and never regenerated. Future passes compare current per-item hashes against the most recent approval trace; the diff <strong>is</strong> the set of changed items.</p>
       <p><strong>Direct-edit detection</strong> uses the same trace via a two-tier compare: filesystem mtime first (fast), per-item hash second (precise). Items added, removed, or modified outside the normal flow auto-reopen the artifact to <code>draft</code>. Whitespace-only edits leave it <code>approved</code>.</p>
       <p>Approval traces also enable upgrade migrations (vibe → full mode) and any future replays from history.</p>
 
@@ -240,7 +234,7 @@ status       --repo &lt;path&gt;                       # Emit + persist status a
 
       <h2 id="ids">IDs and frontmatter</h2>
       <p>Every first-class item carries a stable, prefixed, fixed-width ID. Examples across the contract stack:</p>
-      <table>
+      <div class="ms-scroll"><table>
         <thead><tr><th>Tier</th><th>Family</th><th>Item type</th></tr></thead>
         <tbody>
           <tr><td>intent-specs</td><td><code>CAP</code></td><td>capability</td></tr>
@@ -251,11 +245,11 @@ status       --repo &lt;path&gt;                       # Emit + persist status a
           <tr><td>ux-specs</td><td><code>VIEW</code>, <code>INT</code>, <code>UXC</code>, <code>MOCK</code></td><td>UX surfaces</td></tr>
           <tr><td>system-specs</td><td><code>CONT</code>, <code>CMP</code>, <code>IF</code>, <code>DEP</code>, <code>BEH</code></td><td>system structure</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p>Each artifact carries YAML frontmatter recording lifecycle status, mode metadata, and per-item <code>derives_from</code> references. Containers carry a required <code>layer</code> field (presentation / application / domain / infrastructure) that drives layer-aware generation rules.</p>
 
       <p>A typical container fragment:</p>
-      <pre><code>---
+      <pre class="vl-code"><code>---
 artifact_id: container.notes-api
 artifact_type: container
 tier: system-specs
@@ -268,7 +262,7 @@ derives_from: [CONT-0002]
 ---</code></pre>
 
       <p>A typical domain-layer component fragment:</p>
-      <pre><code>---
+      <pre class="vl-code"><code>---
 artifact_id: component.search.notes-search
 artifact_type: component
 tier: system-specs
@@ -295,7 +289,7 @@ derives_from: [STORY-0023]
 expected: Empty query with no tags returns no results without touching the index.</code></pre>
 
       <p>A typical decision trace entry (the <code>record_type</code> classifies which contract tier the decision primarily affects):</p>
-      <pre><code>{
+      <pre class="vl-code"><code>{
   "trace_id": "DEC-20260512-0007",
   "kind": "decision",
   "record_type": "ADR",
@@ -312,7 +306,7 @@ expected: Empty query with no tags returns no results without touching the index
 
       <h2 id="traces">Trace families</h2>
       <p>Traces are append-oriented provenance. Each family has its own JSONL stream (the ID registry is the structured exception). Schemas are designed so the relationships they capture can be promoted to graph form in a future release without information loss (see roadmap CGKG-B).</p>
-      <table>
+      <div class="ms-scroll"><table>
         <thead><tr><th>Family</th><th>Captures</th></tr></thead>
         <tbody>
           <tr><td><code>approval</code></td><td>Who/what approved which contract basis, with per-item content fingerprints</td></tr>
@@ -322,8 +316,8 @@ expected: Empty query with no tags returns no results without touching the index
           <tr><td><code>decision</code></td><td>Human-authored decision history. <code>record_type</code> classifies as <code>IDR</code> (intent-specs), <code>PDR</code> (product-specs), <code>UDR</code> (ux-specs), <code>ADR</code> (system-specs), or <code>general</code> (process / methodology / operational decisions that don't change the contract). <code>load_bearing</code> + <code>affects</code> identify the active subset informing future generation.</td></tr>
           <tr><td><code>import</code></td><td>Brownfield aggregate evidence + confidence; per-candidate evidence in resulting draft artifacts</td></tr>
         </tbody>
-      </table>
-      <p>Full schemas with fields and examples: see <a class="linky" href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-implementation.md#8-trace-schemas" target="_blank" rel="noopener">canonical implementation §8</a>.</p>
+      </table></div>
+      <p>Full schemas with fields and examples: see <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-implementation.md#8-trace-schemas" target="_blank" rel="noopener">canonical implementation §8</a>.</p>
 
       <hr>
 
@@ -343,10 +337,10 @@ expected: Empty query with no tags returns no results without touching the index
 
       <h2 id="install">Install + Quickstart</h2>
       <p>Zero install. Python 3.10+ is the only system requirement. From the Skill's perspective, the engine is invoked via:</p>
-      <pre><code>PYTHONPATH=&lt;skill-root&gt;/engine python3 -m vibeloom_engine &lt;command&gt; --repo &lt;target-repo&gt;</code></pre>
+      <pre class="vl-code"><code>PYTHONPATH=&lt;skill-root&gt;/engine python3 -m vibeloom_engine &lt;command&gt; --repo &lt;target-repo&gt;</code></pre>
       <p>Optional, for CLI-only direct use: <code>cd &lt;skill-root&gt;/engine && pip install -e .</code> lands the <code>vibeloom-engine</code> binary on PATH.</p>
       <p>Open a project directory in Claude Code or Codex. The Skill is picked up automatically. A vibe-mode session looks like:</p>
-      <pre><code>$ /vibeloom init --mode vibe "a CLI for journaling with tags"
+      <pre class="vl-code"><code>$ /vibeloom init --mode vibe "a CLI for journaling with tags"
 ✓ Created intent.md (draft) — capabilities + constraints extracted
 ✓ Created defaults.md (draft) — defaults derived from intent
 ✓ Eval intent-specs — no blocking findings
@@ -368,7 +362,7 @@ $ /vibeloom status
 
       <h2 id="layout">Source layout</h2>
       <p>The repo is small and self-contained. Full-mode project layout:</p>
-      <pre><code>/
+      <pre class="vl-code"><code>/
   intent.md
   defaults.md
   prd.md
@@ -416,71 +410,39 @@ $ /vibeloom status
 
       <h2 id="testing">Testing</h2>
       <p>The engine has tests covering parser, graph, eval, staleness, dispatch planning, and CLI. <code>pytest</code> is the only dev dependency.</p>
-      <pre><code>cd engine
+      <pre class="vl-code"><code>cd engine
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest</code></pre>
       <p>The Skill is, by nature, harder to unit-test — it runs inside an LLM. Behavior is verified end-to-end against the canonical operations on a set of seed projects.</p>
 
-      <div class="callout">
-        <strong>Generation-ready templates:</strong> every artifact template, task template, SKILL.md, and skill reference that materializes this implementation into a working Skill is specified canonically in <a class="linky" href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-templates.md" target="_blank" rel="noopener">vibeloom-templates.md</a>. Templates do not exist as source files — run <code>python3 extract-templates.py</code> to materialize them into <code>templates/</code> (gitignored) on demand.
-      </div>
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Generation-ready templates:</strong> every artifact template, task template, SKILL.md, and skill reference that materializes this implementation into a working Skill is specified canonically in <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-templates.md" target="_blank" rel="noopener">vibeloom-templates.md</a>. Templates do not exist as source files — run <code>python3 extract-templates.py</code> to materialize them into <code>templates/</code> (gitignored) on demand.</p></div></div>
 
       <hr>
 
-      <p id="full" style="margin-top:32px; font-family: var(--f-mono); font-size: 0.86rem; color: var(--c-ink-4);">Full spec: <a class="linky" href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-implementation.md" target="_blank" rel="noopener">v03/vibeloom-implementation.md</a> →</p>
+      <p id="full" class="ms-source">Full spec: <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-implementation.md" target="_blank" rel="noopener">v03/vibeloom-implementation.md</a> →</p>
 
-      <div class="callout">
-        <strong>Next:</strong> read the <a class="linky" href="methodology.html">Methodology</a> for the WHY behind these mechanics, or jump to <a class="linky" href="get-started.html">getting started</a>.
-      </div>
-
-    
-
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Next:</strong> read the <a href="/method/methodology">Methodology</a> for the WHY behind these mechanics, or jump to <a href="/method/get-started">getting started</a>.</p></div></div>
     </article>
-  </div>
+  </main>
 </div>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="row">
-      <a class="brand" href="index.html"><img src="vibeloom-logo-loom.svg" alt="" width="22" height="22"> VibeLoom</a>
-      <div class="nav">
-        <a href="codae.html"><span class="codae">cod<span class="ae">æ</span></span></a>
-        <a href="methodology.html">Methodology</a>
-        <a href="implementation.html">Implementation</a>
-        <a href="contact.html">Contact Us</a>
-        <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-    <div class="small">
-      <span>© 2026 VibeLoom · Contract-driven agentic engineering</span>
-      <span>v0.3 · MIT licensed · Built by <a href="contact.html">Ilya Baimetov</a></span>
-    </div>
+<!-- chrome:foot -->
+<footer class="ms-foot">
+  <div class="ms-wrap ms-foot__in">
+    <a class="ms-logo" href="/method" aria-label="VibeLoom Method home"><img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="28" height="28"><span class="ms-logo__wm">VibeLoom</span><span class="ms-logo__tag">Method</span></a>
+    <a href="/method/methodology">Methodology</a>
+    <a href="/method/implementation">Implementation</a>
+    <a href="/method/codae"><span class="codae">cod<span class="ae">æ</span></span></a>
+    <a href="/method/get-started">Get started</a>
+    <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:info@vibeloom.ai">info@vibeloom.ai</a>
+    <a href="/">VibeLoom consulting <span aria-hidden="true">&#8599;</span></a>
   </div>
+  <div class="ms-wrap ms-foot__legal">&copy; 2026 VibeLoom · Contract-driven agentic engineering · v0.3 · MIT licensed · Built by Ilya Baimetov.</div>
 </footer>
-
-<script>
-  (function () {
-    var links = Array.prototype.slice.call(document.querySelectorAll('.doc-toc a'));
-    if (!links.length) return;
-    var sections = links.map(function (a) {
-      var id = a.getAttribute('href').slice(1);
-      return { a: a, el: document.getElementById(id) };
-    }).filter(function (s) { return s.el; });
-    function set() {
-      var y = window.scrollY + 120;
-      var current = sections[0];
-      for (var i = 0; i < sections.length; i++) {
-        if (sections[i].el.offsetTop <= y) current = sections[i];
-      }
-      links.forEach(function (a) { a.classList.remove('is-active'); });
-      current.a.classList.add('is-active');
-    }
-    window.addEventListener('scroll', set, { passive: true });
-    set();
-  })();
-</script>
+<button class="vl-scrolltop" type="button" aria-label="Scroll to top">&#8593;</button>
+<script src="/method/assets/vl-layout.js" defer></script>
+<script src="/method/assets/site.js" defer></script>
+<!-- /chrome:foot -->
 </body>
 </html>
