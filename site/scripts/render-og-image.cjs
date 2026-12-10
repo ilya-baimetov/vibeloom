@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Render site/og-image-source.html to site/public/og-image.png at 1200x630.
+// Render site/og-image-source.html to site/public/method/og-image.png at 1200x630.
 //
 // Why this exists: chrome --headless --screenshot doesn't reliably wait for
 // web fonts before capturing, so we drive Chrome via the DevTools Protocol
@@ -18,7 +18,7 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE = path.join(REPO_ROOT, 'site', 'og-image-source.html');
-const OUT = path.join(REPO_ROOT, 'site', 'public', 'og-image.png');
+const OUT = path.join(REPO_ROOT, 'site', 'public', 'method', 'og-image.png');
 const DEBUG_TMP = path.join(REPO_ROOT, 'site', 'public', '_og-debug.html');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const DEV_URL = 'http://localhost:8123/_og-debug.html';

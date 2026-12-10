@@ -8,7 +8,7 @@ The methodology and engine are open source under MIT license. v0.3 ships as a Sk
 
 ## Pages
 
-- [Overview](https://vibeloom.ai/): the bet, the model, the contract + context + code stack, drift detection, the comparison vs spec-driven tools, FAQ.
+- [Method](https://vibeloom.ai/method): the bet, the model, the contract + context + code stack, drift detection, the comparison vs spec-driven tools, FAQ.
 - [codæ — the manifesto (essay)](https://vibeloom.ai/codae): the short public essay arguing the case for contract-driven agentic engineering as the path to dark-factory AI coding.
 - [codæ — the full whitepaper](https://vibeloom.ai/cod%C3%A6-manifesto): the long form, 32 cited references, structured as 8 sections (destination, contract, paradigm, blocker, mendable surface, durable object, ladder, bet) plus Foundations bibliography.
 - [Methodology](https://vibeloom.ai/methodology): principles, when to use, three-layer architecture, contract stack (intent → product ⇄ ux → system), Contract Graph, five modes, eight operations, lifecycle + traces, verification ladder, drift and status, comparison vs spec-driven tools, roadmap.

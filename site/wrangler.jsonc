@@ -1,21 +1,23 @@
+// Method site for vibeloom.ai. Assets-only Worker: no script, bindings, D1 or cron.
+// The consulting site (ilya-baimetov/vibeloom-consulting) owns the `vibeloom-site`
+// Worker and the vibeloom.ai / www custom domains. Never deploy this config under
+// that name. New method pages and assets go under /method/ so these routes stay fixed.
 {
-  "name": "vibeloom-site",
-  "main": "worker.js",
+  "name": "method",
   "compatibility_date": "2026-04-25",
-  "vars": {
-    "NOTION_DATA_SOURCE_ID": "3e5b73b9-298a-80c1-92cc-000b10119aa1"
-  },
+  "workers_dev": false,
   "observability": { "enabled": true },
   "assets": {
     "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
   },
-  "d1_databases": [{
-    "binding": "CONTACTS_DB",
-    "database_name": "vibeloom-contacts",
-    "database_id": "ba3af2bd-cece-4e0b-b2c8-a675bf9578ad",
-    "migrations_dir": "migrations"
-  }],
-  "triggers": { "crons": ["*/5 * * * *"] }
+  "routes": [
+    { "pattern": "*vibeloom.ai/method*", "zone_name": "vibeloom.ai" },
+    { "pattern": "*vibeloom.ai/methodology*", "zone_name": "vibeloom.ai" },
+    { "pattern": "*vibeloom.ai/implementation*", "zone_name": "vibeloom.ai" },
+    { "pattern": "*vibeloom.ai/codae*", "zone_name": "vibeloom.ai" },
+    { "pattern": "*vibeloom.ai/cod%C3%A6-manifesto*", "zone_name": "vibeloom.ai" },
+    { "pattern": "*vibeloom.ai/get-started*", "zone_name": "vibeloom.ai" }
+  ]
 }
