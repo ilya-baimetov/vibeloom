@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>codæ: the manifesto | VibeLoom Method</title>
+<meta name="description" content="A 2026 essay introducing codæ — contract-driven agentic engineering: how to keep agentic codebases coherent when generation outpaces comprehension. The short version; the full whitepaper with bibliography is at /method/codae-manifesto.">
+<meta name="author" content="Ilya Baimetov">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://vibeloom.ai/method/codae">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VibeLoom Method">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://vibeloom.ai/method/codae">
+<meta property="og:title" content="codæ: the manifesto | VibeLoom Method">
+<meta property="og:description" content="The path to dark-factory AI coding: coding goes lights-out, intent stays mendable. The contract is what humans hold while agents compile it into production systems. Whitepaper, May 2026.">
+<meta property="og:image" content="https://vibeloom.ai/method/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VibeLoom Method | Contract-Driven Agentic Engineering">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="codæ: the manifesto | VibeLoom Method">
+<meta name="twitter:description" content="The path to dark-factory AI coding. Coding goes lights-out, intent stays mendable. The contract is what humans hold while agents compile.">
+<meta name="twitter:image" content="https://vibeloom.ai/method/assets/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/method/assets/vibeloom-logo-loom.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/method/assets/vl.css">
+<link rel="stylesheet" href="/method/assets/vl-layout.css">
+<link rel="stylesheet" href="/method/assets/site.css">
+<script>(function(){try{var s=localStorage.getItem("vl-theme");document.documentElement.dataset.theme=s==="dark"?"dark":"light";}catch(e){}})();</script>
+<!-- /chrome:head -->
+
+</head>
+<body class="vl-page">
+<div class="vl-progress"></div>
+<!-- chrome:nav -->
+<a class="ms-skip" href="#main">Skip to content</a>
+<nav class="ms-nav" aria-label="Primary">
+  <div class="ms-wrap ms-nav__in">
+    <a class="ms-logo" href="/method" aria-label="VibeLoom Method home"><img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="28" height="28"><span class="ms-logo__wm">VibeLoom</span><span class="ms-logo__tag">Method</span></a>
+    <div class="ms-nav__links">
+      <a href="/method/methodology">Methodology</a>
+      <a href="/method/implementation">Implementation</a>
+      <a href="/method/codae" aria-current="page"><span class="codae">cod<span class="ae">æ</span></span></a>
+      <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+      <span class="site-sep" aria-hidden="true"></span>
+      <a class="site-switch" href="/" title="VibeLoom consulting">VibeLoom <span aria-hidden="true">&#8599;</span></a>
+      <button class="ms-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode">Theme</button>
+      <a class="vl-btn vl-btn--solid vl-btn--sm" href="/method/get-started">Get started</a>
+      <details class="ms-menu">
+        <summary aria-label="Open menu">Menu</summary>
+        <div class="ms-menu__panel">
+          <a href="/method/methodology">Methodology</a>
+          <a href="/method/implementation">Implementation</a>
+          <a href="/method/codae" aria-current="page"><span class="codae">cod<span class="ae">æ</span></span></a>
+          <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+          <a href="/method/get-started">Get started</a>
+          <a class="ms-menu__site" href="/">VibeLoom site <span aria-hidden="true">&#8599;</span></a>
+        </div>
+      </details>
+    </div>
+  </div>
+</nav>
+<!-- /chrome:nav -->
+<div class="vl-topbar"><button class="vl-menu-btn" type="button">Contents</button><span class="ms-topbar__title">codæ</span></div>
+<div class="vl-scrim"></div>
+<div class="vl-doc">
+  <aside class="vl-sidebar" aria-label="Contents">
+    <nav>
+    <ul class="vl-toc">
+      <li class="vl-toc__part">Contents</li>
+      <li><a href="#destination">The destination</a></li>
+      <li><a href="#blocker">The blocker</a></li>
+      <li><a href="#contract">The contract</a></li>
+      <li><a href="#bet">The bet</a></li>
+    </ul>
+    <ul class="vl-toc ms-toc-foot"><li><a href="#references">References ↓</a></li></ul>
+    </nav>
+  </aside>
+  <main id="main" class="vl-main">
+    <header class="vl-hero ms-hero ms-hero--codae">
+      <h1 class="vl-hero__title ms-codae-title">cod<span class="ae">æ</span></h1>
+      <p class="ms-codae-tagline"><span class="ae">Co</span>ntract-<span class="ae">d</span>riven <span class="ae">a</span>gentic <span class="ae">e</span>ngineering.</p>
+      <p class="vl-hero__lede">Agentic AI crashed the cost of producing code. It didn't crash the cost of holding a system together. As agents extend codebases past any single human's comprehension, semantic drift accumulates and AI slop compounds — measurable, in 2026, in real codebases. This whitepaper argues for governing it through a stack of human-mendable contracts: smaller than the code, persistent across agents, verifiable against what ships.</p>
+      <div class="vl-hero__meta">
+        <span><b>Author</b>&nbsp;Ilya Baimetov</span>
+        <span><b>Published</b>&nbsp;v0.3 · May 2026</span>
+        <span><b>Read time</b>&nbsp;~14 min</span>
+        <span><b>Sources</b>&nbsp;primary, verified, mostly 2026</span>
+      </div>
+    </header>
+    <article class="vl-prose ms-article">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="vl-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5a5a5a"></path></marker>
+  <marker id="vl-arrowB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e84057"></path></marker>
+</defs></svg>
+      <section id="destination">
+        <h2><span class="num">§1 — The destination</span>Coding goes dark factory.</h2>
+
+        <p>
+          A "dark factory" runs lights-out — no humans on the floor. The product flows in as a specification, out as physical units. Workers exist; they design the line, audit outputs, evolve the spec. They do not turn the wrenches.
+        </p>
+
+        <p>
+          The same pattern is forming in software. The highest-leverage end-state of agentic coding is the dark factory: agents write the code, run the tests, fix the failures, open the PRs, merge them. Humans set direction, govern the contract that steers the factory, and audit what flows out.
+        </p>
+
+        <p>
+          The pattern is no longer aspirational. In February 2026, Spotify confirmed its best engineers hadn't written a line of code since December — instead merging hundreds of agent-authored PRs per month through Spotify's internal coding-agent platform.<sup class="cite"><a href="#ref-9">9</a></sup> Two weeks later, BCG Platinion's Dark Software Factory report named the milestone: "as few as three engineers can run a software factory where humans no longer write code."<sup class="cite"><a href="#ref-6">6</a></sup>
+        </p>
+
+        <p>
+          The economics: the industry-promised <strong>10–100× speedup</strong> lives in one place — the dark factory. The moment humans must drop into the code to fix what the agent built, the speedup collapses. <span class="codae">cod<span class="ae">æ</span></span> commits to dark-factory coding as a multi-year trajectory, not a v0.3 promise.
+        </p>
+      </section>
+
+      <section id="blocker">
+        <h2><span class="num">§2 — The blocker</span>Coherence fails, and the factory cannot stay dark.</h2>
+
+        <p>
+          The capability threshold has been crossed. The gating constraint is <strong>coherence</strong>: preserving intent, architecture, domain meaning, and behavior across long-running, multi-agent work. When coherence fails, the symptoms have names:
+        </p>
+
+        <ul>
+          <li><strong>Semantic drift</strong> — outputs progressively diverge from original task intent while remaining syntactically valid.</li>
+          <li><strong>AI slop</strong> — cheap to generate, expensive to review.</li>
+          <li><strong>Comprehension debt</strong> — the codebase looks clean, but no human (and no incoming agent) understands what it's doing or why.</li>
+        </ul>
+
+        <aside class="stats-strip" aria-label="2026 evidence on AI drift and slop">
+          <div class="stats-strip-grid">
+            <div class="stat">
+              <div class="stat-num">80% / 89.8%</div>
+              <div class="stat-label">of agent trajectories show <strong>rising erosion / verbosity</strong> on long-horizon iterative coding tasks</div>
+              <a class="stat-src" href="#ref-3">SlopCodeBench<br>Mar 2026 ↗</a>
+            </div>
+            <div class="stat">
+              <div class="stat-num">22.7%</div>
+              <div class="stat-label">of <strong>tracked AI-introduced issues survive</strong> at latest revision · 302.6k commits across 6,299 repos</div>
+              <a class="stat-src" href="https://arxiv.org/abs/2603.28592" target="_blank" rel="noopener">AI-debt in the wild<br>Mar 2026 ↗</a>
+            </div>
+            <div class="stat">
+              <div class="stat-num">3–5×</div>
+              <div class="stat-label">short-term velocity gain from Cursor adoption — <strong>dissipates after 2 months</strong>, leaving +30% warnings and +41% complexity</div>
+              <a class="stat-src" href="https://arxiv.org/abs/2511.04427" target="_blank" rel="noopener">CMU Cursor study<br>Jan 2026 ↗</a>
+            </div>
+            <div class="stat">
+              <div class="stat-num">17%</div>
+              <div class="stat-label">lower comprehension scores for AI-assisted developers on equivalent tasks; <strong>largest decline in debugging</strong></div>
+              <a class="stat-src" href="#ref-2">Osmani · O'Reilly<br>Apr 2026 ↗</a>
+            </div>
+          </div>
+        </aside>
+
+        <blockquote>
+          <p>"AI amplifies the quality of the engineering system it operates within."</p>
+          <cite>— Nicole Forsgren et al, DORA 2025 / Google Cloud<sup class="cite"><a href="#ref-4">4</a></sup></cite>
+        </blockquote>
+
+        <p>
+          Local fixes — better prompts, sharper instructions, stricter reviews — don't get past this. They work for one run and die on the next agent. The bottleneck isn't model capability; it's the absence of a durable control surface above the code. With one in place, drift stops being a vague quality problem and becomes a concrete contract violation: <strong>detectable, attributable, localizable, repairable</strong> at the contract boundary, before humans are pulled back onto the floor.
+        </p>
+
+        <p>
+          The diagnosis has converged across academia and industry inside a five-month window. Margaret-Anne Storey<sup class="cite"><a href="#ref-5">5</a></sup> — Canada Research Chair, University of Victoria — names <strong>intent debt</strong>: the absence of externalized rationale developers and AI agents need to work safely with code. Anthropic's RCT<sup class="cite"><a href="#ref-8">8</a></sup> identifies where the human stays: AI for conceptual inquiry → 65%+ on mastery; AI for code generation → below 40%. The layer of delegation decides whether skill is preserved. And the most-cited contemporary critique<sup class="cite"><a href="#ref-1">1</a></sup> reaches the same conclusion from the opposite side: spec-driven scaffolding fails when its specs are prose. <span class="codae">cod<span class="ae">æ</span></span> shares the diagnosis and builds the scaffolding that doesn't fail it.
+        </p>
+      </section>
+
+      <section id="contract">
+        <h2><span class="num">§3 — The contract</span>The control surface that holds the factory together.</h2>
+
+        <p>
+          A prompt cannot govern a dark factory. A codebase is too large to be the control surface. A requirements document is too weak if agents can ignore it. The missing object is a <strong>contract</strong> — mutually-derived specs tied by a graph: authoritative enough to govern generation, structured enough for agents to consume, small enough for humans to mend.
+        </p>
+
+        <p>
+          The load-bearing question is what surface humans <strong>can</strong> hold. Not lines or tokens, but the number of <strong>meaningful items</strong> in the affected review cut — code-level (files, classes, branches, tests, integrations) versus contract-level (capabilities, constraints, requirements, flows, bounded contexts, interfaces, behaviors, decisions, obligations). A contract is a different shape: a small set of concepts at the right abstraction level governing a much larger set of implementation paths.
+        </p>
+
+        <figure class="vl-figure">
+<div class="vl-figure__body">
+<svg viewBox="0 0 640 280" role="img" aria-label="Cognitive surface comparison: a tall code mountain at left versus a short, structured contract at right; a horizontal red dashed line marks the human comprehension ceiling, well below the top of the code column.">
+            <line x1="20" y1="80" x2="600" y2="80" stroke-width="1.5" stroke-dasharray="6 4" class="stroke-1" />
+            <text x="608" y="84" style="font-size:10px" class="dg-mono dg-b txt-1 dg-end">human comprehension ceiling</text>
+
+            <g transform="translate(40, 30)">
+              <text x="100" y="-12" style="font-size:13px" class="dg-t dg-b dg-ink dg-center">Code</text>
+              <g class="solid-6">
+                <rect x="20" y="0" width="160" height="3" rx="1" />
+                <rect x="20" y="6" width="140" height="3" rx="1" />
+                <rect x="20" y="12" width="170" height="3" rx="1" />
+                <rect x="20" y="18" width="130" height="3" rx="1" />
+                <rect x="20" y="24" width="155" height="3" rx="1" />
+                <rect x="20" y="30" width="145" height="3" rx="1" />
+                <rect x="20" y="36" width="170" height="3" rx="1" />
+                <rect x="20" y="42" width="120" height="3" rx="1" />
+                <rect x="20" y="48" width="160" height="3" rx="1" />
+                <rect x="20" y="54" width="135" height="3" rx="1" />
+                <rect x="20" y="60" width="150" height="3" rx="1" />
+                <rect x="20" y="66" width="170" height="3" rx="1" />
+                <rect x="20" y="72" width="125" height="3" rx="1" />
+                <rect x="20" y="78" width="155" height="3" rx="1" />
+                <rect x="20" y="84" width="140" height="3" rx="1" />
+                <rect x="20" y="90" width="160" height="3" rx="1" />
+                <rect x="20" y="96" width="135" height="3" rx="1" />
+                <rect x="20" y="102" width="170" height="3" rx="1" />
+                <rect x="20" y="108" width="145" height="3" rx="1" />
+                <rect x="20" y="114" width="150" height="3" rx="1" />
+                <rect x="20" y="120" width="160" height="3" rx="1" />
+                <rect x="20" y="126" width="130" height="3" rx="1" />
+                <rect x="20" y="132" width="170" height="3" rx="1" />
+                <rect x="20" y="138" width="155" height="3" rx="1" />
+                <rect x="20" y="144" width="140" height="3" rx="1" />
+                <rect x="20" y="150" width="160" height="3" rx="1" />
+                <rect x="20" y="156" width="135" height="3" rx="1" />
+                <rect x="20" y="162" width="170" height="3" rx="1" />
+                <rect x="20" y="168" width="145" height="3" rx="1" />
+                <rect x="20" y="174" width="160" height="3" rx="1" />
+                <rect x="20" y="180" width="135" height="3" rx="1" />
+                <rect x="20" y="186" width="170" height="3" rx="1" />
+              </g>
+              <text x="100" y="218" style="font-size:10px" class="dg-mono dg-muted dg-center">~108K LOC · all branches</text>
+            </g>
+
+            <g transform="translate(380, 30)">
+              <text x="120" y="-12" style="font-size:13px" class="dg-t dg-b dg-ink dg-center">Contract</text>
+              <g >
+                <rect x="40" y="0" width="200" height="14" rx="2" class="solid-1" />
+                <text x="50" y="11" style="font-size:9px" class="dg-t dg-b dg-inv">intent</text>
+
+                <rect x="40" y="20" width="200" height="20" rx="2" class="solid-2" />
+                <text x="50" y="33" style="font-size:9px" class="dg-t dg-sb dg-inv">requirements / domain</text>
+
+                <rect x="40" y="46" width="200" height="20" rx="2" class="solid-6" />
+                <text x="50" y="59" style="font-size:9px" class="dg-t dg-sb dg-inv">structure / interfaces</text>
+
+                <rect x="40" y="72" width="200" height="14" rx="2" class="solid-3" />
+                <text x="50" y="83" style="font-size:9px" class="dg-t dg-sb dg-inv">behavior / decisions</text>
+
+                <rect x="40" y="92" width="200" height="14" rx="2" class="solid-4" />
+                <text x="50" y="103" style="font-size:9px" class="dg-t dg-sb dg-inv">execution config</text>
+              </g>
+              <text x="140" y="218" style="font-size:10px" class="dg-mono dg-muted dg-center">~16K lines · ~24% of code</text>
+            </g>
+
+            <text x="320" y="265" style="font-size:9px" class="dg-mono dg-faint dg-center">empirical ratio from a real 108K-line system, Vasilopoulos 2026 [9]</text>
+          </svg>
+</div>
+<figcaption><strong>Cognitive surface, to scale.</strong> A 108K-line system (left) lies far above any human comprehension ceiling. The contract governing it (right) — intent, requirements, structure, behavior, config — is roughly 24% of the code volume and fits below the ceiling. Humans hold the right side. Agents extend the left. The contract is the bridge.<sup class="cite"><a href="#ref-7">7</a></sup></figcaption>
+</figure>
+
+        <p>
+          For the contract to be load-bearing, it has to do four jobs at once:
+        </p>
+
+        <ul>
+          <li><strong>Edited by humans</strong> — so it must be smaller than the code.</li>
+          <li><strong>Kept consistent with AI's help</strong> — so it must be machine-checkable.</li>
+          <li><strong>The long-term memory the next agent inherits</strong> — durable across sessions, independent of chat.</li>
+          <li><strong>The eval signal every generated artifact is verified against</strong> — drift becomes detectable, not hopeful.</li>
+        </ul>
+
+        <p>
+          A graph-tied set of mutually-derived specs satisfies all four. That is the contract. That is the bridge to dark factory.
+        </p>
+      </section>
+
+      <section id="bet">
+        <h2><span class="num">§4 — The bet</span>Generated implementation is not the source of truth.</h2>
+
+        <p>
+          The choice underneath <span class="codae">cod<span class="ae">æ</span></span> is binary. One option: keep code human-mendable. The agent drafts; the human reviews, edits, ships. Useful — but not a dark factory. The other option, the bet <span class="codae">cod<span class="ae">æ</span></span> makes: <strong>code is generated, regenerated, treated as downstream infrastructure</strong>. The contract is what humans maintain. The contract is what agents satisfy. The contract is what detects drift. The contract is what receives repair.
+        </p>
+
+        <h3>From spec-driven to contract-driven</h3>
+
+        <p>
+          Spec-driven development<sup class="cite"><a href="#ref-10">10</a></sup> — across AWS Kiro, GitHub Spec Kit, BMad Method — places existing approaches across rigor levels: <strong>spec-first</strong> (specs guide, then drift), <strong>spec-anchored</strong> (specs and code co-evolve with enforcement), <strong>spec-as-source</strong> (specs alone are edited; code is regenerated). All three are real progress over prompt-only generation. <strong><span class="codae">cod<span class="ae">æ</span></span> is the next level: contract-driven</strong> — not one spec for one file or one feature, but a multi-tier, mutually-derived, graph-tied, drift-detecting contract that governs the whole lifecycle. Same impulse, larger surface, longer arc.
+        </p>
+
+        <h3>The compiler was software's first dark factory.</h3>
+
+        <p>
+          Software has done this climb before — one abstraction level down. We used to inspect generated machine code; now we inspect source, trust the toolchain, debug through traces. The compiler is the canonical dark factory: humans write source, the toolchain compiles, nobody reads the assembly. We trust it because its contract is decidable. <span class="codae">cod<span class="ae">æ</span></span> proposes the same move one level up: humans inspect the contract; agents compile it into implementation. The analogy is not a proof — a compiler is deterministic, agentic generation is not — but it clarifies the desired control surface.
+        </p>
+
+        <blockquote>
+          <p>The goal is not less slop. The goal is a factory that stays dark.</p>
+          <cite>— <span class="codae">cod<span class="ae">æ</span></span> thesis</cite>
+        </blockquote>
+
+        <p>
+          Govern agentic code generation by a contract — so humans can leave the factory floor. Contract in. Production system out. Humans mend. Agents compile. We call the discipline <strong><span class="codae">cod<span class="ae">æ</span></span></strong>.
+        </p>
+      </section>
+
+      <section id="references" class="refs">
+        <h2><span class="num">References</span>Primary, verified, mostly 2026.</h2>
+
+                        <ol>
+          <li id="ref-1">
+            <span class="title">Agentic Coding is a Trap.</span>
+            Faye, L. The viral May 2026 critique (~391 HN points) of spec-driven development: prose specs leak intent; LLMs fill ambiguity with hallucinations. <span class="codae">cod<span class="ae">æ</span></span> shares the diagnosis and rejects the prescription — the answer to fragile scaffolding is scaffolding that doesn't fail Faye's test.
+            <span class="meta">2026-04-30 · <a href="https://larsfaye.com/articles/agentic-coding-is-a-trap" target="_blank" rel="noopener">larsfaye.com/articles/agentic-coding-is-a-trap</a></span>
+          </li>
+          <li id="ref-2">
+            <span class="title">Comprehension Debt — the hidden cost of AI generated code.</span>
+            Osmani, A. (O'Reilly Radar). The 17%-lower-comprehension-score finding and the "comprehension work is the job" framing.
+            <span class="meta">2026-04-13 · <a href="https://www.oreilly.com/radar/comprehension-debt-the-hidden-cost-of-ai-generated-code/" target="_blank" rel="noopener">oreilly.com/radar/comprehension-debt-the-hidden-cost-of-ai-generated-code/</a></span>
+          </li>
+          <li id="ref-3">
+            <span class="title">SlopCodeBench: Benchmarking How Coding Agents Degrade Over Long-Horizon Iterative Tasks.</span>
+            Orlanski, G., Roy, D., Yun, A., Shin, C., Gu, A., Ge, A., Adila, D., Sala, F., Albarghouthi, A. The most rigorous 2026 study of agent degradation: 20 problems × 93 checkpoints × 11 models.
+            <span class="meta">arXiv:2603.24755 · 2026-03-25 · <a href="https://arxiv.org/abs/2603.24755" target="_blank" rel="noopener">arxiv.org/abs/2603.24755</a></span>
+          </li>
+          <li id="ref-4">
+            <span class="title">2025 State of AI-Assisted Software Development.</span>
+            Forsgren, N. et al — Google Cloud DORA team (lead author of Accelerate; ex-VP of Research, GitHub). Coverage by InfoQ, March 2026.
+            <span class="meta">2026-03-17 · <a href="https://www.infoq.com/news/2026/03/ai-dora-report/" target="_blank" rel="noopener">infoq.com/news/2026/03/ai-dora-report/</a></span>
+          </li>
+          <li id="ref-5">
+            <span class="title">From Technical Debt to Cognitive and Intent Debt: Rethinking Software Health in the Age of AI.</span>
+            Storey, MA. (Canada Research Chair Tier 1, Human and Social Aspects of Software Engineering, University of Victoria). Proposes the Triple Debt Model — technical / cognitive / <strong>intent</strong> — and names the academic counterpart to what <span class="codae">cod<span class="ae">æ</span></span> implements.
+            <span class="meta">arXiv:2603.22106 · 2026-03 · <a href="https://arxiv.org/abs/2603.22106" target="_blank" rel="noopener">arxiv.org/abs/2603.22106</a></span>
+          </li>
+          <li id="ref-6">
+            <span class="title">The Dark Software Factory: A New Era of Autonomous Software Delivery.</span>
+            BCG Platinion (Schatlowski, Griewel, Lipska et al.). "As few as three engineers can run a software factory where humans no longer write code… The moat is not the code. The moat is the specification and the scenario architecture that validates it."
+            <span class="meta">2026-03 · <a href="https://www.bcgplatinion.com/insights/the-dark-software-factory" target="_blank" rel="noopener">bcgplatinion.com/insights/the-dark-software-factory</a></span>
+          </li>
+          <li id="ref-7">
+            <span class="title">Codified Context: Infrastructure for AI Agents in a Complex Codebase.</span>
+            Vasilopoulos, A. The 108K-line C# field study: ~660-line constitution, 19 specialized agents, 34 spec docs across 283 sessions — the empirical anchor for the cognitive-surface argument.
+            <span class="meta">arXiv:2602.20478 · 2026-02-24 · <a href="https://arxiv.org/abs/2602.20478" target="_blank" rel="noopener">arxiv.org/abs/2602.20478</a></span>
+          </li>
+          <li id="ref-8">
+            <span class="title">How AI assistance impacts the formation of coding skills.</span>
+            Anthropic. Randomized controlled trial (n=52). AI-assisted group scored 17% lower on mastery; largest gap in debugging. Decisive sub-finding: AI used for <strong>conceptual inquiry</strong> → 65%+; AI <strong>delegating code generation</strong> → &lt;40%. The layer of delegation determines whether skill is preserved.
+            <span class="meta">2026-02 · <a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener">anthropic.com/research/AI-assistance-coding-skills</a></span>
+          </li>
+          <li id="ref-9">
+            <span class="title">Spotify says its best developers haven't written a line of code since December.</span>
+            TechCrunch coverage of Spotify Q4 2025 earnings call (co-CEO Gustav Söderström). Spotify's internal coding-agent platform "Honk" merging hundreds of agent-authored PRs/month by early 2026.
+            <span class="meta">2026-02-12 · <a href="https://techcrunch.com/2026/02/12/spotify-says-its-best-developers-havent-written-a-line-of-code-since-december-thanks-to-ai/" target="_blank" rel="noopener">techcrunch.com/…spotify-…december-thanks-to-ai/</a></span>
+          </li>
+          <li id="ref-10">
+            <span class="title">Spec-Driven Development: From Code to Contract in the Age of AI Coding Assistants.</span>
+            Piskala, D.B. The 2026 SDD taxonomy (spec-first / spec-anchored / spec-as-source) that <span class="codae">cod<span class="ae">æ</span></span> extends to a fourth level — contract-driven.
+            <span class="meta">arXiv:2602.00180 · 2026-01-30 · <a href="https://arxiv.org/abs/2602.00180" target="_blank" rel="noopener">arxiv.org/abs/2602.00180</a></span>
+          </li>
+        </ol>
+
+        <p class="full-note">Full whitepaper: <a href="/method/codae-manifesto" target="_blank" rel="noopener">codæ-manifesto.html</a> →</p>
+      </section>
+    </article>
+  </main>
+</div>
+<!-- chrome:foot -->
+<footer class="ms-foot">
+  <div class="ms-wrap ms-foot__in">
+    <a class="ms-logo" href="/method" aria-label="VibeLoom Method home"><img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="28" height="28"><span class="ms-logo__wm">VibeLoom</span><span class="ms-logo__tag">Method</span></a>
+    <a href="/method/methodology">Methodology</a>
+    <a href="/method/implementation">Implementation</a>
+    <a href="/method/codae"><span class="codae">cod<span class="ae">æ</span></span></a>
+    <a href="/method/get-started">Get started</a>
+    <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:info@vibeloom.ai">info@vibeloom.ai</a>
+    <a href="/">VibeLoom consulting <span aria-hidden="true">&#8599;</span></a>
+  </div>
+  <div class="ms-wrap ms-foot__legal">&copy; 2026 VibeLoom · Contract-driven agentic engineering · v0.3 · MIT licensed · Built by Ilya Baimetov.</div>
+</footer>
+<button class="vl-scrolltop" type="button" aria-label="Scroll to top">&#8593;</button>
+<script src="/method/assets/vl-layout.js" defer></script>
+<script src="/method/assets/site.js" defer></script>
+<!-- /chrome:foot -->
+</body>
+</html>
