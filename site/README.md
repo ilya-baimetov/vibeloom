@@ -91,16 +91,14 @@ codæ, GitHub; a divider and the "VibeLoom ↗" switch to `/` (mirrors the consu
 node scripts/render-og-image.cjs
 ```
 
-## Preview and deploy
+## Run locally and deploy
 
 ```bash
 npm ci
 npm run dev                                           # http://localhost:8124/method
-npx wrangler versions upload --preview-alias preview  # https://preview-method.ilya-baimetov.workers.dev/method
-npm run deploy                                        # wrangler deploy, Worker "method"
 ```
 
-Cloudflare Workers Builds deploys `method` automatically when a push to `main` changes
+There is no preview or staging environment. Cloudflare Workers Builds deploys `method` automatically when a push to `main` changes
 files under `site/`. The build runs `python3 scripts/chrome.py --check` before `npm run deploy`.
 Check the commit status on GitHub or the build in Cloudflare under **method → Builds**.
 
