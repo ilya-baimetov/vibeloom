@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Methodology | VibeLoom Method</title>
-<meta name="description" content="The VibeLoom methodology: a five-tier contract stack, five operating modes, six status categories. Contract-driven agentic engineering — the next step beyond spec-driven development.">
+<meta name="description" content="The VibeLoom methodology: a five-tier contract stack, five operating modes and six status categories. Contract-driven agentic engineering is the next step beyond spec-driven development.">
 <meta name="keywords" content="contract-driven methodology, spec-driven development, drift detection, contract stack, AI agent governance">
 <meta name="author" content="Ilya Baimetov">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -64,10 +64,10 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {"@type":"Question","name":"What is the contract stack?","acceptedAnswer":{"@type":"Answer","text":"A tiered, version-controlled set of artifacts — intent-specs, product-specs, system-specs, plus derived context and code — where each tier derives from the approved tier above. The contract stack doubles as the eval stack: upstream items are both the basis for downstream work and the criterion against which it's checked."}},
+        {"@type":"Question","name":"What is the contract stack?","acceptedAnswer":{"@type":"Answer","text":"A tiered, version-controlled set of artifacts (intent-specs, product-specs, system-specs, plus derived context and code) where each tier derives from the approved tier above. The contract stack doubles as the eval stack: upstream items are both the basis for downstream work and the criterion against which it is checked."}},
         {"@type":"Question","name":"What modes does VibeLoom support?","acceptedAnswer":{"@type":"Answer","text":"vibe, pm, dev, ux, and expert. The mode controls which tiers the user explicitly co-authors and approves and which the agent handles autonomously. Vibe → full upgrade is one-way."}},
         {"@type":"Question","name":"What forms of drift does VibeLoom detect?","acceptedAnswer":{"@type":"Answer","text":"Structural (upstream changed, detected against the approval trace), lifecycle (approved file edited outside the flow, auto-reopens to draft), and semantic (downstream meaning shifted, detected by agent eval). VibeLoom also tracks item lifecycle states: current, stale, uncovered, dangling, drifted, obsolete."}},
-        {"@type":"Question","name":"How does VibeLoom compare to GitHub Spec Kit, Kiro, OpenSpec, BMad Method, and Tessl?","acceptedAnswer":{"@type":"Answer","text":"Spec Kit and Kiro center on per-feature specs that drive one generation cycle, then ship and go static; BMad Method runs agent-role workflows across the lifecycle but keeps its artifacts as documents rather than a governed contract; OpenSpec keeps a persistent, system-level spec set evolved by deltas — the closest shipped cousin, without IDs, derivation, gates, or drift detection. Tessl pivoted from per-file spec-as-source to per-skill context management. VibeLoom is the only one with a whole-system, graph-connected contract that survives every regeneration and is governed across the lifecycle."}}
+        {"@type":"Question","name":"How does VibeLoom compare to GitHub Spec Kit, Kiro, OpenSpec, and Tessl?","acceptedAnswer":{"@type":"Answer","text":"Spec Kit and Kiro center on per-feature specs that drive one generation cycle, then ship and go static; OpenSpec, the closest shipped cousin, keeps a persistent, system-level spec set evolved by deltas, without IDs, derivation, gates, or drift detection. Tessl pivoted from per-file spec-as-source to per-skill context management. VibeLoom is the only one with a whole-system, graph-connected contract that survives every regeneration and is governed across the lifecycle."}}
       ]
     }
   ]
@@ -141,10 +141,10 @@
     <header class="vl-hero ms-hero">
       <span class="vl-hero__sub">Methodology · v0.3</span>
       <h1 class="vl-hero__title">The contract-driven methodology for AI-coded projects.</h1>
-      <p class="vl-hero__lede">VibeLoom turns intent into a tiered, version-controlled contract — durable, traceable end-to-end, source of truth and eval system at once. This page covers the principles, artifacts, operations, and invariants that hold the stack together.</p>
+      <p class="vl-hero__lede">VibeLoom turns intent into a tiered, version-controlled contract. The contract is durable, traceable end to end, and both the source of truth and the eval system. This page covers the principles, artifacts, operations, and invariants that hold the stack together.</p>
       <div class="vl-callout vl-callout--key">
         <div class="vl-callout__head"><span class="vl-callout__icon" aria-hidden="true">&#9733;</span>Core thesis</div>
-        <div class="vl-callout__body"><p>AI-generated systems need a governed contract stack, not a longer prompt. The stack doubles as the eval surface that keeps downstream artifacts coherent across generations, contributors, revisions.</p></div>
+        <div class="vl-callout__body"><p>AI-generated systems need a governed contract stack; a longer prompt is not enough. The same stack is the eval surface that keeps downstream artifacts coherent across generations, contributors, and revisions.</p></div>
       </div>
       <div class="vl-hero__meta">
           <span>~10 min read</span>
@@ -154,13 +154,13 @@
     </header>
     <article class="vl-prose ms-article">
       <h2 id="principles">Principles</h2>
-      <p>These principles are load-bearing. Everything else — artifacts, modes, operations, engine — serves them.</p>
+      <p>Everything else in the method (artifacts, modes, operations, and the engine) exists to serve these principles.</p>
       <ol>
-        <li><strong>Live contract, not stale specs.</strong> The system is defined by a living contract stack; specs are graph-nodes with derivation edges, not one-off planning documents.</li>
+        <li><strong>A live contract replaces stale specs.</strong> A living contract stack defines the system. Each spec is a graph node with derivation edges and stays in use after planning ends.</li>
         <li><strong>Contract is the eval surface.</strong> The same upstream items that drive generation also serve as the basis against which downstream output is checked.</li>
-        <li><strong>Human-mendable review surface.</strong> Humans review affected contract cuts, approval packets, and reconciliation choices — not full generated code.</li>
+        <li><strong>Human-mendable review surface.</strong> Humans review affected contract cuts, approval packets, and reconciliation choices, and they skip the full generated code.</li>
         <li><strong>Traceability by ID.</strong> Every governed semantic item carries a stable ID and an explicit derivation basis.</li>
-        <li><strong>Contract aspires toward decidability.</strong> Eval operates on a verification ladder (decidable / mechanical / heuristic). The trajectory: promote checks upward as the engine matures.</li>
+        <li><strong>Contract aspires toward decidability.</strong> Eval runs on a verification ladder (decidable, mechanical, heuristic), and the plan is to promote checks upward as the engine matures.</li>
       </ol>
 
       <hr>
@@ -173,27 +173,27 @@
         <li>Drift would be expensive or dangerous.</li>
         <li>You need traceability from intent to implementation.</li>
       </ul>
-      <p>Skip VibeLoom for throwaway prototypes, single-file utilities, weekend demos. Heuristic: if re-reading the system end-to-end before each change is faster than maintaining a contract about it, prompt-only is faster. Once that breaks — second contributor, second iteration — the contract overhead pays back.</p>
+      <p>Skip VibeLoom for throwaway prototypes, single-file utilities, and weekend demos. A rule of thumb: if re-reading the whole system before each change takes less time than maintaining a contract about it, prompt-only work is faster. Once that stops being true (a second contributor joins, or a second iteration starts), the contract overhead pays back.</p>
 
       <hr>
 
       <h2 id="layers">Architecture</h2>
-      <p>Working layers stack top to bottom — Contract above Context above Code — and traces run alongside as durable provenance.</p>
+      <p>Working layers stack top to bottom (Contract above Context above Code), and traces run alongside them as durable provenance.</p>
       <ul>
-        <li><strong>Contract</strong> — governed semantic truth. Has lifecycle state (<code>draft</code> or <code>approved</code>). Only approved items drive downstream generation.</li>
-        <li><strong>Context</strong> — active generation guidance derived from approved contract. Not approved like contract; the fix path for bad context is to amend the upstream contract and regenerate.</li>
-        <li><strong>Code</strong> — executable output: source, tests, runtime, deployment, migrations. Synchronized and validated, not approved.</li>
-        <li><strong>Traces</strong> — durable provenance running parallel. Captures approvals, generation events, eval results, code-sync, decisions, imports. Never silently regenerated from current state.</li>
+        <li><strong>Contract</strong> is the governed semantic truth. It has a lifecycle state (<code>draft</code> or <code>approved</code>), and only approved items drive downstream generation.</li>
+        <li><strong>Context</strong> is active generation guidance derived from the approved contract. It goes through no approval of its own; to fix bad context, amend the upstream contract and regenerate.</li>
+        <li><strong>Code</strong> is the executable output: source, tests, runtime, deployment, migrations. It is synchronized and validated, and it has no approval step.</li>
+        <li><strong>Traces</strong> are the durable provenance that runs in parallel. They capture approvals, generation events, eval results, code-sync, decisions, and imports, and they are never silently regenerated from current state.</li>
       </ul>
-      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Heads-up.</strong> The <code>context</code> tier means generated execution guidance (configs, behavioral scenarios) — <strong>not</strong> the LLM's context window. Easy to confuse.</p></div></div>
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Heads-up.</strong> The <code>context</code> tier means generated execution guidance (configs, behavioral scenarios). It does <strong>not</strong> mean the context window of the large language model (LLM), and the two are easy to confuse.</p></div></div>
 
       <hr>
 
       <h2 id="contract">The contract stack</h2>
-      <p><code>intent → product ⇄ ux → system</code>. Each tier derives from the approved tier above. <code>product-specs</code> and <code>ux-specs</code> are peer co-informing tiers.</p>
+      <p><code>intent → product ⇄ ux → system</code>. Each tier derives from the approved tier above. <code>product-specs</code> and <code>ux-specs</code> are peer tiers that inform each other.</p>
 
       <h3>intent-specs</h3>
-      <p>Prose-first description of capabilities and hard constraints, plus repo-wide defaults derived from intent. Always user-owned. <code>defaults</code> includes a structured <strong>Tech Stack</strong> section organized per DDD layer (Presentation, Application, Domain, Infrastructure) — empty fields signal "agent decides reasonably given other constraints"; filled fields are binding.</p>
+      <p>A prose-first description of capabilities and hard constraints, plus repo-wide defaults derived from intent. This tier is always user-owned. <code>defaults</code> includes a structured <strong>Tech Stack</strong> section organized by domain-driven design (DDD) layer: Presentation, Application, Domain, Infrastructure. Empty fields signal "agent decides reasonably given other constraints", and filled fields are binding.</p>
       <div class="ms-scroll"><table>
         <thead><tr><th>Artifact</th><th>Purpose</th><th>Items</th></tr></thead>
         <tbody>
@@ -203,7 +203,7 @@
       </table></div>
 
       <h3>product-specs ⇄ ux-specs (peer tiers)</h3>
-      <p>Two co-informing tiers. Either can lead depending on mode (<code>pm</code> or <code>ux</code>). The approved Contract Graph remains acyclic.</p>
+      <p>These two tiers inform each other, and either can lead depending on mode (<code>pm</code> or <code>ux</code>). The approved Contract Graph remains acyclic.</p>
       <div class="ms-scroll"><table>
         <thead><tr><th>Artifact</th><th>Purpose</th><th>Items</th></tr></thead>
         <tbody>
@@ -214,7 +214,7 @@
           <tr><td><code>ux-specs/mockups/</code></td><td>Designer-supplied images, Figma snapshots</td><td>referenced by <code>MOCK</code></td></tr>
         </tbody>
       </table></div>
-      <p>Mockups are first-class input evidence. In <code>ux</code> mode, mockups can directly drive product-spec generation via the <code>generate-product-specs-from-ux</code> task variant. Mockups don't become normative truth until their extracted obligations are represented as IDed contract items.</p>
+      <p>Mockups are first-class input evidence. In <code>ux</code> mode, mockups can directly drive product-spec generation via the <code>generate-product-specs-from-ux</code> task variant. Mockups do not become normative truth until their extracted obligations are represented as IDed contract items.</p>
 
       <h3>system-specs</h3>
       <p>System context, runtime topology, per-container component inventory, and per-component technical ownership. Each container carries a <strong><code>layer</code></strong> field (presentation / application / domain / infrastructure) that determines its rules and scope.</p>
@@ -233,19 +233,19 @@
       <div class="ms-scroll"><table>
         <thead><tr><th>Layer</th><th>Hosts BCs?</th><th>Components are…</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr><td><code>presentation</code></td><td>No</td><td>UI components — pages, layouts, widgets</td><td>Inherits Presentation stack. Typically one container; micro-frontends are minority.</td></tr>
-          <tr><td><code>application</code></td><td>No</td><td>API surfaces, orchestration handlers, BFF endpoints</td><td>Often one container per UI surface (web, mobile, admin); thin orchestration, not a "microservice" in the autonomous-capability sense.</td></tr>
+          <tr><td><code>presentation</code></td><td>No</td><td>UI components: pages, layouts, widgets</td><td>Inherits the Presentation stack. Usually one container; micro-frontends are the minority.</td></tr>
+          <tr><td><code>application</code></td><td>No</td><td>API surfaces, orchestration handlers, BFF endpoints</td><td>Often one container per UI surface (web, mobile, admin). It does thin orchestration and does not count as a "microservice" in the autonomous-capability sense.</td></tr>
           <tr><td><code>domain</code></td><td><strong>Yes</strong></td><td>Service-shaped components, each hosting exactly one bounded context</td><td>Decomposition is <strong>monolith</strong> (all components in one container, one BC per component) or <strong>multi-service</strong> (one container per component = canonical microservices).</td></tr>
-          <tr><td><code>infrastructure</code></td><td>No</td><td>No internal components — declares consumed platform services as dependencies</td><td>DB, cache, queue, storage, compute platform.</td></tr>
+          <tr><td><code>infrastructure</code></td><td>No</td><td>No internal components; declares consumed platform services as dependencies</td><td>DB, cache, queue, storage, compute platform.</td></tr>
         </tbody>
       </table></div>
-      <p>Bounded contexts live exclusively in <code>domain</code> containers. <strong>Each domain-layer component hosts exactly one bounded context</strong>; each bounded context belongs to exactly one component (1:1 mapping in the domain layer). The <code>presentation</code> and <code>application</code> layers have components but no BCs. The <code>infrastructure</code> layer declares dependencies, not internal components.</p>
+      <p>Bounded contexts (BCs) live only in <code>domain</code> containers. <strong>Each domain-layer component hosts exactly one bounded context</strong>; each bounded context belongs to exactly one component (1:1 mapping in the domain layer). The <code>presentation</code> and <code>application</code> layers have components but no BCs. The <code>infrastructure</code> layer declares dependencies and has no internal components.</p>
 
       <hr>
 
       <h2 id="graph">The Contract Graph</h2>
-      <p>The graph is the parsed, queryable model of approved and draft artifacts. Nodes are IDed semantic items (entities); edges are typed <code>derives_from</code> relations. The graph is a DAG.</p>
-      <p>v0.3 ships the Contract Graph as a <strong>knowledge graph</strong>: instantiated ontology only — entities and typed relations as they are now. Provenance (decisions, generation events, eval findings, code-sync evidence, brownfield import history) lives in traces, with schemas sufficient for future graph promotion (roadmap CGKG-B).</p>
+      <p>The graph is the parsed, queryable model of approved and draft artifacts. Nodes are IDed semantic items (entities); edges are typed <code>derives_from</code> relations. The graph is a directed acyclic graph (DAG).</p>
+      <p>v0.3 ships the Contract Graph as a <strong>knowledge graph</strong>: an instantiated ontology only, meaning entities and typed relations as they are now. Provenance (decisions, generation events, eval findings, code-sync evidence, brownfield import history) lives in traces, with schemas sufficient for future graph promotion (roadmap CGKG-B).</p>
       <p>The graph answers:</p>
       <ul>
         <li>What derives from what.</li>
@@ -255,7 +255,7 @@
         <li>What code-sync evidence claims realization.</li>
         <li>What review or reconciliation packet to show.</li>
       </ul>
-      <p>That's what makes the methodology <strong>enforceable</strong> — not aspirational.</p>
+      <p>Those answers are what make the methodology <strong>enforceable</strong>.</p>
 
       <hr>
 
@@ -266,7 +266,7 @@
           <tr><th>Mode</th><th>Lead</th><th>User-owned</th><th>Auto-advances</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>vibe</code></td><td>Solo</td><td>intent</td><td>system, code (compact stack — no graph, no code-sync)</td></tr>
+          <tr><td><code>vibe</code></td><td>Solo</td><td>intent</td><td>system, code (compact stack: no graph, no code-sync)</td></tr>
           <tr><td><code>pm</code></td><td>Product</td><td>intent, product, optionally ux</td><td>system</td></tr>
           <tr><td><code>dev</code></td><td>Tech</td><td>intent, system</td><td>product, optionally ux</td></tr>
           <tr><td><code>ux</code></td><td>Design</td><td>intent, ux, optionally product</td><td>system; mockups can drive product-spec generation</td></tr>
@@ -274,12 +274,12 @@
         </tbody>
       </table></div>
       <p><strong>Vibe → full upgrade is one-way.</strong> When a vibe project outgrows the compact stack, <code>vibeloom init --upgrade --mode pm|dev|ux|expert</code> promotes it. Existing code is import-analyzed against the freshly generated full contract.</p>
-      <p><strong>Auto-advance is bounded.</strong> Even when delegated, a tier only auto-advances when structural eval passes and no semantic judgment requires escalation.</p>
+      <p><strong>Auto-advance is bounded.</strong> Even when delegated, a tier auto-advances only when structural eval passes and no semantic judgment requires escalation.</p>
 
       <hr>
 
       <h2 id="operations">Operations</h2>
-      <p>Orthogonal operations — none does another's job.</p>
+      <p>The operations are orthogonal, and none of them does the job of another.</p>
       <div class="ms-scroll"><table>
         <thead><tr><th>Operation</th><th>What it does</th></tr></thead>
         <tbody>
@@ -287,7 +287,7 @@
           <tr><td><code>import</code></td><td>Bootstrap from existing code; produces draft contract with confidence + evidence.</td></tr>
           <tr><td><code>generate</code></td><td>Regenerate affected/stale/uncovered downstream from approved upstream. Basis-idempotent.</td></tr>
           <tr><td><code>eval</code></td><td>Read-only validation. Produces findings; modifies nothing.</td></tr>
-          <tr><td><code>review</code></td><td>Interactive findings loop on a single target. Fixes the target; doesn't propagate downward.</td></tr>
+          <tr><td><code>review</code></td><td>Interactive findings loop on a single target. Fixes the target; does not propagate downward.</td></tr>
           <tr><td><code>reconcile</code></td><td>Interactive stale/drift loop with direction options (preserve contract / amend contract / user-defined).</td></tr>
           <tr><td><code>approve</code></td><td>Advance a reviewed contract approval unit from <code>draft</code> to <code>approved</code>. Records an approval trace.</td></tr>
           <tr><td><code>status</code></td><td>Read-only report; recommends next operation.</td></tr>
@@ -297,63 +297,63 @@
       <hr>
 
       <h2 id="lifecycle">Lifecycle + traces</h2>
-      <p>Two lifecycle states: <code>draft</code> and <code>approved</code>. <code>draft</code> means "not yet trusted as upstream truth"; <code>approved</code> means "downstream may derive from this." An <strong>approval unit</strong> is one contract tier — affected artifacts within it advance together.</p>
-      <p>On approval, the engine records a durable <strong>approval trace</strong>: the approved item identities plus a content fingerprint. This trace is what enables drift detection on subsequent passes.</p>
+      <p>There are two lifecycle states, <code>draft</code> and <code>approved</code>. <code>draft</code> means "not yet trusted as upstream truth"; <code>approved</code> means "downstream may derive from this." An <strong>approval unit</strong> is one contract tier, and the affected artifacts within it advance together.</p>
+      <p>On approval, the engine records a durable <strong>approval trace</strong>: the approved item identities plus a content fingerprint. This trace makes drift detection possible on later passes.</p>
       <p>Traces are organized into families:</p>
       <ul>
-        <li><strong>approval</strong> — who/what approved which contract basis.</li>
-        <li><strong>generation</strong> — what task generated what artifact from which basis.</li>
-        <li><strong>eval</strong> — what checks ran and what findings resulted.</li>
-        <li><strong>code-sync</strong> — how generated code maps back to the contract items it realizes.</li>
-        <li><strong>decision</strong> — human-authored decision history, classified by <code>record_type</code>: <code>IDR</code> (intent-specs), <code>PDR</code> (product-specs), <code>UDR</code> (ux-specs), <code>ADR</code> (system-specs), or <code>general</code> (process / methodology / operational — doesn't change the contract). The <code>load_bearing</code> flag identifies the active subset still informing future generation.</li>
-        <li><strong>import</strong> — evidence and confidence for brownfield inference.</li>
+        <li><strong>approval</strong>: who or what approved which contract basis.</li>
+        <li><strong>generation</strong>: which task generated which artifact from which basis.</li>
+        <li><strong>eval</strong>: which checks ran and what findings resulted.</li>
+        <li><strong>code-sync</strong>: how generated code maps back to the contract items it realizes.</li>
+        <li><strong>decision</strong>: human-authored decision history, classified by <code>record_type</code>: <code>IDR</code> (intent-specs), <code>PDR</code> (product-specs), <code>UDR</code> (ux-specs), <code>ADR</code> (system-specs), or <code>general</code> (process, methodology, or operational records that do not change the contract). The <code>load_bearing</code> flag marks the active subset that still informs future generation.</li>
+        <li><strong>import</strong>: evidence and confidence for brownfield inference.</li>
       </ul>
-      <p>Traces are durable provenance. They can propose improvements through mediated proposals, but cannot become contract truth without review and approval. Concrete schemas and storage: see <a href="/method/implementation#traces">Implementation · Traces</a>.</p>
+      <p>Traces are durable provenance. They can suggest improvements through mediated proposals, but they cannot become contract truth without review and approval. For concrete schemas and storage, see <a href="/method/implementation#traces">Implementation · Traces</a>.</p>
 
       <hr>
 
-      <h2 id="evals">Eval — the verification ladder</h2>
-      <p>Eval operates on a ladder of decidable, mechanical, and heuristic tiers. Each tier is more rigorous than the next; the trajectory is to promote checks upward over time as the engine matures.</p>
+      <h2 id="evals">Eval: the verification ladder</h2>
+      <p>Eval runs on a ladder of decidable, mechanical, and heuristic tiers. Each tier is more rigorous than the one after it, and the plan is to promote checks upward over time as the engine matures.</p>
       <div class="ms-scroll"><table>
         <thead><tr><th>Tier</th><th>What it is</th><th>Today (v0.3)</th><th>Trajectory</th></tr></thead>
         <tbody>
           <tr>
             <td><strong>Decidable</strong></td>
-            <td>Structural eval — deterministic checks the engine performs without an LLM.</td>
+            <td>Structural eval: deterministic checks the engine performs without an LLM.</td>
             <td>Lifecycle consistency, required fields, ID validity, reference integrity, DAG validity, coverage, dangling references, ownership rules, context sufficiency.</td>
             <td>Grows as new structural rules are codified (multi-source <code>derives_from</code>, BC/component topology, code-sync invariants).</td>
           </tr>
           <tr>
             <td><strong>Mechanical</strong></td>
-            <td>Validation runners — project-defined commands the orchestrator runs against generated artifacts.</td>
+            <td>Validation runners: project-defined commands the orchestrator runs against generated artifacts.</td>
             <td>Declared in a project-level validation registry. Standard families: typecheck, lint, unit/integration tests, contract conformance, generated BDD, smoke/deploy.</td>
             <td>Grows as a runner library accumulates; some heuristic dimensions become mechanical when they can be expressed as runners.</td>
           </tr>
           <tr>
             <td><strong>Heuristic</strong></td>
-            <td>Semantic eval — agent-judged dimensions.</td>
+            <td>Semantic eval: agent-judged dimensions.</td>
             <td>Faithful representation, naming consistency, implicit dependencies, capability gaps, UX/product mismatch, mockup extraction gaps, target-platform mismatch.</td>
-            <td>Shrinks over time as dimensions are promoted to mechanical or structural; the residue (genuine judgment-call cases) escalates to user.</td>
+            <td>Shrinks over time as dimensions are promoted to mechanical or structural; the residue (genuine judgment-call cases) escalates to the user.</td>
           </tr>
         </tbody>
       </table></div>
-      <p>The ladder is the honest answer to "what does semi-formal verification mean in v0.3?" — and the measurable trajectory: a future release ships when its decidable + mechanical share has grown.</p>
-      <p>Findings are <code>blocking</code> or <code>advisory</code>. Principle: false positives beat false negatives — over-marking wastes work, under-marking lets incoherence leak through.</p>
+      <p>The ladder answers the question "what does semi-formal verification mean in v0.3?" It also sets a measurable trajectory: a future release ships when its decidable + mechanical share has grown.</p>
+      <p>Findings are <code>blocking</code> or <code>advisory</code>. The rule is that false positives beat false negatives: over-marking wastes work, while under-marking lets incoherence leak through.</p>
 
       <hr>
 
       <h2 id="drift">Drift and status</h2>
-      <p>VibeLoom uses two parallel taxonomies — drift forms (causes) and status categories (item states) — to make incoherence locatable rather than aspirational.</p>
-      <p><strong>Drift forms</strong> describe how mismatches arise: <strong>structural</strong> (upstream item changed since downstream synchronized), <strong>lifecycle</strong> (approved file edited outside the flow), <strong>semantic</strong> (downstream meaning shifted even when structure passes). Each form maps to a different detection mechanism in the engine.</p>
-      <p><strong>Status categories</strong> describe item lifecycle states at any moment: <code>current</code>, <code>stale</code>, <code>uncovered</code>, <code>dangling</code>, <code>drifted</code>, <code>obsolete</code>. <code>uncovered</code> is distinct from <code>stale</code> — newly approved upstream creates downstream obligations that no downstream item can yet depend on.</p>
-      <p>Both taxonomies are VibeLoom-specific. Other framings exist (Rath's semantic/coordination/behavioral for agent-to-agent drift; VentureBeat's "context decay" for silent failure). VibeLoom's framework targets contract-vs-code drift specifically.</p>
-      <p>Detection mechanism + state diagrams: see <a href="/method/implementation#approval-traces">Implementation · Approval traces and drift detection</a>.</p>
+      <p>VibeLoom uses two parallel taxonomies to make incoherence locatable: drift forms (causes) and status categories (item states).</p>
+      <p><strong>Drift forms</strong> describe how mismatches arise: <strong>structural</strong> (upstream item changed since downstream synchronized), <strong>lifecycle</strong> (approved file edited outside the flow), and <strong>semantic</strong> (downstream meaning shifted even when structure passes). Each form maps to a different detection mechanism in the engine.</p>
+      <p><strong>Status categories</strong> describe item lifecycle states at any moment: <code>current</code>, <code>stale</code>, <code>uncovered</code>, <code>dangling</code>, <code>drifted</code>, <code>obsolete</code>. <code>uncovered</code> is distinct from <code>stale</code>: newly approved upstream creates downstream obligations that no downstream item can yet depend on.</p>
+      <p>Both taxonomies are VibeLoom-specific. Other framings exist (Rath's semantic/coordination/behavioral for agent-to-agent drift; VentureBeat's "context decay" for silent failure). VibeLoom's framework targets drift between contract and code specifically.</p>
+      <p>For the detection mechanism and state diagrams, see <a href="/method/implementation#approval-traces">Implementation · Approval traces and drift detection</a>.</p>
 
       <hr>
 
       <h2 id="compare">VibeLoom vs spec-driven tools</h2>
-      <p>Spec-driven development was the right step. Contract-driven is the next.</p>
-      <p>Spec Kit, Kiro, and BMad Method all elevated the load-bearing artifact above code. Spec Kit and Kiro keep it per-feature: each spec drives one cycle, then ships and goes static. BMad Method spans the lifecycle — PRD, architecture, stories, and since v6.10 machine-readable run evidence — but the artifacts remain documents to archive, not a governed graph. OpenSpec goes furthest: a persistent, system-level spec set that compounds through delta-marked changes — but flat and ungoverned, with no IDs, derivation links, or drift detection. The durable layers (constitutions, steering files, verified context blocks) stay thin. VibeLoom keeps the contract <strong>load-bearing across the whole lifecycle</strong>: derivation, eval, drift detection, reconciliation, traceability across components.</p>
+      <p>Spec-driven development was the right step, and contract-driven development is the next one.</p>
+      <p>Spec Kit and Kiro both moved the primary artifact above the code. Spec Kit and Kiro keep it per-feature: each spec drives one cycle, then ships and goes static. OpenSpec goes furthest, with a persistent, system-level spec set that compounds through delta-marked changes. That set is flat and ungoverned, with no IDs, derivation links, or drift detection. The durable layers (constitutions, steering files) stay thin. VibeLoom keeps the contract <strong>governing the work across the whole lifecycle</strong> through derivation, eval, drift detection, reconciliation, and traceability across components.</p>
       <div class="ms-scroll"><table>
         <thead>
           <tr>
@@ -362,7 +362,6 @@
             <th>GitHub Spec Kit</th>
             <th>Kiro</th>
             <th>OpenSpec</th>
-            <th>BMad Method</th>
           </tr>
         </thead>
         <tbody>
@@ -372,15 +371,13 @@
             <td>Per-feature workflow + constitution</td>
             <td>IDE + per-feature spec pipeline</td>
             <td>Persistent spec set + delta-marked change folders</td>
-            <td>Lifecycle workflows + agent roles (Analyst, PM, Architect, Dev, UX)</td>
           </tr>
           <tr>
             <td><strong>Scope of governance</strong></td>
             <td>Whole-system (graph)</td>
             <td>Per-feature + global constitution</td>
             <td>Per-feature + global steering files</td>
-            <td>System-level specs — flat: no tiers, no derivation</td>
-            <td>Lifecycle documents + verified AGENTS.md context block</td>
+            <td>System-level specs; flat: no tiers, no derivation</td>
           </tr>
           <tr>
             <td><strong>What persists across generations</strong></td>
@@ -388,33 +385,30 @@
             <td>Specs decay, branch-scoped</td>
             <td>Specs go static post-creation</td>
             <td>Specs compound via archive merge; change folders archived</td>
-            <td>Specs carry machine-readable status; run evidence snapshotted; planning docs archived</td>
           </tr>
           <tr>
             <td><strong>Coupling to current model capability</strong></td>
-            <td>Low — value grows with model quality</td>
-            <td>Medium-high — ceremony scaffolds the model</td>
-            <td>High — workflow keeps the model on rails</td>
-            <td>Medium — light process; verification rests on agent judgment</td>
-            <td>Medium — adaptive workflow depth scaffolds the model</td>
+            <td>Low: value grows with model quality</td>
+            <td>Medium-high: ceremony scaffolds the model</td>
+            <td>High: workflow keeps the model on rails</td>
+            <td>Medium: light process; verification rests on agent judgment</td>
           </tr>
           <tr>
             <td><strong>Cross-cutting coherence</strong></td>
             <td>Native (graph + DDD invariants)</td>
-            <td>Constitution only — features don't talk</td>
-            <td>Steering files only — specs siloed</td>
+            <td>Constitution only; features do not talk</td>
+            <td>Steering files only; specs siloed</td>
             <td>Shared specs directory; coherence checked by a verify pass, not detected</td>
-            <td>Epic spec + sprint status carry cross-story state; no graph across epics</td>
           </tr>
         </tbody>
       </table></div>
-      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Sidebar: Tessl.</strong> Tessl pivoted in early 2026 away from per-file <strong>spec-as-source</strong> toward per-skill context management. Different bet — managing what the agent <strong>knows</strong>, not what it <strong>writes</strong>. Same direction as VibeLoom, smaller scope (per-skill, not whole-system).</p></div></div>
-      <p><strong>Where each tool wins.</strong> Spec Kit — strongest open-source starting point and community. Kiro — cleanest auditable per-feature trail for regulated environments inside an IDE. OpenSpec — the lightest path to a persistent, system-level spec set, and the strongest brownfield ergonomics. BMad Method — strongest lifecycle workflow and agentic review architecture for teams that want explicit role structure. VibeLoom — the only whole-system, graph-connected contract.</p>
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Sidebar: Tessl.</strong> Tessl pivoted in early 2026 away from per-file <strong>spec-as-source</strong> toward per-skill context management. It is a different bet: managing what the agent <strong>knows</strong> instead of what it <strong>writes</strong>. The direction matches VibeLoom, with a smaller scope (per skill, where VibeLoom covers the whole system).</p></div></div>
+      <p><strong>Where each tool wins.</strong> Spec Kit has the strongest open-source starting point and community. Kiro gives regulated environments the cleanest auditable per-feature trail inside an IDE. OpenSpec is the lightest path to a persistent, system-level spec set and has the strongest brownfield ergonomics. VibeLoom is the only one with a whole-system, graph-connected contract.</p>
 
       <hr>
 
       <h2 id="roadmap">Roadmap</h2>
-      <p><strong>Shipping in v0.3:</strong> the contract stack with ux-specs as peer to product-specs; modes (vibe / pm / dev / ux / expert); the Contract Graph; drift detection across structural / lifecycle / semantic forms; status taxonomy; the verification ladder; durable trace records with canonical families; scoped subagent dispatch with wave assembly; brownfield import; the methodology + implementation specs.</p>
+      <p><strong>Shipping in v0.3:</strong> the contract stack with ux-specs as peer to product-specs; modes (vibe / pm / dev / ux / expert); the Contract Graph; drift detection across structural / lifecycle / semantic forms; status taxonomy; the verification ladder; durable trace records with canonical families; scoped subagent dispatch with wave assembly; brownfield import; and the methodology and implementation specs.</p>
       <p><strong>v0.4+:</strong> richer reconciliation with bounded auto-fix proposals (still always user-confirmed); dry-run generation; a contract REPL; a contract debugger; a cross-project contract pattern library; trace-derived learning. See <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/roadmap.md" target="_blank" rel="noopener">the v0.4+ roadmap</a> for the full feature brainstorm.</p>
       <p><strong>v1.0 horizon:</strong> stable trace and graph interfaces; engine API as a versioned contract; named integrations beyond Claude Code and Codex.</p>
 
@@ -422,11 +416,11 @@
 
       <h2 id="next">See also</h2>
       <ul>
-        <li><a href="/method/codae"><span class="codae">cod<span class="ae">æ</span></span> — the manifesto</a> — the case for the paradigm</li>
-        <li><a href="/method/implementation">VibeLoom Implementation</a> — how it's built (engine, layout, schemas, dispatch)</li>
-        <li><a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-templates.md" target="_blank" rel="noopener">vibeloom-templates.md on GitHub</a> — canonical source for every artifact template, task template, SKILL.md, and skill reference that materializes this methodology into a working Skill (extracted to <code>templates/</code> on demand)</li>
-        <li><a href="https://github.com/ilya-baimetov/vibeloom/tree/main/v03/examples" target="_blank" rel="noopener">Examples on GitHub</a> — worked scenarios (greenfield-note-search has embedded artifact contents demonstrating the templates)</li>
-        <li><a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/getting-started.md" target="_blank" rel="noopener">Getting started</a> — 30-minute on-ramp</li>
+        <li><a href="/method/codae"><span class="codae">cod<span class="ae">æ</span></span>, the manifesto</a>: the case for the paradigm</li>
+        <li><a href="/method/implementation">VibeLoom Implementation</a>: how it is built (engine, layout, schemas, dispatch)</li>
+        <li><a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-templates.md" target="_blank" rel="noopener">vibeloom-templates.md on GitHub</a>: the canonical source for every artifact template, task template, SKILL.md, and skill reference that materializes this methodology into a working Skill (extracted to <code>templates/</code> on demand)</li>
+        <li><a href="https://github.com/ilya-baimetov/vibeloom/tree/main/v03/examples" target="_blank" rel="noopener">Examples on GitHub</a>: worked scenarios (greenfield-note-search embeds artifact contents that demonstrate the templates)</li>
+        <li><a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/getting-started.md" target="_blank" rel="noopener">Getting started</a>: a 30-minute on-ramp</li>
       </ul>
 
       <hr>

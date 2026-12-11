@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VibeLoom Method | Contract-Driven Agentic Engineering</title>
-<meta name="description" content="VibeLoom is contract-driven agentic engineering — the next step beyond spec-driven development. A living contract stack that generates, evaluates, and reconciles AI-coded systems as they evolve. Compare to GitHub Spec Kit, AWS Kiro, OpenSpec, BMad Method, and Tessl.">
+<meta name="description" content="VibeLoom is contract-driven agentic engineering, the next step beyond spec-driven development. A living contract stack generates, evaluates and reconciles AI-coded systems as they evolve. Compare it with GitHub Spec Kit, AWS Kiro, OpenSpec and Tessl.">
 <meta name="keywords" content="contract-driven agentic engineering, spec-driven development, AI agent governance, drift detection, Claude Code">
 <meta name="author" content="Ilya Baimetov">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -71,14 +71,14 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {"@type":"Question","name":"When should I not use VibeLoom?","acceptedAnswer":{"@type":"Answer","text":"Throwaway scripts, weekend demos, single-file utilities, hackathon work. Prompt-only generation is faster and sufficient. VibeLoom is for projects expected to survive, evolve, or involve more than one agent or contributor."}},
-        {"@type":"Question","name":"What is codæ and how does it relate to VibeLoom?","acceptedAnswer":{"@type":"Answer","text":"codæ — contract-driven agentic engineering — is the paradigm. VibeLoom is one concrete instantiation. codæ makes the case (in the manifesto); VibeLoom delivers it as an open-source Skill + engine for Claude Code and Codex."}},
-        {"@type":"Question","name":"How is VibeLoom different from spec-driven development tools like GitHub Spec Kit, Kiro, OpenSpec, BMad Method, or Tessl?","acceptedAnswer":{"@type":"Answer","text":"VibeLoom belongs to the broader spec-driven development family and extends it: contract-driven, not just spec-driven. The tools in that family each focus on different parts of the lifecycle — GitHub Spec Kit and Kiro on per-feature spec authoring, OpenSpec on a persistent spec set evolved by change deltas, BMad Method on agent-role workflows that span planning through an evidence-producing build loop, Tessl on per-skill context management. VibeLoom focuses on keeping a multi-tier contract load-bearing across the whole lifecycle: derivation, eval, drift detection, reconciliation. Each tool has its strengths — see the full comparison for which fits which need."}},
-        {"@type":"Question","name":"What is spec-driven development?","acceptedAnswer":{"@type":"Answer","text":"Spec-driven development is a workflow pattern where structured specifications are written before code and used to drive AI-assisted code generation — popularized by tools like GitHub Spec Kit, AWS Kiro, and Tessl. VibeLoom extends this pattern into contract-driven development: the entire spec stack becomes a living contract that governs the codebase across every change, not just the first generation pass."}},
-        {"@type":"Question","name":"Won't another prompt cycle just fix the drift?","acceptedAnswer":{"@type":"Answer","text":"Better prompts help one run. A contract stack helps future runs inherit approved meaning, scoped context, and known boundaries — without relying on chat memory. Drift is a structural problem; prompts are a tactical fix. Baltes et al. (arXiv 2603.27249, 2026) frame the cumulative cost of AI slop as a tragedy of the commons: individual prompt-level wins externalize onto reviewers, maintainers, and the codebase. Better prompts don't survive the next chat. A graph-connected contract does."}},
-        {"@type":"Question","name":"Does it work with Claude Code and Codex?","acceptedAnswer":{"@type":"Answer","text":"Yes. VibeLoom ships as a Skill — clone the repo from GitHub and point Claude Code or Codex at it as a Skill source. Python 3.10+ is the only system requirement for the deterministic engine — no pip install, no runtime dependencies. (A discoverable Skill registry entry is on the v0.3 roadmap.)"}},
-        {"@type":"Question","name":"Can I adopt it on an existing AI-coded codebase?","acceptedAnswer":{"@type":"Answer","text":"Yes. /vibeloom import --mode <mode> reconstructs a candidate contract bottom-up from existing code. You still review and approve top-down. Brownfield is a first-class path, not an afterthought."}},
-        {"@type":"Question","name":"Do I need DDD experience to use it?","acceptedAnswer":{"@type":"Answer","text":"For vibe mode, no — it skips the domain-model formalism entirely. For pm, dev, and expert modes, vocabulary like bounded contexts and ubiquitous language matters. Start in vibe; upgrade when the project earns the ceremony."}}
+        {"@type":"Question","name":"When should I not use VibeLoom?","acceptedAnswer":{"@type":"Answer","text":"For throwaway scripts, weekend demos, single-file utilities, and hackathon work, prompt-only generation is faster and sufficient. VibeLoom is for projects expected to survive, evolve, or involve more than one agent or contributor."}},
+        {"@type":"Question","name":"What is codæ and how does it relate to VibeLoom?","acceptedAnswer":{"@type":"Answer","text":"codæ (contract-driven agentic engineering) is the paradigm, and VibeLoom is one concrete instantiation of it. codæ makes the case (in the manifesto); VibeLoom delivers it as an open-source Skill + engine for Claude Code and Codex."}},
+        {"@type":"Question","name":"How is VibeLoom different from spec-driven development tools like GitHub Spec Kit, Kiro, OpenSpec, or Tessl?","acceptedAnswer":{"@type":"Answer","text":"VibeLoom belongs to the broader spec-driven development family and extends it into contract-driven development. Each tool in the family focuses on different parts of the lifecycle: GitHub Spec Kit and Kiro on per-feature spec authoring, OpenSpec on a persistent spec set evolved by change deltas, and Tessl on per-skill context management. VibeLoom focuses on keeping a multi-tier contract in force across the whole lifecycle: derivation, eval, drift detection, reconciliation. Each tool has its strengths; see the full comparison for which fits which need."}},
+        {"@type":"Question","name":"What is spec-driven development?","acceptedAnswer":{"@type":"Answer","text":"Spec-driven development is a workflow pattern where structured specifications are written before code and used to drive AI-assisted generation. GitHub Spec Kit, AWS Kiro, and Tessl popularized it. VibeLoom extends it into contract-driven development: the entire spec stack becomes a living contract that governs the codebase across every change, including the ones after the first generation pass."}},
+        {"@type":"Question","name":"Won't another prompt cycle just fix the drift?","acceptedAnswer":{"@type":"Answer","text":"Better prompts help one run. A contract stack helps future runs inherit approved meaning, scoped context, and known boundaries without relying on chat memory. Drift is a structural problem, and prompts are a tactical fix. Baltes et al. (arXiv 2603.27249, 2026) frame the cumulative cost of AI slop as a tragedy of the commons: prompt-level wins externalize onto reviewers, maintainers, and the codebase. A graph-connected contract survives into the next chat, where a better prompt is lost."}},
+        {"@type":"Question","name":"Does it work with Claude Code and Codex?","acceptedAnswer":{"@type":"Answer","text":"Yes. VibeLoom ships as a Skill: clone the repo from GitHub and point Claude Code or Codex at it as a Skill source. Python 3.10+ is the only system requirement for the deterministic engine, with no pip install and no runtime dependencies. (A discoverable Skill registry entry is on the v0.3 roadmap.)"}},
+        {"@type":"Question","name":"Can I adopt it on an existing AI-coded codebase?","acceptedAnswer":{"@type":"Answer","text":"Yes. /vibeloom import --mode <mode> reconstructs a candidate contract bottom-up from existing code. You still review and approve top-down. Brownfield is a first-class path."}},
+        {"@type":"Question","name":"Do I need domain-driven design (DDD) experience to use it?","acceptedAnswer":{"@type":"Answer","text":"For vibe mode, no: it skips the domain-model formalism entirely. For pm, dev, and expert modes, vocabulary like bounded contexts and ubiquitous language matters. Start in vibe, and upgrade when the project earns the ceremony."}}
       ]
     },
     {
@@ -93,7 +93,7 @@
       "step": [
         {"@type":"HowToStep","position":1,"name":"Clone and load the Skill","text":"Clone the VibeLoom repo from GitHub and point Claude Code or Codex at it as a Skill source.","url":"https://github.com/ilya-baimetov/vibeloom"},
         {"@type":"HowToStep","position":2,"name":"Bootstrap the contract","text":"In your project directory, run /vibeloom init --mode vibe \"<one-line description>\". The Skill generates intent.md and defaults.md as draft."},
-        {"@type":"HowToStep","position":3,"name":"Approve intent","text":"Run /vibeloom approve intent-specs. The contract becomes load-bearing; downstream tiers auto-advance.","url":"https://vibeloom.ai/method/methodology#operations"}
+        {"@type":"HowToStep","position":3,"name":"Approve intent","text":"Run /vibeloom approve intent-specs. The contract takes effect, and downstream tiers auto-advance.","url":"https://vibeloom.ai/method/methodology#operations"}
       ]
     }
   ]
@@ -159,7 +159,7 @@
   </aside>
   <main id="main" class="vl-main">
     <header class="vl-hero ms-hero ms-hero--home">
-      <span class="vl-hero__sub">v0.3 — open-source Skill for Claude Code &amp; Codex + Python 3.10+ engine</span>
+      <span class="vl-hero__sub">v0.3: open-source Skill for Claude Code &amp; Codex + Python 3.10+ engine</span>
       <h1 class="vl-hero__title ms-home-title"><span class="vl-hero__hl">Contract-driven</span><br>
       agentic engineering.</h1>
       <p class="vl-hero__lede">A living contract stack that generates, evaluates, and reconciles AI-coded systems as they evolve.</p>
@@ -200,7 +200,7 @@
       </div>
       <div class="ms-sec__aside">
         <p class="ms-sec__lead">
-          Drift compounds. Slop is the steady state.
+          Drift compounds, and slop is the steady state.
         </p>
       </div>
     </div>
@@ -218,8 +218,8 @@
           <a class="stat-src" href="https://arxiv.org/abs/2603.28592" target="_blank" rel="noopener">AI-debt in the wild<br>Mar 2026 ↗</a>
         </div>
         <div class="stat">
-          <div class="stat-num">3–5×</div>
-          <div class="stat-label">short-term velocity gain from Cursor adoption — <strong>dissipates after 2 months</strong>, leaving +30% warnings and +41% complexity</div>
+          <div class="stat-num">3-5×</div>
+          <div class="stat-label">short-term velocity gain from Cursor adoption that <strong>dissipates after 2 months</strong>, leaving +30% warnings and +41% complexity</div>
           <a class="stat-src" href="https://arxiv.org/abs/2511.04427" target="_blank" rel="noopener">CMU Cursor study<br>Jan 2026 ↗</a>
         </div>
         <div class="stat">
@@ -231,15 +231,15 @@
     </aside>
 
     <div class="vl-grid ms-cells">
-      <div class="vl-card"><h3 class="vl-card__title">Semantic drift</h3><div class="vl-card__body"><p>Concepts and invariants mutate quietly as prompts pile up. Code still compiles, but it no longer represents the same product.</p></div></div>
+      <div class="vl-card"><h3 class="vl-card__title">Semantic drift</h3><div class="vl-card__body"><p>Concepts and invariants mutate unnoticed as prompts pile up. Code still compiles, but it no longer describes the same product.</p></div></div>
       <div class="vl-card"><h3 class="vl-card__title">Invisible governance</h3><div class="vl-card__body"><p>Intent lives in chat history. There is no durable review surface, no approval trail, no answer to "who decided this and when?"</p></div></div>
-      <div class="vl-card"><h3 class="vl-card__title">Context fragmentation</h3><div class="vl-card__body"><p>The codebase outgrows one agent's window. No agent holds the whole picture; ownership becomes informal, then guesswork.</p></div></div>
-      <div class="vl-card"><h3 class="vl-card__title">Reconciliation failure</h3><div class="vl-card__body"><p>When code and spec diverge, there is no defined procedure for which wins, where to fix it, or how to verify the fix actually closed the gap.</p></div></div>
+      <div class="vl-card"><h3 class="vl-card__title">Context fragmentation</h3><div class="vl-card__body"><p>The codebase outgrows one agent's window. No agent holds the whole picture, and ownership becomes informal, then guesswork.</p></div></div>
+      <div class="vl-card"><h3 class="vl-card__title">Reconciliation failure</h3><div class="vl-card__body"><p>When code and spec diverge, there is no defined procedure for which wins, where to fix it, or how to verify that the fix closed the gap.</p></div></div>
     </div>
 
     <aside class="vl-callout vl-callout--key ms-conv" aria-label="Industry and academia converged on the same problem in Q1 2026">
-      <div class="vl-callout__head">Jan–Apr 2026 · the diagnosis converged</div>
-      <div class="vl-callout__body"><p>Six names for the same gap, all landed in five months: <strong>intent debt</strong> (<a href="https://arxiv.org/abs/2603.22106" target="_blank" rel="noopener">Storey</a>, Canada Research Chair · Mar 2026) · <strong>cognitive debt</strong> (<a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/" target="_blank" rel="noopener">Kos'myna</a>, MIT Media Lab) · <strong>paradox of supervision</strong> (<a href="https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic" target="_blank" rel="noopener">Anthropic</a>) · <strong>scaffolding fragility</strong> (<a href="https://larsfaye.com/articles/agentic-coding-is-a-trap" target="_blank" rel="noopener">Faye</a>, viral on HN · May 2026) · <strong>comprehension debt</strong> (<a href="https://www.oreilly.com/radar/comprehension-debt-the-hidden-cost-of-ai-generated-code/" target="_blank" rel="noopener">Osmani</a>, O'Reilly) · <strong>AI slop</strong> (<a href="https://arxiv.org/abs/2603.27249" target="_blank" rel="noopener">Baltes et al.</a>). <span class="conv-close">None of them ship the implementation. VibeLoom does.</span></p></div>
+      <div class="vl-callout__head">Jan to Apr 2026 · the diagnosis converged</div>
+      <div class="vl-callout__body"><p>Six names for the same gap, all landed in five months: <strong>intent debt</strong> (<a href="https://arxiv.org/abs/2603.22106" target="_blank" rel="noopener">Storey</a>, Canada Research Chair · Mar 2026) · <strong>cognitive debt</strong> (<a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/" target="_blank" rel="noopener">Kos'myna</a>, MIT Media Lab) · <strong>paradox of supervision</strong> (<a href="https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic" target="_blank" rel="noopener">Anthropic</a>) · <strong>scaffolding fragility</strong> (<a href="https://larsfaye.com/articles/agentic-coding-is-a-trap" target="_blank" rel="noopener">Faye</a>, viral on HN · May 2026) · <strong>comprehension debt</strong> (<a href="https://www.oreilly.com/radar/comprehension-debt-the-hidden-cost-of-ai-generated-code/" target="_blank" rel="noopener">Osmani</a>, O'Reilly) · <strong>AI slop</strong> (<a href="https://arxiv.org/abs/2603.27249" target="_blank" rel="noopener">Baltes et al.</a>). <span class="conv-close">None of them ships the implementation, which is the part VibeLoom supplies.</span></p></div>
     </aside>
 </section>
 
@@ -256,8 +256,8 @@
 
     <div class="ms-statements">
       <p><strong>Coding is going dark factory.</strong></p>
-      <p><strong>Spec-driven moved upstream</strong> — per-feature only. Specs decay.</p>
-      <p><strong>Contract-driven governs the lifecycle.</strong> The dark-factory enabler.</p>
+      <p><strong>Spec-driven moved upstream</strong>, per feature only, and specs decay.</p>
+      <p><strong>Contract-driven governs the lifecycle.</strong> It enables the dark factory.</p>
     </div>
 </section>
 
@@ -265,14 +265,14 @@
 <section id="cccode" class="ms-sec ms-sec--cccode">
   <div class="ms-sec__head">
       <div>
-        <span class="vl-kicker">The model · how it's organized</span>
+        <span class="vl-kicker">The model · how it is organized</span>
         <h2>Contract.<br>Context.<br><span class="ms-accent">Code.</span></h2>
       </div>
       <div class="ms-sec__aside">
         <p class="ms-sec__lead">
           The contract decomposes into <code>intent → product ⇄ ux → system</code>.
-          You own approval. Context is derived from approved contract; code is generated
-          from both — and judged upstream, never approved on its own.
+          You own approval. Context is derived from the approved contract, and code is generated
+          from both and judged upstream (it is never approved on its own).
         </p>
       </div>
     </div>
@@ -310,7 +310,7 @@
           <span class="vl-pill vl-pill--s">tests</span>
           <span class="vl-pill vl-pill--s">runtime</span>
         </div>
-        <p class="ms-ccc__note">What runs. Generated · judged against contract — never approved as its own layer.</p>
+        <p class="ms-ccc__note">What runs. Generated · judged against contract and never approved as its own layer.</p>
       </article>
     </div>
 </section>
@@ -325,7 +325,7 @@
       <div class="ms-sec__aside">
         <p class="ms-sec__lead">
           Other tools generate specs that go stale silently. VibeLoom catches drift
-          before it lands and offers a defined path to reconcile it when it does —
+          before it lands and offers a defined path to reconcile it when it does:
           deterministically where possible, semantically where judgment is needed.
         </p>
       </div>
@@ -333,9 +333,9 @@
 
     <div class="ms-drift">
       <ul>
-        <li><strong>Detect</strong> — every approved item is hashed; drift surfaces on the next pass.</li>
-        <li><strong>Avoid</strong> — the Contract Graph blocks generation from unreviewed truth.</li>
-        <li><strong>Reconcile</strong> — defined remediation loop with item-ID anchors and chosen fix direction.</li>
+        <li><strong>Detect</strong>: every approved item is hashed, and drift surfaces on the next pass.</li>
+        <li><strong>Avoid</strong>: the Contract Graph blocks generation from unreviewed truth.</li>
+        <li><strong>Reconcile</strong>: a defined remediation loop with item-ID anchors and a chosen fix direction.</li>
       </ul>
 
       <figure class="ms-flow" aria-label="Three-step drift handling: detect, reconcile, re-eval.">
@@ -358,9 +358,9 @@
       <div class="ms-sec__aside">
         <p class="ms-sec__lead">
           A mode controls which tiers <strong>you</strong> co-author and approve, and which the agent
-          handles autonomously. Start in <code>vibe</code> for a prototype; one-way
+          handles autonomously. Start in <code>vibe</code> for a prototype, and make a one-way
           upgrade to <code>pm</code>, <code>dev</code>, or <code>ux</code> (peer
-          orientations) — or <code>expert</code> (all gates explicit) — when the
+          orientations), or to <code>expert</code> (all gates explicit), when the
           project earns the ceremony.
         </p>
       </div>
@@ -372,7 +372,7 @@
           <span class="ms-mode__name">vibe</span>
           <span class="vl-pill vl-pill--s">Compact</span>
         </div>
-        <p>Compact stack. One gate at intent. Auto-advances.</p>
+        <p>Compact stack with one gate at intent. The rest auto-advances.</p>
       </article>
 
       <article class="vl-card ms-mode">
@@ -404,7 +404,7 @@
           <span class="ms-mode__name">expert</span>
           <span class="vl-pill vl-pill--s">All-gated</span>
         </div>
-        <p>Every contract tier explicit. Nothing auto-advances.</p>
+        <p>Every contract tier is explicit. Nothing auto-advances.</p>
       </article>
     </div>
 </section>
@@ -431,7 +431,7 @@
           <span>Whole-system blueprint</span>
         </div>
         <div>
-          <div class="m-canvas" role="img" aria-label="Positioning matrix: VibeLoom in the upper right (whole-system blueprint); Tessl on the right edge (per-skill but contract-managed); Kiro and GitHub Spec Kit in the lower left (per-feature, implementation-direction); BMad Method mid-left (lifecycle workflows, document artifacts); OpenSpec upper-middle (persistent system-level specs, no governance)">
+          <div class="m-canvas" role="img" aria-label="Positioning matrix: VibeLoom in the upper right (whole-system blueprint); Tessl on the right edge (per-skill but contract-managed); Kiro and GitHub Spec Kit in the lower left (per-feature, implementation-direction); OpenSpec upper-middle (persistent system-level specs, no governance)">
             <div class="m-pt is-self" style="left:85%;top:10%">
               <img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="16" height="16">
               VibeLoom
@@ -448,9 +448,6 @@
               <img src="/method/assets/github-spec-kit-logo.ico" alt="" width="16" height="16" class="ms-gray">
               GitHub Spec Kit
             </div>
-            <div class="m-pt" style="left:38%;top:48%">
-              BMad Method
-            </div>
             <div class="m-pt" style="left:55%;top:36%">
               OpenSpec
             </div>
@@ -461,7 +458,7 @@
             <span class="r">Blueprint (contract)</span>
           </div>
           <p class="matrix-caption">
-            VibeLoom sits alone in the upper-right: whole-system blueprint plus contract management. Tessl moved right (managing context) but stayed at per-skill scope. Spec Kit and Kiro cluster lower-left: factory-floor direction, per-feature scope. BMad Method reaches higher — lifecycle workflows and, since v6.10, machine-readable run evidence — but its artifacts remain documents, not a governed contract. OpenSpec sits highest of the SDD tools — a persistent, system-level spec set evolved by deltas — yet it manages documents, not a governed contract: no IDs, no derivation, no drift detection. Lower-left ages with the model curve; upper-right compounds with it.
+            VibeLoom targets the upper-right: whole-system blueprint plus contract management. Tessl moved right (managing context) but stayed at per-skill scope. Spec Kit and Kiro cluster lower-left: factory-floor direction, per-feature scope. OpenSpec sits highest of the spec-driven development (SDD) tools, with a persistent, system-level spec set evolved by deltas. It still manages its specs as documents, with no IDs, no derivation and no drift detection, so they are not a governed contract. The lower-left ages with the model curve, and the upper-right compounds with it.
             <a href="/method/methodology#compare">See the full comparison →</a>
           </p>
         </div>
@@ -471,32 +468,27 @@
         <li class="is-self">
           <div class="m-name"><img src="/method/assets/vibeloom-logo-loom.svg" alt="" width="18" height="18"> VibeLoom</div>
           <div class="m-pos"><strong>Whole-system blueprint</strong> · <strong>Contract management</strong></div>
-          <p>Compounds with the model curve. Graph-connected from intent down to component.</p>
+          <p>Compounds with the model curve and is graph-connected from intent down to component.</p>
         </li>
         <li>
           <div class="m-name"><img src="/method/assets/tessl-logo.png" alt="" width="18" height="18" class="ms-gray"> Tessl</div>
           <div class="m-pos">Per-skill · Contract management</div>
-          <p>Pivoted from spec-as-source to context. Same direction as VibeLoom, smaller scope. <a href="https://docs.tessl.io/introduction-to-tessl/how-tessl-works" target="_blank" rel="noopener">Docs ↗</a></p>
+          <p>Pivoted from spec-as-source to context. It moves in the same direction as VibeLoom, at a smaller scope. <a href="https://docs.tessl.io/introduction-to-tessl/how-tessl-works" target="_blank" rel="noopener">Docs ↗</a></p>
         </li>
         <li>
           <div class="m-name"><img src="/method/assets/github-spec-kit-logo.ico" alt="" width="18" height="18"> GitHub Spec Kit</div>
           <div class="m-pos">Per-feature ticket · Factory floor</div>
-          <p>Best-in-class community open source. Per-feature workflow ages with the model. <a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">Repo ↗</a></p>
+          <p>Best-in-class community open source. Its per-feature workflow ages with the model. <a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">Repo ↗</a></p>
         </li>
         <li>
           <div class="m-name"><img src="/method/assets/kiro-logo.svg" alt="" width="18" height="18"> Kiro</div>
           <div class="m-pos">Per-feature ticket · Factory floor</div>
-          <p>Auditable IDE-bound spec pipeline. Specs go static post-creation. <a href="https://kiro.dev/docs/specs/feature-specs/" target="_blank" rel="noopener">Docs ↗</a></p>
+          <p>An auditable, IDE-bound spec pipeline. Its specs go static after creation. <a href="https://kiro.dev/docs/specs/feature-specs/" target="_blank" rel="noopener">Docs ↗</a></p>
         </li>
         <li>
           <div class="m-name">OpenSpec</div>
           <div class="m-pos">System-level specs · Blueprint-leaning</div>
-          <p>Persistent <code>openspec/specs/</code> evolved through delta-marked change folders (propose → apply → archive). The closest shipped cousin to a contract stack — without IDs, derivation links, approval gates, or drift detection. <a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener">Repo ↗</a></p>
-        </li>
-        <li>
-          <div class="m-name">BMad Method</div>
-          <div class="m-pos">Lifecycle documents · Factory floor</div>
-          <p>Agent-role workflows (Analyst, PM, Architect, Dev, UX) spanning planning through an evidence-producing build loop. Lifecycle scope, strong agentic review; artifacts stay documents — no whole-system contract graph. <a href="https://github.com/bmad-code-org/BMAD-METHOD" target="_blank" rel="noopener">Repo ↗</a></p>
+          <p>Persistent <code>openspec/specs/</code> evolved through delta-marked change folders (propose → apply → archive). It is the closest shipped cousin to a contract stack, though it has no IDs, derivation links, approval gates, or drift detection. <a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener">Repo ↗</a></p>
         </li>
       </ul>
     </div>
@@ -507,12 +499,12 @@
   <div class="ms-sec__head">
       <div>
         <span class="vl-kicker">Common Questions</span>
-        <h2>The honest answers.</h2>
+        <h2>Straight answers.</h2>
       </div>
       <div class="ms-sec__aside">
         <p class="ms-sec__lead">
-          What you'd ask before adopting another AI-coding tool. Including
-          when not to use this one.
+          The questions you would ask before adopting another AI-coding tool,
+          including when not to use this one.
         </p>
       </div>
     </div>
@@ -521,63 +513,63 @@
       <details open>
         <summary>When should I <strong>not</strong> use VibeLoom?</summary>
         <div class="ms-qa__a">
-          <p>Throwaway scripts, weekend demos, single-file utilities, hackathon work. Prompt-only generation is faster and sufficient. VibeLoom is for projects expected to survive, evolve, or involve more than one agent or contributor.</p>
+          <p>For throwaway scripts, weekend demos, single-file utilities, and hackathon work, prompt-only generation is faster and sufficient. VibeLoom is for projects expected to survive, evolve, or involve more than one agent or contributor.</p>
         </div>
       </details>
 
       <details>
         <summary>What is <span class="codae">cod<span class="ae">æ</span></span> and how does it relate to VibeLoom?</summary>
         <div class="ms-qa__a">
-          <p><strong><span class="codae">cod<span class="ae">æ</span></span></strong> — contract-driven agentic engineering — is the paradigm. <strong>VibeLoom</strong> is one concrete instantiation. <span class="codae">cod<span class="ae">æ</span></span> makes the case (in <a href="/method/codae">the manifesto</a>); VibeLoom delivers it as an open-source Skill + engine for Claude Code and Codex.</p>
+          <p><strong><span class="codae">cod<span class="ae">æ</span></span></strong> (contract-driven agentic engineering) is the paradigm, and <strong>VibeLoom</strong> is one concrete instantiation of it. <span class="codae">cod<span class="ae">æ</span></span> makes the case (in <a href="/method/codae">the manifesto</a>); VibeLoom delivers it as an open-source Skill + engine for Claude Code and Codex.</p>
         </div>
       </details>
 
       <details>
-        <summary>How is VibeLoom different from spec-driven development tools like GitHub Spec Kit, Kiro, OpenSpec, BMad Method, or Tessl?</summary>
+        <summary>How is VibeLoom different from spec-driven development tools like GitHub Spec Kit, Kiro, OpenSpec, or Tessl?</summary>
         <div class="ms-qa__a">
-          <p>VibeLoom belongs to the broader <strong>spec-driven development</strong> family and extends it: <strong>contract-driven, not just spec-driven</strong>. Each tool in the family focuses on different parts of the lifecycle — <strong>GitHub Spec Kit</strong> and <strong>Kiro</strong> on per-feature spec authoring, <strong>OpenSpec</strong> on a persistent spec set evolved by change deltas, <strong>BMad Method</strong> on agent-role workflows spanning planning through an evidence-producing build loop, <strong>Tessl</strong> on per-skill context management. <strong>VibeLoom</strong> focuses on keeping a multi-tier contract load-bearing across the whole lifecycle: derivation, eval, drift detection, reconciliation. <a href="/method/methodology#compare">See the full comparison</a> for which fits which need.</p>
+          <p>VibeLoom belongs to the broader <strong>spec-driven development</strong> family and extends it into <strong>contract-driven development</strong>. Each tool in the family focuses on different parts of the lifecycle: <strong>GitHub Spec Kit</strong> and <strong>Kiro</strong> on per-feature spec authoring, <strong>OpenSpec</strong> on a persistent spec set evolved by change deltas, and <strong>Tessl</strong> on per-skill context management. <strong>VibeLoom</strong> focuses on keeping a multi-tier contract in force across the whole lifecycle: derivation, eval, drift detection, reconciliation. <a href="/method/methodology#compare">See the full comparison</a> for which fits which need.</p>
         </div>
       </details>
 
       <details>
         <summary>What is spec-driven development?</summary>
         <div class="ms-qa__a">
-          <p><strong>Spec-driven development</strong> is a workflow pattern where structured specifications are written before code and used to drive AI-assisted generation — popularized by GitHub Spec Kit, AWS Kiro, Tessl. VibeLoom extends it into <strong>contract-driven development</strong>: the entire spec stack becomes a living contract that governs the codebase across every change, not just the first generation pass.</p>
+          <p><strong>Spec-driven development</strong> is a workflow pattern where structured specifications are written before code and used to drive AI-assisted generation. GitHub Spec Kit, AWS Kiro, and Tessl popularized it. VibeLoom extends it into <strong>contract-driven development</strong>: the entire spec stack becomes a living contract that governs the codebase across every change, including the ones after the first generation pass.</p>
         </div>
       </details>
 
       <details>
         <summary>Won't another prompt cycle just fix the drift?</summary>
         <div class="ms-qa__a">
-          <p>Better prompts help one run. A contract stack helps future runs inherit approved meaning, scoped context, and known boundaries — without relying on chat memory. Drift is structural; prompts are tactical. Baltes et al. (<a href="https://arxiv.org/html/2603.27249v1" target="_blank" rel="noopener">arXiv 2603.27249, 2026</a>) frame the cumulative cost of <strong>AI slop</strong> as a tragedy of the commons: prompt-level wins externalize onto reviewers, maintainers, and the codebase. Better prompts don't survive the next chat. A graph-connected contract does.</p>
+          <p>Better prompts help one run. A contract stack helps future runs inherit approved meaning, scoped context, and known boundaries without relying on chat memory. Drift is a structural problem, and prompts are a tactical fix. Baltes et al. (<a href="https://arxiv.org/html/2603.27249v1" target="_blank" rel="noopener">arXiv 2603.27249, 2026</a>) frame the cumulative cost of <strong>AI slop</strong> as a tragedy of the commons: prompt-level wins externalize onto reviewers, maintainers, and the codebase. A graph-connected contract survives into the next chat, where a better prompt is lost.</p>
         </div>
       </details>
 
       <details>
         <summary>What about Lars Faye's "Agentic Coding is a Trap"?</summary>
         <div class="ms-qa__a">
-          <p>Faye's diagnosis is correct: spec-driven scaffolding fails when its specs are prose — "what you say is often not what you mean, and LLMs fill in ambiguity with assumptions." His prescription is wrong: <strong>keep humans writing code by hand</strong>. The right answer to fragile scaffolding is not <strong>no</strong> scaffolding — it is scaffolding that doesn't fail his test: a multi-tier contract graph with stable IDs, typed obligations, explicit derivation links, and structural checks. VibeLoom shares the diagnosis and builds the scaffolding that survives it. <a href="https://larsfaye.com/articles/agentic-coding-is-a-trap" target="_blank" rel="noopener">Read Faye ↗</a></p>
+          <p>Faye's diagnosis is correct: spec-driven scaffolding fails when its specs are prose, where "what you say is often not what you mean, and LLMs fill in ambiguity with assumptions." His prescription is wrong: <strong>keep humans writing code by hand</strong>. Fragile scaffolding calls for scaffolding that passes his test, which <strong>no</strong> scaffolding at all cannot do. That means a multi-tier contract graph with stable IDs, typed obligations, explicit derivation links, and structural checks. VibeLoom shares the diagnosis and builds the scaffolding that survives it. <a href="https://larsfaye.com/articles/agentic-coding-is-a-trap" target="_blank" rel="noopener">Read Faye ↗</a></p>
         </div>
       </details>
 
       <details>
         <summary>Does it work with Claude Code and Codex?</summary>
         <div class="ms-qa__a">
-          <p>Yes. VibeLoom ships as a Skill — clone the <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">repo</a> and point Claude Code or Codex at it as a Skill source. Python 3.10+ is the only system requirement for the deterministic engine — no <code>pip install</code>, no runtime dependencies. (A discoverable Skill registry entry is on the v0.3 roadmap.)</p>
+          <p>Yes. VibeLoom ships as a Skill: clone the <a href="https://github.com/ilya-baimetov/vibeloom" target="_blank" rel="noopener">repo</a> and point Claude Code or Codex at it as a Skill source. Python 3.10+ is the only system requirement for the deterministic engine, with no <code>pip install</code> and no runtime dependencies. (A discoverable Skill registry entry is on the v0.3 roadmap.)</p>
         </div>
       </details>
 
       <details>
         <summary>Can I adopt it on an existing AI-coded codebase?</summary>
         <div class="ms-qa__a">
-          <p>Yes. <code>/vibeloom import --mode &lt;mode&gt;</code> reconstructs a candidate contract bottom-up from existing code. You still review and approve top-down. Brownfield is a first-class path, not an afterthought.</p>
+          <p>Yes. <code>/vibeloom import --mode &lt;mode&gt;</code> reconstructs a candidate contract bottom-up from existing code. You still review and approve top-down. Brownfield is a first-class path.</p>
         </div>
       </details>
 
       <details>
-        <summary>Do I need DDD experience to use it?</summary>
+        <summary>Do I need domain-driven design (DDD) experience to use it?</summary>
         <div class="ms-qa__a">
-          <p>For <code>vibe</code> mode, no — it skips the domain-model formalism entirely. For <code>pm</code>, <code>dev</code>, and <code>expert</code> modes, vocabulary like bounded contexts and ubiquitous language matters. Start in vibe; upgrade when the project earns the ceremony.</p>
+          <p>For <code>vibe</code> mode, no: it skips the domain-model formalism entirely. For <code>pm</code>, <code>dev</code>, and <code>expert</code> modes, vocabulary like bounded contexts and ubiquitous language matters. Start in vibe, and upgrade when the project earns the ceremony.</p>
         </div>
       </details>
     </div>
@@ -587,7 +579,7 @@
 <section id="start" class="ms-sec ms-cta">
   
     <h2>Get started in 30 minutes.</h2>
-    <p>Clone the repo, load it as a Skill in Claude Code or Codex, run one command. Python 3.10+ is the only system requirement — pure Python, no runtime dependencies.</p>
+    <p>Clone the repo, load it as a Skill in Claude Code or Codex, and run one command. Python 3.10+ is the only system requirement (pure Python, no runtime dependencies).</p>
     <div class="ms-install" id="install"><span class="ms-install__pmt" aria-hidden="true">$</span><code id="install-cmd">/vibeloom init --mode vibe</code><button class="ms-install__copy" type="button" data-copy="#install-cmd">Copy</button></div>
     <div class="ms-actions">
       <a class="vl-btn vl-btn--solid" href="/method/get-started">Open the full guide</a>
@@ -597,7 +589,7 @@
       </a>
     </div>
     <p class="ms-meta">
-      Or <a href="https://github.com/ilya-baimetov/vibeloom/tree/main/v03/examples" target="_blank" rel="noopener">see worked examples on GitHub →</a> — greenfield, brownfield, ux-led, multi-component reconciliation, parallel dispatch.
+      Or <a href="https://github.com/ilya-baimetov/vibeloom/tree/main/v03/examples" target="_blank" rel="noopener">see worked examples on GitHub →</a> (greenfield, brownfield, ux-led, multi-component reconciliation, and parallel dispatch).
     </p>
 </section>
     </div>

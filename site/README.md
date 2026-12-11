@@ -81,7 +81,7 @@ codæ, GitHub; a divider and the "VibeLoom ↗" switch to `/` (mirrors the consu
 - Every link and asset reference is absolute: `/method/assets/site.css`, `/method/methodology#compare`.
 - No page links to a method URL outside `/method/`. `/` and `/contact` are consulting pages.
 - `og:image` and JSON-LD URLs use `https://vibeloom.ai/method/...`.
-- BMad: write "BMad Method". No "official", "certified" or "partner"; no BMad logos.
+- BMad Method is not mentioned on the method site (no comparisons, no logos). The owner's contributor credit lives on the consulting site's About page.
 
 ## OG image
 

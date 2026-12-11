@@ -44,7 +44,7 @@
     {
       "@type": "TechArticle",
       "headline": "VibeLoom Implementation",
-      "description": "Skill + engine + runtime substrate for the VibeLoom methodology. Pure Python, zero runtime dependencies.",
+      "description": "Skill + engine + runtime substrate for the VibeLoom methodology. The engine is pure Python with zero runtime dependencies.",
       "author": {"@type":"Person","name":"Ilya Baimetov"},
       "publisher": {"@type":"Organization","name":"VibeLoom","logo":{"@type":"ImageObject","url":"https://vibeloom.ai/method/assets/vibeloom-logo-loom.svg"}},
       "image": "https://vibeloom.ai/method/assets/og-image.png",
@@ -132,10 +132,10 @@
     <header class="vl-hero ms-hero">
       <span class="vl-hero__sub">Implementation · v0.3</span>
       <h1 class="vl-hero__title">The Skill and the engine.</h1>
-      <p class="vl-hero__lede">The Skill handles natural language, orchestration, semantic judgment, approvals, scoped subagent dispatch. The engine provides the deterministic substrate: parsing, graph construction, eval, staleness, affected sets, dispatch planning, status. Both ship together; both stay in their lane.</p>
+      <p class="vl-hero__lede">The Skill handles natural language, orchestration, semantic judgment, approvals and scoped subagent dispatch. The engine provides the deterministic substrate: parsing, graph construction, eval, staleness, affected sets, dispatch planning and status. The two ship together, and each stays in its own lane.</p>
       <div class="vl-callout vl-callout--key">
         <div class="vl-callout__head"><span class="vl-callout__icon" aria-hidden="true">&#9733;</span>Boundary</div>
-        <div class="vl-callout__body"><p>The engine never decides product meaning or approval outcomes. It emits JSON facts; the Skill and user make every semantic decision. Mix the two and you get software that's neither deterministic nor smart.</p></div>
+        <div class="vl-callout__body"><p>The engine never decides product meaning or approval outcomes. It emits JSON facts, and the Skill and the user make every semantic decision. Mixing the two produces software that is neither deterministic nor smart.</p></div>
       </div>
       <div class="vl-hero__meta">
           <span>~10 min read</span>
@@ -147,7 +147,7 @@
       <div class="vl-callout vl-callout--take" role="note" aria-label="What this page tells you">
         <div class="vl-callout__head"><span class="vl-callout__icon" aria-hidden="true">!</span>In 60 seconds</div>
         <div class="vl-callout__body">
-        <p>VibeLoom is a <strong>Skill</strong> for Claude Code / Codex plus a <strong>deterministic Python engine</strong>. The Skill judges and orchestrates; the engine parses, validates, detects drift. They cooperate through a shared substrate — a regenerable cache and durable append-only traces. Pure Python, zero runtime dependencies.</p>
+        <p>VibeLoom is a <strong>Skill</strong> for Claude Code / Codex plus a <strong>deterministic Python engine</strong>. The Skill judges and orchestrates; the engine parses, validates and detects drift. They cooperate through a shared substrate (a regenerable cache and durable append-only traces). The engine is pure Python with zero runtime dependencies.</p>
         <p class="ms-meta">New? Start with the <a href="/method/methodology">methodology page</a> for the <strong>why</strong>; this page is the <strong>how</strong>.</p>
         </div>
       </div>
@@ -155,42 +155,42 @@
       <h2 id="overview">Skill and engine, one substrate</h2>
       <p>VibeLoom is delivered as two cooperating layers:</p>
       <ul>
-        <li><strong>The Skill</strong> — a prompt-and-policy package that loads automatically inside Claude Code or Codex. It owns the natural-language interface, mode selection, approval pauses, semantic judgment, subagent orchestration, and template materialization.</li>
-        <li><strong>The engine</strong> — a deterministic Python package that parses artifacts, validates schemas, builds the Contract Graph, computes affected sets, plans dispatch waves, and detects structural and lifecycle drift. It makes no semantic judgments and never asks a model for an answer.</li>
+        <li><strong>The Skill</strong> is a prompt-and-policy package that loads automatically inside Claude Code or Codex. It owns the natural-language interface, mode selection, approval pauses, semantic judgment, subagent orchestration, and template materialization.</li>
+        <li><strong>The engine</strong> is a deterministic Python package that parses artifacts, validates schemas, builds the Contract Graph, computes affected sets, plans dispatch waves, and detects structural and lifecycle drift. It makes no semantic judgments and never asks a model for an answer.</li>
       </ul>
-      <p>They cooperate through a shared substrate at <code>.vibeloom/</code> — regenerable cache + durable append-only traces (next section). The engine writes state into both; the Skill reads them, decides, generates, invokes the engine again on the result. No other channel exists between them.</p>
-      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Why split it.</strong> Load-bearing work — hash diffs, derivation walks, schema validation, dispatch planning — must be deterministic and auditable. Judgment work — semantic eval, mode selection, conflict resolution — needs a model. Mix them and you get neither.</p></div></div>
+      <p>They cooperate through a shared substrate at <code>.vibeloom/</code>: a regenerable cache and durable append-only traces (next section). The engine writes state into both; the Skill reads them, decides, generates and invokes the engine again on the result. No other channel exists between the two layers.</p>
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Why split it.</strong> Mechanical work (hash diffs, derivation walks, schema validation, dispatch planning) must be deterministic and auditable. Judgment work (semantic eval, mode selection, conflict resolution) needs a model. Mixing them loses both properties.</p></div></div>
 
       <hr>
 
       <h2 id="substrate">Cache + traces</h2>
       <p>The shared substrate at <code>.vibeloom/</code> is split deliberately:</p>
       <ul>
-        <li><strong>Cache</strong> (<code>.vibeloom/cache/</code>) — regenerable state. The Contract Graph, status snapshots, indices. If deleted, the engine rebuilds from artifacts and traces.</li>
-        <li><strong>Traces</strong> (<code>.vibeloom/traces/</code>) — durable provenance. Append-oriented JSONL streams (with the ID registry as a structured exception). Traces are never silently regenerated; missing traces degrade governance integrity and require explicit re-baselining.</li>
+        <li><strong>Cache</strong> (<code>.vibeloom/cache/</code>) holds regenerable state: the Contract Graph, status snapshots and indices. If the cache is deleted, the engine rebuilds it from artifacts and traces.</li>
+        <li><strong>Traces</strong> (<code>.vibeloom/traces/</code>) hold durable provenance as append-oriented JSONL streams (the ID registry is a structured exception). Traces are never silently regenerated; missing traces degrade governance integrity and require explicit re-baselining.</li>
       </ul>
-      <p>This split is the key to drift detection: the cache is what the engine currently knows; the traces are the immutable record of what was approved, generated, evaluated, decided. Drift is the gap between current state and the basis in traces.</p>
+      <p>Drift detection depends on this split. The cache is what the engine currently knows; the traces are the immutable record of what was approved, generated, evaluated and decided. Drift is the gap between the current state and the basis recorded in traces.</p>
 
       <hr>
 
       <h2 id="skill">The Skill</h2>
-      <p>The Skill is a single SKILL.md file plus a <code>references/</code> tree of load-on-demand guides. It's loaded automatically by Claude Code and Codex when you invoke <code>/vibeloom</code> or <code>$vibeloom</code>.</p>
-      <p>The Skill's responsibilities:</p>
+      <p>The Skill is a single SKILL.md file plus a <code>references/</code> tree of load-on-demand guides. Claude Code and Codex load it automatically when you invoke <code>/vibeloom</code> or <code>$vibeloom</code>.</p>
+      <p>The Skill has these responsibilities:</p>
       <ul>
         <li>Receive operations (<code>init</code>, <code>generate</code>, <code>review</code>, etc.) and parse them into a target tier and scope.</li>
-        <li>Load the correct subset of <code>references/</code> for the operation — never load everything.</li>
+        <li>Load only the subset of <code>references/</code> that the operation needs, and never load everything.</li>
         <li>Materialize templates by extracting from <code>vibeloom-templates.md</code> at skill-build time.</li>
         <li>Invoke the engine for parsing, eval, staleness, dispatch planning, and status.</li>
-        <li>Run heuristic semantic eval (the verification ladder's top tier — see methodology) against items the engine flagged as in scope.</li>
+        <li>Run heuristic semantic eval (the verification ladder's top tier; see methodology) against items the engine flagged as in scope.</li>
         <li>Dispatch scoped subagents in waves for code generation, with bounded load sets (see Subagent dispatch).</li>
-        <li>Pause at every approval gate the current mode requires; never bypass one.</li>
+        <li>Pause at every approval gate the current mode requires, and never bypass one.</li>
       </ul>
-      <p>The Skill stays intentionally short — operational detail lives in the methodology and in narrowly scoped references loaded only when relevant. The always-resident context stays small.</p>
+      <p>The Skill is short on purpose. Operational detail lives in the methodology and in narrowly scoped references that load only when relevant, so the always-resident context stays small.</p>
 
       <hr>
 
       <h2 id="engine">The engine</h2>
-      <p>The engine is a pure Python package with zero runtime dependencies beyond Python 3.10+ (the YAML frontmatter parser is custom, minimal, and shipped in-tree). No <code>pip install</code> is required to use it from the Skill.</p>
+      <p>The engine is a pure Python package with zero runtime dependencies beyond Python 3.10+ (the YAML frontmatter parser is custom, minimal, and shipped in-tree). The Skill can use it without a <code>pip install</code>.</p>
       <p>The engine's responsibilities, in scope and out:</p>
       <ul>
         <li><strong>In scope:</strong> parsing artifacts; assigning and validating stable IDs; validating frontmatter and schemas; building and querying the Contract Graph; computing affected sets; reading and writing trace files for deterministic events; planning dispatch waves; computing status across the lifecycle / freshness / coverage axes.</li>
@@ -201,7 +201,7 @@
       <hr>
 
       <h2 id="cli">Engine CLI</h2>
-      <p>The deterministic surface is exposed through these CLI commands.</p>
+      <p>The engine exposes its deterministic surface through these CLI commands:</p>
       <pre class="vl-code"><code>parse        --repo &lt;path&gt;                       # Parse all artifacts; emit JSON inventory
 graph        --repo &lt;path&gt;                       # Build + persist .vibeloom/cache/contract-graph.json
 eval         --repo &lt;path&gt; [--target &lt;tier&gt;]     # Run structural checks; non-zero exit on blockers
@@ -210,34 +210,34 @@ staleness    --repo &lt;path&gt;                       # Per-item hash diff vs a
 detect-edits --repo &lt;path&gt;                       # mtime fast-filter + per-item hash confirmation
 dispatch     --repo &lt;path&gt; --affected &lt;IDs&gt;      # Build dispatch plan with wave assembly
 status       --repo &lt;path&gt;                       # Emit + persist status across all axes</code></pre>
-      <p>Without install, prefix every invocation with <code>PYTHONPATH=&lt;skill-root&gt;/engine</code>. With <code>pip install -e engine</code>, a shorter <code>vibeloom-engine</code> binary lands on PATH.</p>
+      <p>Without an install, prefix every invocation with <code>PYTHONPATH=&lt;skill-root&gt;/engine</code>. After <code>pip install -e engine</code>, a shorter <code>vibeloom-engine</code> binary is available on PATH.</p>
 
       <hr>
 
       <h2 id="approval-traces">Approval traces and drift detection</h2>
-      <p>The approval trace is the load-bearing substrate for drift detection.</p>
+      <p>Drift detection rests on the approval trace.</p>
       <p>When the user (or the agent, in delegated mode) approves a contract tier, the engine appends an approval trace to <code>.vibeloom/traces/approvals.jsonl</code>. Each entry records:</p>
       <ul>
         <li>Which tier was approved (the approval unit).</li>
-        <li>Per-item content fingerprints (SHA-256 canonical hashes — normalized so renames surface as remove + add and non-semantic edits like whitespace don't churn).</li>
+        <li>Per-item content fingerprints (SHA-256 canonical hashes, normalized so that renames surface as remove + add and non-semantic edits such as whitespace do not churn).</li>
         <li>Per-artifact hashes alongside the items.</li>
         <li>Approval mode (user or delegated), run ID, timestamp, author.</li>
       </ul>
       <p>The trace is append-only and never regenerated. Future passes compare current per-item hashes against the most recent approval trace; the diff <strong>is</strong> the set of changed items.</p>
-      <p><strong>Direct-edit detection</strong> uses the same trace via a two-tier compare: filesystem mtime first (fast), per-item hash second (precise). Items added, removed, or modified outside the normal flow auto-reopen the artifact to <code>draft</code>. Whitespace-only edits leave it <code>approved</code>.</p>
+      <p><strong>Direct-edit detection</strong> uses the same trace via a two-tier compare: filesystem mtime first (fast), then per-item hash (precise). Adding, removing or modifying items outside the normal flow reopens the artifact to <code>draft</code> automatically. Whitespace-only edits leave it <code>approved</code>.</p>
       <p>Approval traces also enable upgrade migrations (vibe → full mode) and any future replays from history.</p>
 
       <hr>
 
       <h2 id="graph">The Contract Graph</h2>
-      <p>The graph is built by the engine from the entire artifact set. Nodes are IDed semantic items (entities); edges are typed <code>derives_from</code> relations read out of artifact frontmatter. The graph is a DAG — cycles are forbidden, and only capability and constraint are valid roots.</p>
-      <p>v0.3 ships the Contract Graph as a <strong>knowledge graph</strong> — instantiated ontology only. Provenance lives in traces (see Approval traces and Trace families); a future release may promote it into graph form (roadmap CGKG-B).</p>
+      <p>The engine builds the graph from the entire artifact set. Nodes are IDed semantic items (entities); edges are typed <code>derives_from</code> relations read out of artifact frontmatter. The graph is a directed acyclic graph (DAG): cycles are forbidden, and only capability and constraint are valid roots.</p>
+      <p>v0.3 ships the Contract Graph as a <strong>knowledge graph</strong> that holds only the instantiated ontology. Provenance lives in traces (see Approval traces and Trace families); a future release may promote it into graph form (roadmap CGKG-B).</p>
       <p>Two operations compute on the graph:</p>
       <ul>
-        <li><strong>Affected set</strong> — given a set of changed item IDs, walk forward through <code>derives_from</code> to collect every reachable downstream item. Unit of work for <code>generate</code> and <code>reconcile</code>.</li>
-        <li><strong>Stale set</strong> — combination of: items modified since the most recent approval trace, items removed since, and the affected-set walk forward from both. Stale items map back to their owning artifacts to produce the stale-artifact set.</li>
+        <li><strong>Affected set</strong>: given a set of changed item IDs, the engine walks forward through <code>derives_from</code> and collects every reachable downstream item. This set is the unit of work for <code>generate</code> and <code>reconcile</code>.</li>
+        <li><strong>Stale set</strong>: the items modified since the most recent approval trace, the items removed since then, and the affected-set walk forward from both. Stale items map back to their owning artifacts to produce the stale-artifact set.</li>
       </ul>
-      <p>The graph persists to <code>.vibeloom/cache/contract-graph.json</code>. It regenerates on demand and is safe to delete — the next pass rebuilds it from artifacts.</p>
+      <p>The graph persists to <code>.vibeloom/cache/contract-graph.json</code>. It regenerates on demand and is safe to delete, because the next pass rebuilds it from artifacts.</p>
 
       <hr>
 
@@ -309,7 +309,7 @@ expected: Empty query with no tags returns no results without touching the index
   "payload": "Selected progressive bracket calculation. Rejected: flat-rate (oversimplifies state-level variance), per-jurisdiction lookup (too brittle to maintain)."
 }</code></pre>
 
-      <p>The frontmatter parser is strict — required fields are validated by the engine; unknown fields are flagged. Layer-aware constraints (e.g. <code>hosted_bounded_contexts</code> must be empty in non-domain components) are checked structurally.</p>
+      <p>The frontmatter parser is strict: the engine validates required fields and flags unknown ones. Layer-aware constraints (e.g. <code>hosted_bounded_contexts</code> must be empty in non-domain components) are checked structurally.</p>
 
       <hr>
 
@@ -322,7 +322,7 @@ expected: Empty query with no tags returns no results without touching the index
           <tr><td><code>generation</code></td><td>What task generated which artifact from which basis (output_item_ids close the provenance loop)</td></tr>
           <tr><td><code>eval</code></td><td>What checks ran and what findings resulted (per-finding item_id captured)</td></tr>
           <tr><td><code>code-sync</code></td><td>Source-map-shaped: code paths/hashes ↔ contract IDs ↔ validation evidence</td></tr>
-          <tr><td><code>decision</code></td><td>Human-authored decision history. <code>record_type</code> classifies as <code>IDR</code> (intent-specs), <code>PDR</code> (product-specs), <code>UDR</code> (ux-specs), <code>ADR</code> (system-specs), or <code>general</code> (process / methodology / operational decisions that don't change the contract). <code>load_bearing</code> + <code>affects</code> identify the active subset informing future generation.</td></tr>
+          <tr><td><code>decision</code></td><td>Human-authored decision history. <code>record_type</code> classifies as <code>IDR</code> (intent-specs), <code>PDR</code> (product-specs), <code>UDR</code> (ux-specs), <code>ADR</code> (system-specs), or <code>general</code> (process / methodology / operational decisions that do not change the contract). <code>load_bearing</code> + <code>affects</code> identify the active subset informing future generation.</td></tr>
           <tr><td><code>import</code></td><td>Brownfield aggregate evidence + confidence; per-candidate evidence in resulting draft artifacts</td></tr>
         </tbody>
       </table></div>
@@ -333,22 +333,22 @@ expected: Empty query with no tags returns no results without touching the index
       <h2 id="dispatch">Subagent dispatch</h2>
       <p>Code generation runs as scoped subagent waves planned by the engine and orchestrated by the Skill. The engine returns a <strong>dispatch plan</strong>; the Skill executes it.</p>
       <ul>
-        <li><strong>Dispatch plan</strong> — engine output for a generation run: an ordered list of waves, each containing component-shaped scopes with their owned paths, allowed read paths, task template, and dependencies on other scopes.</li>
-        <li><strong>Wave assembly</strong> — two scopes share a wave only if their owned paths are disjoint (writes can't collide). Scope B is in a later wave than scope A only if B's <code>derives_from</code> references items owned by A. Reconciliation tasks always run as singletons.</li>
-        <li><strong>Parallel semantics</strong> — within a wave, subagents run concurrently; the orchestrator awaits all results, then applies patches sequentially in scope-id order. Validation runners per task run inside the subagent's staging dir before the patch reaches the working tree.</li>
-        <li><strong>Subagent task header</strong> — the orchestrator-to-subagent contract: task ID, run ID, wave ID, template ID + version, scope, load-set refs, foreign refs, allowed read/write paths, validation contract, result shape ID. This is what makes prompts mendable.</li>
-        <li><strong>Load set</strong> — what each subagent receives: baseline (root config + defaults) + owned scope + foreign slices (interface contracts only, not internals) + relevant context. Typical loads sit at 6–12K tokens.</li>
-        <li><strong>Late-fetch</strong> — a single approved task-local additional context slice that a subagent may request once if it discovers a narrow missing dependency. Cap is one re-invocation per task; exceeding it surfaces a finding and exits.</li>
+        <li><strong>Dispatch plan</strong> is the engine output for a generation run: an ordered list of waves, each containing component-shaped scopes with their owned paths, allowed read paths, task template and dependencies on other scopes.</li>
+        <li><strong>Wave assembly</strong> puts two scopes in the same wave only if their owned paths are disjoint (so writes cannot collide). Scope B is in a later wave than scope A only if B's <code>derives_from</code> references items owned by A. Reconciliation tasks always run as singletons.</li>
+        <li><strong>Parallel semantics</strong>: within a wave, subagents run concurrently; the orchestrator waits for all results, then applies patches sequentially in scope-id order. Each task's validation runners run inside the subagent's staging directory before the patch reaches the working tree.</li>
+        <li><strong>Subagent task header</strong> is the orchestrator-to-subagent contract: task ID, run ID, wave ID, template ID + version, scope, load-set refs, foreign refs, allowed read/write paths, validation contract and result shape ID. The header is what makes prompts mendable.</li>
+        <li><strong>Load set</strong> is what each subagent receives: a baseline (root config + defaults), the owned scope, foreign slices (interface contracts only, with internals left out) and relevant context. Typical loads sit at 6-12K tokens.</li>
+        <li><strong>Late-fetch</strong> is a single approved, task-local slice of additional context that a subagent may request once if it discovers a narrow missing dependency. The cap is one re-invocation per task; a subagent that exceeds it surfaces a finding and exits.</li>
       </ul>
-      <p>The orchestrator validates cross-scope consistency after each wave: do interfaces match? do dependencies resolve? are BDD scenarios still satisfied? Failures reopen affected components for another pass.</p>
+      <p>After each wave, the orchestrator validates cross-scope consistency: whether interfaces match, whether dependencies resolve, and whether behavior-driven development (BDD) scenarios are still satisfied. Failures reopen the affected components for another pass.</p>
 
       <hr>
 
       <h2 id="install">Install + Quickstart</h2>
-      <p>Zero install. Python 3.10+ is the only system requirement. From the Skill's perspective, the engine is invoked via:</p>
+      <p>The engine needs zero install steps: Python 3.10+ is the only system requirement. The Skill invokes it like this:</p>
       <pre class="vl-code"><code>PYTHONPATH=&lt;skill-root&gt;/engine python3 -m vibeloom_engine &lt;command&gt; --repo &lt;target-repo&gt;</code></pre>
-      <p>Optional, for CLI-only direct use: <code>cd &lt;skill-root&gt;/engine && pip install -e .</code> lands the <code>vibeloom-engine</code> binary on PATH.</p>
-      <p>Open a project directory in Claude Code or Codex. The Skill is picked up automatically. A vibe-mode session looks like:</p>
+      <p>For direct CLI use (optional), <code>cd &lt;skill-root&gt;/engine && pip install -e .</code> puts the <code>vibeloom-engine</code> binary on PATH.</p>
+      <p>Open a project directory in Claude Code or Codex, and the Skill loads automatically. A vibe-mode session looks like this:</p>
       <pre class="vl-code"><code>$ /vibeloom init --mode vibe "a CLI for journaling with tags"
 ✓ Created intent.md (draft) — capabilities + constraints extracted
 ✓ Created defaults.md (draft) — defaults derived from intent
@@ -370,7 +370,7 @@ $ /vibeloom status
       <hr>
 
       <h2 id="layout">Source layout</h2>
-      <p>The repo is small and self-contained. Full-mode project layout:</p>
+      <p>The repo is small and self-contained. A full-mode project has this layout:</p>
       <pre class="vl-code"><code>/
   intent.md
   defaults.md
@@ -413,7 +413,7 @@ $ /vibeloom status
           patch.diff
           summary.yaml
           files/</code></pre>
-      <p>The compact <code>vibe</code>-mode layout is much smaller — just intent + defaults + flat system + an AGENTS.md + a traces directory holding approvals + decisions. No graph cache, no code-sync. (See methodology for the design rationale.)</p>
+      <p>The compact <code>vibe</code>-mode layout is much smaller: intent, defaults, flat system, an AGENTS.md and a traces directory holding approvals and decisions. It has no graph cache and no code-sync (see methodology for the design rationale).</p>
 
       <hr>
 
@@ -423,15 +423,15 @@ $ /vibeloom status
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest</code></pre>
-      <p>The Skill is, by nature, harder to unit-test — it runs inside an LLM. Behavior is verified end-to-end against the canonical operations on a set of seed projects.</p>
+      <p>The Skill is harder to unit-test because it runs inside a large language model (LLM). Its behavior is verified end-to-end against the canonical operations on a set of seed projects.</p>
 
-      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Generation-ready templates:</strong> every artifact template, task template, SKILL.md, and skill reference that materializes this implementation into a working Skill is specified canonically in <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-templates.md" target="_blank" rel="noopener">vibeloom-templates.md</a>. Templates do not exist as source files — run <code>python3 extract-templates.py</code> to materialize them into <code>templates/</code> (gitignored) on demand.</p></div></div>
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Generation-ready templates:</strong> every artifact template, task template, SKILL.md, and skill reference that materializes this implementation into a working Skill is specified canonically in <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-templates.md" target="_blank" rel="noopener">vibeloom-templates.md</a>. Templates do not exist as source files; run <code>python3 extract-templates.py</code> to materialize them into <code>templates/</code> (gitignored) on demand.</p></div></div>
 
       <hr>
 
       <p id="full" class="ms-source">Full spec: <a href="https://github.com/ilya-baimetov/vibeloom/blob/main/v03/vibeloom-implementation.md" target="_blank" rel="noopener">v03/vibeloom-implementation.md</a> →</p>
 
-      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Next:</strong> read the <a href="/method/methodology">Methodology</a> for the WHY behind these mechanics, or jump to <a href="/method/get-started">getting started</a>.</p></div></div>
+      <div class="vl-callout vl-callout--note"><div class="vl-callout__body"><p><strong>Next:</strong> read the <a href="/method/methodology">Methodology</a> for the why behind these mechanics, or jump to <a href="/method/get-started">getting started</a>.</p></div></div>
     </article>
   </main>
 </div>

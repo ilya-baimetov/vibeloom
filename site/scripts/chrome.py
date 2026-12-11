@@ -35,7 +35,7 @@ PAGES = {
     "method.html": dict(
         url="/method", nav=None, docs=True, og_type="website",
         title="VibeLoom Method | Contract-Driven Agentic Engineering",
-        description="VibeLoom is contract-driven agentic engineering — the next step beyond spec-driven development. A living contract stack that generates, evaluates, and reconciles AI-coded systems as they evolve. Compare to GitHub Spec Kit, AWS Kiro, OpenSpec, BMad Method, and Tessl.",
+        description="VibeLoom is contract-driven agentic engineering, the next step beyond spec-driven development. A living contract stack generates, evaluates and reconciles AI-coded systems as they evolve. Compare it with GitHub Spec Kit, AWS Kiro, OpenSpec and Tessl.",
         og_description="The next step beyond spec-driven development. A living contract stack that generates, evaluates, and reconciles AI-coded systems as they evolve.",
         twitter_description="The next step beyond spec-driven development. A living contract stack that governs AI-coded systems as they evolve.",
         keywords="contract-driven agentic engineering, spec-driven development, AI agent governance, drift detection, Claude Code",
@@ -43,7 +43,7 @@ PAGES = {
     "method/methodology.html": dict(
         url="/method/methodology", nav="methodology", docs=True, og_type="article",
         title="Methodology | VibeLoom Method",
-        description="The VibeLoom methodology: a five-tier contract stack, five operating modes, six status categories. Contract-driven agentic engineering — the next step beyond spec-driven development.",
+        description="The VibeLoom methodology: a five-tier contract stack, five operating modes and six status categories. Contract-driven agentic engineering is the next step beyond spec-driven development.",
         og_description="Five-tier contract stack, five operating modes, six status categories. Beyond spec-driven development.",
         keywords="contract-driven methodology, spec-driven development, drift detection, contract stack, AI agent governance",
         published="2026-04-17T00:00:00Z", modified="2026-05-06T00:00:00Z",
@@ -59,7 +59,7 @@ PAGES = {
     "method/get-started.html": dict(
         url="/method/get-started", nav="get-started", docs=True, og_type="article",
         title="30-minute on-ramp | VibeLoom Method",
-        description="The 30-minute on-ramp to VibeLoom. Install, bootstrap a vibe project, generate, ship. Plus brownfield import and mode upgrades. Python 3.10+ only — no runtime dependencies.",
+        description="The 30-minute on-ramp to VibeLoom. Install, bootstrap a vibe project, generate, ship. Plus brownfield import and mode upgrades. Python 3.10+ is the only requirement, with no runtime dependencies.",
         og_description="Install, bootstrap a vibe project, generate, ship. Plus brownfield import and mode upgrades. Python 3.10+ only.",
         twitter_description="Install, bootstrap, generate, ship. Plus brownfield import and mode upgrades.",
         keywords="VibeLoom getting started, vibe mode, install, brownfield import, contract-driven, Claude Code Skill",
@@ -67,7 +67,7 @@ PAGES = {
     "method/codae.html": dict(
         url="/method/codae", nav="codae", docs=True, og_type="article",
         title="codæ: the manifesto | VibeLoom Method",
-        description="A 2026 essay introducing codæ — contract-driven agentic engineering: how to keep agentic codebases coherent when generation outpaces comprehension. The short version; the full whitepaper with bibliography is at /method/codae-manifesto.",
+        description="A 2026 essay that introduces codæ (contract-driven agentic engineering): how to keep agentic codebases coherent when generation outpaces comprehension. This is the short version; the full whitepaper with bibliography is at /method/codae-manifesto.",
         og_description="The path to dark-factory AI coding: coding goes lights-out, intent stays mendable. The contract is what humans hold while agents compile it into production systems. Whitepaper, May 2026.",
         twitter_description="The path to dark-factory AI coding. Coding goes lights-out, intent stays mendable. The contract is what humans hold while agents compile.",
     ),

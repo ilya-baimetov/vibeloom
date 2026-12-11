@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>codæ: the manifesto | VibeLoom Method</title>
-<meta name="description" content="A 2026 essay introducing codæ — contract-driven agentic engineering: how to keep agentic codebases coherent when generation outpaces comprehension. The short version; the full whitepaper with bibliography is at /method/codae-manifesto.">
+<meta name="description" content="A 2026 essay that introduces codæ (contract-driven agentic engineering): how to keep agentic codebases coherent when generation outpaces comprehension. This is the short version; the full whitepaper with bibliography is at /method/codae-manifesto.">
 <meta name="author" content="Ilya Baimetov">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://vibeloom.ai/method/codae">
@@ -93,7 +93,7 @@
     <header class="vl-hero ms-hero ms-hero--codae">
       <h1 class="vl-hero__title ms-codae-title">cod<span class="ae">æ</span></h1>
       <p class="ms-codae-tagline"><span class="ae">Co</span>ntract-<span class="ae">d</span>riven <span class="ae">a</span>gentic <span class="ae">e</span>ngineering.</p>
-      <p class="vl-hero__lede">Agentic AI crashed the cost of producing code. It didn't crash the cost of holding a system together. As agents extend codebases past any single human's comprehension, semantic drift accumulates and AI slop compounds — measurable, in 2026, in real codebases. This whitepaper argues for governing it through a stack of human-mendable contracts: smaller than the code, persistent across agents, verifiable against what ships.</p>
+      <p class="vl-hero__lede">Agentic AI crashed the cost of producing code. The cost of holding a system together stayed where it was. As agents extend codebases past any single human's comprehension, semantic drift accumulates and AI slop compounds, and in 2026 both are measurable in real codebases. This whitepaper argues for governing them through a stack of human-mendable contracts that are smaller than the code, persist across agents and can be verified against what ships.</p>
       <div class="vl-hero__meta">
         <span><b>Author</b>&nbsp;Ilya Baimetov</span>
         <span><b>Published</b>&nbsp;v0.3 · May 2026</span>
@@ -107,36 +107,36 @@
   <marker id="vl-arrowB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e84057"></path></marker>
 </defs></svg>
       <section id="destination">
-        <h2><span class="num">§1 — The destination</span>Coding goes dark factory.</h2>
+        <h2><span class="num">§1: The destination</span>Coding goes dark factory.</h2>
 
         <p>
-          A "dark factory" runs lights-out — no humans on the floor. The product flows in as a specification, out as physical units. Workers exist; they design the line, audit outputs, evolve the spec. They do not turn the wrenches.
+          A "dark factory" runs lights-out, with no humans on the floor. The product flows in as a specification and out as physical units. Workers still exist: they design the line, audit outputs and evolve the spec, and they do not turn the wrenches.
         </p>
 
         <p>
-          The same pattern is forming in software. The highest-leverage end-state of agentic coding is the dark factory: agents write the code, run the tests, fix the failures, open the PRs, merge them. Humans set direction, govern the contract that steers the factory, and audit what flows out.
+          The same pattern is forming in software. The end state of agentic coding with the highest payoff is the dark factory: agents write the code, run the tests, fix the failures, open the pull requests (PRs) and merge them. Humans set direction, govern the contract that steers the factory, and audit what flows out.
         </p>
 
         <p>
-          The pattern is no longer aspirational. In February 2026, Spotify confirmed its best engineers hadn't written a line of code since December — instead merging hundreds of agent-authored PRs per month through Spotify's internal coding-agent platform.<sup class="cite"><a href="#ref-9">9</a></sup> Two weeks later, BCG Platinion's Dark Software Factory report named the milestone: "as few as three engineers can run a software factory where humans no longer write code."<sup class="cite"><a href="#ref-6">6</a></sup>
+          The pattern is already in use. In February 2026, Spotify confirmed that its best engineers had not written a line of code since December; they were merging hundreds of agent-authored PRs per month through Spotify's internal coding-agent platform.<sup class="cite"><a href="#ref-9">9</a></sup> Two weeks later, BCG Platinion's Dark Software Factory report named the milestone: "as few as three engineers can run a software factory where humans no longer write code."<sup class="cite"><a href="#ref-6">6</a></sup>
         </p>
 
         <p>
-          The economics: the industry-promised <strong>10–100× speedup</strong> lives in one place — the dark factory. The moment humans must drop into the code to fix what the agent built, the speedup collapses. <span class="codae">cod<span class="ae">æ</span></span> commits to dark-factory coding as a multi-year trajectory, not a v0.3 promise.
+          The industry-promised <strong>10 to 100× speedup</strong> exists in one place, the dark factory. The moment humans must drop into the code to fix what the agent built, the speedup collapses. <span class="codae">cod<span class="ae">æ</span></span> commits to dark-factory coding as a multi-year trajectory, which v0.3 does not claim to deliver.
         </p>
       </section>
 
       <section id="blocker">
-        <h2><span class="num">§2 — The blocker</span>Coherence fails, and the factory cannot stay dark.</h2>
+        <h2><span class="num">§2: The blocker</span>Coherence fails, and the factory cannot stay dark.</h2>
 
         <p>
-          The capability threshold has been crossed. The gating constraint is <strong>coherence</strong>: preserving intent, architecture, domain meaning, and behavior across long-running, multi-agent work. When coherence fails, the symptoms have names:
+          The capability threshold has been crossed. The constraint that now limits progress is <strong>coherence</strong>: preserving intent, architecture, domain meaning and behavior across long-running, multi-agent work. When coherence fails, the symptoms have names:
         </p>
 
         <ul>
-          <li><strong>Semantic drift</strong> — outputs progressively diverge from original task intent while remaining syntactically valid.</li>
-          <li><strong>AI slop</strong> — cheap to generate, expensive to review.</li>
-          <li><strong>Comprehension debt</strong> — the codebase looks clean, but no human (and no incoming agent) understands what it's doing or why.</li>
+          <li><strong>Semantic drift</strong>: outputs progressively diverge from the original task intent while remaining syntactically valid.</li>
+          <li><strong>AI slop</strong>: output that is cheap to generate and expensive to review.</li>
+          <li><strong>Comprehension debt</strong>: the codebase looks clean, yet no human (and no incoming agent) understands what it does or why.</li>
         </ul>
 
         <aside class="stats-strip" aria-label="2026 evidence on AI drift and slop">
@@ -152,8 +152,8 @@
               <a class="stat-src" href="https://arxiv.org/abs/2603.28592" target="_blank" rel="noopener">AI-debt in the wild<br>Mar 2026 ↗</a>
             </div>
             <div class="stat">
-              <div class="stat-num">3–5×</div>
-              <div class="stat-label">short-term velocity gain from Cursor adoption — <strong>dissipates after 2 months</strong>, leaving +30% warnings and +41% complexity</div>
+              <div class="stat-num">3-5×</div>
+              <div class="stat-label">short-term velocity gain from Cursor adoption that <strong>dissipates after 2 months</strong>, leaving +30% warnings and +41% complexity</div>
               <a class="stat-src" href="https://arxiv.org/abs/2511.04427" target="_blank" rel="noopener">CMU Cursor study<br>Jan 2026 ↗</a>
             </div>
             <div class="stat">
@@ -170,23 +170,23 @@
         </blockquote>
 
         <p>
-          Local fixes — better prompts, sharper instructions, stricter reviews — don't get past this. They work for one run and die on the next agent. The bottleneck isn't model capability; it's the absence of a durable control surface above the code. With one in place, drift stops being a vague quality problem and becomes a concrete contract violation: <strong>detectable, attributable, localizable, repairable</strong> at the contract boundary, before humans are pulled back onto the floor.
+          Local fixes (better prompts, sharper instructions, stricter reviews) work for one run and fail on the next agent. The bottleneck is the absence of a durable control surface above the code. With one in place, drift turns from a vague quality problem into a concrete contract violation: <strong>detectable, attributable, localizable, repairable</strong> at the contract boundary, before humans are pulled back onto the floor.
         </p>
 
         <p>
-          The diagnosis has converged across academia and industry inside a five-month window. Margaret-Anne Storey<sup class="cite"><a href="#ref-5">5</a></sup> — Canada Research Chair, University of Victoria — names <strong>intent debt</strong>: the absence of externalized rationale developers and AI agents need to work safely with code. Anthropic's RCT<sup class="cite"><a href="#ref-8">8</a></sup> identifies where the human stays: AI for conceptual inquiry → 65%+ on mastery; AI for code generation → below 40%. The layer of delegation decides whether skill is preserved. And the most-cited contemporary critique<sup class="cite"><a href="#ref-1">1</a></sup> reaches the same conclusion from the opposite side: spec-driven scaffolding fails when its specs are prose. <span class="codae">cod<span class="ae">æ</span></span> shares the diagnosis and builds the scaffolding that doesn't fail it.
+          Academia and industry reached the same diagnosis within a five-month window. Margaret-Anne Storey<sup class="cite"><a href="#ref-5">5</a></sup> (Canada Research Chair, University of Victoria) names <strong>intent debt</strong>: the missing externalized rationale that developers and AI agents need to work safely with code. Anthropic's randomized controlled trial (RCT)<sup class="cite"><a href="#ref-8">8</a></sup> shows where the human stays: mastery scores reached 65%+ when AI was used for conceptual inquiry and stayed below 40% when it was used for code generation. The layer of delegation decides whether skill is preserved. The most-cited contemporary critique<sup class="cite"><a href="#ref-1">1</a></sup> reaches the same conclusion from the opposite side: spec-driven scaffolding fails when its specs are prose. <span class="codae">cod<span class="ae">æ</span></span> shares the diagnosis and builds scaffolding that avoids this failure.
         </p>
       </section>
 
       <section id="contract">
-        <h2><span class="num">§3 — The contract</span>The control surface that holds the factory together.</h2>
+        <h2><span class="num">§3: The contract</span>The control surface that holds the factory together.</h2>
 
         <p>
-          A prompt cannot govern a dark factory. A codebase is too large to be the control surface. A requirements document is too weak if agents can ignore it. The missing object is a <strong>contract</strong> — mutually-derived specs tied by a graph: authoritative enough to govern generation, structured enough for agents to consume, small enough for humans to mend.
+          A prompt cannot govern a dark factory. A codebase is too large to be the control surface. A requirements document is too weak if agents can ignore it. The missing object is a <strong>contract</strong>: a set of mutually derived specs tied by a graph, authoritative enough to govern generation, structured enough for agents to consume and small enough for humans to mend.
         </p>
 
         <p>
-          The load-bearing question is what surface humans <strong>can</strong> hold. Not lines or tokens, but the number of <strong>meaningful items</strong> in the affected review cut — code-level (files, classes, branches, tests, integrations) versus contract-level (capabilities, constraints, requirements, flows, bounded contexts, interfaces, behaviors, decisions, obligations). A contract is a different shape: a small set of concepts at the right abstraction level governing a much larger set of implementation paths.
+          The question that matters is what surface humans <strong>can</strong> hold, measured as the number of <strong>meaningful items</strong> in the affected review cut (lines and tokens are the wrong unit). At code level, those items are files, classes, branches, tests and integrations; at contract level, they are capabilities, constraints, requirements, flows, bounded contexts, interfaces, behaviors, decisions and obligations. A contract has a different shape: a small set of concepts at the right abstraction level that governs a much larger set of implementation paths.
         </p>
 
         <figure class="vl-figure">
@@ -255,45 +255,45 @@
               <text x="140" y="218" class="dg-mono dg-muted dg-center">~16K lines · ~24% of code</text>
             </g>
 
-            <text x="320" y="265" class="dg-mono dg-faint dg-center">empirical ratio from a real 108K-line system, Vasilopoulos 2026 [9]</text>
+            <text x="320" y="265" class="dg-mono dg-faint dg-center">empirical ratio from a real 108K-line system, Vasilopoulos 2026 [7]</text>
           </svg>
 </div>
-<figcaption><strong>Cognitive surface, to scale.</strong> A 108K-line system (left) lies far above any human comprehension ceiling. The contract governing it (right) — intent, requirements, structure, behavior, config — is roughly 24% of the code volume and fits below the ceiling. Humans hold the right side. Agents extend the left. The contract is the bridge.<sup class="cite"><a href="#ref-7">7</a></sup></figcaption>
+<figcaption><strong>Cognitive surface, to scale.</strong> A 108K-line system (left) lies far above any human comprehension ceiling. The contract governing it (right: intent, requirements, structure, behavior, config) is roughly 24% of the code volume and fits below the ceiling. Humans hold the right side and agents extend the left, with the contract as the bridge between them.<sup class="cite"><a href="#ref-7">7</a></sup></figcaption>
 </figure>
 
         <p>
-          For the contract to be load-bearing, it has to do four jobs at once:
+          To work as the control surface, the contract has to do four jobs at once:
         </p>
 
         <ul>
-          <li><strong>Edited by humans</strong> — so it must be smaller than the code.</li>
-          <li><strong>Kept consistent with AI's help</strong> — so it must be machine-checkable.</li>
-          <li><strong>The long-term memory the next agent inherits</strong> — durable across sessions, independent of chat.</li>
-          <li><strong>The eval signal every generated artifact is verified against</strong> — drift becomes detectable, not hopeful.</li>
+          <li><strong>Edited by humans</strong>, so it must be smaller than the code.</li>
+          <li><strong>Kept consistent with AI's help</strong>, so it must be machine-checkable.</li>
+          <li><strong>The long-term memory the next agent inherits</strong>, so it must be durable across sessions and independent of chat.</li>
+          <li><strong>The eval signal every generated artifact is verified against</strong>, so detecting drift no longer depends on hope.</li>
         </ul>
 
         <p>
-          A graph-tied set of mutually-derived specs satisfies all four. That is the contract. That is the bridge to dark factory.
+          A graph-tied set of mutually derived specs does all four jobs, and that set is the contract: the bridge to the dark factory.
         </p>
       </section>
 
       <section id="bet">
-        <h2><span class="num">§4 — The bet</span>Generated implementation is not the source of truth.</h2>
+        <h2><span class="num">§4: The bet</span>Generated implementation is not the source of truth.</h2>
 
         <p>
-          The choice underneath <span class="codae">cod<span class="ae">æ</span></span> is binary. One option: keep code human-mendable. The agent drafts; the human reviews, edits, ships. Useful — but not a dark factory. The other option, the bet <span class="codae">cod<span class="ae">æ</span></span> makes: <strong>code is generated, regenerated, treated as downstream infrastructure</strong>. The contract is what humans maintain. The contract is what agents satisfy. The contract is what detects drift. The contract is what receives repair.
+          The choice underneath <span class="codae">cod<span class="ae">æ</span></span> is binary. The first option keeps code human-mendable: the agent drafts, and the human reviews, edits and ships. That is useful and stops short of a dark factory. The second option is the bet <span class="codae">cod<span class="ae">æ</span></span> makes: <strong>code is generated, regenerated and treated as downstream infrastructure</strong>. Humans maintain the contract and agents satisfy it; the contract detects drift and receives the repair.
         </p>
 
         <h3>From spec-driven to contract-driven</h3>
 
         <p>
-          Spec-driven development<sup class="cite"><a href="#ref-10">10</a></sup> — across AWS Kiro, GitHub Spec Kit, BMad Method — places existing approaches across rigor levels: <strong>spec-first</strong> (specs guide, then drift), <strong>spec-anchored</strong> (specs and code co-evolve with enforcement), <strong>spec-as-source</strong> (specs alone are edited; code is regenerated). All three are real progress over prompt-only generation. <strong><span class="codae">cod<span class="ae">æ</span></span> is the next level: contract-driven</strong> — not one spec for one file or one feature, but a multi-tier, mutually-derived, graph-tied, drift-detecting contract that governs the whole lifecycle. Same impulse, larger surface, longer arc.
+          Spec-driven development<sup class="cite"><a href="#ref-10">10</a></sup> (in AWS Kiro and GitHub Spec Kit) places existing approaches across rigor levels: <strong>spec-first</strong> (specs guide, then drift), <strong>spec-anchored</strong> (specs and code co-evolve with enforcement) and <strong>spec-as-source</strong> (specs alone are edited; code is regenerated). All three are real progress over prompt-only generation. <strong><span class="codae">cod<span class="ae">æ</span></span> is the next level: contract-driven</strong>. In place of one spec for one file or one feature, it uses a multi-tier, mutually derived, graph-tied, drift-detecting contract that governs the whole lifecycle. The impulse is the same, applied to a larger surface over a longer arc.
         </p>
 
         <h3>The compiler was software's first dark factory.</h3>
 
         <p>
-          Software has done this climb before — one abstraction level down. We used to inspect generated machine code; now we inspect source, trust the toolchain, debug through traces. The compiler is the canonical dark factory: humans write source, the toolchain compiles, nobody reads the assembly. We trust it because its contract is decidable. <span class="codae">cod<span class="ae">æ</span></span> proposes the same move one level up: humans inspect the contract; agents compile it into implementation. The analogy is not a proof — a compiler is deterministic, agentic generation is not — but it clarifies the desired control surface.
+          Software has made this climb before, one abstraction level down. We used to inspect generated machine code; now we inspect source, trust the toolchain and debug through traces. The compiler is the canonical dark factory: humans write source, the toolchain compiles, and nobody reads the assembly. We trust it because its contract is decidable. <span class="codae">cod<span class="ae">æ</span></span> proposes the same move one level up, where humans inspect the contract and agents compile it into implementation. The analogy proves nothing on its own (a compiler is deterministic and agentic generation is not), but it clarifies the control surface we want.
         </p>
 
         <blockquote>
@@ -302,7 +302,7 @@
         </blockquote>
 
         <p>
-          Govern agentic code generation by a contract — so humans can leave the factory floor. Contract in. Production system out. Humans mend. Agents compile. We call the discipline <strong><span class="codae">cod<span class="ae">æ</span></span></strong>.
+          Govern agentic code generation by a contract, so humans can leave the factory floor. Contract in. Production system out. Humans mend. Agents compile. We call the discipline <strong><span class="codae">cod<span class="ae">æ</span></span></strong>.
         </p>
       </section>
 
