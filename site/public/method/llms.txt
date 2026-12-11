@@ -31,7 +31,7 @@ The methodology and engine are open source under the MIT license. v0.3 ships as 
 
 ## Empirical anchors
 
-The codæ argument rests on 28 cited sources, all published in 2026. It also builds on Meyer's Design by Contract, Brooks's No Silver Bullet, Evans's Domain-Driven Design, and Fowler and Parsons's Domain-Specific Languages. The main anchors include:
+The codæ argument rests on 28 cited AI-era sources, all published in 2026, and four foundational works (Meyer's Design by Contract, Brooks's No Silver Bullet, Evans's Domain-Driven Design, Fowler and Parsons's Domain-Specific Languages). The main anchors include:
 
 - **Anthropic randomized controlled trial** on coding-skill formation (Jan 2026): 17% lower quiz scores with AI assistance. Developers who used AI for conceptual inquiry averaged 65%; those who leaned on it to generate or debug code scored below 40%. The authors report an association, not a cause.
 - **Margaret-Anne Storey** (Canada Research Chair, March 2026): proposes the Triple Debt Model of technical debt, cognitive debt, and intent debt (the absence of externalized rationale that developers and AI agents need to work safely with code).

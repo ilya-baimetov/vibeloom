@@ -231,7 +231,7 @@
         </div>
 
         <p>
-          The contract inherits two foundational lineages. Its <strong>domain layer</strong> (bounded contexts, ubiquitous language, aggregates, invariants) extends Eric Evans's Domain-Driven Design vocabulary: the model humans agree on is the model the code is generated to satisfy. Its <strong>form</strong> (structured artifacts with typed obligations and a graph of derivations) extends the Domain-Specific Languages (DSL) tradition traced by Fowler and Parsons, which is the canonical answer to "how do you write a specification more rigorous than prose but cheaper than first-order logic?" A <span class="codae">cod<span class="ae">æ</span></span> contract is a multi-tier internal DSL. Each tier (intent, product, UX, system, runtime) is a small, opinionated language for one aspect of what the system must be, designed for human authors and machine consumers at once.
+          The contract inherits two foundational lineages. Its <strong>domain layer</strong> (bounded contexts, ubiquitous language, aggregates, invariants) extends Eric Evans's Domain-Driven Design vocabulary<sup class="cite"><a href="#ref-91">91</a></sup>: the model humans agree on is the model the code is generated to satisfy. Its <strong>form</strong> (structured artifacts with typed obligations and a graph of derivations) extends the Domain-Specific Languages (DSL) tradition traced by Fowler and Parsons<sup class="cite"><a href="#ref-92">92</a></sup>, which is the canonical answer to "how do you write a specification more rigorous than prose but cheaper than first-order logic?" A <span class="codae">cod<span class="ae">æ</span></span> contract is a multi-tier internal DSL. Each tier (intent, product, UX, system, runtime) is a small, opinionated language for one aspect of what the system must be, designed for human authors and machine consumers at once.
         </p>
 
         <p>
@@ -370,7 +370,7 @@
         </p>
 
         <p>
-          Code grows as features × accumulation: every branch, retry path, glue layer, and integration adds items. Human comprehension does not scale linearly with it: working memory has a hard ceiling, and humans plateau around 7±2 elements. Brooks's classic distinction between the <strong>essential</strong> complexity of specifying what a system must do and the <strong>accidental</strong> complexity of implementing it names the partition the contract relies on: the contract holds the essential at human scale, and agents handle the accidental.
+          Code grows as features × accumulation: every branch, retry path, glue layer, and integration adds items. Human comprehension does not scale linearly with it: working memory has a hard ceiling, and humans plateau around 7±2 elements. Brooks's classic distinction between the <strong>essential</strong> complexity of specifying what a system must do and the <strong>accidental</strong> complexity of implementing it<sup class="cite"><a href="#ref-89">89</a></sup> names the partition the contract relies on: the contract holds the essential at human scale, and agents handle the accidental.
         </p>
 
         <p>
@@ -516,7 +516,7 @@
         <h2><span class="num">§7: The ladder</span>Toward a decidable contract.</h2>
 
         <p>
-          <span class="codae">cod<span class="ae">æ</span></span> is an hommage to Bertrand Meyer's Design by Contract and makes no claim of equivalence. Meyer made obligations between software elements explicit through preconditions, postconditions, and invariants, and he made many of those obligations <strong>decidable</strong>: boolean-checkable at runtime and sound for the property they encoded. <span class="codae">cod<span class="ae">æ</span></span> inherits the discipline of explicit obligations and the principle that downstream artifacts must satisfy upstream contracts. It has yet to inherit full decidability; the trajectory is to climb toward it.
+          <span class="codae">cod<span class="ae">æ</span></span> is an hommage to Bertrand Meyer's Design by Contract<sup class="cite"><a href="#ref-90">90</a></sup> and makes no claim of equivalence. Meyer made obligations between software elements explicit through preconditions, postconditions, and invariants, and he made many of those obligations <strong>decidable</strong>: boolean-checkable at runtime and sound for the property they encoded. <span class="codae">cod<span class="ae">æ</span></span> inherits the discipline of explicit obligations and the principle that downstream artifacts must satisfy upstream contracts. It has yet to inherit full decidability; the trajectory is to climb toward it.
         </p>
 
         <div class="ladder" aria-label="Verification ladder">
@@ -594,17 +594,17 @@
       <!-- REFERENCES -->
             <!-- REFERENCES -->
       <section id="references" class="refs">
-        <h2><span class="num">References</span>Primary, verified, 2026.</h2>
+        <h2><span class="num">References</span>Primary, verified, 2026, plus foundations.</h2>
 
         <p class="refs-note">
-          87 references, all published in 2026. arXiv items are preprints unless a peer-reviewed venue is named; their dates are first-submission (v1) dates. List reflects 2026-12-10.
+          87 references on AI-assisted engineering, all published in 2026, plus five foundational computer science works. arXiv items are preprints unless a peer-reviewed venue is named; their dates are first-submission (v1) dates. List reflects 2026-12-10.
         </p>
 
         <p class="refs-note">
           <strong>Dated-evidence policy.</strong> Contemporary citations are dated and may age out. When a figure is superseded by newer data, the citation is updated in place rather than versioned. The thesis itself is intentionally separable from any single citation: no claim in the manifesto depends on a single source. If you are reading this after late 2027 and the Contemporary set has not been refreshed, treat it as historical rather than current.
         </p>
 
-        <h3 class="ms-refs-label">2026</h3>
+        <h3 class="ms-refs-label">Contemporary &middot; 2026</h3>
         <ol>
           <li id="ref-1">
             <span class="title">Maintaining Human Verification Capacity under Automation.</span>
@@ -1040,6 +1040,35 @@
             <span class="title">2026 Agentic Coding Trends Report.</span>
             Anthropic. Anthropic names the "collaboration paradox": developers use AI in 60% of work but can fully delegate only 0–20% of tasks.
             <span class="meta">Anthropic · resources.anthropic.com · 2026-01-01 · <a href="https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf" target="_blank" rel="noopener">resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf</a></span>
+          </li>
+        </ol>
+
+        <h3 class="ms-refs-label">Foundations</h3>
+        <ol start="88">
+          <li id="ref-88">
+            <span class="title">Programming as Theory Building.</span>
+            Peter Naur.
+            <span class="meta">pages.cs.wisc.edu · 1985 · <a href="https://pages.cs.wisc.edu/~remzi/Naur.pdf" target="_blank" rel="noopener">pages.cs.wisc.edu/~remzi/Naur.pdf</a></span>
+          </li>
+          <li id="ref-89">
+            <span class="title">No Silver Bullet — Essence and Accident in Software Engineering.</span>
+            Fred Brooks.
+            <span class="meta">en.wikipedia.org · 1986 · <a href="https://en.wikipedia.org/wiki/No_Silver_Bullet" target="_blank" rel="noopener">en.wikipedia.org/wiki/No_Silver_Bullet</a></span>
+          </li>
+          <li id="ref-90">
+            <span class="title">Design by Contract.</span>
+            Bertrand Meyer (Eiffel).
+            <span class="meta">eiffel.com · 1986 · <a href="https://www.eiffel.com/values/design-by-contract/" target="_blank" rel="noopener">www.eiffel.com/values/design-by-contract/</a></span>
+          </li>
+          <li id="ref-91">
+            <span class="title">Domain-Driven Design: Tackling Complexity in the Heart of Software.</span>
+            Eric Evans.
+            <span class="meta">domainlanguage.com · 2003 · <a href="https://www.domainlanguage.com/ddd/" target="_blank" rel="noopener">www.domainlanguage.com/ddd/</a></span>
+          </li>
+          <li id="ref-92">
+            <span class="title">Domain-Specific Languages.</span>
+            Martin Fowler, with Rebecca Parsons.
+            <span class="meta">martinfowler.com · 2010 · <a href="https://martinfowler.com/books/dsl.html" target="_blank" rel="noopener">martinfowler.com/books/dsl.html</a></span>
           </li>
         </ol>
       </section>
