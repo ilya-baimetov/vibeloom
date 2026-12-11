@@ -31,16 +31,16 @@ The methodology and engine are open source under the MIT license. v0.3 ships as 
 
 ## Empirical anchors
 
-The codæ argument rests on 28 contemporary citations (2025-2026) and four foundational works (Meyer's Design by Contract, Brooks's No Silver Bullet, Evans's Domain-Driven Design, Fowler & Parsons's Domain-Specific Languages). The main 2026 anchors include:
+The codæ argument rests on 28 cited sources, all published in 2026. It also builds on Meyer's Design by Contract, Brooks's No Silver Bullet, Evans's Domain-Driven Design, and Fowler and Parsons's Domain-Specific Languages. The main anchors include:
 
-- **Anthropic randomized controlled trial** on coding-skill formation (Feb 2026): 17% lower mastery with AI assistance. The layer of delegation determines whether skill is preserved (65%+ for conceptual inquiry versus <40% for delegated code generation).
+- **Anthropic randomized controlled trial** on coding-skill formation (Jan 2026): 17% lower quiz scores with AI assistance. Developers who used AI for conceptual inquiry averaged 65%; those who leaned on it to generate or debug code scored below 40%. The authors report an association, not a cause.
 - **Margaret-Anne Storey** (Canada Research Chair, March 2026): proposes the Triple Debt Model of technical debt, cognitive debt, and intent debt (the absence of externalized rationale that developers and AI agents need to work safely with code).
-- **Martin Fowler** (Thoughtworks Chief Scientist, February 2026): ratifies Storey's diagnosis at the Future of Software Development Retreat: "cognitive cruft is ignorance, both of the code and the domain the code is supporting."
-- **MIT Media Lab** (Kos'myna et al.): an electroencephalography (EEG) study that introduced the term cognitive debt. LLM users showed the weakest brain connectivity and underperformed across four sessions.
-- **Anthropic**, "How AI is Transforming Work" (Q1 2026): names the paradox of supervision, in which using Claude effectively requires the very coding skills that AI overuse erodes.
-- **SlopCodeBench** (Mar 2026): 80% and 89.8% of agent trajectories show rising erosion and verbosity, respectively, on long-horizon iterative coding tasks.
-- **CMU Cursor study** (MSR 2026): the short-term velocity gain dissipates after 2 months and leaves +30% warnings and +41% complexity.
-- **Lars Faye**, "Agentic Coding is a Trap" (Apr 2026, 391 HN points): the viral critique of fragile spec-driven scaffolding. codæ shares the diagnosis and builds scaffolding that does not fail in that way.
+- **Martin Fowler** (Thoughtworks Chief Scientist, February 2026): writing after the Future of Software Development Retreat, maps cognitive debt onto technical debt: "I think the equivalent of cruft is ignorance - both of the code and the domain the code is supporting."
+- **Rismanchian et al.** (May 2026): across 3.2 million learning interactions, college students' learning time on AI-susceptible problems fell 26.9% over eleven quarters, and the odds of answering proctored retention items correctly fell 25%.
+- **Mitchell, Ghosh, and Passi**, "AI Agents Push Humans Out of the Loop" (Aug 2026, NeurIPS 2026 position paper): AI agents need human oversight, yet "the cognitive capacities required for it are also themselves degraded by extended use of AI systems."
+- **SlopCodeBench** (May 2026 revision): 77% and 75.5% of agent trajectories show rising erosion and verbosity, respectively, on long-horizon iterative coding tasks.
+- **Denisov-Blanch et al.**, "A Few Pages of Markdown" (Aug 2026): coding agents raised commits 28 to 38%, but repositories without committed AI configuration saw about twice the rise in cognitive complexity (+53% versus +27%) and 1.7x the rise in static-analysis warnings.
+- **Lars Faye**, "Agentic Coding is a Trap" (Apr 2026, 463 points on Hacker News): the viral critique of fragile spec-driven scaffolding. codæ shares the diagnosis and builds scaffolding that does not fail in that way.
 
 ## Repository
 
