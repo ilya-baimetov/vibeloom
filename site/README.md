@@ -100,7 +100,9 @@ npx wrangler versions upload --preview-alias preview  # https://preview-method.i
 npm run deploy                                        # wrangler deploy, Worker "method"
 ```
 
-There is no Git-connected build for `method`; deploy with Wrangler after the preview is approved.
+Cloudflare Workers Builds deploys `method` automatically when a push to `main` changes
+files under `site/`. The build runs `python3 scripts/chrome.py --check` before `npm run deploy`.
+Check the commit status on GitHub or the build in Cloudflare under **method → Builds**.
 
 ## Verify which Worker served a path
 
