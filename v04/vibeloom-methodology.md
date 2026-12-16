@@ -79,13 +79,13 @@ VibeLoom applies contract-driven agentic engineering (codæ) throughout a produc
 | Review | Independent judgment of an exact revision against M4, its basis, existing realizations and relevant code. It records agreement, gaps, reasons for dissent and design judgments, and any change of meaning from the base. |
 | Dispute | A revision with unresolved dissent in its latest current review, or a current revision whose replacement a human requested. |
 | Independence | A reviewer is a different model from the author, from a different family wherever another family is configured. Tests always come from a different family than the code they test. |
-| Model round | One exchange in which the author answers a review and the reviewer reviews again or proposes a revision. |
+| Model round | An author’s answer to dissent or a gap and the reviewer’s response. |
 
 | Evidence input | Allowed differences |
 |---|---|
 | Applicable items, including bindings | Editorial revisions only, with identical membership. |
-| Relevant decision records | Only the review’s own design justification may be added. Record changes alone preserve confirmed failures. |
-| Accepted code | Identical relevant paths, contents, roles, authorship and links. Reviews use only directly linked tests, signatures and code contracts, plus a component’s owned paths. Plan changes preserve executable evidence. |
+| Relevant decision records | Only the review’s own design justification may be added. A change to decision records alone leaves a confirmed failure decisive. |
+| Accepted code | Identical relevant paths, contents, roles, authorship and links. Reviews use only directly linked tests, signatures and code contracts plus a component’s own paths. Plan edits preserve slices and executable evidence. |
 
 **Human control**
 
@@ -162,7 +162,7 @@ VibeLoom applies contract-driven agentic engineering (codæ) throughout a produc
 | Product | product constraint | A limit on realization, optionally scoped to a container layer for a stack mandate | EARS | ≥1 constraint | tests |
 | Story map | epic | A large body of user-facing work | structured | ≥1 functional requirement, may add objective | flow or story |
 | Story map | flow | A user journey through an epic | structured | exactly 1 epic | story |
-| Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product kinds | acceptance criterion + shared plan |
+| Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product kinds | acceptance criterion + plan citation (M4) |
 | Story map | acceptance criterion | A condition a story's delivery shall meet | EARS | exactly 1 story | tests |
 | Story map | milestone | A delivery grouping of stories | structured | ≥1 story | — |
 | Domain | term | A word of the ubiquitous language | structured | ≥1 story or product requirement | — |
@@ -225,7 +225,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|---|
 | `graph` | decidable | M3 holds for identity, form, references, derivation, ownership and hosting. Delegated work answers one handoff on its governing revisions. Code, tests and declarations respect ownership and scope. A plan change leaves one valid plan. |
 | `ears-form` | decidable | Every item of an EARS kind is exactly one EARS statement. |
-| `coverage` | decidable | Each current item has its required realization. Each testable EARS item has a test that names it, including a negative test for an `If` clause. Exemptions explain infeasibility. Once a story is current, coverage is `incomplete` until accepted code holds exactly one valid plan. |
+| `coverage` | decidable | Each current item has its required realization. Each testable EARS item has a test naming it, including a negative test for an `If` clause. Exemptions explain infeasibility. Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. |
 | `run` | mechanical | All tests naming an item run and pass on current revisions. All scoped validation runners pass. Tests meet M2 independence. Code contracts stay active in the tested build. |
 | `signatures` | mechanical | In a bound language, declared and extracted signatures match across the governed surface. Signatures and code contracts satisfy M3. |
 | `review` | heuristic | An independent model judges each revision against the review criteria below. |
@@ -263,13 +263,13 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|---|
 | editorial | Typos, formatting and wording with unchanged meaning | Tests, runs and reviews below stay current without re-derivation. |
 | meaning | Any change of behaviour, kind or attributes, and every change whose class is unsettled | Children are re-derived. Evidence below becomes unverified. |
-| relation | A changed derivation basis | Both endpoints and their descendants are affected. |
+| relation | A changed basis | Propagation includes former endpoints. |
 | addition | A new item | The item's parents gain an obligation. The item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed. Obsolete descendants are proposed for removal. |
 
 **Typical starts.** New projects start at intent, existing ones with import. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
-**Propagation.** Changes propagate down by derivation and up through affected relations, including former endpoints. Each affected current or pending revision ends `ok`, awaiting an open human decision or specific requested evidence, or approved and awaiting the next Reconcile operation. Only that operation promotes. Resolution requires `ok` for all surviving affected revisions.
+**Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. Each affected current or pending revision ends `ok`, awaiting a human or requested evidence, or approved pending Reconcile. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
 **Status.** Every evaluated revision has exactly one status. An item's status is that of its current revision.
 
@@ -287,7 +287,7 @@ Waiting on a human is recorded as an attention entry, separately from status.
 |---|---|
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
 | Conflict with code | Upholding the contract or design cites a current independent review. A confirmed failing test remains decisive until relevant code or contract inputs change. |
-| Disagreement | Each dispute has a fixed limit on model rounds. Unresolved dissent and proposed alternatives go directly to a human. |
+| Model rounds | Gaps and dissent share a limit per revision. Both go to a human at the limit, gaps as problem reports. Alternatives go directly to a human. |
 
 **Directions.** Each resolution takes one direction.
 
@@ -364,7 +364,7 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 
 **Code.** Early signature declarations enable parallel test writing by an independent family. Completion requires equality with extraction across the governed surface.
 
-**Submissions.** Run evidence names its runner, revisions and artifacts. Only accepted work advances the baseline. A submission carries the plan when it changes. When the latest attempt awaits evidence, a follow-up under its work ID supplies only the missing evidence for unchanged work. Rejection requires a fresh handoff or hot-fix ID. Delegated work isolates rejected output.
+**Submissions.** Runs name their runner, revisions and artifacts. Only accepted work advances the baseline. Submissions carry plan changes. If the latest attempt awaits evidence, unchanged work may reuse its work ID with revised evidence. Each attempt gets a full evaluation. Rejection requires a fresh handoff or hot-fix ID. Delegated work isolates rejected output.
 
 ## M8. Records
 
