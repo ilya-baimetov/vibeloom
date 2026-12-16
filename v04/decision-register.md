@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D42)
+## 1. Decision ledger (D1–D43)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -18,6 +18,7 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D40 reads D3 as an unverified assumption and removes the M2 size sentence that D39 restored.
 - D41 adds four v03 concepts that never reached v04 and records three as deliberate v04 cuts.
 - D42 supersedes D41's three deliberate cuts and §7 rows 4, 6 (tokens and wall time only), 10, 15 and 16: every v03 concept is in v04 (§8).
+- D43 supersedes D41's "first explicit review is final" for editorial classification (the latest review before promotion decides) and makes work IDs single-use except for evidence follow-ups.
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -108,6 +109,13 @@ Trim (Ilya, 2026-12-15)
   - Structured definitions: the methodology defines each concept once in M2 tables; the implementation defines every record in I3 and every non-pseudo function in the I5 glossary.
   - Engine changes beyond the vocabulary: spec passes now log `graph`, `ears-form` and realization findings (`item_findings`); submissions carry `tests[]` explicitly instead of host-specific accessors; a submission's code paths must have an owner and stay inside its handoff's write scope; `first_generation` follows the mode.
   - Review loop (2026-12-16): three adversarial Codex rounds (Gemini unavailable), each followed by a revision; the third review still found major issues, so the open items are reported in `v04/archive/2026-12-16-d42-review-report.md`. The loop added revision origin, exact sources, digests and lifecycle; projected graphs; typed findings, requests and attention entries; engine-computed changed artifacts; validated run evidence; per-component declarations; and dispositions for every v03 concept (§8).
+- D43 (Ilya, 2026-12-16 17:36:29Z, verbatim) "let codex fix all the issues using Astra 6.3 / Extra High and you review the fixes". Applied: Codex (gpt-6.3-astra, reasoning effort xhigh) fixed the open D42 items in four rounds (b91686b, a7e2c0e, 7ab6a4b, f36db50), each reviewed by the ideation thread; fix log `v04/archive/2026-12-16-d43-fix-log.md`, report `v04/archive/2026-12-16-d43-review-report.md`. No ledger decision changed. Behaviour that differs from the D42 canon:
+  - The evidence trust boundary is stated (M2, I1): VibeLoom trusts the host's reports and checks them against each other after delivery (D14).
+  - A pass ends with each affected revision `ok`, awaiting a human, awaiting requested evidence, or approved and awaiting the next Reconcile; propagation reaches dependents and one hop up, not the whole graph.
+  - Completeness is a review `gap`, separate from dissent; gaps and dissent share a per-revision round limit that resets on a human decision or a new review basis; a persistent gap reaches a human as a `gap` attention entry.
+  - Work IDs are single-use except for a follow-up that resubmits unchanged work to answer an evidence request; a stale slice blocks.
+  - Story coverage requires the single valid plan to cite the story, its epic or its flow; plan edits leave handoffs and evidence current.
+  - Open after round 4: C4-01 (an accept on a disputed pending revision records no review citation) and whether model rounds should run outside Reconcile.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -155,6 +163,7 @@ Trim (Ilya, 2026-12-15)
 | D40 | M2 (sentence removed); §6; §7 row 6 |
 | D41 | M2, M5, I2, I3, I5, I6, I7; §5 |
 | D42 | Every section of both files (rewritten); §8 |
+| D43 | M2, M3, M4, M5, M6, M7; I1, I3, I5–I9; §6, §8 |
 
 ## 2. Proposed items (P1–P34)
 
