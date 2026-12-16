@@ -73,9 +73,9 @@ derives_from: []
        - D4 repeated uncovered UX → product/UX synthesis improvement
      v04 should pick 2-3, not 12. Name explicit non-goals below. -->
 
-| id | description | notes |
-|---|---|---|
-| CAP-0001 | | |
+| id       | description | notes |
+| -------- | ----------- | ----- |
+| CAP-0001 |             |       |
 
 ## Constraints
 
@@ -86,9 +86,9 @@ derives_from: []
        - Adoption surface (skill loader contract) cannot break existing installs
      Drop the constraints that don't apply. Add ones from your own thinking. -->
 
-| id | description | notes |
-|---|---|---|
-| CST-0001 | | |
+| id       | description | notes |
+| -------- | ----------- | ----- |
+| CST-0001 |             |       |
 
 ## Out of scope
 
