@@ -392,11 +392,23 @@ def linked(i,g,a):
             for t in s.tests if i.id in tags(t,"ears") and t in a.tests
             and any(r.test_id == t.id and r.outcome == "pass" for r in s.valid_runs)]
 
+def failing_runs(x):
+    # A failure must match accepted code at the attempt and after each later acceptance.
+    g,a = live_graph(x),code_snapshot([],[],[],[])
+    failed = []
+    for s in work().values():
+        if s.verdict == "accept":
+            a = overlay(a,s)
+            failed = [(p,k) for p,k in failed if applicable(p,g,a,True)]
+        elif applicable(s,g,a,True):
+            for r in s.valid_runs:
+                if r.outcome == "fail" and any(
+                        t.id == r.test_id and x.id in tags(t,"ears") for t in s.tests):
+                    failed.append((s,(s.change_id,r.test_id)))
+    return [k for p,k in failed if not fulfilled(x,"code",k)]
+
 def current_failure(x):
-    g,a = live_graph(x),accepted()
-    return any(r.outcome == "fail" and any(
-        t.id == r.test_id and x.id in tags(t,"ears") for t in s.tests)
-        for s in work().values() if applicable(s,g,a,True) for r in s.valid_runs)
+    return bool(failing_runs(x))
 
 def status(x,fs):
     if disputed(x) or current_failure(x) or any(f.disposition == "block" for f in fs):
@@ -903,7 +915,7 @@ def admissible(u,z,g):
     return True
 ```
 
-**Requests.** Each revision request targets an exact ref. Evidence follow-ups cite the latest attempt’s REQ ID.
+**Requests.** Each revision request targets an exact ref. Code request detail is the ruling’s cited review key or the failing run’s `(change_id,test_id)`. Evidence follow-ups cite the latest attempt’s REQ ID.
 
 ```pseudo
 def outstanding():
@@ -924,6 +936,10 @@ def applies(q):
         return False
     if q.kind == "review":
         return latest_review(x) is None
+    if q.kind == "code":
+        if isinstance(q.detail,str):
+            return not fulfilled(x,"code",q.detail)
+        return q.detail in failing_runs(x)
     if q.kind == "realization":
         if waiting(x,"gap"):
             return False
@@ -944,7 +960,7 @@ def fulfilled(x,k,detail):
 
 def ask(c,k,subjects,b,detail):
     for q in outstanding():
-        if (q.kind,q.subjects,q.basis,q.detail) == (k,subjects,b,detail):
+        if (q.kind,q.subjects,q.detail) == (k,subjects,detail) and same(q.basis,b):
             return
     q = request(new_id("REQ"),k,subjects,b,detail)
     c.requests.append(q)
@@ -952,6 +968,10 @@ def ask(c,k,subjects,b,detail):
 
 def need(c,x,k,detail):
     ask(c,k,[subject("item",x.id,x.revision)],context(x),detail)
+
+def code_paths(a,id):
+    paths = paths_for(a,{id},live_graph())
+    return {v.ref for v in a.artifacts if v.role == "code" and v.ref in paths}
 
 def matches(q,v):
     u = q.subjects[0]
@@ -980,7 +1000,7 @@ def matches(q,v):
     if q.kind in ("code","evidence"):
         return (isinstance(v,submission) and v.verdict == "accept" and t in v.basis.items
                 and (q.kind != "code" or bool(changed_paths(v,accepted())
-                    & paths_for(overlay(accepted(),v),{t.id},live_graph())))
+                    & code_paths(overlay(accepted(),v),t.id)))
                 and (not is_ears(revision_view(t)) or covered(revision_view(t),v.tests)))
     if not isinstance(v,generation) or v.outcome != "ok" or t not in v.roots:
         return False
@@ -1277,10 +1297,14 @@ def continue_work(c,x,fs):
             need(c,x,"evidence",f)
         elif not waiting(x,"gap"):
             need(c,x,"realization",f)
-    upheld = r and not r.agrees and not unresolved(r,"dispute")
-    if r and (current_failure(x) or (upheld and not fulfilled(x,"code",key(r))
-                                     and paths_for(accepted(),{x.id},live_graph()))):
-        need(c,x,"code",key(r))
+    if x.lifecycle != "current" or revision_view(x).removed:
+        return
+    if code_paths(accepted(),x.id):
+        for d in rulings(history("decisions"),"dispute"):
+            if d.action == "accept" and ref(x) in d.targets and not fulfilled(x,"code",d.cites):
+                need(c,x,"code",d.cites)
+    for k in failing_runs(x):
+        need(c,x,"code",k)
 
 def reconcile_pass(c,ids,allow_promotion):
     for k,paths in unsubmitted():

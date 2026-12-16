@@ -286,14 +286,14 @@ Attention entries track pending decisions separately from status.
 | Concern | Invariant |
 |---|---|
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
-| Conflict with code | Upholding the contract or design cites a current independent review. A confirmed failing test remains decisive until relevant code or contract inputs change. |
+| Conflict with code | Each ruling that upholds a revision cites the current independent review. Once the revision is live and has code, repair remains due under that ruling even after later agreement. A confirmed test failure on accepted code remains decisive until relevant code or contract inputs change. |
 | Model rounds | Gaps and dissent share a limit per revision. The count resets on gap-free agreement, a human decision on that revision or a change of review basis. Unresolved cases go to a human at the limit, alternatives immediately. |
 
 **One direction per resolution**
 
 | Direction | Effect |
 |---|---|
-| Uphold upstream | A handoff repairs code. A replacement revision repairs a downstream item. |
+| Uphold upstream | A handoff repairs code. An accepted submission answers the request by changing non-test code owned by the item, linked to it or exercised by its tests. A replacement revision repairs a downstream item. |
 | Amend upstream | An upward proposal that captures the downstream behaviour is accepted. |
 | Human-defined | The human edits the items concerned and accepts the edit. |
 
