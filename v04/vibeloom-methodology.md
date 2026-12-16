@@ -31,7 +31,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Tier | A level inside a layer: intent, product, story map, domain and UX in the contract; system design; code. |
 | Item | A governed unit of meaning: an ID, a kind, a text, its parents and the attributes its kind allows. |
 | Kind | The closed type of an item. It fixes the item's tier, form, permitted parents and required realization (M3). |
-| Form | An EARS statement for requirement kinds; a structured description for every other kind. |
+| Form | An EARS statement for requirement kinds. Every other kind is a structured description: a plain-language text plus the attributes the kinds table gives it, such as a container's layer or a component's owned code paths. |
 | EARS statement | One requirement in the Easy Approach to Requirements Syntax: optional `Where`, `While` and `When` clauses, or an `If … then` unwanted-behaviour clause, followed by `{subject} shall {response}`. |
 | ID | A permanent, unique, human-readable identity that VibeLoom gives an item. An ID names one item for ever, and identities that other tools give the same item map onto it. |
 | Relation | A typed link between an item and another item, a code element or evidence (M3). |
@@ -120,7 +120,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 
 | Layer | Tiers | Authority | Role |
 |---|---|---|---|
-| Contract | Intent → product (PRD) → story map (USM) → domain and, beside it, UX | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
+| Contract | Intent → product → story map → domain and, beside it, UX | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
 | System design | C4 levels 1–3. The system context (C1) is a view of the product tier; containers (C2) and components (C3) are declared | Agent-declared, independently reviewed, human-editable (M6) | Architect |
 | Code | C4 level 4 signatures, the code behind them and tests | Produced by the host. Governed down to signatures | Developer |
 
@@ -248,7 +248,7 @@ VibeLoom computes every decidable and mechanical check itself; meaning is judged
 | addition | A new item | The item's parents gain an obligation; the item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed; obsolete descendants are proposed for removal. |
 
-**Typical starts.** A new project enters at intent and generates each tier in turn. A brownfield project starts with an import. In the `ux` mode, design leads: mockups and UX come first and inform the product tier. Every later change, a hot-fix included, enters at its own tier.
+**Typical starts.** A new project enters at intent and generates each tier in turn. A brownfield project starts with an import. In the `ux` mode, design leads: mockups come first and inform the product and story-map tiers, and UX items follow from the stories. Every later change, a hot-fix included, enters at its own tier.
 
 **Propagation.** A change travels downward by derivation and upward by reconciliation, one pass at a time. A pass ends when every affected item is `ok`, waiting on a human or waiting on requested evidence; a response to a request starts the next pass. The change is resolved when every affected item is `ok`.
 
@@ -263,12 +263,11 @@ VibeLoom computes every decidable and mechanical check itself; meaning is judged
 Waiting on a human is recorded as an attention entry, separately from status.
 
 **Reconciliation conditions.** Every reconciliation meets all of these:
-1. Each item refines its parents at its own tier's level of detail. UX holds interaction rules, domain rules live in invariants, and system and API detail live in system design.
-2. System design satisfies the product, domain and UX items it serves, and those items support its claims.
-3. When the contract or system design and the code disagree, the code is presumed wrong. A resolution that upholds the contract or design cites a current independent review, whoever makes it.
-4. Executable evidence decides wherever it exists. A current failing test stays decisive until the code or the contract changes. Model agreement settles questions of judgment.
-5. Models reconcile for a configured number of rounds. A dispute still open after the last round goes to a human.
-6. Every review is independent of the author.
+1. Every affected revision meets the review criteria (M4). UX holds interaction rules, domain rules live in invariants, and system and API detail live in system design.
+2. When the contract or system design and the code disagree, the code is presumed wrong. A resolution that upholds the contract or design cites a current independent review, whoever makes it.
+3. Executable evidence decides wherever it exists. A current failing test stays decisive until the code or the contract changes. Model agreement settles questions of judgment.
+4. Models reconcile for a configured number of rounds. A dispute still open after the last round goes to a human.
+5. Every review is independent of the author.
 
 **Directions.** Each resolution takes one direction.
 
