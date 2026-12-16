@@ -1,6 +1,6 @@
 # VibeLoom implementation (v04)
 
-This file specifies the v04 engine that realizes [the methodology](vibeloom-methodology.md). Methodology concepts keep their names here. Engine logic is Python-like `pseudo`. Braces mark placeholders such as `{snake_case}`, record shapes are written `name(field, …)`, IDs look like `PRD-012`, and field references look like `item.status`. Every function used in `pseudo` is defined either by its own `pseudo` or in I5.
+This file specifies the v04 engine that realizes [the methodology](vibeloom-methodology.md). Methodology concepts keep their names here. Engine logic is Python-like `pseudo`. Braces mark placeholders such as `{snake_case}`, record shapes are written `name(field, …)`, IDs look like `PRD-012`, and field references look like `item_state.status`. Record constructors carry the names of their I3 shapes, such as `item_rev(id, revision)`; every other function used in `pseudo` is defined either by its own `pseudo` or in I5.
 
 ## I1. Interface
 
@@ -8,23 +8,22 @@ The engine exchanges work with the host through two ports, and humans and agents
 
 | Port | Direction | Carries |
 |---|---|---|
-| `in` | Host → VibeLoom | `submission` records (I3), hot-fixes included; `problem_report` records; host-native IDs, which become `item.aliases` |
-| `out` | VibeLoom → host | `handoff` records, repair and evidence requests, findings, verdicts, minted IDs |
+| `in` | Host → VibeLoom | `submission` records (I3), hot-fixes included; `problem_report` records; responses to requests; external IDs for items, which become `item.aliases` |
+| `out` | VibeLoom → host | `handoff` records, `request` records, findings, verdicts, minted IDs |
 
 | Operation | Input | Result |
 |---|---|---|
-| `init` | `mode` (default `pm`), optional `max_rounds`, `families[]` and `runners[]` | `.vibeloom/config.json` and empty item files, for a directory without a configuration |
-| `import` | Code paths and evidence references | Pending revisions for every tier, each with `author` and `item_state.imported`, and one reason; written as `generate` writes |
+| `init` | Optional `mode`, `max_rounds`, `families[]` and `runners[]` (defaults in I3 `config`) | `.vibeloom/config.json`, empty item files and a first change line that records the mode, for a directory without a configuration |
+| `import` | Code paths and evidence references | Pending revisions for every tier with `origin` `import`, each with `author` and `item_state.imported`, and one reason; written as `generate` writes |
 | `generate` | Target tier, source IDs and revisions; the engine adds their slice and the `accepted` decision records about any slice item (I3) | Pending revisions with `author`, removals included, plus a reason for an agent-initiated proposal; or a `handoff` through `out` |
-| `check` | Item IDs, or a `submission` | `item_findings` or `submission_findings` (I7), `status` per item (I6) and, for a submission, its `verdict` (I8) |
+| `check` | Item IDs, or a `submission` | For item IDs, read-only: their `findings_about` and `status` (I6, I7). For a submission: its `submission_findings`, its `verdict` (I8) and the `code` change line that records them |
 | `reconcile` | Changed IDs, `entry_tier`, reviews, problem reports, human decisions and an optional new `mode`. Also reads `spec/` | One `change` line (I3) and any refused decisions (I9) |
-| `query` | `attention` with an optional `{since_change_id}`, or `status` with item IDs or a tier | `attention`: each open attention entry with its deferrals and its review cut (its targets' basis, their current findings, reviews and runs, and `walk_both_ways` of its targets as impact), the pending and held revisions, and `digest(since_change_id)`. `status`: per item its status, findings and uncovered realizations; `unsubmitted_changes()`; the counts of components, distinct `decision.by` and disputes on which an agent bases a mode recommendation; and `recommend_next()`. Both are read-only and rebuilt from the log and `items.json` |
+| `query` | `attention` with an optional `{since_change_id}`, or `status` with item IDs or a tier | `attention`: each open attention entry with its deferrals and its review cut (its targets' basis, their current findings, reviews and runs, and `walk_both_ways` of its targets as impact), the pending and held revisions, and `digest(since_change_id)`. `status`: per item its status, findings and uncovered realizations; `unsubmitted_changes()`; the counts of components, distinct `decision.by` and disputes on which an agent bases a mode recommendation; and `recommend_next(items)` for the queried items. Both are read-only and rebuilt from the log and `items.json`. The review cut of an import candidate includes its `imported` evidence |
 
-A problem report's `reason` contains the ID of every item it reports as a separate word.
 
 ## I2. Identifiers, tiers and kinds
 
-An ID is a prefix, a hyphen and at least three ASCII digits. It permanently identifies one entity.
+An ID is a prefix, a hyphen and a sequence of at least three ASCII digits, allocated as the next unused number for its prefix and never reused. It permanently identifies one entity.
 
 | Prefix | Identifies | Tier identifier |
 |---|---|---|
@@ -35,7 +34,7 @@ An ID is a prefix, a hyphen and at least three ASCII digits. It permanently iden
 | `UX` | UX items | `ux` |
 | `SYS` | System-design items | `system` |
 | `PDR`, `ADR` | Product and architecture decision records | — |
-| `CHG`, `DEC`, `ATT` | Change lines, decisions and attention entries | — |
+| `CHG`, `DEC`, `ATT`, `REQ` | Change lines, decisions, attention entries and requests | — |
 
 Code has the tier identifier `code`. `item.kind` is the methodology's kind name in lower snake case, such as `functional_requirement` or `ux_constraint`, and its tier matches the ID's prefix.
 
@@ -67,38 +66,50 @@ def is_ears(i):
 **Items.**
 
 ```text
-item(id, aliases[], kind, text, derives_from[], evidence[]?, layer?, owns[]?, depends_on[]?,
-     untestable_reason?, removed?)
+item(id, aliases[], kind, title?, text, derives_from[], provenance[]?, layer?, owns[]?,
+     depends_on[]?, untestable_reason?, removed?)
 item_rev(id, revision)
-item_state(id, revision, status, author?: model_ref(model, family), approved_by?,
+item_state(id, revision, base?, origin, sources[]: item_rev, first_generation, status,
+           author?: model_ref(model, family), approved_by?,
            imported?: import_evidence(confidence, evidence_refs[], uncertainty[]))
 ```
 
-- `evidence[]` lists the paths or URLs of the evidence attached to the item, such as the exemplars of a trait or the mockups of a screen. It stays unchecked.
+- A revision is one `item` together with its `item_state`, whatever its lifecycle state; `revision_item(x)` returns the `item` of revision `x`. `item_rev` and `target` (below) are equal when their `id` and `revision` are equal.
+- `aliases[]` holds the external IDs that other tools give the item. `title` is display text.
+- `provenance[]` lists the paths or URLs of the provenance attached to the item, such as the exemplars of a trait or the mockups of a screen. It stays unchecked and enters every slice that holds the item.
 - `layer` is required on a container (`presentation`, `application`, `domain` or `infrastructure`) and optional on a product constraint that binds one layer.
-- `owns[]` lists a component's code path prefixes; `depends_on[]` lists the IDs of the components and external systems it depends on. Both are required on a component, possibly empty, and absent elsewhere.
+- `owns[]` lists a component's code path prefixes; `depends_on[]` lists the IDs of the components and external systems it depends on. Both are required on a component, possibly empty; an infrastructure-layer container may carry `depends_on[]` for the external systems it consumes. `untestable_reason`, when present, is nonblank and appears only on an EARS item.
 - A change to any field other than `id` and `aliases` creates a fresh revision. A revision with `removed` true is a removal; once current, its item leaves the graph.
+- `base` names the current revision this revision revises; it is absent on an item's first revision.
+- `origin` is `human`, `downward`, `upward`, `agent` or `import`, the revision origins of M6. `sources[]` holds the exact revisions a generated revision was derived from or proposed against, and is empty on a human edit. `first_generation` is true when the revision was created before any item of its tier had first become current.
 - `author` is absent on a human edit. `approved_by` names the accepting decision (I9). `imported` is present on candidates from `import`.
 
 **Change line.** Each line of `.vibeloom/change-log.jsonl` holds one `change`.
 
 ```text
-change(id, schema, entry_tier?, mode?, items[]: item_state,
+change(id, schema, entry_tier?, mode?, work_id?, items[]: item_state,
+       generations[]: generation(task, inputs[]: item_rev, outputs[]: item_rev, model, family,
+                                 outcome),
        findings[]: finding(check, subjects[]: subject(ref, revision?), disposition, detail?),
        reviews[]: review(item_id, revision, model, family, agrees, same_meaning?, note?),
        decisions[]: decision(id, by, action, targets[]: target(id, revision, base?), entry_id?,
                              redirect[]?, reason),
-       attention[]: attention_entry(id, targets[]: target, reason, options[]),
+       attention[]: attention_entry(id, targets[]: target, refs[], reason, options[]),
+       requests[]: request(id, kind, subjects[]: subject, detail?),
        rounds?, cost?: cost(tokens_in, tokens_out, wall_ms))
 ```
 
-- `schema` is the record format's semantic version. Minor versions add optional fields only, and readers ignore unknown fields. Every JSONL line and `config.json` carry it.
-- `entry_tier` is `intent`, `prd`, `usm`, `domain`, `ux` or `system` for spec changes and `code` exclusively for `check_submission` (I8); it is absent otherwise. `mode` records a mode change made by this call.
+- `change(…)` allocates `id` with `new_id("CHG")`, sets `schema` to the engine's version and starts every array empty.
+- `schema` is the record format's semantic version. Minor versions add optional fields only, and readers ignore unknown fields. A reader refuses a record whose major version it does not support, and every major version stays readable by the engine that introduced its successor. Every JSONL line and `config.json` carry it.
+- `entry_tier` is `intent`, `prd`, `usm`, `domain`, `ux` or `system` for spec changes and `code` exclusively for `check_submission` (I8); it is absent otherwise. `mode` records the mode set by this call: by `init`, or by a mode change. `work_id` names the submission a `code` line evaluates.
 - `items[]` holds one `item_state` for each distinct `(id, revision)` the pass touched, pending revisions included. Each revision the pass promoted also gets a second entry at the front.
-- `finding.check` is `graph`, `ears-form`, `coverage`, `run` or `signatures`; `finding.disposition` is `block` or `incomplete`. A `subject` names what the finding is about: an item revision (ID and revision), an artifact (ref and rev), a test ID, a signature path, a submission's `work_id`, a decision record ID or a plan entry's position. `detail` is `uncovered` on realization findings.
+- `generations[]` records every `generate` call of the pass: `task` (`derive`, `repair`, `round`, `import` or `handoff`), the exact input revisions, the revisions written, the model and family, and `outcome` (`ok` or `failed`). A failed generation writes no revision.
+- `finding.check` is `graph`, `ears-form`, `coverage`, `run` or `signatures`; `finding.disposition` is `block` or `incomplete`. A `subject` names what the finding is about: an item revision (ID and revision), an artifact (ref and rev), a test ID, a signature path, a submission's `work_id`, a decision record ID or a plan entry's position. `detail` is `uncovered` on realization findings and `invalid_evidence` on run evidence that the engine refuses as evidence.
+- A review always records `agrees`. `note` is required when `agrees` is false and on a system-design revision; `same_meaning` is required when the revision has a base and absent otherwise.
 - `review.same_meaning` is the reviewer's comparison of the revision with its base, true when the meaning is unchanged. The first independent review that records it fixes the revision's classification (`editorial`, I6); a later correction takes a fresh revision.
 - `decision.by` names the human who decided. `decision.action` is `accept`, `reject` or `defer`. `targets[]` is stored in expanded form, and `entry_id` is kept. `redirect[]` holds at least one item ID on a `reject` with targets. `reason` holds the human's note.
-- `attention_entry.reason` holds each distinct reason raised for the entry, one per line; `options[]` is drawn from `accept`, `reject` and `defer`.
+- `attention_entry.targets[]` holds the revisions a decision on it acts on; `refs[]` holds the IDs it only reports, such as a problem report's items. `reason` holds each distinct reason raised for the entry, one per line; `options[]` is drawn from `accept`, `reject` and `defer`. A line that raises a reason again lists the whole entry with its accumulated reasons, and the latest listing of an entry is the one in force.
+- `request.kind` is `repair`, `review`, `evidence` or `reason`. A response through `in` or `generate` names its `request.id`. A request stays open until a response answers it or one of its subject revisions stops being current; an open request for the same kind and subjects is reused.
 - `rounds` is the most model rounds that any `settle` call ran in this pass. `cost` sums the model calls of the pass.
 
 **Work records.** `submissions.jsonl` and `handoffs.jsonl` hold one record per line.
@@ -106,21 +117,22 @@ change(id, schema, entry_tier?, mode?, items[]: item_state,
 ```text
 handoff(schema, work_id, governing[]: item_rev, slice[], decision_records[], signatures[]: sig,
         goal, reasons, criteria[], write_scope[], invariants)
-submission(schema, work_id, input_revisions[]: item_rev,
-           artifacts[]: artifact(ref, rev, model, family),
+submission(schema, work_id, hotfix, change_id?, input_revisions[]: item_rev,
+           artifacts[]: artifact(ref, rev, role, changed, model, family),
            declared[]?: sig(path, sig, realizes[]),
            extracted[]: extracted_sig(path, sig),
            tests[]: test(id, artifact, exercises[], tags[]),
-           runs[]?: run_outcome(test_id, outcome, runner?),
-           runner_outcomes[]?: runner_outcome(runner, outcome), ci_evidence, verdict?)
-problem_report(reason, targets[]: target)
+           runs[]?: run_outcome(test_id, outcome, runner, inputs),
+           runner_outcomes[]?: runner_outcome(runner, outcome, inputs), ci_evidence, verdict?)
+problem_report(reason, refs[])
 ```
 
-- A handoff is appended to `handoffs.jsonl` when `generate` sends it. `handoff.criteria[]` lists the EARS items the work satisfies; `slice[]` holds the governing items, their ancestors, every constraint above them and the system-design items that derive from any of them; `decision_records[]` holds the `accepted` decision records about any item in `slice[]`; `write_scope[]` is the `owns[]` of every component in `slice[]`; `invariants` restates M4 for the host.
-- `generate` mints each handoff's `work_id`, and the submission that answers the handoff carries it; a hot-fix carries a fresh opaque `work_id` chosen by the host. `artifact.rev` is the SHA-256 of the artifact's bytes, so each `(artifact.ref, artifact.rev)` identifies immutable content.
-- The plan arrives as one artifact: a Markdown ordered list in which each entry is one unit of work, and the IDs an entry contains, matched as whole words, are its contract citations.
-- `test.id` is the host's test reference, `test.artifact` the `ref` of the artifact that contains the test, `test.exercises[]` the refs of the code artifacts it exercises, and `test.tags[]` every tag token attached to it, malformed tokens included.
-- `runs[]`, when supplied, is the complete set of outcomes, the empty set `[]` included. `outcome` is `pass`, `fail` or `skipped`; `runner` names a configured runner. `runner_outcomes[]` holds the outcomes of runners that check more than tests, such as typecheck, lint, static analysis, security and smoke checks. Run evidence identifies the work, governing revisions and exercised artifact versions.
+- A handoff is appended to `handoffs.jsonl` when `generate` sends it. `handoff.governing[]` is the exact revision set the work is based on, and a submission that answers it carries the same set as `input_revisions[]`. `handoff.criteria[]` lists the EARS items the work satisfies; `slice[]` holds the governing items, their ancestors, every constraint that binds them (a product constraint naming a container layer binds every container of that layer and its components) and the system-design items that derive from any of them, each with its `provenance[]`; `decision_records[]` holds the `accepted` decision records about any item in `slice[]`; `write_scope[]` is the `owns[]` of every component in `slice[]`; `invariants` restates M4 for the host.
+- `generate` mints each handoff's `work_id`, and the submission that answers the handoff carries it with `hotfix` false. A hot-fix has `hotfix` true and a fresh `work_id` that names no handoff. `change_id` names the `code` line that evaluated the submission; the engine sets it.
+- `artifacts[]` lists every artifact the submission changes or relies on, each `ref` once. `role` is `code`, `test` or `plan`. `changed` is true for an artifact the submission creates, modifies or deletes; a deleted artifact has a null `rev`, and a move is a deletion plus a creation. `artifact.rev` is the SHA-256 of the artifact's bytes, so each `(artifact.ref, artifact.rev)` identifies immutable content.
+- The plan arrives as the one artifact with `role` `plan`: a Markdown ordered list in which each entry is one unit of work, and the IDs an entry contains, matched as whole words, are its contract citations.
+- `test.id` is a test reference unique within the submission, `test.artifact` the `ref` of the `test` artifact that contains the test, `test.exercises[]` the refs of the `code` artifacts it exercises, and `test.tags[]` every token attached to it that begins with `ears:` or `negative:`, malformed ones included (I4).
+- `runs[]`, when supplied, is the complete set of test outcomes, the empty set `[]` included, one row per test. `outcome` is `pass`, `fail` or `skipped`; `runner` names a configured runner of family `tests`. `runner_outcomes[]` holds one outcome per other runner in scope. `inputs` is the SHA-256 that the runner computes over the canonical JSON of `work_id`, the sorted `input_revisions[]` and the sorted `(ref, rev)` pairs of `artifacts[]`; the engine compares it with `inputs_digest(s)`.
 - A null `verdict` means the engine awaits evidence.
 
 **Decision records.**
@@ -134,10 +146,10 @@ A record is `superseded` once a later record lists it in `supersedes[]`, and `ac
 **Configuration.**
 
 ```text
-config(schema, mode, max_rounds = 3, families[], runners[]: runner(id, command, scope))
+config(schema, mode = "pm", max_rounds = 3, families[] = [], runners[]: runner(id, family, command, scope) = [])
 ```
 
-`families[]` lists the configured model families. A runner's `scope` is `workspace` or a component ID.
+`mode` is a key of `MODES`, and `max_rounds` is a positive integer. `families[]` lists the configured model families as a set. A runner's `family` is `tests`, `typecheck`, `lint`, `static_analysis`, `security` or `smoke`; its `scope` is `workspace` or a component ID; `command` is how the host invokes it.
 
 ## I4. Files and formats
 
@@ -149,10 +161,12 @@ config(schema, mode, max_rounds = 3, families[], runners[]: runner(id, command, 
 | `.vibeloom/items.json` | Every revision with its `item_state`: current, pending and retired |
 | `.vibeloom/change-log.jsonl`, `submissions.jsonl`, `handoffs.jsonl` | Append-only UTF-8 JSONL |
 
+**Durability.** Every file above is authoritative; `query` results are rebuilt from them. Each operation commits all its writes atomically: the engine stages every file it changes and commits them together, so a restart sees each operation whole or not at all. A submission and the `code` line that evaluates it are committed together and refer to each other through `change_id` and `work_id`. Missing or unreadable history stops the engine with an error naming the file.
 
-**Item files.** Each item opens with `## {id}` and an optional ` — {title}`, followed by a fenced `yaml` block that holds `kind`, `derives_from` (ID list, default `[]`) and the optional fields of `item`. The next paragraph supplies `item.text`.
 
-**Decision records.** Humans append records directly and agents through `generate`. Each record opens with `## {id}`, using `PDR-{nnn}` for contract tiers or `ADR-{nnn}` for system design. Its fenced `yaml` block holds `about` (an ID list) and optional `supersedes` (earlier record IDs, default `[]`). Context, decision and consequences follow as free-form prose. A prefill may draw on promoted design justifications (ADR) and human decision reasons (PDR).
+**Item files.** Each item opens with `## {id}` and an optional ` — {title}`, followed by a fenced `yaml` block that holds `kind`, `derives_from` (ID list, default `[]`), `aliases` (default `[]`) and the optional fields of `item`. The next paragraph supplies `item.text`. Item state lives only in `items.json`.
+
+**Decision records.** Humans append records directly and agents through `generate`. Each record opens with `## {id}`, a `PDR` ID for contract tiers or an `ADR` ID for system design. Its fenced `yaml` block holds `about` (an ID list) and optional `supersedes` (earlier record IDs, default `[]`). Context, decision and consequences follow as free-form prose. When a system-design revision is promoted with a justification, `generate` appends an ADR that holds it; a human decision reason may seed a PDR. Records are never edited after they are appended; a correction is a new record that supersedes the old one.
 
 **EARS grammar** (Mavin et al. 2009). `ears-form` matches the entire paragraph. Keywords match case-insensitively at word boundaries. `SP` represents one or more ASCII spaces. Each lexical field contains at least one character after trimming.
 
@@ -174,7 +188,7 @@ subject       = [ "the" SP ] entity ;
    The optional article takes precedence whenever present. *)
 ```
 
-**Test tags.** A tag token is `ears:{id}` or `negative:{id}`, matched as an entire token with a case-sensitive ID. `ears:{id}` names an EARS item the test verifies; `negative:{id}` marks a test that triggers that item's unwanted condition and checks the required response. The host reports in `test.tags[]` every token found in the test's attributes, its runner tags and the comments immediately preceding it.
+**Test tags.** A tag token is `ears:{id}` or `negative:{id}`, matched as an entire token with a case-sensitive ID. `ears:{id}` names an EARS item the test verifies; `negative:{id}` marks a test that triggers that item's unwanted condition and checks the required response. `test.tags[]` carries every such token found in the test's attributes, its runner tags and the comments immediately preceding it.
 
 ## I5. Functions
 
@@ -187,21 +201,22 @@ Each function below is used in `pseudo` and defined here; the others are defined
 | `present(v)`, `absent(v)` | `v` is supplied, empty arrays included; `absent` is the complement |
 | `unknown(v)` | `v` is missing, blank or explicitly unknown |
 | `nonblank(v)` | `v` is present and has at least one character after trimming |
-| `trim(v)` | `v` without leading and trailing whitespace |
-| `prefix(id)` | The part of `id` before its numeric suffix |
+| `prefix(id)` | The part of `id` before its hyphen |
 | `new_id(p)` | A fresh ID with prefix `p` |
 | `well_formed_id(x)` | `x.id` matches I2 and, for an item, its prefix's tier matches `x.kind` |
 | `distinct_entities_claim(id)` | Two different entities carry `id` |
 | `reassigned_or_reused(id)` | `id` moved to another entity, or returned after retirement |
 | `kind(id)` | The kind of `id`'s revision in the graph under evaluation |
 | `layer_of(c)` | For a component, the `layer` of its container |
-| `append_once(xs, x)` | Appends `x` when its identity is new to `xs`: an attention entry's `ATT` ID, an `item_state`'s `(id, revision)`, a finding's `(check, subjects, disposition, detail)` |
+| `append_once(xs, x)` | Appends `x` when its identity is new to `xs`: an attention entry's `ATT` ID (a later call replaces the listed entry with `x`), an `item_state`'s `(id, revision)`, a finding's `(check, subjects, disposition, detail)` |
 
 **Revisions**
 
 | Function | Meaning |
 |---|---|
 | `state(x)` | The `item_state` of `(x.id, x.revision)` |
+| `revision_item(x)` | The `item` of revision `(x.id, x.revision)`, with `revision` attached |
+| `structural_fields(x)` | Every field of `revision_item(x)` except `text`, `title` and `aliases` |
 | `target(x)` | The `target` for the exact revision of `x`, with its base when present |
 | `current_revision(i)` | The current revision of `i`, or `None` before its first promotion |
 | `is_current(x)` | `x` is its item's current revision |
@@ -209,13 +224,15 @@ Each function below is used in `pseudo` and defined here; the others are defined
 | `superseded(x)` | A pending `x` whose `base` is no longer its item's current revision (for a new item: once the item has one), or a current `x` whose item has a newer current revision |
 | `retired(x)` | `x` is marked retired in `items.json` |
 | `base_of(i, b)` | The revision that revision `b` of item `i` revised, or `None` for the item's first revision |
-| `removal_transition(i, b)` | Revision `b` of `i` and its base differ in `removed`, an absent flag counting as false |
 | `pending_revisions(xs)` | The open pending revisions of the items in `xs` |
 | `only_open_proposal(s)` | `s` is the sole pending revision of its item |
 | `known_item_ids()` | Every item ID ever minted: pending, current and historical |
+| `ever_current(i)` | Some revision of `i` has been current |
+| `graph_with(xs)` | The graph under evaluation: the current revision of every live item, with each revision in `xs` in place of its item's current revision; a removal in `xs` takes its item out. It holds one revision per item |
 | `live(x)` | `x` names an item in the graph under evaluation; a current removal fails it |
 | `live_contract_id(x)`, `live_ears_id(x)` | `live(x)`, and its tier is a contract tier, or its kind is an EARS kind |
-| `live_children(i)` | The live current items that derive from `i` |
+| `live_children(i, g)` | The items of graph `g` that derive from `i` |
+| `hosts(c, b)` | Component `c` is in the domain layer and its only bounded-context parent is `b` |
 | `components(xs)` | The items of kind `component` among `xs` |
 | `add_pending(x, author, base)` | Stores `x` as pending, retires the item's earlier open human edit, and returns the item ID |
 | `retire(x)` | Marks `x` retired in `items.json`. For a human edit it restores the current text wherever `spec/` still shows that edit, a section that a rejected removal took out included |
@@ -232,8 +249,7 @@ Each function below is used in `pseudo` and defined here; the others are defined
 | `newest_first_through(h)` | The lines from `h` backwards |
 | `line_of(r)` | The line that logged review `r` |
 | `first_seen(x, h)` | `h` is the first line that contains `(x.id, x.revision)` |
-| `first_logged_state(s)` | The `item_state` of `s` on the first line that lists it, the open line included |
-| `ancestors(i, revision, c)` | Every transitive parent, using retained revisions and `head` at `c` |
+| `basis(i, revision, c)` | The items revision `revision` of `i` rests on: every transitive parent, every `depends_on` target and every constraint that binds it, using retained revisions and `head` at `c` |
 | `promoted_on(c)` | Each `item_state` that line `c` lists twice, which marks one promotion |
 | `reviews_of(id, revision)` | The logged reviews of that exact revision, in log order |
 | `logged_after(d, r)` | Decision `d` comes after review `r` in log order |
@@ -241,12 +257,13 @@ Each function below is used in `pseudo` and defined here; the others are defined
 | `decisions_naming(x)` | The decisions whose expanded targets include `x`, in log order, those of the current call included |
 | `decisions_on_entry(q)` | The decisions whose `entry_id` is `q.id`, those of the current call included |
 | `directly_targets(d, s)` | The expanded `d.targets` include `item_rev(s.id, s.revision)` |
-| `initiating_revision_current(s, d)` | The revision that `d` made current, from which `s` derives, is still current |
+| `sources_current(s)` | Every revision in `state(s).sources` is current, or reaches its item's current revision through editorial revisions (`equivalent`) |
 | `open_entries()` | The attention entries for which `entry_open` holds, those on the open line included |
 | `open_deferred_entries()` | The open entries whose latest decision is `defer` |
 | `entry_targets(q)` | The targets of attention entry `q` |
 | `unchanged_since(t, q)` | `t` is in the same state, pending or current, that it was in when `q` was first raised |
 | `reason_logged(s)` | Some entry, logged or on the open line, targets `target(s)` and carries `proposal_reason(s)` |
+| `evidence_key(x)` | One comparable value of `x`'s revision, its current findings, its latest independent review and `current_failure(x)` |
 | `proposal_reason(s)` | The reason `generate` returned, the engine's diff summary for a human edit, or a note naming the source for a derived child |
 | `dispute(x)` | The entry reason for `x`, citing the latest review's note |
 | `round_proposals(x)` | The pending revisions that `generate` proposed during the rounds on `x` |
@@ -255,17 +272,19 @@ Each function below is used in `pseudo` and defined here; the others are defined
 
 | Function | Meaning |
 |---|---|
-| `walk_both_ways(ids)` | The affected items: the given items and both endpoints of edited relations, followed transitively in both directions along `derives_from`, `depends_on`, test tags, `realizes` and ownership, through the graphs before and after the change |
-| `affected_states(s)` | The `item_state` records that `walk_both_ways` reaches from submission `s` |
+| `walk_both_ways(ids)` | The affected items: the given items and both endpoints of edited relations, followed transitively in both directions along `derives_from`, `depends_on`, layer binding, test tags, `realizes` and ownership, through the graphs before and after the change, visiting each item once |
+| `affected_states(s)` | The `item_state` records that `walk_both_ways` reaches from the items that the changed artifacts of `s` target |
 | `file_of(i)` | The file whose section holds `i` |
 | `file_for_tier(t)` | The I4 item file of tier `t` |
 | `satisfies_kinds_table(i)` | `i`'s parents match its kind's row in the methodology's kinds table in kinds and counts, and its fields match I3 |
 | `in_derivation_cycle(i)` | `i` lies on a cycle of `derives_from` |
-| `realizations(k)` | The "Realized by" parts of kind `k` in the methodology's kinds table, tests excluded, as a list of alternative kind sets; an infrastructure-layer container has none |
+| `realizations(i)` | The "Realized by" parts of `i.kind` in the methodology's kinds table, tests excluded, as a list of alternative kind sets; an infrastructure-layer container has none |
 | `overlaps(p, q)` | One path prefix contains the other |
 | `owner(ref)` | The component with `inside(ref, owns)`, or `None` |
-| `code_artifacts(s)` | The artifacts of `s` other than the plan |
-| `handoff_of(w)` | The handoff with `work_id` `w`, or `None` for a hot-fix |
+| `changed(s, role)` | The artifacts of `s` with that `role` and `changed` true |
+| `plan_of(s)` | The entries of the `plan` artifact of `s`, or `[]` |
+| `handoff_of(w)` | The handoff with `work_id` `w`, or `None` |
+| `obligations(s, items)` | The EARS items among `items` that `s` must cover: its handoff's `criteria[]`, or for a hot-fix every EARS item its changed artifacts target |
 | `inside(ref, scope)` | Some path prefix in `scope` contains `ref` |
 | `decision_records(records)` | The PDR and ADR records among `records` |
 | `earlier_record_ids(rec)` | The decision records above `rec` in `spec/decisions.md` |
@@ -279,35 +298,39 @@ Each function below is used in `pseudo` and defined here; the others are defined
 | `open_test_handoff(i)` | A handoff whose `criteria[]` include `i` has no accepted submission yet |
 | `artifact_of(s, ref)` | The artifact of `s` with that `ref` |
 | `exact_current_governing_revisions(xs)` | `xs` is the complete current governing revision set; a revision `equivalent` to the current one counts as current |
-| `run_inputs_match(w, as, xs)` | The work ID, governing revisions and exercised artifact versions are known and agree across the submission and its run evidence |
-| `runners_in_scope(s)` | The configured runners whose `scope` is `workspace` or the owner of a code artifact of `s` |
+| `inputs_digest(s)` | The SHA-256 of the canonical JSON of `s.work_id`, the sorted `s.input_revisions` and the sorted `(ref, rev)` pairs of `s.artifacts` |
+| `runners_in_scope(s)` | The configured runners whose `scope` is `workspace` or the owner of a changed code artifact of `s` |
 | `unsubmitted_changes()` | Each component with the governed code paths it owns whose bytes differ from the `rev` in the latest accepted submission that carries them, or that no accepted submission carries |
 | `governs_bound_code(s)` | `s` contains governed code in a language of `BOUND_LANGUAGES` |
-| `last_accepted_declaration()` | The latest effective declaration of an accepted submission, or `None` |
+| `last_accepted_declaration(s)` | The effective declaration of the latest accepted submission that governs bound code in the components `s` changes, or `None` |
 | `duplicate_paths(xs)` | Two signatures in `xs` share a key: the qualified owner path and name |
-| `complete_unambiguous_supported_extraction(s)` | Every governed public signature resolves uniquely in supported syntax |
+| `complete_unambiguous_supported_extraction(s)` | Every governed public signature resolves uniquely in the syntax the binding supports |
+| `contract_refs(s)` | The EARS IDs carried by code-contract messages in the changed bound code of `s`, each with its location |
 | `normalized_path_map(xs)` | Each signature key mapped to its normalized signature: formatting normalized; visibility, ordered parameter types, return type and generic constraints kept |
 | `targets(a, h)` | The items reached from changed artifact `a` on line `h`: old and new tags and `realizes` references, the targets of tests that exercise changed code, and `owner(a.ref)` |
 | `changed_artifacts(h)` | Each `(ref, rev)` compared with the preceding evaluation of that ref, additions and removals in scope included |
 | `submissions_on_current_inputs(i)` | The submissions whose governing revisions include the exact revision of `i`, or one `equivalent` to it, and whose artifacts are current |
-| `current_findings(i)` | `item_findings([i], spec_records(), current_plan())` evaluated now, together with the logged submission findings whose subject is the exact revision of `i` and whose artifacts are current |
-| `touched_revisions(c)` | The item revisions that `c.items` lists |
+| `findings_about(x)` | The findings of `item_findings(graph_with([x] if pending(x) else []), spec_records(), current_plan())` that name the exact revision `x` among their subjects |
+| `current_findings(i)` | `findings_about(i)` evaluated now, together with the logged submission findings whose subject is the exact revision of `i` and whose artifacts are current |
+| `linked_tests(i)` | The tests that name `i` with `ears:{id}` in accepted submissions on current inputs |
+| `touched_revisions(c)` | The distinct item revisions that `c.items` lists, retired ones excluded |
 | `spec_records()` | The decision records in `spec/decisions.md` |
-| `current_plan()` | The entries of the plan in the latest accepted submission that carries one |
-| `all_applicable_checks_complete(i)` | Every check that applies to `i` has current evidence, its independent review and passing coverage runs included |
+| `current_plan()` | `plan_of` the latest accepted submission that carries a plan |
+| `all_applicable_checks_complete(i)` | `i` has a current independent review; an EARS item without `untestable_reason` also has a passing run of a test in `linked_tests(i)`; and no request about `i` is open |
 
 **Requests and operations**
 
 | Function | Meaning |
 |---|---|
-| `generate_children(s)` | Asks `generate` for the downward children whose content must change because of `s`, removals included, stores them as pending revisions with `author`, and returns them. It folds any outstanding spec repair request for a child's current revision into the derivation, and a later response to a folded request is discarded. Existing pending revisions remain subject to `only_open_proposal` |
-| `request_repair(x, cite?)`, `request_review(x)`, `request_current_evidence(x)` | Each opens a request for the evidence `x` still needs, a missing realization included, or reuses an open request for it. Code, tests and runs are requested through `out`; spec text, reviews, notes and reasons through `generate`. Repairing a spec item means `generate` proposes a replacement revision |
+| `generate_children(s)` | Asks `generate` for the downward children whose content must change because of `s`, removals included, stores them as pending revisions with `author`, `origin` `downward`, `sources[]` set to `s` and the current revisions of the child's other parents, and `first_generation` from `first_generation(c)`, logs the call in `change.generations`, and returns them. It folds any outstanding spec repair request for a child's current revision into the derivation, and a later response to a folded request is discarded. Existing pending revisions remain subject to `only_open_proposal` |
+| `request_repair(x, cite?)`, `request_review(x)`, `request_current_evidence(x)` | Each opens an I3 `request` in `change.requests` for the evidence `x` still needs, a missing realization included, or reuses an open request for it. Code, tests and runs are requested through `out`; spec text, reviews, notes and reasons through `generate`. Repairing a spec item means `generate` proposes a replacement revision |
 | `request_missing_evidence(fs)`, `request_corrected_evidence(x)` | Ask the host through `out` for the evidence that `fs` lack, or a correction of `x` |
 | `review_round(x)` | One model round: the author answers, then the reviewer logs a review or `generate` proposes a revision |
 | `spec_edits()` | Compares the six item files with current revisions and open human edits, an absent section matching a current removal. Before decision expansion, a file state that matches the item's current revision again retires its open human edit, a pending removal or restoration included. A present section whose fields differ from both the current revision and the open human edit yields a revision. A missing section of a live item yields a removal unless the open human edit is already that removal |
 | `expand(d)` | Sets `d.targets` to the open targets of `d.entry_id` and keeps `entry_id`; a target that omits its revision resolves to its item's open human edit |
 | `refuse(ds)` | Returns the decisions `ds` to the human unapplied |
-| `emit(disposition, subject, detail?)` | Adds an I3 finding for the subject, under the running check, to the innermost open evaluation. `item_findings` and `submission_findings` each open their own evaluation |
+| `with_reason(q, r)` | Attention entry `q` with its `reason` replaced by `r` |
+| `emit(disposition, *subjects, detail?)` | Adds one I3 finding naming every given subject, under the running check, to the innermost open evaluation. `item_findings` and `submission_findings` each open their own evaluation |
 | `emitted()` | Closes the innermost open evaluation and returns its findings |
 | `append_submission(s)` | Appends `s` to `submissions.jsonl` |
 | `write_change_line(c)` | Appends `c` to the change log |
@@ -317,7 +340,7 @@ Each function below is used in `pseudo` and defined here; the others are defined
 
 **Replay.** The engine reads lines and arrays in recorded order. The open line keeps one `items[]` entry per distinct touched `(id, revision)` pair, input entries included; repeated examination reuses that entry. Each promotion adds the extra entry that I9 inserts at the front, so a promoted pair occurs twice on its promotion line. Each item's current revision appears first among its entries when the line closes.
 
-**Submission history.** The engine pairs `code` lines with submissions in file order and evaluates each submission before recording its line's reviews.
+**Submission history.** Each `code` line names its submission by `work_id` and the submission names the line by `change_id`; the engine evaluates the submission before recording the line's reviews.
 
 ```pseudo
 def known(a):
@@ -327,11 +350,11 @@ def attributed(s):
     return absent(s.author) or known(s.author)
 
 def editorial(i, b):                              # revision b of item i keeps its base's meaning
-    x = state(item_rev(i, b))
-    if base_of(i, b) is None or removal_transition(i, b):
-        return False
+    x, a = item_rev(i, b), base_of(i, b)
+    if a is None or structural_fields(x) != structural_fields(item_rev(i, a)):
+        return False                              # only text, title and aliases may differ
     r = next((r for r in reviews_of(i, b)          # the first explicit comparison is final
-              if independent(r, x.author) and present(r.same_meaning)), None)
+              if independent(r, state(x).author) and present(r.same_meaning)), None)
     return r is not None and r.agrees and r.same_meaning
 
 def equivalent(i, a, b):                          # b is a, or reaches a through editorial revisions
@@ -347,12 +370,12 @@ def head(i, h):                                   # i's current revision when li
 
 def resurface_deferrals(x, change):
     for q in open_deferred_entries():
-        if target(x) in q.targets or (not q.targets and x.id in q.reason.split()):
+        if target(x) in q.targets or x.id in q.refs:
             append_once(change.attention, q)
 
 def fresh(r):
     c = line_of(r)
-    parents = ancestors(r.item_id, r.revision, c)
+    parents = basis(r.item_id, r.revision, c)
     for h in lines_from(c):
         if any(not equivalent(p, head(p, previous(h)), head(p, h)) for p in parents):
             return False
@@ -374,8 +397,8 @@ def current_failure(item):                       # failing execution on current 
                and unique_test_id(t, s.tests)
                for r in s.runs if r.test_id == t.id)
 
-def confirmed_mismatch(item):
-    return any(f.disposition == "block" and f.check != "run"
+def confirmed_mismatch(item):                    # invalid evidence leaves the item unverified
+    return any(f.disposition == "block" and f.detail != "invalid_evidence"
                for f in current_findings(item))
 
 def status(item):
@@ -386,13 +409,15 @@ def status(item):
         return "unverified"
     return "ok"
 
-def recommend_next(items):                        # for query status
-    if open_entries():
-        return "review walk"
+def recommend_next(items):                        # for query status; an operation name
+    if any(set(entry_targets(q.id)) & set(map(target, items)) for q in open_entries()):
+        return "query attention"                  # then the review walk
     if any(status(i) == "drift" or pending(i) for i in items):
         return "reconcile"
     if any(f.detail == "uncovered" for i in items for f in current_findings(i)):
         return "generate"
+    if any(status(i) == "unverified" for i in items):
+        return "check"                            # evidence still missing
     return None
 ```
 
@@ -400,29 +425,30 @@ The engine logs every affected revision's status. Each `unverified` or `drift` r
 
 ## I7. Checks
 
-Each check runs independently. `item_findings` is a pure function of the graph under evaluation: `check`, `held`, `current_findings` and the end of every reconciliation pass call it. `submission_findings` evaluates one submission. The engine resolves live IDs against the graph with each candidate revision in place of its base, and a removal candidate takes its item out of that graph. `graph`, `ears_form`, `coverage` and `realization` evaluate the live items of the graph under evaluation, so a removal carries attribution, approval and review obligations alone.
+Each check runs independently. `item_findings` is a pure function of one graph under evaluation (`graph_with`, I5), which holds one revision per item: `check`, `held`, `current_findings` and the end of every reconciliation pass reach it through `findings_about`. A current revision is evaluated in the current graph and a pending one in the graph with it in place of its base, so a removal candidate takes its item out and carries attribution, approval and review obligations alone. `submission_findings` evaluates one submission before its verdict.
 
 ```pseudo
-def item_findings(items, records, plan):          # one evaluation over spec items
-    graph(items, records, plan)
-    ears_form(items)
-    realization(items)                            # test coverage is evaluated per submission
+def item_findings(g, records, plan):             # g: the graph under evaluation
+    graph(g, records, plan)
+    ears_form(g)
+    realization(g)                                # test execution is evaluated per submission
     return emitted()
 
-def submission_findings(s, items):               # one evaluation over a submission
+def submission_findings(s, items):               # items: revision_item of each affected state
     scope(s)
-    coverage(items, s.tests)
+    plan_check(plan_of(s))
+    coverage(obligations(s, items), s.tests)
     run(s, s.tests)
     d = signatures(s)                             # the effective declaration
     return emitted(), d
 
-def graph(items, records, plan):                  # check "graph"
-    for x in items + records:
+def graph(g, records, plan):                      # check "graph"
+    for x in g + records:
         if (not well_formed_id(x)
                 or distinct_entities_claim(x.id)
                 or reassigned_or_reused(x.id)):
             emit("block", x)
-    for i in items:
+    for i in g:
         if not attributed(state(i)):
             emit("incomplete", i)
         if (file_of(i) != file_for_tier(tier(i.id))
@@ -432,24 +458,28 @@ def graph(items, records, plan):                  # check "graph"
                 or not satisfies_kinds_table(i)
                 or in_derivation_cycle(i)):
             emit("block", i)
-    for c in components(items):
-        hosted = [p for p in c.derives_from if kind(p) == "bounded_context"]
+    for c in components(g):
+        bcs = [p for p in c.derives_from if kind(p) == "bounded_context"]
         if (layer_of(c) == "infrastructure"
-                or len(hosted) != (1 if layer_of(c) == "domain" else 0)):
+                or len(bcs) != (1 if layer_of(c) == "domain" else 0)):
             emit("block", c)
-    for b in (i for i in items if i.kind == "bounded_context"):
-        if sum(b.id in c.derives_from for c in components(items)) > 1:
-            emit("block", b)
-    cs = components(items)
+    for b in (i for i in g if i.kind == "bounded_context"):
+        hs = [c for c in components(g) if hosts(c, b.id)]
+        if len(hs) > 1:
+            emit("block", b, *hs)                 # every participant carries the finding
+    cs = sorted(components(g), key=lambda c: c.id)
     for a, b in ((a, b) for n, a in enumerate(cs) for b in cs[n + 1:]):
         if any(overlaps(p, q) for p in a.owns for q in b.owns):
-            emit("block", b)
+            emit("block", a, b)
     for rec in decision_records(records):
         if (not isinstance(rec.about, list)
                 or any(x not in known_item_ids() for x in rec.about)
                 or not isinstance(rec.supersedes, list)
                 or any(x not in earlier_record_ids(rec) for x in rec.supersedes)):
             emit("block", rec)
+    plan_check(plan)
+
+def plan_check(plan):                             # check "graph", for plan entries
     for entry in plan:
         ids = contract_citations(entry)
         if not ids or any(not live_contract_id(x) for x in ids):
@@ -457,16 +487,18 @@ def graph(items, records, plan):                  # check "graph"
 
 def scope(s):                                     # check "graph", for a submission
     h = handoff_of(s.work_id)
-    for a in code_artifacts(s):
+    if (h is None) != s.hotfix or (h and sorted(s.input_revisions) != sorted(h.governing)):
+        emit("block", s)                          # ordinary work answers exactly one handoff
+    for a in changed(s, "code") + changed(s, "test"):
         if owner(a.ref) is None or (h is not None and not inside(a.ref, h.write_scope)):
             emit("block", a)
 
-def ears_form(items):                             # check "ears-form"
-    for i in items:
+def ears_form(g):                                 # check "ears-form"
+    for i in g:
         if is_ears(i) and not parses_ears(i.text):
             emit("block", i)
 
-def coverage(items, tests):                       # check "coverage"
+def coverage(items, tests):                       # check "coverage"; items: the obligations
     for t in tests:
         if any(not exact_token(x) or not live_ears_id(tag_id(x)) for x in t.tags):
             emit("block", t)
@@ -475,34 +507,39 @@ def coverage(items, tests):                       # check "coverage"
                                for x in valid_tag_ids(t.tags, "negative")):
             emit("block", t)
     for i in items:
-        if present(i.untestable_reason) and not trim(i.untestable_reason):
-            emit("block", i)
-        if not is_ears(i) or present(i.untestable_reason):
+        if present(i.untestable_reason):
             continue
-        linked = [t for t in tests if has_tag(t, "ears", i.id)]
+        linked = [t for t in tests if has_tag(t, "ears", i.id)] + linked_tests(i)
         if not linked or (has_if(i) and not any(
                 has_tag(t, "negative", i.id) for t in linked)):
             emit("incomplete" if open_test_handoff(i) else "block", i)
 
-def realization(items):                           # check "coverage"; detail "uncovered"
-    for i in items:
-        if is_current(i) and any(not any(c.kind in alternatives for c in live_children(i))
-                                 for alternatives in realizations(i.kind)):
+def realization(g):                               # check "coverage"; detail "uncovered"
+    for i in g:
+        if not is_current(i):
+            continue
+        if any(not any(c.kind in alternatives
+                       and (i.kind != "bounded_context" or hosts(c, i.id))
+                       for c in live_children(i, g))
+               for alternatives in realizations(i)):
+            emit("incomplete", i, detail="uncovered")
+        if is_ears(i) and absent(i.untestable_reason) and not linked_tests(i):
             emit("incomplete", i, detail="uncovered")
 
 def unique_test_id(t, tests):
     return present(t.id) and sum(u.id == t.id for u in tests) == 1
 
 def bound(s):
-    return (present(s.runs)
-            and exact_current_governing_revisions(s.input_revisions)
-            and run_inputs_match(s.work_id, s.artifacts, s.input_revisions))
+    return present(s.runs) and exact_current_governing_revisions(s.input_revisions)
 
 def invalid_run_evidence(x):
-    emit("block", x)
+    emit("block", x, detail="invalid_evidence")
     request_corrected_evidence(x)
 
 def run(s, tests):                                # check "run"
+    refs = [a.ref for a in s.artifacts]
+    if len(refs) != len(set(refs)):
+        invalid_run_evidence(s)
     for a in s.artifacts:
         if not known(a):
             emit("incomplete", a)
@@ -511,19 +548,20 @@ def run(s, tests):                                # check "run"
             invalid_run_evidence(t)
         a = artifact_of(s, t.artifact)            # supplies the test's authorship
         code = [artifact_of(s, x) for x in t.exercises]
-        if unknown(a) or unknown(code) or not code:
+        if (a is None or a.role != "test" or not code
+                or any(c is None or c.role != "code" for c in code)):
+            invalid_run_evidence(t)
+        elif not known(a) or not all(known(c) for c in code):
             emit("incomplete", t)
-            continue
-        for c in code:
-            if unknown(a.family) or unknown(c.family):
-                emit("incomplete", t)
-            elif a.family == c.family:
-                invalid_run_evidence(t)
+        elif any(a.family == c.family for c in code):
+            invalid_run_evidence(t)               # tests come from another family
     if not bound(s):
         emit("incomplete", s)
     else:
+        test_runners = [x.id for x in runners_in_scope(s) if x.family == "tests"]
         for r in s.runs:
-            if present(r.runner) and r.runner not in [x.id for x in config.runners]:
+            if (r.runner not in test_runners or r.inputs != inputs_digest(s)
+                    or not any(t.id == r.test_id for t in tests)):
                 invalid_run_evidence(r)
         for t in tests:
             if unique_test_id(t, tests) and valid_tag_ids(t.tags, "ears"):
@@ -533,10 +571,14 @@ def run(s, tests):                                # check "run"
                 elif rows[0].outcome == "fail":
                     emit("block", t)
         for x in runners_in_scope(s):
-            outcomes = [o.outcome for o in s.runner_outcomes or [] if o.runner == x.id]
-            if not outcomes:
+            if x.family == "tests":
+                continue
+            outs = [o for o in s.runner_outcomes or [] if o.runner == x.id]
+            if not outs:
                 emit("incomplete", s)
-            elif any(o != "pass" for o in outcomes):
+            elif any(o.inputs != inputs_digest(s) for o in outs):
+                invalid_run_evidence(s)
+            elif any(o.outcome != "pass" for o in outs):
                 emit("block", s)
     if governs_bound_code(s):
         if unknown(s.ci_evidence):
@@ -547,7 +589,7 @@ def run(s, tests):                                # check "run"
 def signatures(s):                                # check "signatures"
     if not governs_bound_code(s):
         return
-    d = s.declared if present(s.declared) else last_accepted_declaration()
+    d = s.declared if present(s.declared) else last_accepted_declaration(s)
     if absent(d):
         emit("incomplete", s)
     else:
@@ -563,12 +605,15 @@ def signatures(s):                                # check "signatures"
         emit("incomplete", s)
     elif present(d) and normalized_path_map(d) != normalized_path_map(s.extracted):
         emit("block", s)
+    for x in contract_refs(s):                    # IDs carried by code contracts
+        if not live_ears_id(x.id):
+            emit("block", x)
     return d
 ```
 
 `declared=[]` denotes an empty surface.
 
-**Rust binding.** v04 builds one binding. Declarations and restricted `syn` extraction cover every governed Rust `pub` signature. Rust `contracts` 0.6.11 assertions carry EARS IDs in their trailing messages: an unwanted condition requires a system response, and a precondition expresses a caller obligation. The tested CI build and manifest preserve every required assertion: `debug_*` assertions need debug assertions enabled, `test_*` assertions need the test harness, and a deliberate violation must trigger the assertion probe. The first matching row sets `ci_evidence`.
+**Rust binding.** v04 builds one binding. Bound code is every `.rs` file under a component's `owns[]`. Declarations and `syn` 2 extraction without macro expansion cover every governed `pub` signature; a `pub` item produced by a macro makes the extraction incomplete. Rust `contracts` 0.6.11 assertions carry EARS IDs in their trailing messages: an unwanted condition requires a system response, and a precondition expresses a caller obligation. The tested CI build and manifest preserve every required assertion: `debug_*` assertions need debug assertions enabled, `test_*` assertions need the test harness, and a deliberate violation must trigger the assertion probe. The first matching row sets `ci_evidence`.
 
 | Evidence | `ci_evidence` |
 |---|---|
@@ -576,7 +621,7 @@ def signatures(s):                                # check "signatures"
 | The build preserves every required assertion and the probe fires | `true` |
 | Any other case | `unknown` |
 
-**`review`.** An independent reviewer judges every dimension that M4 lists for `review`. The engine uses its judgment for status and approval; only the mechanical and decidable findings determine submission verdicts.
+**`review`.** An independent reviewer judges each revision against the review criteria of M4 and returns an I3 `review`. The engine uses it for status and approval; submission verdicts rest on decidable and mechanical findings alone.
 
 ## I8. Submissions and verdict
 
@@ -590,12 +635,12 @@ def verdict(findings):
     return "accept"
 
 def check_submission(s):
-    items = affected_states(s)
-    findings, d = submission_findings(s, items)
-    s.declared, s.verdict = d, verdict(findings)
-    append_submission(s)
-    c = change(entry_tier="code", items=items, findings=findings)
-    reconcile_pass(c, [])                         # writes the paired code line
+    states = affected_states(s)
+    findings, d = submission_findings(s, [revision_item(x) for x in states])
+    c = change(entry_tier="code", work_id=s.work_id, items=states, findings=findings)
+    s.declared, s.verdict, s.change_id = d, verdict(findings), c.id
+    append_submission(s)                          # committed with the code line (I4)
+    reconcile_pass(c, [])                         # writes the code line
     return s.verdict
 ```
 
@@ -603,35 +648,31 @@ def check_submission(s):
 
 `reconcile_pass` evaluates `reconciled`. Each `reconcile` call runs one pass. `config.max_rounds` and `config.families` are its settings.
 
-**Revisions.** A pending revision is an `item` with its `item_state`, stored in `items.json` under `item_rev(id, revision)`; its `base` names the current revision it revises. `generate` is the agents' write path and sets `author`. A pending revision is superseded once its `base` stops being current, a current revision once its item has a newer current revision. Superseded pending revisions and rejected proposals are retired.
+**Revisions.** Every revision is stored in `items.json` under `item_rev(id, revision)` (I3). `generate` is the agents' write path and sets `author`, `origin` and `sources[]`. Lifecycle follows M2; `superseded` and `retired` (I5) decide it.
 
 **Approval.** A direct `accept` sets `approved_by` on the revision it names. `derive_children` sets each child's `approved_by` to the accept behind its source, which opens the upstream path.
-- `derive_children` evaluates `first_generation` when it creates the child, under the mode then in force.
-- A first-generation child waits with `approved_by` absent until a direct accept names it. Its first logged `item_state` records this, so replay gives the same result.
-- An imported candidate has no `approved_by`, so it is an agent-initiated proposal that waits for a direct accept.
+- Each child stores `origin` `downward`, its exact `sources[]` and `first_generation`, all fixed when it is created. Whether a first-generation child needs a direct accept is decided at promotion, under the mode in force for that pass.
+- An import candidate has `origin` `import` and waits for a direct accept. A candidate whose parents are not live is held by `graph`, so candidates become current top-down.
 
-For an agent-authored revision outside the downward path, the pass logs `proposal_reason` on an attention entry before evaluating `approved(s)`, so the reason persists when a direct accept promotes `s` in the same call; promotion closes the entry.
+For an upward, agent-initiated or import revision, the pass logs `proposal_reason` on an attention entry before evaluating `approved(s)`, so the reason persists when a direct accept promotes `s` in the same call; promotion closes the entry.
 
 **Reviews.** A returned review is logged when the inputs of its request are still current; otherwise the engine requests the review again. Once a review is logged, `fresh(r)` decides whether it is still current.
 
 **Decision timing.** `answers_dispute` and `upholds` read the log as it stood just before their decision, also when `disputed` calls them later, so `replacement_requested` terminates and replay after a restart gives the same result.
 
-**Mode.** A `reconcile` call with a new `mode` writes it to `config.json` and logs it on its change line before the pass begins.
+**Mode.** A `reconcile` call with a new `mode` writes it to `config.json` and logs it on its change line before the pass begins; it applies even when the call's decisions are refused, because a mode change is not a decision. Replay reads the mode in force from the latest logged `mode`.
 
 ```pseudo
-def first_generation(c):                          # evaluated when c is created
+def first_generation(c):                          # stored on c when c is created
     t = tier(c.id)
-    return human_owned(t) and not any(
-        tier(i) == t and current_revision(i) for i in known_item_ids())
+    return not any(tier(i) == t and ever_current(i) for i in known_item_ids())
 
 def derive_children(s, d):                        # s was just promoted; d is the accept behind s
     for c in generate_children(s):
-        if not first_generation(c):
-            c.approved_by = d.id                  # upstream path; a first generation waits for a direct accept
+        c.approved_by = d.id                      # the upstream path, where it applies
 
-def downward(s):                                  # derived under an upstream accept
-    d = decision_by_id(first_logged_state(s).approved_by)
-    return d is not None and not directly_targets(d, s)
+def needs_direct_accept(s):                       # under the mode in force at promotion
+    return s.origin != "downward" or (s.first_generation and human_owned(tier(s.id)))
 
 def approved(s):                                  # s: a pending revision
     d = decision_by_id(s.approved_by)
@@ -640,7 +681,8 @@ def approved(s):                                  # s: a pending revision
     if directly_targets(d, s):
         return True                               # direct accept, every human edit included
     r = latest_review(s)
-    return (initiating_revision_current(s, d)
+    return (not needs_direct_accept(s)
+            and sources_current(s)
             and only_open_proposal(s)
             and r is not None and r.agrees
             and not current_failure(s))
@@ -649,8 +691,8 @@ def held(s):                                      # guards every promotion path
     if deferred(s):
         return True                               # until a later human decision names s
     if any(f.disposition == "block" and f.check in ("graph", "ears-form")
-           for f in item_findings([s], spec_records(), current_plan())):
-        return True                               # traced comes before approved
+           for f in findings_about(s)):
+        return True                               # lifts once the finding clears
     if s.author is None:
         return False                              # human edit
     if not attributed(s):
@@ -658,14 +700,14 @@ def held(s):                                      # guards every promotion path
     if tier(s.id) != "system":
         return False
     r = latest_review(s)
-    if downward(s):                               # an agreeing review's note justifies
+    if s.origin == "downward":                    # an agreeing review's note justifies
         return r is None or not (r.agrees and nonblank(r.note))
     return r is None or not nonblank(proposal_reason(s))
 
 def awaiting_cascade_review(s):                   # promotes under its upstream accept once reviewed
     d = decision_by_id(s.approved_by)
-    return (d is not None and not directly_targets(d, s)
-            and initiating_revision_current(s, d) and latest_review(s) is None)
+    return (d is not None and not directly_targets(d, s) and not needs_direct_accept(s)
+            and sources_current(s) and latest_review(s) is None)
 
 def latest_review(x):                             # latest current independent review of exactly x
     rs = [r for r in reviews_of(x.id, x.revision)
@@ -675,9 +717,9 @@ def latest_review(x):                             # latest current independent r
 def independent(r, author):
     if unknown(r.model) or unknown(r.family):
         return False
+    others = set(config.families) - {author.family} if author else set()
     return author is None or (r.model != author.model
-                              and (r.family != author.family
-                                   or config.families == [author.family]))
+                              and (r.family != author.family or not others))
 
 def answers_dispute(d, x):                        # on the log just before d
     return (is_current(x) and disputed(x) and present(d.entry_id)
@@ -712,22 +754,27 @@ def digest(since_change_id):                      # read-only, for query attenti
 def entry_open(q):                                # derived from the log
     if any(d.action != "defer" for d in decisions_on_entry(q)):
         return False                              # answered through entry_id
-    return not q.targets or any(unchanged_since(t, q) for t in q.targets)
+    return not q.targets or any(unchanged_since(t, q) for t in q.targets)  # a report waits for a decision
 
-def raise_entry(change, targets, reason):
+def raise_entry(change, targets, reason, refs=[]):
     q = next((e for e in open_entries() if e.targets == targets
-              and (targets or reason in e.reason.split("\n"))), None)
+              and (targets or (e.refs == refs and reason in e.reason.split("\n")))), None)
     if q is None:
-        q = attention_entry(new_id("ATT"), targets, reason, ["accept", "reject", "defer"])
+        q = attention_entry(new_id("ATT"), targets, refs, reason, ["accept", "reject", "defer"])
     elif reason not in q.reason.split("\n"):
-        q.reason = q.reason + "\n" + reason       # a reused entry keeps every reason
+        q = with_reason(q, q.reason + "\n" + reason)  # relisted whole on this line (I3)
     append_once(change.attention, q)
 
-def shares_an_item(ds):                           # competing accepts, also within one decision
-    ids = [t.id for d in ds if d.action == "accept" for t in d.targets if pending(t)]
-    return len(ids) != len(set(ids))
+def conflicting(ds):                              # the batch is validated as one unit
+    named = [(t.id, t.revision) for d in ds for t in d.targets]
+    accepted = [t.id for d in ds if d.action == "accept" for t in d.targets if pending(t)]
+    return len(named) != len(set(named)) or len(accepted) != len(set(accepted))
 
 def valid(d):                                     # d.targets already expanded
+    if present(d.entry_id) and d.entry_id not in [q.id for q in open_entries()]:
+        return False                              # unknown or closed entry
+    if absent(d.entry_id) and not d.targets:
+        return False
     if d.action == "reject" and d.targets and not d.redirect:
         return False                              # a report entry's reject only closes it
     if any(superseded(t) or retired(t) for t in d.targets):
@@ -751,11 +798,12 @@ def apply_decision(d):                            # effects evaluated before d i
     return [t.id for t in d.targets] + (d.redirect or [])  # a reject on a dispute reaches settle
 
 def settle(x, change):                            # x: contested current item or pending revision
-    if is_current(x) and any(downward(p) and not superseded(p) for p in pending_revisions([x])):
-        return []                                 # the pending downward revision is the repair
     if replacement_requested(x):
-        request_repair(x)                         # generate proposes a replacement; x stays drift
+        request_repair(x)                         # a human request comes first; x stays drift
         return []
+    if is_current(x) and any(p.origin == "downward" and awaiting_cascade_review(p)
+                             for p in pending_revisions([x])):
+        return []                                 # the pending downward revision is the repair
     rounds = 0
     while disputed(x) and not round_proposals(x) and rounds < config.max_rounds:
         rounds += 1
@@ -765,6 +813,8 @@ def settle(x, change):                            # x: contested current item or
         return [p.id for p in round_proposals(x)] # decided on a later iteration
     if disputed(x):
         raise_entry(change, [target(x)], dispute(x))
+    elif not contested(x):
+        return []                                 # the rounds resolved it
     elif latest_review(x):
         request_repair(x, cite=latest_review(x))  # failure or block: code via out, spec via generate
     else:
@@ -777,17 +827,18 @@ def reconcile_pass(change, reports):
         seeds.append(add_pending(x, author=None, base=current_revision(x.id)))
     for d in change.decisions:
         d.targets = expand(d)                     # logged in expanded form
-    if shares_an_item(change.decisions) or not all(valid(d) for d in change.decisions):
+    if conflicting(change.decisions) or not all(valid(d) for d in change.decisions):
         refuse(change.decisions)                  # all returned to the human; the pass continues
         change.decisions = []
     for p in reports:                             # problem reports, from agents or humans
-        raise_entry(change, [], " ".join([p.reason] + [t.id for t in p.targets]))
+        raise_entry(change, [], p.reason, refs=p.refs)
     for c, paths in unsubmitted_changes():        # code changed outside any submission
-        raise_entry(change, [], " ".join(["unsubmitted code change:", c.id] + paths))
+        raise_entry(change, [], " ".join(["unsubmitted code change:"] + paths), refs=[c.id])
     for d in change.decisions:
         seeds += apply_decision(d)
-    settled = []
-    while seeds:
+    settled = set()
+    while seeds:                                  # ends: each iteration promotes, retires or settles
+                                                  # a new (revision, evidence) pair, all finite
         affected = walk_both_ways(seeds)
         pend = pending_revisions(affected)
         seeds = []
@@ -798,25 +849,28 @@ def reconcile_pass(change, reports):
                 continue
             request_current_evidence(x)
             resurface_deferrals(x, change)
-            if contested(x) and x not in settled:
-                settled.append(x)
+            k = (x.id, x.revision, evidence_key(x))
+            if contested(x) and k not in settled:
+                settled.add(k)
                 seeds += settle(x, change)
         for s in pend:
             if superseded(s):
                 retire(s)                         # rechecked after each promotion
                 continue
             d = decision_by_id(s.approved_by)
-            if s.author is not None and not downward(s) and not reason_logged(s):
+            if s.origin in ("upward", "agent", "import") and not reason_logged(s):
                 raise_entry(change, [target(s)], proposal_reason(s))  # reason logged before approval
             if approved(s):
                 promote(s)
                 change.items.insert(0, state(s))  # second, leading listing marks the promotion
-                derive_children(s, d)
+                if not editorial(s.id, s.revision):
+                    derive_children(s, d)         # an editorial revision changes nothing below
                 seeds.append(s.id)
             elif not (awaiting_cascade_review(s) or (d and directly_targets(d, s))):
                 raise_entry(change, [target(s)], proposal_reason(s))  # waits on a human
-    for f in item_findings(touched_revisions(change), spec_records(), current_plan()):
-        append_once(change.findings, f)           # the spec findings the pass ends with
+    for x in touched_revisions(change):
+        for f in findings_about(x):
+            append_once(change.findings, f)       # the spec findings the pass ends with
     for x in change.items:
         x.status = status(x)
     write_change_line(change)
