@@ -33,7 +33,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Item | A governed unit of meaning: an ID, a kind, a text, its parents, its provenance and the attributes its kind allows. |
 | Kind | The closed type of an item. It fixes the item's tier, form, permitted parents and required realization (M3). |
 | Form | An EARS statement for requirement kinds. Every other kind is a structured description: a plain-language text plus the attributes the kinds table gives it, such as a container's container layer or a component's owned code. |
-| EARS statement | One requirement sentence in the Easy Approach to Requirements Syntax (Mavin et al. 2009): optional preconditions (a feature, a state, a trigger) and at most one unwanted condition, then a subject and the response it shall give. An unwanted condition makes the requirement testable by a negative test. |
+| EARS statement | One requirement sentence in the Easy Approach to Requirements Syntax: optional preconditions (a feature, a state, a trigger) and at most one unwanted condition, then a subject and the response it shall give. An unwanted condition makes the requirement testable by a negative test. |
 | ID | A permanent, unique, human-readable identity that VibeLoom gives an item. An ID names one item for ever, and identities that other tools give the same item map onto it. |
 | Relation | A typed link from a permitted source to a permitted target: items, code, tests, plan entries, decision records and provenance. M3 lists every relation with both ends. |
 | Live | An item whose current revision exists and is not a removal. |
@@ -88,7 +88,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Role | A responsibility a human or an agent takes: analyst, product manager, designer, product owner, architect, developer or reviewer. M3 assigns the roles to layers; the reviewer gives independent reviews in every layer. |
 | Mode | A project setting that names the tiers a human owns (M6). |
 | Decision | A human's `accept`, `reject` or `defer`, with a reason, on pending revisions, on a disputed current revision through its attention entry, or on a problem report's attention entry. |
-| Attention entry | Work waiting on a human: a dispute, a proposal or a problem report, with its targets, reasons and options. |
+| Attention entry | Work waiting on a human: a dispute, a proposal, an accepted revision that is still held, a deferral or a problem report, with its targets, reasons and options. It closes when a human decides it or its cause is gone. |
 | Review cut | One attention entry as a human sees it: its targets with their basis, the evidence about them, their downstream impact and the options. |
 | Attention view | The review cuts of everything waiting on a human, plus the digest. |
 | Digest | The revisions made current under an upstream accept since a given change. |
@@ -109,6 +109,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Run | An execution of tests with its outcomes. |
 | Validation runner | A named means of evaluating an executable obligation, such as tests, type checks, linting, static analysis, security or smoke checks, that produces run evidence. |
 | Problem report | A report, by an agent or a human, of a problem the reporter cannot resolve in place. It becomes an attention entry. |
+| Request | What VibeLoom asks for to finish verifying a revision or code: a repair, a review, evidence, a reason or a fresh handoff. A request is open until a response answers it or its subject is superseded or retired. |
 
 **Records and operations**
 
@@ -116,15 +117,14 @@ Each concept below has one definition. Later sections give the rules that apply 
 |---|---|
 | Trace | An append-only record of revisions, changes, submissions and decisions (M8). |
 | Decision record | Rationale kept as provenance, as a product or an architecture decision record (M8). |
-| Import | Proposing a contract and system design from existing code (M8). |
 | Operation | One of the six ways humans and agents use VibeLoom (below). |
 
 | Operation | Purpose | Result |
 |---|---|---|
-| Initialize | Start governing a project | A configuration with its mode, and empty tiers |
+| Initialize | Start governing a project | A configuration with its mode, and empty tiers; intent prose, when given, is kept as provenance |
 | Import | Propose a contract and system design from existing code | Import candidates (M8) |
 | Generate | Write pending revisions, or a handoff to the host | Pending revisions or a handoff |
-| Check | Evaluate items, or a submission | Findings and statuses; for a submission, its verdict |
+| Check | Run the checks of M4 on items, or on a submission | Findings and statuses; for a submission, its verdict |
 | Reconcile | Run one pass over a change with any human decisions | The pass recorded in the trace |
 | Query | Read the attention view or the status of items | A read-only view |
 
@@ -138,7 +138,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 
 The plan belongs to the product owner. It orders story-map work by citing contract items, and the requirements stay in the contract.
 
-**Intent by patterns.** A human states intent as exemplars with contrasts, deltas and mockups. An agent distils them into capabilities, traits, constraints and scenarios, which become the contract once accepted. Exemplars and mockups stay as provenance: exemplars for traits, mockups for screens. Mockups may also inform the generation of product and story-map items, which then follow the kinds table like any other.
+**Intent by patterns.** A human states intent as exemplars with contrasts, deltas and mockups, and free prose. All of it is provenance until it is distilled. An agent distils them into capabilities, traits, constraints and scenarios, which become the contract once accepted. Exemplars and mockups stay as provenance: exemplars for traits, mockups for screens. Mockups may also inform the generation of product and story-map items, which then follow the kinds table like any other.
 
 **Kinds.** "Exactly 1" and "≥1" count parents of the named kinds; "may add" lists further permitted parents. "Realized by" names what every current item of the kind needs below it: each part separated by a semicolon is required, and "or" separates alternatives. An item that lacks a required part is uncovered.
 
@@ -146,7 +146,7 @@ The plan belongs to the product owner. It orders story-map work by citing contra
 |---|---|---|---|---|---|
 | Intent | capability | Something the product lets its users do | structured | root | functional requirement |
 | Intent | trait | A differentiating quality the product must have | structured | root | any product kind |
-| Intent | constraint | A hard limit, a default or a stack mandate | structured | root | product constraint or non-functional requirement |
+| Intent | constraint | A hard limit, a default or a stack mandate | structured, typed as one of the three | root | product constraint or non-functional requirement |
 | Intent | scenario | A user-level situation the product must handle | structured | ≥1 capability or trait | functional requirement |
 | Product | objective | An outcome the product pursues | structured | ≥1 capability or trait | key result |
 | Product | key result | A measurable target for an objective | structured, measurable | exactly 1 objective | metric |
@@ -169,13 +169,13 @@ The plan belongs to the product owner. It orders story-map work by citing contra
 | UX | interaction | A behaviour of a screen in response to a user | EARS; the subject is the screen or an actor on it | exactly 1 screen; ≥1 story or acceptance criterion | tests |
 | UX | UX constraint | A rule every affected screen shall follow | EARS; the subject is "the user interface", a screen or an actor | ≥1 product constraint, non-functional requirement or story | tests |
 | System design | external system | An actor or system outside the product that it interacts with | structured | ≥1 product requirement | — |
-| System design | trust boundary | A line that data or control crosses under stated protections | structured; names the containers it separates | ≥1 non-functional requirement or product constraint | — |
+| System design | trust boundary | A line that data or control crosses under stated protections | structured, with the containers it separates | ≥1 non-functional requirement or product constraint | — |
 | System design | container | A separately deployed unit | structured, with a container layer; its text names its deployment target | ≥1 product, domain or UX item | component, except in the infrastructure layer |
 | System design | component | The unit of ownership for generation, communication and change | structured, with owned code and dependencies; its text holds its local notes | exactly 1 container; ≥1 product, domain or UX item | — |
 | System design | interface | A surface a component exposes to others | structured | exactly 1 component | — |
-| System design | system requirement | A behaviour or quality of a component or container | EARS; the subject is the component or container | ≥1 component or container; may add product, domain and UX items | tests |
+| System design | system requirement | A behaviour or quality of the whole system, a container or a component | EARS; the subject is "the system", the container or the component | ≥1 product requirement, container or component; may add domain and UX items | tests |
 
-"Product requirement" means a functional requirement, non-functional requirement or product constraint. A hard limit or a stack mandate binds every item below it, whether or not that item derives from it. A default applies wherever no item below states otherwise; an item that departs from a default says so, and a decision record keeps the reason. Where no stack mandate names a container layer, the architect chooses the stack and records the choice in an architecture decision record. Every EARS kind is a requirement kind, and its subject names something that exists at its own tier: "the system" or an actor in the product and story-map tiers, and the subject the kinds table names elsewhere.
+"Product requirement" means a functional requirement, non-functional requirement or product constraint. A hard limit or a stack mandate binds every item below it, whether or not that item derives from it. A default binds the same way unless an item below departs from it; the departing item names the default, and a decision record about the item keeps the reason. A system requirement whose subject is "the system" binds every container and component. Where no stack mandate names a container layer, the architect chooses the stack and records the choice in an architecture decision record. Every EARS kind is a requirement kind, and its subject names something that exists at its own tier: "the system" or an actor in the product and story-map tiers, and the subject the kinds table names elsewhere.
 
 **Container layers.** Every container has one container layer, and its components share it.
 
@@ -193,9 +193,11 @@ A product constraint that names a container layer binds every container of that 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
-| hosts | domain-layer component → bounded context | A domain-layer component derives from exactly one bounded context, which it hosts. Components of other layers host none. A bounded context without a host is uncovered; a second host is a violation. |
+| hosts | domain-layer component → bounded context | Only a domain-layer component derives from a bounded context, and that derivation is hosting: each domain-layer component hosts exactly one. A bounded context without a host is uncovered; a second host is a violation. |
 | owns | component → code | Each piece of governed code has exactly one owning component. |
-| depends on | component or infrastructure container → component or external system | Every target is live. |
+| depends on | component → component or external system; infrastructure container → external system | Every target is live. |
+| departs from | item → default constraint | Every target is a live default; a decision record about the item keeps the reason. |
+| separates | trust boundary → container | Every target is a live container. |
 | realizes | signature → aggregate, entity, value object, invariant, screen or interface | Every governed public signature in a bound language realizes at least one live item. |
 | verifies | test → EARS item | Every test names at least one live EARS item. A negative test also marks the items whose unwanted condition it triggers. |
 | cites | plan entry → contract items; decision record → items | A plan entry cites at least one live contract item. A decision record cites known items. |
@@ -316,7 +318,7 @@ Waiting on a human is recorded as an attention entry, separately from status.
 
 A revision is current under its upstream accept when all of these hold:
 - the exact revisions it was derived from are still current, or changed only editorially;
-- it is the only open proposal for its item;
+- it is the only pending revision of its item;
 - the latest current independent review of this exact revision agrees with it;
 - current executable evidence is consistent with it.
 
@@ -329,12 +331,12 @@ A pending revision is held, and no accept makes it current, while any condition 
 | It is agent-authored and its author model or family is unknown. | Nothing. An attributed revision that becomes current retires it. |
 | It is agent-authored system design without a current independent review and a justification. | The review and the justification. For a downward derivation, the justification is the note of an agreeing review; for an upward or agent-initiated proposal, it is the proposal's reason. |
 
-Approval makes a revision current; status `ok` also needs current verification.
+A directly accepted revision that is still held keeps an attention entry open until the condition clears or the human rejects it or replaces it with an edit. Approval makes a revision current; status `ok` also needs current verification.
 
 **Decisions.** Each decision records the human who made it and has one action.
 - `accept` on a pending revision makes it current through `approved`. On a dispute's attention entry it upholds the current revision and cites a current independent review.
 - `reject` on a pending revision retires it. On a dispute's attention entry it closes the entry, and a replacement is requested; the item stays `drift` until a newer revision is current. Every `reject` of a revision names the items where the next pass starts.
-- `defer` postpones. The entry stays visible and returns whenever a pass touches its targets. A deferred revision waits for the human's next decision.
+- `defer` postpones. The deferred revisions or entry stay visible as an attention entry, which returns whenever a pass touches its targets. A deferred revision waits for the human's next decision.
 - On a problem report's entry, `accept` and `reject` only close the entry.
 
 The decisions given together are validated as one unit: when any of them is invalid, or two of them name the same revision or accept competing revisions of one item, all of them return to the human unapplied. Each accepted revision then becomes current as soon as its own approval holds.
@@ -347,7 +349,7 @@ To overrule a revision made current under an upstream accept, the human edits it
 
 ## M7. Delegation and code
 
-VibeLoom generates the contract and the system design and owns the checks. The host generates code, tests and the plan from handoffs. VibeLoom and the host exchange work only as handoffs, submissions and problem reports. Rules restated in a handoff help the host; the checks enforce them.
+VibeLoom generates the contract and the system design and owns the checks. The host generates code, tests and the plan from handoffs. VibeLoom and the host exchange work as handoffs, requests, submissions and problem reports. Rules restated in a handoff help the host; the checks enforce them.
 
 **Handoff.** A handoff is a contract with the host.
 
@@ -373,7 +375,7 @@ VibeLoom generates the contract and the system design and owns the checks. The h
 
 **Decision records.** A decision record keeps rationale as provenance: its context, decision and consequences.
 - A product decision record concerns any contract tier, intent and UX included. An architecture decision record concerns system design.
-- A record names the items it is about; a record about no item records a process decision.
+- A record names the items it is about; a record about no item records a process decision. A record written from a human decision names that decision.
 - Records are append-only. A record is superseded once a later record declares that it supersedes it, and accepted otherwise.
 - The accepted records about the items in a slice are part of the slice, in every generation and handoff; superseded records stay as history.
 - A decision that must bind is also restated as an item, where the checks reach it.

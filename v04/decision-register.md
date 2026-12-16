@@ -540,27 +540,27 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | vibe compact surface; private scaffolding | vM §5.1, vI §2.2 | changed | M6 `vibe` owns intent only and every other tier is delegated; the compact file layout is retired (one layout, I4) |
 | Upgrade path between modes; upgrade heuristics | vM §5.2 | changed | M6 mode recommendation (components, contributors, disputes) and mode change recorded in the trace; I1 `query status` counts. One-way migration and migration analysis are retired: a mode is a setting, and revisions already current stay current |
 | ux mode: designer-led, PM peer, mockups drive product; product + UX co-synthesis | vM §5.3, §16 | changed | M6 `ux` mode; M5 typical starts (mockups first, product and UX refined together until they agree); the PM-peer approval split is retired, since both tiers are human-owned in `ux` |
-| `intent` (`CAP`, `CST`); `defaults`, Tech Stack per layer (`DEF`), per-container overrides | vM §6.1 | changed | M3 capability, constraint (hard limit, default or stack mandate); defaults apply unless an item below departs and a decision record keeps the reason; a product constraint may name a container layer |
+| `intent` (`CAP`, `CST`); `defaults`, Tech Stack per layer (`DEF`), per-container overrides; free intent prose | vM §6.1 | changed | M3 capability; constraint typed `limit`, `default` or `mandate` (I3 `constraint_type`); an override is an item that `departs from` a default with a decision record; a product constraint may name a container layer; free prose is provenance |
 | PRD `OBJ`, `KR`, `MET`, `FR`, `NFR` | vM §6.2 | retained | M3 objective, key result, metric, functional and non-functional requirement |
 | USM `EPIC`, `FLOW`, `STORY`, `ACC`, `MS` | vM §6.2 | retained | M3 epic, flow, story, acceptance criterion, milestone |
 | Domain `TERM`, `BC`, `AGG`, `ENT`, `VO`, `INV` | vM §6.2 | retained | M3 term, bounded context, aggregate, entity, value object, invariant |
 | EARS as a structured field | vM §6.2 | changed | M2 EARS statement; EARS is the form of every requirement kind (D8) |
 | UX `VIEW`, `INT`, `UXC`, `MOCK`; mockups as evidence | vM §6.3 | retained | M3 screen, interaction, UX constraint; mockups as provenance on screens |
-| System `EXT`, `TB`, `SNFR`, `CONT`, `CMP`, `IF`, `DEP`, `BEH`, `NOTE` | vM §6.4, vI §5.1 | changed | M3 external system (actors included), trust boundary (names the containers it separates), container, component, interface, `depends on`, system requirement (system NFRs and behaviours), component text (notes) |
+| System `EXT`, `TB`, `SNFR`, `CONT`, `CMP`, `IF`, `DEP`, `BEH`, `NOTE` | vM §6.4, vI §5.1 | changed | M3 external system (actors included), trust boundary (`separates` its containers), container, component, interface, `depends on`, system requirement (subject "the system" for system-wide NFRs and behaviours, or a container or component), component text (notes) |
 | Container `layer`; one bounded context per domain component; monolith vs multi-service | vM §6.5, vI §6.3–6.4 | retained | M3 container layers and `hosts`; domain components may share a container or have one each; I7 `graph` |
 | Component `owned_paths`, `owned_interfaces`, `bounded_context`; component as the unit of ownership | vI §6.4, vM §8.1 | retained | M3 component meaning, `owns`, interface, `hosts`; I3 `owns[]` |
-| Context artifacts (`AGENTS.md`, `CLAUDE.md`) as derived generation guidance; BDD scenarios | vM §4.2, §7 | changed | M2 slice (computed, never stored, so it cannot go stale) and M7 handoff; Gherkin retired (D8): tests derive from EARS items |
+| Context artifacts (`AGENTS.md`, `CLAUDE.md`) as derived generation guidance; BDD scenarios | vM §4.2, §7 | changed | M2 slice, computed for each task; a handoff keeps an immutable snapshot of it, and returned work on a stale snapshot waits for a fresh handoff (I7 `scope`, `slice_current`). Gherkin retired (D8): tests derive from EARS items |
 | Decision context = load-bearing decisions; `load_bearing` flag | vM §7, §11.1 | changed | M8: accepted records enter every slice as provenance; superseded records stay as history; a binding decision is restated as an item (review criterion Binding decisions) |
 | Contract Graph, derivation DAG, roots; knowledge graph with provenance in traces | vM §8, §8.2, §11 | retained | M2 contract graph; M3 `derives from`; M8 traces |
 | Statuses `current`, `stale`, `uncovered`, `dangling`, `drifted`, `obsolete` | vM §9, vI §10 | changed | M5 status (`ok`, `unverified`, `drift`, D29); uncovered and dangling are findings; obsolete became review criterion Purpose with a removal proposal |
 | Cognitive surface | vM §10 | retained | M1 bounded human surface (definition only; D40) |
-| Trace families `approval`, `generation`, `eval`, `code-sync`, `decision`, `import` | vM §11, vI §8 | changed | One change log: I3 `change` (items with origin and sources, generations, findings, reviews, decisions, requests), submissions (code-sync), `item_state.imported` |
+| Trace families `approval`, `generation`, `eval`, `code-sync`, `decision`, `import`; `trace_id`, `kind`, `timestamp` | vM §11, vI §8 | changed | One change log: I3 `change` with `at` (items with origin and sources, generations, findings, reviews, decisions, requests and answers), submissions (code-sync), `item_state.imported`. Standalone read-only checks (`check` on items) leave no trace: retired, since every pass records the findings it ends with |
 | Reconstructability principle | vI §8 | retained | M8 traces reconstruct generation, approval and verification for every revision |
 | Late-fetch events | vI §8.3 | changed | M4 review criterion Evidence (the slice sufficed); a host that lacks context files a problem report. Event logging retired |
 | Trace-derived proposals | vI §8.8 | deferred | M8: traces inform proposals only through a human decision; automatic proposal generation stays future work |
 | Graph cache and `trace_index` | vI §9 | changed | `query` rebuilds every view from the log and `items.json` (I4 durability); no stored index |
-| Decision records `IDR`, `PDR`, `UDR`, `ADR`, `general`; dual-ID model; markdown as a derived view | vM §11.1, vI §8.5 | changed | M8 product and architecture decision records (IDR, UDR fold into PDR, D38); process decision = empty `about`. The record file is now authoritative and append-only (I4); a decision event links to its rationale through `decision.reason` and the record's `about` |
-| ID registry, retired IDs, dated trace IDs | vI §5 | changed | M2 ID; I2: one prefix per tier, next-unused allocation, never reused; `items.json` keeps every minted ID; dated trace IDs retired |
+| Decision records `IDR`, `PDR`, `UDR`, `ADR`, `general`; dual-ID model; markdown as a derived view | vM §11.1, vI §8.5 | changed | M8 product and architecture decision records (IDR, UDR fold into PDR, D38); process decision = empty `about`. The record file is now authoritative and append-only (I4); a record written from a human decision names it in `decision_id` (I3), and a design justification record names the promoted revision in `about` |
+| ID registry, retired IDs, dated trace IDs, parent-scoped IDs, packet-local finding IDs | vI §5 | changed | M2 ID; I2: one prefix per tier, global next-unused allocation, never reused (parent-scoped namespaces retired); `items.json` keeps every minted ID; dated trace IDs retired (`change.at` keeps the time); findings are identified by check and subjects within their change line |
 | Operations `init`, `import`, `generate`, `eval`, `review`, `reconcile`, `approve`, `status` | vM §12, vI §15 | changed | M2 operations table; I1 `init`, `import`, `generate`, `check`, `reconcile` (with `accept`), `query` |
 | Init writes the initial mode | vI §15.7 | retained | I1 `init`: the first change line records the mode |
 | Review and reconciliation packets; write-capable user notes | vM §13, vI §11 | changed | M2 attention entry and review cut; M6 review walk (with notes); I3 `decision.reason`, `attention_entry.refs` |
@@ -574,7 +574,7 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Cache, state, runs split; recovery from traces | vI §3 | changed | I4: every stored file is authoritative, `query` views are rebuilt, operations commit atomically, missing history stops the engine |
 | Engine vs skill responsibilities | vI §1, §4 | changed | M4: VibeLoom computes decidable and mechanical checks; meaning is judged by `review` and humans. Routing and decomposition are delegated to the host (M7) |
 | Validation registry and runner families | vM §14.3, vI §7 | retained | M2 validation runner; I3 `config.runners[]` with `family`; `run_outcome.runner`, `runner_outcome` |
-| Schema versions and extension policy (major opt-in) | vI §8.7 | retained | I3 `schema`: minor additive, unknown fields ignored, unsupported majors refused, old majors stay readable |
+| Schema versions and extension policy (major opt-in; older traces readable forever) | vI §8.7 | retained | I3 `schema`: minor additive, unknown fields ignored, unsupported majors refused; the engine keeps a reader for every earlier major version |
 | Generation cost | vI §8.3 | changed | I3 `change.cost` per pass (tokens and wall time); per-generation and monetary cost retired |
 | Approval units | vI §6.1 | changed | M6: decisions given together are validated as one unit; each revision then promotes on its own approval. Structural units retired with the per-file approval model |
 | Multi-basis staleness lookup | vI §10 | changed | I6 `fresh` over `basis` (parents, dependencies, binding constraints); I3 `sources[]` records the exact generation basis |
@@ -591,3 +591,28 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Ambient defaults reaching every layer | vM §6.1 | retained | M2 slice: every constraint that binds the items; M3 binding of limits, mandates and defaults |
 | Reconciliation oscillation (loop detection) | vT, reconcile task | changed | M5 bounded model rounds, then a human; I9 settles each (revision, evidence) pair once per pass |
 | Implementation acceptance criteria (conformance) | vI §16 | deferred | Executable acceptance tests belong to the build stage; the canon states invariants that they will test |
+| Addressable mockups (`MOCK`) cited by several items | vI §5.1 | changed | Mockups are provenance attached to each item they inform (I3 `provenance[]`); they have no IDs of their own |
+| Import-wide aggregate (scan results, counts, confidence distribution); candidate ranking | vI §8.6, §15.8 | changed | Per-candidate `import_evidence` only; an aggregate is a `query` over candidates; ranking delegated to the importing agent |
+| Explicit user marking of obsolete items | vI §10 | changed | A human removes the item directly (a removal revision); review criterion Purpose proposes removals |
+| Mode-specific status presentation ("one-screen report" in `vibe`) | vI §15.6 | delegated | `query status` returns one result; its presentation belongs to whatever shows it |
+| Current mode in `status` | vI §15.6 | retained | I1 `query status` returns the mode in force |
+| Optional intent seed at `init` | vI §15.7 | changed | M2 Initialize: intent prose given at initialization is kept as provenance |
+| Review ranking by severity, then upstream depth | vI §15.4 | changed | I1 `query attention` orders entries by impact, then by tier from intent down |
+| Runner inputs and outputs declared in the registry | vI §7 | changed | A runner names its family, command and scope (I3 `config`); its output is run evidence bound by `inputs` (I3) |
+| Editable recommendations in review packets | vM §13 | changed | Recommendations are made by the review walk when it presents an entry and are not stored; the human's reasoning is the decision's reason, and alternatives are pending revisions |
+
+**Derivation changes from v03.** v04 derives every item from the tier above or from its own tier; v03 also allowed some edges that skipped tiers or ran across them. Each change below is deliberate.
+
+| Kind | v03 permitted basis | v04 basis | What replaces the dropped edge |
+|---|---|---|---|
+| Default | Capability or constraint | Root (a typed intent constraint) | Defaults are intent constraints; their reach comes from binding, not lineage |
+| Functional requirement | Capability, optionally objective or story | Capability, trait or scenario, optionally objective | Stories derive from requirements through epics; a requirement never rests on a story |
+| Epic | Capability or objective | Functional requirement, optionally objective | Every epic carries at least one requirement, so coverage is checkable |
+| Milestone | Stories, optionally objective | Stories | Objectives are reached through the stories' requirements |
+| Term, bounded context | Capability or story | Story or product requirement | Capabilities reach the domain through product requirements |
+| Screen | Capability, story or flow | Story | Flows and capabilities reach screens through stories |
+| UX constraint | Constraint or default | Product constraint, non-functional requirement or story | Intent constraints bind UX through binding and product constraints |
+| External system | Capability or functional requirement | Product requirement | Capabilities reach design through product requirements |
+| Trust boundary | Constraint, system NFR or NFR | Non-functional requirement or product constraint | System-wide qualities are system requirements with subject "the system" |
+| Container | Functional requirement, story or capability | Product, domain or UX item | Capabilities and stories reach design through product, domain and UX items |
+
