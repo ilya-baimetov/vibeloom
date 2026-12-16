@@ -8,7 +8,7 @@ VibeLoom is a method of contract-driven agentic engineering (codæ). It keeps a 
 |---|---|
 | Live contract | The contract stays current for the product's whole life and is the source of truth. |
 | Contract as eval | The items that drive generation are also the basis for checking what was generated. |
-| Bounded human surface | A human governs through review cuts: changed items with their basis, findings, impact and options. The cognitive surface is the set of items a human holds in mind to govern a change. |
+| Bounded human surface | A human governs through review cuts; whole artifacts and code stay open for drilling down. The cognitive surface is the set of items a human holds in mind to govern a change. |
 | Traceability by ID | Every item has a permanent ID and an explicit derivation basis. |
 | Scoped generation | Every agent task works from a slice computed from the contract graph. |
 | Traces are evidence | Records of past work inform proposals and change the contract only through a decision. |
@@ -71,8 +71,9 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Role | A responsibility: analyst (intent), product manager (contract), designer (UX), product owner (plan), architect (system design), developer (code), reviewer (independent review). |
 | Mode | A preset that names the tiers a human owns (M6). |
 | Decision | A human's `accept`, `reject` or `defer` on named targets, with a reason. |
-| Attention entry | Work waiting on a human: a dispute, a proposal or a problem report, with its reason, evidence, downstream impact, recommendation and options. |
-| Attention view | Everything waiting on a human, plus the digest. |
+| Attention entry | Work waiting on a human: a dispute, a proposal or a problem report, with its targets, reasons and options. |
+| Review cut | One attention entry as a human sees it: its targets with their basis, the evidence about them, their downstream impact and the options. |
+| Attention view | The review cuts of everything waiting on a human, plus the digest. |
 | Digest | The revisions made current under an upstream accept since a given change. |
 | Review walk | The presentation of attention entries to a human, one at a time (M6). |
 
@@ -267,7 +268,7 @@ Waiting on a human is recorded as an attention entry, separately from status.
   - the latest current independent review of this exact revision agrees with it;
   - current executable evidence is consistent with it.
 
-Upward and agent-initiated changes are proposals, and a human decides each one; model agreement only proposes. Promoting an agent-authored revision requires a known author model and family. An agent-authored system-design revision also needs a current independent review and a justification: for a downward derivation, an agreeing review whose note is the justification; for an agent-initiated change, the proposal's reason. Approval makes a revision current; status `ok` also needs current verification.
+Upward and agent-initiated changes are proposals, and a human decides each one; model agreement only proposes. Promoting an agent-authored revision requires a known author model and family. An agent-authored system-design revision also needs a current independent review and a justification: for a downward derivation, an agreeing review whose note is the justification; for an agent-initiated change, the proposal's reason. A revision that `graph` or `ears-form` blocks stays pending until a later revision fixes it. Approval makes a revision current; status `ok` also needs current verification.
 
 **Decisions.** Each decision has one action.
 - `accept` on a pending revision makes it current through `approved`. On a dispute's attention entry it upholds the current revision and cites a current independent review.
@@ -281,7 +282,7 @@ To overrule a revision made current under an upstream accept, the human edits it
 
 **Attention.** The attention view shows every open attention entry, every pending or held revision and the digest since a chosen change. Agents working unattended report problems, and each report becomes an attention entry.
 
-**Review walk.** An agent brings the attention entries to the human one at a time, highest impact first. Each entry comes with its reason, evidence, downstream impact and a recommended resolution. Where the choice is genuinely ambiguous, the agent offers up to two alternatives as further pending revisions; accepting one retires the others. Each answer is a decision, and the human may add a note to it. The walk resumes after the reconciliation pass that re-checks the decision's scope, and it ends with the recommended next step.
+**Review walk.** An agent brings the attention entries to the human one at a time, highest impact first. Each entry comes as its review cut with a recommended resolution. Where the choice is genuinely ambiguous, the agent offers up to two alternatives as further pending revisions; accepting one retires the others. Each answer is a decision, and the human may add a note to it. The walk resumes after the reconciliation pass that re-checks the decision's scope, and it ends with the recommended next step.
 
 ## M7. Delegation and code
 
