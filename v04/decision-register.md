@@ -474,7 +474,7 @@ The change log (I3) records checks, findings, reviews, escalations and pass tota
 | Does the 10x assumption hold (D3, D40)? | Contract items against extracted public signatures (P29); v04 logs neither count |
 | Can human review of inconsistencies be confined to unresolved cases, subject to the human's approval and deferral duties (D17)? | Escalation rate and rounds to agreement |
 | How reliable are automatic resolutions (D17, D18)? | Independently labelled resolution quality and agreed-but-wrong rate (O12) |
-| Which checks detect issues (D26)? | Findings per recorded check and evaluation scope, including checks with zero findings (I3). M4 gives the rung |
+| Which checks detect issues (D26)? | Findings per check and evaluation scope, including clean checks. Count review gaps separately from dissent and coverage findings. M4 gives the rung |
 | How much can each binding verify at each level (D22)? | Share of items per verification rung and binding (P9) |
 | How does reconciliation effort vary by direction (D20, D26)? | Pass totals for tokens and wall time. Mixed passes require external attribution by direction |
 
@@ -488,7 +488,7 @@ The change log (I3) records checks, findings, reviews, escalations and pass tota
 - Adapters (D36): `v04/adapter-bmad.md` and `v04/adapter-openspec.md` come in the next stage. The BMad adapter waits for the 19 December BMad re-check; the mapping research is in the vl+bmad thread.
 - v04.0 (I14) was called JAN3: it targets the Conduit replay and change logging by 3 January 2027, a fallback date from the paper plan, so the experiment can run before 15 January (results frozen 8 January).
 - It assumes one implementer working 21–27 December. If the restricted extractor is not ready on 27 December, I7's `incomplete` result stands and the missing measurement is reported.
-- January provenance [P30]: in the Conduit run, a direct-call harness acts as the adapter and calls the models directly (for example Opus for tests and Astra for code). For each `work_id` it records each artifact's model and family and the revision-bound events declared → validated → filled → extracted. Direct calls make this record possible but do not establish order or family on their own. Getting the same provenance from BMad is a v05 question.
+- January provenance [P30]: in the Conduit run, a direct-call harness acts as the adapter and calls the models directly (for example Opus for tests and Astra for code). For each `work_id` it distinguishes evidence follow-ups by `change_id` and records each artifact's model and family and the revision-bound events declared → validated → filled → extracted. Direct calls make this record possible but do not establish order or family on their own. Getting the same provenance from BMad is a v05 question.
 
 ## 7. Decisions to confirm (first-principles pass, 2026-12-15)
 
@@ -537,7 +537,7 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Governed code: source, tests, runtime, deployment, migrations, operational wiring | vM §4.3 | retained | M3 code layer: migrations, build and deployment configuration that components own; the deployment tier itself stays deferred (O3) |
 | Lifecycle `draft` / `approved` | vM §4.1 | changed | M2 lifecycle states (pending, held, current, superseded, retired); M6 `approved` |
 | Modes `vibe`, `pm`, `dev`, `ux`, `expert`; leads | vM §5 | retained | M6 modes; I2 `MODES` |
-| Delegated auto-advance "only when structural eval passes and no semantic judgment requires escalation" | vM §5 | changed | M6, I9. Upstream approval requires sole candidacy, current sources, agreement and consistent executable evidence. The structural gate below covers both paths |
+| Delegated auto-advance "only when structural eval passes and no semantic judgment requires escalation" | vM §5 | changed | M6, I9. Upstream approval requires sole candidacy, current sources, agreement and consistent executable evidence. The structural gate below covers both paths. Approved revisions await explicit reconciliation for promotion |
 | vibe compact surface; private scaffolding | vM §5.1, vI §2.2 | changed | M6 `vibe` owns intent only and every other tier is delegated; the compact file layout is retired (one layout, I4) |
 | Upgrade path between modes; upgrade heuristics | vM §5.2 | changed | M6 mode recommendation and recorded change. I1 counts and I9 reconsideration of pending revisions replace one-way migration. Existing promotions stand |
 | ux mode: designer-led, PM peer, mockups drive product; product + UX co-synthesis | vM §5.3, §16 | changed | M5, M6. Mockups lead in `ux`. Both `pm` and `ux` allow co-synthesis. Tier ownership replaces separate peer approval |
@@ -553,7 +553,7 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Context artifacts (`AGENTS.md`, `CLAUDE.md`) as derived generation guidance; BDD scenarios | vM §4.2, §7 | changed | M2 slice, M7 handoff. I7 `slice_current` recomputes membership, bindings, records, signatures, criteria and scope. Stale work requires a fresh handoff. EARS replaces Gherkin (D8) |
 | Decision context = load-bearing decisions; `load_bearing` flag | vM §7, §11.1 | changed | M8: accepted records enter every slice as provenance; superseded records stay as history; a binding decision is restated as an item (review criterion Binding decisions) |
 | Contract Graph, derivation DAG, roots; knowledge graph with provenance in traces | vM §8, §8.2, §11 | retained | M2 contract graph; M3 `derives from`; M8 traces |
-| Statuses `current`, `stale`, `uncovered`, `dangling`, `drifted`, `obsolete` | vM §9, vI §10 | changed | M5 status (`ok`, `unverified`, `drift`, D29); uncovered and dangling are findings; obsolete became review criterion Purpose with a removal proposal |
+| Statuses `current`, `stale`, `uncovered`, `dangling`, `drifted`, `obsolete` | vM §9, vI §10 | changed | M5 status (`ok`, `unverified`, `drift`, D29). Checks report missing realizations and dangling links. A review gap also leaves the revision uncovered. Purpose review can propose removal |
 | Cognitive surface | vM §10 | retained | M1 bounded human surface (definition only; D40) |
 | Trace families `approval`, `generation`, `eval`, `code-sync`, `decision`, `import`; `trace_id`, `kind`, `timestamp` | vM §11, vI §8 | changed | I3 `change` records pass evaluations including successful checks and exact scope, generations, lifecycle, approvals, requests and validated answers. `roots` links shared continuations. Submissions retain code evidence. Standalone item checks and queries remain read-only and their historical eval traces are retired |
 | Reconstructability principle | vI §8 | changed | M8 and I3–I6 reconstruct recorded passes using versioned authoritative history, immutable revisions, configuration, snapshots and accepted code. Standalone inspections and delegated execution internals are outside the log |
@@ -561,24 +561,24 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Trace-derived proposals | vI §8.8 | deferred | M8: traces inform proposals only through a human decision; automatic proposal generation stays future work |
 | Graph cache and `trace_index` | vI §9 | changed | I4. Queries use all authoritative files, including work histories and decision records, accepted code and working paths. The stored index is retired |
 | Decision records `IDR`, `PDR`, `UDR`, `ADR`, `general`; dual-ID model; markdown as a derived view | vM §11.1, vI §8.5 | changed | M8, I3–I4. IDR and UDR fold into PDR (D38). Empty `about` denotes process. The append-only file is authoritative. `decision_id` identifies a human decision and `justifies` the exact design revision |
-| ID registry, retired IDs, dated trace IDs, parent-scoped IDs, packet-local finding IDs | vI §5 | changed | M2, I2–I3. Global next-unused allocation per prefix replaces scoped and dated IDs. The store retains item history. Check, typed subjects, detail and evaluation locate findings. Work IDs are single-use and CHG IDs distinguish refused retries |
+| ID registry, retired IDs, dated trace IDs, parent-scoped IDs, packet-local finding IDs | vI §5 | changed | M2, I2–I3. Global next-unused allocation per prefix replaces scoped and dated IDs. The store retains item history. Check, typed subjects, detail and evaluation locate findings. CHG IDs distinguish attempts. Only missing evidence for the latest waiting attempt may reuse a work ID (I7–I8) |
 | Operations `init`, `import`, `generate`, `eval`, `review`, `reconcile`, `approve`, `status` | vM §12, vI §15 | changed | M2 operations table; I1 `init`, `import`, `generate`, `check`, `reconcile` (with `accept`), `query` |
 | Init writes the initial mode | vI §15.7 | retained | I1 `init`: the first change line records the mode |
 | Review and reconciliation packets; write-capable user notes | vM §13, vI §11 | changed | M2 review cuts include cited items on reports. M6 and I3 require the human decision reason |
 | `review` fixes its target and does not propagate | vM §12, vI §15.3 | retired | D20: every accepted revision propagates by derivation (M5 propagation); the review walk's scope ends when no entry it covers is open (M6) |
-| Reconcile as a user-initiated operation; directions (preserve contract, amend contract, user-defined) | vM §12, vI §15.4 | changed | D17/D20: every pass reconciles; M5 directions; the direction follows from the decision (uphold, accept an upward proposal, or edit) |
-| Structural eval, semantic eval dimensions | vM §14.1–14.2 | changed | M4 six checks; semantic dimensions became the review criteria table |
+| Reconcile as a user-initiated operation; directions (preserve contract, amend contract, user-defined) | vM §12, vI §15.4 | changed | D17/D20. Every pass reconciles, and only `reconcile` promotes. Approved work can await the next such pass (M4–M5, I9). Decisions determine direction (uphold, accept an upward proposal or edit) |
+| Structural eval, semantic eval dimensions | vM §14.1–14.2 | changed | M4 six checks. Review judges tier boundaries and citation-only plan references. A refinement gap calls for realization and leaves coverage open independently of dissent (I6, I9). Story coverage requires one valid shared plan. I7 blocks invalid plan changes |
 | Context sufficiency (a structural check in v03) | vM §14.1 | changed | Moved to the heuristic rung: review criterion Evidence, because sufficiency is a judgment |
 | Verification ladder; promotion of checks up the ladder | vM §2 p8, §14.3 | retained | M4 ladder |
-| Change classification | vM §15 | changed | M5 change classes; editorial needs an independent review of unchanged meaning and unchanged structure (I6) |
+| Change classification | vM §15 | changed | M5 change classes. Editorial requires unchanged structure and independent confirmation of unchanged meaning before promotion (I6) |
 | Workflow shapes | vM §16 | changed | M5 typical starts (goals, not step lists, D37) |
 | Cache, state, runs split; recovery from traces | vI §3 | changed | I4: every stored file is authoritative, `query` views are rebuilt, operations commit atomically, missing history stops the engine |
 | Engine vs skill responsibilities | vI §1, §4 | changed | M4: VibeLoom computes decidable and mechanical checks; meaning is judged by `review` and humans. Routing and decomposition are delegated to the host (M7) |
 | Validation registry and runner families | vM §14.3, vI §7 | changed | I3 scoped runner IDs and I7 validated results. Invocation is delegated. Family changes below |
-| Schema versions and extension policy (major opt-in; older traces readable forever) | vI §8.7 | retained | I3 `schema`: minor additive, unknown fields ignored, unsupported majors refused; the engine keeps a reader for every earlier major version |
+| Schema versions and extension policy (major opt-in; older traces readable forever) | vI §8.7 | changed | I3 `schema` accepts additive minor changes and ignores unknown fields within the current major. Readers refuse every other major with file and version |
 | Generation cost | vI §8.3 | changed | I3 `change.cost` per pass (tokens and wall time); per-generation and monetary cost retired |
-| Approval units | vI §6.1 | changed | M6: decisions given together are validated as one unit; each revision then promotes on its own approval. Structural units retired with the per-file approval model |
-| Multi-basis staleness lookup | vI §10 | changed | I6 compares the full recomputed basis to captured inputs under the evaluation horizon. I8–I9 check derivation sources and import parents |
+| Approval units | vI §6.1 | changed | M6, I9. Decisions in a batch stand or fall together. Promotion is per revision. Across batches the latest eligible direct accept wins per item. Structural units retired with per-file approval |
+| Multi-basis staleness lookup | vI §10 | changed | I6 recomputes the transitive item basis. Review code inputs cover only directly linked tests, signatures and assertions plus component-owned paths. Plan changes preserve executable evidence. I8–I9 check derivation sources and import parents |
 | Task templates (Design-by-Contract structure), versioning | vI §12 | changed | M7 handoff as a contract for delegated work; internal generation is governed by the slice, the review criteria and the checks. Template versioning retired |
 | Dispatch plans, waves, subagent header, budgets, read boundaries, no direct subagent communication | vI §13 | delegated | D12, D13: the host plans and dispatches; VibeLoom sees only handoffs, submissions and problem reports, and checks write scope after the fact (M7) |
 | Patch staging, write-scope validation, atomic apply | vI §14 | changed | Pending revisions for spec; M4 `graph` write scope and I7 `scope` for code; I4 atomic commits for the engine's own files. Working-tree isolation of rejected code is delegated to the host (M7) |
@@ -590,7 +590,7 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Promote binding decisions to IDed items | vM §7, vI §8.5 | retained | M4 review criterion Binding decisions; M8 |
 | Deployment target per container | vM §6.4 | retained | M3 container text names its deployment target |
 | Ambient defaults reaching every layer | vM §6.1 | retained | M2 slice: every constraint that binds the items; M3 binding of limits, mandates and defaults |
-| Reconciliation oscillation (loop detection) | vT, reconcile task | changed | M5, I9. Fixed pass population, bounded rounds, persistent escalation and separate passes for generated alternatives replace loop detection |
+| Reconciliation oscillation (loop detection) | vT, reconcile task | changed | M5, I8–I9. Fixed pass population, bounded rounds and persistent escalation replace loop detection. Requested alternatives enter later passes and go directly to a human |
 | Implementation acceptance criteria (conformance) | vI §16 | deferred | Executable acceptance tests belong to the build stage; the canon states invariants that they will test |
 | Addressable mockups (`MOCK`) cited by several items | vI §5.1 | changed | Mockups are provenance attached to each item they inform (I3 `provenance[]`); they have no IDs of their own |
 | Import-wide aggregate (scan results, counts, confidence distribution); candidate ranking | vI §8.6, §15.8 | changed | I1 `query import` projects the I3 scan summary, candidates and confidence counts per import, including zero candidates. Ranking is delegated |
@@ -606,7 +606,7 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Artifact identity and scope metadata (`artifact_id`, `scope_kind`, `scope_id`, `timestamp`) | vI §6.1–6.2 | changed | Item identity (I2), component ownership (M3 `owns`) and `change.at` |
 | User-added findings in review packets | vM §13 | changed | A human files a problem report (M2); findings come only from checks |
 | Advisory findings | vM §14.2 | retired | Only `block` and `incomplete` exist (§7 row 3); advisory judgment is the review's note |
-| Version mismatch surfaced as a status finding | vI §8.7 | changed | I3: an unsupported major version is refused with an error naming the file (I4 durability) |
+| Version mismatch surfaced as a status finding | vI §8.7 | changed | I3 refuses any other major with the file and version (I4 durability) |
 | Status per tier and per scope | vI §10 | changed | I1 `query status` accepts item IDs, tier or component. Component scope is its computed slice |
 | A failed task does not block its wave | vI §13.3 | delegated | Dispatch belongs to the host; VibeLoom evaluates each submission on its own |
 | Failed output kept for inspection | vI §14 | delegated | Rejected code stays with the host; the submission record and its findings stay in the trace |
