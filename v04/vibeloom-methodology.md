@@ -30,6 +30,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Layer | One of contract, system design and code, each with its own authority (M3). |
 | Container layer | One of presentation, application, domain and infrastructure; every container has exactly one (M3). |
 | Tier | A level inside a layer: intent, product, story map, domain and UX in the contract; system design; code. |
+| Product requirement | A functional requirement, a non-functional requirement or a product constraint. |
 | Item | A governed unit of meaning: an ID, a kind, a text, its parents, its provenance and the attributes its kind allows. |
 | Kind | The closed type of an item. It fixes the item's tier, form, permitted parents and required realization (M3). |
 | Form | An EARS statement for requirement kinds. Every other kind is a structured description: a plain-language text plus the attributes the kinds table gives it, such as a container's container layer or a component's owned code. |
@@ -48,10 +49,10 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Revision | One version of an item. Its lifecycle state is pending, held, current, superseded or retired (below). |
 | Base | The current revision that a pending revision revises. |
 | Removal | A revision that takes its item out of the contract graph once current. The item's ID stays reserved. |
-| Generation | An agent writing pending revisions from exact source revisions. Derivation is generation downward from current parents; it is basis-idempotent: the same current basis converges to equivalent output. A failed generation writes nothing. |
+| Generation | An agent writing pending revisions from exact source revisions. Derivation is generation downward from current parents; it is basis-idempotent: the same current basis converges to equivalent output. A failed generation produces no revision; its outcome stays in the trace. |
 | Revision origin | Human edit, downward derivation, upward proposal, agent-initiated proposal or import candidate (M6). |
 | Proposal | A revision whose origin is upward, agent-initiated or import. |
-| Change | Everything that follows from one entry: the revisions it causes and the passes that reconcile them. |
+| Change | Everything that follows from one entry: the revisions it causes and the passes that reconcile them. Each later pass records which change it continues. |
 | Entry tier | The tier where a change starts: any contract tier, system design, or code (a hot-fix). |
 | Change class | Editorial, meaning, relation, addition or removal (M5). |
 | Pass | One run of reconciliation over the items a change affects, recorded as one entry in the trace. |
@@ -103,6 +104,7 @@ Each concept below has one definition. Later sections give the rules that apply 
 | Submission | Work the host returns, with the evidence the checks need: who wrote each artifact, which items each test verifies, run outcomes, declared and actual signatures, and whether code contracts stayed active. |
 | Plan | An ordered list of work over the story map that cites contract items. |
 | Signature | A public code element at C4 level 4 that realizes domain, UX or system-design items. |
+| Code contract | An executable assertion in the code, such as a precondition, postcondition or invariant, that enforces EARS items and names them. |
 | Binding | The rules for one programming language: how signatures are declared and extracted, and how code contracts and tests name items. |
 | Bound language | A language with a binding whose signatures VibeLoom can reliably extract. Code in any other language is verified through its tests. |
 | Test | Code that verifies EARS items and names them. A negative test triggers an unwanted condition and checks the required response. |
@@ -175,7 +177,7 @@ The plan belongs to the product owner. It orders story-map work by citing contra
 | System design | interface | A surface a component exposes to others | structured | exactly 1 component | — |
 | System design | system requirement | A behaviour or quality of the whole system, a container or a component | EARS; the subject is "the system", the container or the component | ≥1 product requirement, container or component; may add domain and UX items | tests |
 
-"Product requirement" means a functional requirement, non-functional requirement or product constraint. A hard limit or a stack mandate binds every item below it, whether or not that item derives from it. A default binds the same way unless an item below departs from it; the departing item names the default, and a decision record about the item keeps the reason. A system requirement whose subject is "the system" binds every container and component. Where no stack mandate names a container layer, the architect chooses the stack and records the choice in an architecture decision record. Every EARS kind is a requirement kind, and its subject names something that exists at its own tier: "the system" or an actor in the product and story-map tiers, and the subject the kinds table names elsewhere.
+A hard limit or a stack mandate binds every item below it, whether or not that item derives from it. A default binds the same way unless an item below departs from it; the departing item names the default, and a decision record about the item keeps the reason. A system requirement whose subject is "the system" binds every container and component. Where no stack mandate names a container layer, the architect chooses the stack and records the choice in an architecture decision record. Every EARS kind is a requirement kind, and its subject names something that exists at its own tier: "the system" or an actor in the product and story-map tiers, and the subject the kinds table names elsewhere.
 
 **Container layers.** Every container has one container layer, and its components share it.
 
@@ -193,13 +195,14 @@ A product constraint that names a container layer binds every container of that 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
-| hosts | domain-layer component → bounded context | Only a domain-layer component derives from a bounded context, and that derivation is hosting: each domain-layer component hosts exactly one. A bounded context without a host is uncovered; a second host is a violation. |
+| hosts | domain-layer component → bounded context | Among components, exactly the domain-layer ones derive from a bounded context, each from exactly one; that derivation is hosting. Other kinds derive from bounded contexts as the kinds table allows. A bounded context without a host is uncovered; a second host is a violation. |
 | owns | component → code | Each piece of governed code has exactly one owning component. |
 | depends on | component → component or external system; infrastructure container → external system | Every target is live. |
 | departs from | item → default constraint | Every target is a live default; a decision record about the item keeps the reason. |
 | separates | trust boundary → container | Every target is a live container. |
 | realizes | signature → aggregate, entity, value object, invariant, screen or interface | Every governed public signature in a bound language realizes at least one live item. |
 | verifies | test → EARS item | Every test names at least one live EARS item. A negative test also marks the items whose unwanted condition it triggers. |
+| enforces | code contract → EARS item | Every governed code contract names every item it enforces, and each is a live EARS item. |
 | cites | plan entry → contract items; decision record → items | A plan entry cites at least one live contract item. A decision record cites known items. |
 | informs | provenance → item | Provenance is attached to the items it informs and stays unchecked. |
 
@@ -227,7 +230,7 @@ A product constraint that names a container layer binds every container of that 
 |---|---|
 | Faithful refinement | The revision carries its parents' meaning at its own tier's level of detail and adds no obligation they lack. |
 | Tier boundary | The revision holds no detail that belongs to another tier and restates no item of another tier. |
-| Completeness | Every obligation of the revision that needs further refinement is carried by a child; capabilities left without requirements are gaps. |
+| Completeness | Once downstream work exists, every obligation of the revision that needs further refinement is carried by a child. Until then, missing realizations are coverage findings, not reasons to disagree. |
 | Dependencies | Every item the revision depends on is among its parents or relations. |
 | Naming | Names follow the ubiquitous language and stay consistent across tiers. |
 | EARS subject | The subject of an EARS item names something that exists at its tier. |
@@ -236,7 +239,8 @@ A product constraint that names a container layer binds every container of that 
 | Design alignment | System design satisfies the items it serves, and those items support its claims. |
 | Binding decisions | A decision record that binds future work is restated as an item. |
 | Plan | Plan entries cite items and restate no requirement. |
-| Purpose | The item still serves a live parent; an item left with no purpose gets a removal proposal. |
+| Purpose | A non-root item still serves a live parent, and a root item still serves the product; an item left with no purpose gets a removal proposal. |
+| Measurable | A key result or metric states how it is measured. |
 | Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the slice sufficed for the task. |
 
 VibeLoom computes every decidable and mechanical check itself; meaning is judged only by `review` and by humans.
@@ -262,7 +266,7 @@ VibeLoom computes every decidable and mechanical check itself; meaning is judged
 | addition | A new item | The item's parents gain an obligation; the item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed; obsolete descendants are proposed for removal. |
 
-**Typical starts.** A new project enters at intent and generates each tier in turn. A brownfield project starts with an import. In the `ux` mode, design leads: mockups come first and inform the product and story-map tiers, UX items follow from the stories, and product and UX items are refined together until they agree. Every later change, a hot-fix included, enters at its own tier.
+**Typical starts.** A new project enters at intent and generates each tier in turn. A brownfield project starts with an import. In the `ux` mode, design leads: mockups come first and inform the product and story-map tiers, and UX items follow from the stories. In the `pm` and `ux` modes, product and UX items are refined together until they agree. Every later change, a hot-fix included, enters at its own tier.
 
 **Propagation.** A change travels downward by derivation and upward by reconciliation, one pass at a time. A pass ends when every affected item is `ok`, waiting on a human or waiting on requested evidence; a response to a request starts the next pass. The change is resolved when every affected item is `ok`.
 
@@ -327,7 +331,7 @@ A pending revision is held, and no accept makes it current, while any condition 
 | Held while | Released by |
 |---|---|
 | The latest decision naming it is `defer`. | The human's next decision on it. |
-| `graph` or `ears-form` blocks it. | The finding clearing: its parents becoming current, or the graph around it changing. Otherwise a corrected revision that becomes current retires it. |
+| A blocking `graph` or `ears-form` finding names it. | The finding clearing: its parents becoming current, or the graph around it changing. Otherwise a corrected revision that becomes current retires it. |
 | It is agent-authored and its author model or family is unknown. | Nothing. An attributed revision that becomes current retires it. |
 | It is agent-authored system design without a current independent review and a justification. | The review and the justification. For a downward derivation, the justification is the note of an agreeing review; for an upward or agent-initiated proposal, it is the proposal's reason. |
 
@@ -345,7 +349,7 @@ To overrule a revision made current under an upstream accept, the human edits it
 
 **Attention.** The attention view shows every open attention entry, every pending or held revision and the digest since a chosen change. Agents working unattended report problems, and each report becomes an attention entry.
 
-**Review walk.** An agent brings the attention entries to the human one at a time, highest impact first. Each entry comes as its review cut with a recommended resolution. Where the choice is genuinely ambiguous, the agent offers up to two alternatives as further pending revisions; accepting one retires the others. Each answer is a decision, and the human may add a note to it. The walk resumes after the reconciliation pass that re-checks the decision's scope. It is complete when no entry it covers is open, and it ends with the recommended next step.
+**Review walk.** An agent brings the attention entries to the human one at a time, highest impact first. Each entry comes as its review cut with a recommended resolution. Where the choice is genuinely ambiguous, the agent offers up to two alternatives as further pending revisions; accepting one retires the others. Each answer is a decision, and carries the human's reason. The walk resumes after the reconciliation pass that re-checks the decision's scope. It is complete when no entry it covers is open, and it ends with the recommended next step.
 
 ## M7. Delegation and code
 

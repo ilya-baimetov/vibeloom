@@ -107,6 +107,7 @@ Trim (Ilya, 2026-12-15)
   - Prefixes become one per tier (`INT`, `PRD`, `USM`, `DOM`, `UX`, `SYS`) with a required, closed `kind` field; the nine D31 prefixes and the `TST-CAS`/`L4-SIG` cut stay superseded.
   - Structured definitions: the methodology defines each concept once in M2 tables; the implementation defines every record in I3 and every non-pseudo function in the I5 glossary.
   - Engine changes beyond the vocabulary: spec passes now log `graph`, `ears-form` and realization findings (`item_findings`); submissions carry `tests[]` explicitly instead of host-specific accessors; a submission's code paths must have an owner and stay inside its handoff's write scope; `first_generation` follows the mode.
+  - Review loop (2026-12-16): three adversarial Codex rounds (Gemini unavailable), each followed by a revision; the third review still found major issues, so the open items are reported in `v04/archive/2026-12-16-d42-review-report.md`. The loop added revision origin, exact sources, digests and lifecycle; projected graphs; typed findings, requests and attention entries; engine-computed changed artifacts; validated run evidence; per-component declarations; and dispositions for every v03 concept (§8).
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -600,8 +601,19 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Review ranking by severity, then upstream depth | vI §15.4 | changed | I1 `query attention` orders entries by impact, then by tier from intent down |
 | Runner inputs and outputs declared in the registry | vI §7 | changed | A runner names its family, command and scope (I3 `config`); its output is run evidence bound by `inputs` (I3) |
 | Editable recommendations in review packets | vM §13 | changed | Recommendations are made by the review walk when it presents an entry and are not stored; the human's reasoning is the decision's reason, and alternatives are pending revisions |
+| Approval traces as the non-regenerable approval baseline, with content fingerprints | vI §8.1 | retained | I3 `item_state.digest`, logged with every promotion and verified on load |
+| "Requires structural eval pass" before approval | vM §12, vI §15.5 | changed | M6: a revision is held while a blocking `graph` or `ears-form` finding names it; violations that name only neighbours or records are reported (I5 `record_findings`) but do not hold it; a removal is held only by its own findings |
+| Artifact identity and scope metadata (`artifact_id`, `scope_kind`, `scope_id`, `timestamp`) | vI §6.1–6.2 | changed | Item identity (I2), component ownership (M3 `owns`) and `change.at` |
+| User-added findings in review packets | vM §13 | changed | A human files a problem report (M2); findings come only from checks |
+| Advisory findings | vM §14.2 | retired | Only `block` and `incomplete` exist (§7 row 3); advisory judgment is the review's note |
+| Version mismatch surfaced as a status finding | vI §8.7 | changed | I3: an unsupported major version is refused with an error naming the file (I4 durability) |
+| Status per tier and per scope | vI §10 | retained | I1 `query status` by item IDs or a tier; a component's scope is its items |
+| A failed task does not block its wave | vI §13.3 | delegated | Dispatch belongs to the host; VibeLoom evaluates each submission on its own |
+| Failed output kept for inspection | vI §14 | delegated | Rejected code stays with the host; the submission record and its findings stay in the trace |
+| Generated BDD or contract tests, interface conformance, smoke or deployment checks | vI §7 | changed | Tests derive from EARS items (`tests` runners); conformance and smoke are runner families; deployment checks wait for the deployment tier (O3) |
+| Import evidence scan | vI §15.8 | retained | I3 `generation.summary` on the `import` generation |
 
-**Derivation changes from v03.** v04 derives every item from the tier above or from its own tier; v03 also allowed some edges that skipped tiers or ran across them. Each change below is deliberate.
+**Derivation changes from v03.** Permitted derivation edges are defined by the M3 kinds table. The changes below are deliberate; the vocabulary survived, but these guarantees changed.
 
 | Kind | v03 permitted basis | v04 basis | What replaces the dropped edge |
 |---|---|---|---|
@@ -615,4 +627,11 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | External system | Capability or functional requirement | Product requirement | Capabilities reach design through product requirements |
 | Trust boundary | Constraint, system NFR or NFR | Non-functional requirement or product constraint | System-wide qualities are system requirements with subject "the system" |
 | Container | Functional requirement, story or capability | Product, domain or UX item | Capabilities and stories reach design through product, domain and UX items |
+| Objective | Capability | Capability or trait | Traits can motivate objectives |
+| Non-functional requirement | Constraint or objective | Constraint, trait or objective | Traits can motivate qualities |
+| Story | Epic or flow | Epic or flow; may add product kinds | A story may cite the requirements it delivers |
+| Invariant | Scoped to an aggregate | Exactly one aggregate; may add stories and product requirements | An invariant may cite where its rule comes from |
+| Component | Belongs to exactly one container | Exactly one container and at least one product, domain or UX item | Every component states what it serves, so coverage and purpose are checkable |
+| System-wide requirement | NFR or constraint | Product requirement, container or component (subject "the system" when system-wide) | System-wide scope is explicit in the subject |
+| Interface | Not a graph node | Exactly one component | Interfaces became items so signatures can realize them |
 
