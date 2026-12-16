@@ -534,7 +534,7 @@ Every v03 concept and its v04 home. "M" sections are in the methodology, "I" sec
 | Lifecycle `draft` / `approved` | vM §4.1 | M2 revision (pending / current), M6 `approved` |
 | Modes `vibe`, `pm`, `dev`, `ux`, `expert`; leads; delegated auto-advance | vM §5 | M6 modes; I2 `MODES`; I9 `first_generation` |
 | vibe compact surface; private scaffolding | vM §5.1, vI §2.2 | M6 `vibe` mode owns intent only; every other tier is delegated |
-| Upgrade path between modes | vM §5.2 | M6 mode change (a decision); I9 mode |
+| Upgrade path between modes | vM §5.2 | M6 mode change (recorded in the trace); I9 mode |
 | ux mode: designer-led, PM peer, mockups drive product | vM §5.3 | M6 `ux` mode; M3 mockups inform product generation; M5 typical starts |
 | `intent` (`CAP`, `CST`); `defaults` and the Tech Stack per layer (`DEF`) | vM §6.1 | M3 capability, constraint (defaults, stack mandates); product constraint naming a layer |
 | PRD `OBJ`, `KR`, `MET`, `FR`, `NFR` | vM §6.2 | M3 objective, key result, metric, functional and non-functional requirement |
@@ -574,3 +574,20 @@ Every v03 concept and its v04 home. "M" sections are in the methodology, "I" sec
 | Patch staging, write-scope validation, atomic apply | vI §14 | Pending revisions; M4 `graph` write scope; I7 `scope` |
 | Import with per-candidate confidence | vI §8.6, §15.8 | M8 import; I3 `import_evidence` |
 | Templates as canonical source | vI §17 | I4 file formats |
+| Approver identity on approval traces | vI §8.1 | M6 decisions record the human; I3 `decision.by` |
+| Reconcile as a user-initiated operation with a chosen direction | vM §12, vI §15.4 | Reversed by D17/D20: every pass reconciles; models settle within bounded rounds, a human decides the rest (M5 directions, M6 decisions) |
+| `review` fixes its target and does not propagate | vM §12, vI §15.3 | Reversed by D20: every accepted revision propagates by derivation (M5 propagation) |
+| Amending the contract to preserve downstream behaviour | vM §12 | Kept: upward and agent-initiated proposals need a direct accept (M6 origin table) |
+| Runner families (typecheck, lint, static analysis, security, smoke) | vM §14.3, vI §7 | M4 `run`; I3 `runner_outcomes[]` |
+| Code edited outside the workflow (code-sync drift) | vI §8.2 | M5 entry: unsubmitted code changes become attention entries; I5 `unsubmitted_changes()` |
+| `obsolete` status | vI §10 | M4 review criterion Purpose: an item with no purpose gets a removal proposal |
+| Promote binding decisions to IDed items | vM §7, vI §8.5 | M4 review criterion Binding decisions; M8 |
+| Human notes raised in review packets | vM §13 | M2 problem report (by an agent or a human) |
+| Context sufficiency (a v03 structural check) and late fetch | vM §14.1, vI §8.3 | M4 review criterion Evidence (the slice sufficed): moved to the heuristic rung because sufficiency is a judgment; a host that lacks context files a problem report |
+| Mode upgrade heuristics | vM §5.2 | M6 mode recommendation; I1 `query status` counts |
+| Deployment target per container | vM §6.4 | M3 container text names its deployment target |
+| Ambient defaults reaching every layer | vM §6.1 | M2 slice: every constraint that binds the items; M3 constraints bind everything below them |
+| Reconciliation oscillation (loop detection) | templates, reconcile task | M5 bounded model rounds, then a human; the human may record a decision record |
+| `load_bearing` flag on decisions | vM §11.1 | M8 accepted vs superseded records; only accepted records enter slices |
+| Ladder promotion (heuristic → mechanical → decidable) | vM §2 p8, §14.3 | M4 ladder |
+| Contract graph as a knowledge graph; provenance in traces | vM §8, §11 | M2 contract graph; M8 traces |

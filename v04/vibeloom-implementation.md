@@ -15,10 +15,10 @@ The engine exchanges work with the host through two ports, and humans and agents
 |---|---|---|
 | `init` | `mode` (default `pm`), optional `max_rounds`, `families[]` and `runners[]` | `.vibeloom/config.json` and empty item files, for a directory without a configuration |
 | `import` | Code paths and evidence references | Pending revisions for every tier, each with `author` and `item_state.imported`, and one reason; written as `generate` writes |
-| `generate` | Target tier, source IDs and revisions, with the `accepted` decision records about them | Pending revisions with `author`, removals included, plus a reason for an agent-initiated proposal; or a `handoff` through `out` |
+| `generate` | Target tier, source IDs and revisions; the engine adds their slice and the `accepted` decision records about any slice item (I3) | Pending revisions with `author`, removals included, plus a reason for an agent-initiated proposal; or a `handoff` through `out` |
 | `check` | Item IDs, or a `submission` | `item_findings` or `submission_findings` (I7), `status` per item (I6) and, for a submission, its `verdict` (I8) |
 | `reconcile` | Changed IDs, `entry_tier`, reviews, problem reports, human decisions and an optional new `mode`. Also reads `spec/` | One `change` line (I3) and any refused decisions (I9) |
-| `query` | `attention` with an optional `{since_change_id}`, or `status` with item IDs or a tier | `attention`: each open attention entry with its deferrals and its review cut (its targets' basis, their current findings, reviews and runs, and `walk_both_ways` of its targets as impact), the pending and held revisions, and `digest(since_change_id)`. `status`: per item its status, findings, uncovered realizations and `recommend_next()`. Both are read-only and rebuilt from the log and `items.json` |
+| `query` | `attention` with an optional `{since_change_id}`, or `status` with item IDs or a tier | `attention`: each open attention entry with its deferrals and its review cut (its targets' basis, their current findings, reviews and runs, and `walk_both_ways` of its targets as impact), the pending and held revisions, and `digest(since_change_id)`. `status`: per item its status, findings and uncovered realizations; `unsubmitted_changes()`; the counts of components, distinct `decision.by` and disputes on which an agent bases a mode recommendation; and `recommend_next()`. Both are read-only and rebuilt from the log and `items.json` |
 
 A problem report's `reason` contains the ID of every item it reports as a separate word.
 
@@ -86,7 +86,7 @@ item_state(id, revision, status, author?: model_ref(model, family), approved_by?
 change(id, schema, entry_tier?, mode?, items[]: item_state,
        findings[]: finding(check, subjects[]: subject(ref, revision?), disposition, detail?),
        reviews[]: review(item_id, revision, model, family, agrees, same_meaning?, note?),
-       decisions[]: decision(id, action, targets[]: target(id, revision, base?), entry_id?,
+       decisions[]: decision(id, by, action, targets[]: target(id, revision, base?), entry_id?,
                              redirect[]?, reason),
        attention[]: attention_entry(id, targets[]: target, reason, options[]),
        rounds?, cost?: cost(tokens_in, tokens_out, wall_ms))
@@ -97,7 +97,7 @@ change(id, schema, entry_tier?, mode?, items[]: item_state,
 - `items[]` holds one `item_state` for each distinct `(id, revision)` the pass touched, pending revisions included. Each revision the pass promoted also gets a second entry at the front.
 - `finding.check` is `graph`, `ears-form`, `coverage`, `run` or `signatures`; `finding.disposition` is `block` or `incomplete`. A `subject` names what the finding is about: an item revision (ID and revision), an artifact (ref and rev), a test ID, a signature path, a submission's `work_id`, a decision record ID or a plan entry's position. `detail` is `uncovered` on realization findings.
 - `review.same_meaning` is the reviewer's comparison of the revision with its base, true when the meaning is unchanged. The first independent review that records it fixes the revision's classification (`editorial`, I6); a later correction takes a fresh revision.
-- `decision.action` is `accept`, `reject` or `defer`. `targets[]` is stored in expanded form, and `entry_id` is kept. `redirect[]` holds at least one item ID on `reject`. `reason` holds the human's note.
+- `decision.by` names the human who decided. `decision.action` is `accept`, `reject` or `defer`. `targets[]` is stored in expanded form, and `entry_id` is kept. `redirect[]` holds at least one item ID on a `reject` with targets. `reason` holds the human's note.
 - `attention_entry.reason` holds each distinct reason raised for the entry, one per line; `options[]` is drawn from `accept`, `reject` and `defer`.
 - `rounds` is the most model rounds that any `settle` call ran in this pass. `cost` sums the model calls of the pass.
 
@@ -111,15 +111,16 @@ submission(schema, work_id, input_revisions[]: item_rev,
            declared[]?: sig(path, sig, realizes[]),
            extracted[]: extracted_sig(path, sig),
            tests[]: test(id, artifact, exercises[], tags[]),
-           runs[]?: run_outcome(test_id, outcome, runner?), ci_evidence, verdict?)
+           runs[]?: run_outcome(test_id, outcome, runner?),
+           runner_outcomes[]?: runner_outcome(runner, outcome), ci_evidence, verdict?)
 problem_report(reason, targets[]: target)
 ```
 
-- A handoff is appended to `handoffs.jsonl` when `generate` sends it. `handoff.criteria[]` lists the EARS items the work satisfies; `write_scope[]` is the `owns[]` of every component in `slice[]`; `invariants` restates M4 for the host.
-- `generate` mints each handoff's `work_id`, and the submission that answers the handoff carries it; a hot-fix carries a fresh opaque `work_id` chosen by the host. Each `(artifact.ref, artifact.rev)` identifies immutable content.
+- A handoff is appended to `handoffs.jsonl` when `generate` sends it. `handoff.criteria[]` lists the EARS items the work satisfies; `slice[]` holds the governing items, their ancestors, every constraint above them and the system-design items that derive from any of them; `decision_records[]` holds the `accepted` decision records about any item in `slice[]`; `write_scope[]` is the `owns[]` of every component in `slice[]`; `invariants` restates M4 for the host.
+- `generate` mints each handoff's `work_id`, and the submission that answers the handoff carries it; a hot-fix carries a fresh opaque `work_id` chosen by the host. `artifact.rev` is the SHA-256 of the artifact's bytes, so each `(artifact.ref, artifact.rev)` identifies immutable content.
 - The plan arrives as one artifact: a Markdown ordered list in which each entry is one unit of work, and the IDs an entry contains, matched as whole words, are its contract citations.
 - `test.id` is the host's test reference, `test.artifact` the `ref` of the artifact that contains the test, `test.exercises[]` the refs of the code artifacts it exercises, and `test.tags[]` every tag token attached to it, malformed tokens included.
-- `runs[]`, when supplied, is the complete set of outcomes, the empty set `[]` included. `outcome` is `pass`, `fail` or `skipped`; `runner` names a configured runner. Run evidence identifies the work, governing revisions and exercised artifact versions.
+- `runs[]`, when supplied, is the complete set of outcomes, the empty set `[]` included. `outcome` is `pass`, `fail` or `skipped`; `runner` names a configured runner. `runner_outcomes[]` holds the outcomes of runners that check more than tests, such as typecheck, lint, static analysis, security and smoke checks. Run evidence identifies the work, governing revisions and exercised artifact versions.
 - A null `verdict` means the engine awaits evidence.
 
 **Decision records.**
@@ -148,7 +149,6 @@ config(schema, mode, max_rounds = 3, families[], runners[]: runner(id, command, 
 | `.vibeloom/items.json` | Every revision with its `item_state`: current, pending and retired |
 | `.vibeloom/change-log.jsonl`, `submissions.jsonl`, `handoffs.jsonl` | Append-only UTF-8 JSONL |
 
-Host paths persist.
 
 **Item files.** Each item opens with `## {id}` and an optional ` — {title}`, followed by a fenced `yaml` block that holds `kind`, `derives_from` (ID list, default `[]`) and the optional fields of `item`. The next paragraph supplies `item.text`.
 
@@ -174,7 +174,7 @@ subject       = [ "the" SP ] entity ;
    The optional article takes precedence whenever present. *)
 ```
 
-**Test tags.** A tag token is `ears:{id}` or `negative:{id}`, matched as an entire token with a case-sensitive ID. `ears:{id}` names an EARS item the test verifies; `negative:{id}` marks a test that triggers that item's unwanted condition and checks the required response. Tags live in test attributes, runner tags or the comments immediately preceding the test.
+**Test tags.** A tag token is `ears:{id}` or `negative:{id}`, matched as an entire token with a case-sensitive ID. `ears:{id}` names an EARS item the test verifies; `negative:{id}` marks a test that triggers that item's unwanted condition and checks the required response. The host reports in `test.tags[]` every token found in the test's attributes, its runner tags and the comments immediately preceding it.
 
 ## I5. Functions
 
@@ -206,7 +206,7 @@ Each function below is used in `pseudo` and defined here; the others are defined
 | `current_revision(i)` | The current revision of `i`, or `None` before its first promotion |
 | `is_current(x)` | `x` is its item's current revision |
 | `pending(x)` | `x` awaits promotion or retirement |
-| `superseded(x)` | A pending `x` whose base stopped being current, or a current `x` whose item has a newer current revision |
+| `superseded(x)` | A pending `x` whose `base` is no longer its item's current revision (for a new item: once the item has one), or a current `x` whose item has a newer current revision |
 | `retired(x)` | `x` is marked retired in `items.json` |
 | `base_of(i, b)` | The revision that revision `b` of item `i` revised, or `None` for the item's first revision |
 | `removal_transition(i, b)` | Revision `b` of `i` and its base differ in `removed`, an absent flag counting as false |
@@ -280,6 +280,8 @@ Each function below is used in `pseudo` and defined here; the others are defined
 | `artifact_of(s, ref)` | The artifact of `s` with that `ref` |
 | `exact_current_governing_revisions(xs)` | `xs` is the complete current governing revision set; a revision `equivalent` to the current one counts as current |
 | `run_inputs_match(w, as, xs)` | The work ID, governing revisions and exercised artifact versions are known and agree across the submission and its run evidence |
+| `runners_in_scope(s)` | The configured runners whose `scope` is `workspace` or the owner of a code artifact of `s` |
+| `unsubmitted_changes()` | Each component with the governed code paths it owns whose bytes differ from the `rev` in the latest accepted submission that carries them, or that no accepted submission carries |
 | `governs_bound_code(s)` | `s` contains governed code in a language of `BOUND_LANGUAGES` |
 | `last_accepted_declaration()` | The latest effective declaration of an accepted submission, or `None` |
 | `duplicate_paths(xs)` | Two signatures in `xs` share a key: the qualified owner path and name |
@@ -530,6 +532,12 @@ def run(s, tests):                                # check "run"
                     invalid_run_evidence(t)
                 elif rows[0].outcome == "fail":
                     emit("block", t)
+        for x in runners_in_scope(s):
+            outcomes = [o.outcome for o in s.runner_outcomes or [] if o.runner == x.id]
+            if not outcomes:
+                emit("incomplete", s)
+            elif any(o != "pass" for o in outcomes):
+                emit("block", s)
     if governs_bound_code(s):
         if unknown(s.ci_evidence):
             emit("incomplete", s)
@@ -707,7 +715,8 @@ def entry_open(q):                                # derived from the log
     return not q.targets or any(unchanged_since(t, q) for t in q.targets)
 
 def raise_entry(change, targets, reason):
-    q = next((e for e in open_entries() if targets and e.targets == targets), None)
+    q = next((e for e in open_entries() if e.targets == targets
+              and (targets or reason in e.reason.split("\n"))), None)
     if q is None:
         q = attention_entry(new_id("ATT"), targets, reason, ["accept", "reject", "defer"])
     elif reason not in q.reason.split("\n"):
@@ -719,8 +728,8 @@ def shares_an_item(ds):                           # competing accepts, also with
     return len(ids) != len(set(ids))
 
 def valid(d):                                     # d.targets already expanded
-    if d.action == "reject" and not d.redirect:
-        return False
+    if d.action == "reject" and d.targets and not d.redirect:
+        return False                              # a report entry's reject only closes it
     if any(superseded(t) or retired(t) for t in d.targets):
         return False
     for t in map(state, d.targets):
@@ -771,8 +780,10 @@ def reconcile_pass(change, reports):
     if shares_an_item(change.decisions) or not all(valid(d) for d in change.decisions):
         refuse(change.decisions)                  # all returned to the human; the pass continues
         change.decisions = []
-    for p in reports:                             # problem reports through in
+    for p in reports:                             # problem reports, from agents or humans
         raise_entry(change, [], " ".join([p.reason] + [t.id for t in p.targets]))
+    for c, paths in unsubmitted_changes():        # code changed outside any submission
+        raise_entry(change, [], " ".join(["unsubmitted code change:", c.id] + paths))
     for d in change.decisions:
         seeds += apply_decision(d)
     settled = []
