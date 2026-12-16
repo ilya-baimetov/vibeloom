@@ -1188,6 +1188,9 @@ def decide(c,ds):
             if d.entry_id and entry(d.entry_id).type in ("dispute","gap"):
                 d.cites = key(latest_review(x))
             if x.lifecycle == "current":
+                if (d.action == "accept" and d.cites and entry(d.entry_id).type == "dispute"
+                        and paths_for(accepted(),{x.id},live_graph())):
+                    need(c,x,"code",d.cites)
                 continue
             if d.action == "defer":
                 raise_entry(c,"deferral",x,[d.reason])
@@ -1272,8 +1275,7 @@ def continue_work(c,x,fs):
             need(c,x,"evidence",f)
         elif not waiting(x,"gap"):
             need(c,x,"realization",f)
-    if r and (current_failure(x) or any(d.cites == key(r) and d.action == "accept"
-                                       for d in rulings(c.decisions,"dispute"))):
+    if r and current_failure(x):
         need(c,x,"code",key(r))
 
 def reconcile_pass(c,ids,allow_promotion):
