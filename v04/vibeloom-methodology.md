@@ -93,8 +93,8 @@ VibeLoom applies contract-driven agentic engineering (codæ) throughout a produc
 |---|---|
 | Role | A responsibility held by an analyst, product manager, designer, product owner, architect, developer or independent reviewer. |
 | Mode | A project setting that names the tiers a human owns (M6). |
-| Decision | A human's `accept`, `reject` or `defer`, with a reason, on pending revisions, on a disputed current revision through its attention entry, or on a problem report's attention entry. |
-| Attention entry | A dispute, proposal, pending approval, held accept, deferral or problem report awaiting a human. Includes targets, reasons and options. Closes on resolution or loss of cause. |
+| Decision | A human's reasoned `accept`, `reject` or `defer` on pending revisions or an attention entry (M6). |
+| Attention entry | A dispute, gap, proposal, pending approval, held accept, deferral or problem report awaiting a human, with targets, reasons and options. Closes on resolution or loss of cause. |
 | Review cut | An entry with the basis, evidence, impact and options for its targets and cited items. |
 | Attention view | The review cuts of everything waiting on a human, plus the digest. |
 | Digest | The revisions made current under an upstream accept since a given change. |
@@ -236,7 +236,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|
 | Faithful refinement | Each refinement preserves its parents’ meaning and stays within their obligations. |
 | Tier boundary | Each item holds only its tier's detail and refers to items of other tiers through relations. |
-| Completeness | The children together carry every obligation of the revision that needs refinement. A gap leaves the revision uncovered (`unverified`), and the review records it without disagreeing. |
+| Completeness | Children cover every obligation needing refinement. Any shortfall is a gap and leaves the revision uncovered until resolved. |
 | Dependencies | All dependencies appear as parents or relations. A decision record explains each departure from a default. |
 | Naming | Names follow the ubiquitous language and stay consistent across tiers. |
 | EARS subject | The subject of an EARS item names something that exists at its tier. |
@@ -263,7 +263,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|---|
 | editorial | Typos, formatting and wording with unchanged meaning | Tests, runs and reviews below stay current without re-derivation. |
 | meaning | Any change of behaviour, kind or attributes, and every change whose class is unsettled | Children are re-derived. Evidence below becomes unverified. |
-| relation | A changed basis | Propagation includes former endpoints. |
+| relation | A changed basis | The former and new endpoints and their dependents are affected. |
 | addition | A new item | The item's parents gain an obligation. The item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed. Obsolete descendants are proposed for removal. |
 
@@ -271,7 +271,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 **Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. Each affected current or pending revision ends `ok`, awaiting a human or requested evidence, or approved pending Reconcile. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
-**Status.** Every evaluated revision has exactly one status. An item's status is that of its current revision.
+**Status.** Each evaluated revision has one status. The current revision sets the item's status.
 
 | Status | Meaning |
 |---|---|
@@ -279,7 +279,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | `unverified` | The revision is pending, lacks coverage or needs current valid evidence. |
 | `drift` | A dispute, a confirmed failure or a structural violation establishes disagreement. |
 
-Waiting on a human is recorded as an attention entry, separately from status.
+Attention entries track pending decisions separately from status.
 
 **Resolution criteria**
 
@@ -287,9 +287,9 @@ Waiting on a human is recorded as an attention entry, separately from status.
 |---|---|
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
 | Conflict with code | Upholding the contract or design cites a current independent review. A confirmed failing test remains decisive until relevant code or contract inputs change. |
-| Model rounds | Gaps and dissent share a limit per revision. Both go to a human at the limit, gaps as problem reports. Alternatives go directly to a human. |
+| Model rounds | Gaps and dissent share a limit per revision. The count resets on gap-free agreement, a human decision on that revision or a change of review basis. Unresolved cases go to a human at the limit, alternatives immediately. |
 
-**Directions.** Each resolution takes one direction.
+**One direction per resolution**
 
 | Direction | Effect |
 |---|---|
@@ -334,13 +334,13 @@ Upstream approval requires a sole pending revision, a current derivation basis a
 
 A held direct accept stays visible with its reason and correction options. Approval establishes authority. Verification determines status.
 
-| Decision | Pending revision | Disputed current revision through its entry | Report |
-|---|---|---|---|
-| `accept` | Authorize promotion under these guards | Uphold, citing current review | Close |
-| `reject` | Retire | Request replacement, retaining drift until replacement | Close |
-| `defer` | Keep visible until another decision | Keep visible while unresolved | Keep visible |
+| Decision | Pending revision | Dispute on current revision | Gap on current revision | Report |
+|---|---|---|---|---|
+| `accept` | Authorize guarded promotion | Uphold, citing current review | Judge children complete while the cited review remains latest | Close |
+| `reject` | Retire | Request replacement, retaining drift until replaced | Name items to derive or edit | Close |
+| `defer` | Await another decision | Keep open | Keep open | Keep open |
 
-Each rejection of a revision names the items reconciliation revisits. A deferral resurfaces in each pass affecting its targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. Guards apply after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
+Each revision rejection names the items to revisit. Deferrals resurface in passes affecting their targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. Guards apply after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
 
 **Attention.** The view includes every pending and held revision. Unattended agents report unresolved problems.
 
