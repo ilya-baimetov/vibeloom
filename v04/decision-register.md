@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D41)
+## 1. Decision ledger (D1–D42)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -17,6 +17,7 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D39 settles §7 (all rows accepted; rows 6, 19 and 20 changed).
 - D40 reads D3 as an unverified assumption and removes the M2 size sentence that D39 restored.
 - D41 adds four v03 concepts that never reached v04 and records three as deliberate v04 cuts.
+- D42 supersedes D41's three deliberate cuts and §7 rows 4, 6 (tokens and wall time only), 10, 15 and 16: every v03 concept is in v04 (§8).
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -100,6 +101,13 @@ Trim (Ilya, 2026-12-15)
 
 - D41 (Ilya, 2026-12-16 03:21:56Z, verbatim) "go", to the coordinator's v03 sweep. The sweep compared 34 v03 concepts with v04: 26 were kept, merged or cut by a recorded decision, and 8 had never entered v04 because the D1–D27 brief omitted them. Applied: (D) item removal: deleting an item's section is a human edit that becomes a pending removal, and an accepted removal takes the item out of the graph while its ID stays reserved; (E) editorial edits: a review may record `same_meaning`, and an editorial revision keeps the tests, runs and reviews below it current; (F) the `accepted` PDR and ADR records about items in scope go into every `generate` call and handoff; (H) the review walk from v03's interactive loop, as an M5 goal. Recorded as deliberate v04 cuts (§5): (A) modes, (B) ubiquitous language, bounded contexts and container layers, (G) brownfield import. (C) v03's `uncovered` status stays covered by EARS test coverage and `review`.
 
+- D42 (Ilya, 2026-12-16 09:18:06Z, verbatim) "unfortunately both methodology and implementation are poor qulity. please make sure that 1. all v03 concepts made it to v04 2. v04 is not leaky. for example even a cursory glance reveals that methodology mentions other documents (it should not, other documents may mention it, but not the vice versa). it also uses prefixes - it should only use concepts/entities by name. the prefixes are a matter of implementation. implementation doc mentions adapters - again, it should not. adapters should be transparent to it. do an adversarial review of these types of issues. pay special attention to * structured definitions * no references to downstream documents/concepts * no leaky abstractions then commit and push." Then (09:18:45Z) "do review/revise loop 3 times" and (09:19:31Z) "or until there are no more issues. if at the end of the 3rd round there are still issues. create a report and commit and push regardless". Applied (archive: `v04/archive/2026-12-16-pre-d42/`):
+  - Dependency direction is one-way: the methodology names no other document, no ID prefix, file, port, engine function or language; the implementation cites the methodology and never adapters. Adapters map hosts onto the implementation's ports and records.
+  - Every v03 concept has a v04 home (§8). This restores modes (as tier ownership; `pm` is the default and equals the D39 row 20 behaviour), the full v03 kind vocabulary as item kinds (ubiquitous-language terms, bounded contexts, aggregates, value objects, objectives, key results, metrics, flows, acceptance criteria, milestones, external systems, trust boundaries, containers with layers, interfaces, component ownership and dependencies), `uncovered` as a realization part of `coverage`, change classes, brownfield import with confidence, validation runners, write scope, roles, principles and fit, the verification ladder, process decision records, schema versions and pass cost.
+  - Prefixes become one per tier (`INT`, `PRD`, `USM`, `DOM`, `UX`, `SYS`) with a required, closed `kind` field; the nine D31 prefixes and the `TST-CAS`/`L4-SIG` cut stay superseded.
+  - Structured definitions: the methodology defines each concept once in M2 tables; the implementation defines every record in I3 and every non-pseudo function in the I5 glossary.
+  - Engine changes beyond the vocabulary: spec passes now log `graph`, `ears-form` and realization findings (`item_findings`); submissions carry `tests[]` explicitly instead of host-specific accessors; a submission's code paths must have an owner and stay inside its handoff's write scope; `first_generation` follows the mode.
+
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
 | Decision | Used in |
@@ -145,6 +153,7 @@ Trim (Ilya, 2026-12-15)
 | D39 | §7; M1, M2, M5, I2–I8 (current numbering) |
 | D40 | M2 (sentence removed); §6; §7 row 6 |
 | D41 | M2, M5, I2, I3, I5, I6, I7; §5 |
+| D42 | Every section of both files (rewritten); §8 |
 
 ## 2. Proposed items (P1–P34)
 
@@ -511,3 +520,57 @@ The first-principles pass (D37, D38; Ilya, 22:19Z: "challenge the need for every
 | 23 | D28 (problem reports) | A problem report raises a queue entry with no targets; its reason cites the item IDs, and it resurfaces when a pass touches a cited item. A decision on a report entry closes that entry and acts on nothing else | A decision on a report could otherwise acknowledge or veto unrelated revisions | A report's items as structured targets | Accepted |
 | 24 | D28 (agent proposals) | `reconcile_pass` raises a queue entry for every agent-initiated proposal it examines, before promotion, so its reason is in the log even when you accept it directly in the same call; promotion closes the entry (added after the last model review; pseudo aligned in the post-delivery fixes) | Keeps the proposal's justification across restarts | — | Accepted; code aligned with the row |
 | 25 | D28 (refusal) | If any decision in one `reconcile` call is invalid, or two accepts name competing revisions of one item, every decision in that call is refused and returned to you; the rest of the pass still runs | One simple, replay-safe rule | Partial application of a batch of decisions | Accepted |
+
+## 8. v03 concept map (D42)
+
+Every v03 concept and its v04 home. "M" sections are in the methodology, "I" sections in the implementation. Sources: `v03/vibeloom-methodology.md` (vM) and `v03/vibeloom-implementation.md` (vI).
+
+| v03 concept | v03 source | v04 home |
+|---|---|---|
+| codæ paradigm; VibeLoom as its instantiation | vM §1 | M1 purpose |
+| Principles 1–8 (live contract, contract as eval, human-mendable surface, traceability by ID, scoped generation, traces are evidence, false positives beat false negatives, decidability) | vM §2 | M1 principles |
+| When to use / not to use | vM §3 | M1 fit |
+| Contract, context, code, traces | vM §4 | M3 layers; context → M2 slice and M7 handoff; traces → M8 |
+| Lifecycle `draft` / `approved` | vM §4.1 | M2 revision (pending / current), M6 `approved` |
+| Modes `vibe`, `pm`, `dev`, `ux`, `expert`; leads; delegated auto-advance | vM §5 | M6 modes; I2 `MODES`; I9 `first_generation` |
+| vibe compact surface; private scaffolding | vM §5.1, vI §2.2 | M6 `vibe` mode owns intent only; every other tier is delegated |
+| Upgrade path between modes | vM §5.2 | M6 mode change (a decision); I9 mode |
+| ux mode: designer-led, PM peer, mockups drive product | vM §5.3 | M6 `ux` mode; M3 mockups inform product generation; M5 typical starts |
+| `intent` (`CAP`, `CST`); `defaults` and the Tech Stack per layer (`DEF`) | vM §6.1 | M3 capability, constraint (defaults, stack mandates); product constraint naming a layer |
+| PRD `OBJ`, `KR`, `MET`, `FR`, `NFR` | vM §6.2 | M3 objective, key result, metric, functional and non-functional requirement |
+| USM `EPIC`, `FLOW`, `STORY`, `ACC`, `MS` | vM §6.2 | M3 epic, flow, story, acceptance criterion, milestone |
+| Domain `TERM`, `BC`, `AGG`, `ENT`, `VO`, `INV` | vM §6.2 | M3 term, bounded context, aggregate, entity, value object, invariant |
+| EARS as a structured field | vM §6.2 | M2 EARS statement; M3 EARS kinds (now the form, D8) |
+| UX `VIEW`, `INT`, `UXC`, `MOCK`; mockups as evidence | vM §6.3 | M3 screen, interaction, UX constraint; mockups as evidence for screens |
+| System `EXT`, `TB`, `SNFR`, `CONT`, `CMP`, `IF`, `DEP`, `BEH`, `NOTE` | vM §6.4, vI §5.1 | M3 external system, trust boundary, container, component, interface, `depends on`, system requirement (system-wide NFRs and behaviours), component text (notes) |
+| Container `layer`; one bounded context per domain component; monolith vs multi-service | vM §6.5, vI §6.3–6.4 | M3 layers of containers and `hosts`; I7 `graph` |
+| Component `owned_paths`, `owned_interfaces`, `bounded_context` | vI §6.4 | M3 `owns`, interface, `hosts`; I3 `owns[]` |
+| Context artifacts (`AGENTS.md`, `CLAUDE.md`), BDD scenarios | vM §7 | M2 slice, M7 handoff; intent scenario (M3) and EARS-derived tests (D8) |
+| Decision context = load-bearing decisions | vM §7, §11.1 | M8: accepted records in every slice; superseded records stop binding |
+| Contract Graph, derivation DAG, roots | vM §8, §8.2 | M2 contract graph; M3 `derives from` |
+| Boundary principle: component is the terminal technical node | vM §8.1 | M3 code layer: governed down to signatures; `owns` |
+| Statuses `current`, `stale`, `uncovered`, `dangling`, `drifted`, `obsolete` | vM §9, vI §10 | M5 status table (`ok`, `unverified`, `drift`, D29) with uncovered and dangling as findings; obsolete → removal |
+| Cognitive surface | vM §10 | M1 bounded human surface (definition only; D40) |
+| Trace families `approval`, `generation`, `eval`, `code-sync`, `decision`, `import` | vM §11, vI §8 | M8 traces; I3 change line, submission, `item_state.imported` |
+| Decision records `IDR`, `PDR`, `UDR`, `ADR`, `general` | vM §11.1, vI §8.5 | M8 product and architecture decision records (IDR, UDR fold into PDR, D38); process decision = empty `about` |
+| ID registry, retired IDs, dated trace IDs | vI §5 | M2 ID; I2 (closed prefixes, P34); `items.json` keeps every minted ID |
+| Operations `init`, `import`, `generate`, `eval`, `review`, `reconcile`, `approve`, `status` | vM §12, vI §15 | M2 operations; I1 `init`, `import`, `generate`, `check`, `reconcile` (with `accept`), `query status` |
+| Review and reconciliation packets; write-capable user notes | vM §13, vI §11 | M2 attention entry; M6 review walk (with notes); I3 `decision.reason` |
+| Reconcile directions (preserve contract, amend contract, user-defined) | vI §15.4 | M5 directions |
+| Structural eval, semantic eval dimensions | vM §14.1–14.2 | M4 checks; `review` dimensions |
+| Verification ladder | vM §14.3 | M4 ladder |
+| Change classification | vM §15 | M5 change classes |
+| Workflow shapes | vM §16 | M5 typical starts (no step lists, D37) |
+| Non-goals | vM §17 | M1 fit |
+| Cache, state, runs split | vI §3 | I4 files (`query` rebuilds from the log); pending revisions replace run staging |
+| Engine vs skill responsibilities | vI §1, §4 | M4: VibeLoom computes decidable and mechanical checks; meaning is judged by `review` and humans |
+| Validation registry and runner families | vI §7 | M2 validation runner; I3 `config.runners[]`, `run_outcome.runner` |
+| Schema versions and extension policy | vI §8.7 | I3 `schema` |
+| Generation cost | vI §8.3 | M8; I3 `change.cost` |
+| Approval units | vI §6.1 | M6 decisions given together apply together |
+| Multi-basis staleness lookup | vI §10 | I6 `fresh` |
+| Task templates (Design-by-Contract structure) | vI §12 | M7 handoff as a contract; I3 `handoff` |
+| Dispatch plans, waves, subagent header, no direct subagent communication | vI §13 | M7: the host plans and dispatches (D12, D13); work crosses only as handoffs, submissions and problem reports |
+| Patch staging, write-scope validation, atomic apply | vI §14 | Pending revisions; M4 `graph` write scope; I7 `scope` |
+| Import with per-candidate confidence | vI §8.6, §15.8 | M8 import; I3 `import_evidence` |
+| Templates as canonical source | vI §17 | I4 file formats |
