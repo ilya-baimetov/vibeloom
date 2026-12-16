@@ -336,7 +336,7 @@ A held direct accept stays visible with its reason and correction options. Appro
 
 | Decision | Pending revision | Dispute on current revision | Gap on current revision | Report |
 |---|---|---|---|---|
-| `accept` | Authorize guarded promotion | Uphold, citing current review | Judge children complete while the cited review remains latest | Close |
+| `accept` | Authorize guarded promotion, upholding it against a dispute it carries | Uphold, citing current review | Judge children complete while the cited review remains latest | Close |
 | `reject` | Retire | Request replacement, retaining drift until replaced | Name items to derive or edit | Close |
 | `defer` | Await another decision | Keep open | Keep open | Keep open |
 

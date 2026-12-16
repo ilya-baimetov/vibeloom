@@ -115,7 +115,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `items`, `promoted`, `records` | Final states of touched refs, ordered promotions and new record IDs including appended ADRs. New refs start pending even if retired this pass |
 | `checks` | Graph or projection with realization IDs, or submission. Exact inputs, checks and findings. The line fixes code and record horizons |
 | `reviews` | Independent M4 judgment. `gap` names unmet obligations separately from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
-| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. `cites` is a review key |
+| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `change.rounds` is the highest count reached this pass. `cost` totals model work |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. Draft evidence maps IDs to import evidence. Scan lists inspected files, languages, indexed tests and candidate count including zero |
@@ -1185,9 +1185,11 @@ def decide(c,ds):
             x = state(k)
             ids.add(x.id)
             x.rounds,x.round_start = 0,None
-            if x.lifecycle == "current":
+            if d.entry_id and entry(d.entry_id).type in ("dispute","gap"):
                 d.cites = key(latest_review(x))
-            elif d.action == "defer":
+            if x.lifecycle == "current":
+                continue
+            if d.action == "defer":
                 raise_entry(c,"deferral",x,[d.reason])
             elif d.action == "reject":
                 set_lifecycle(x,"retired")

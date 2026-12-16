@@ -53,8 +53,8 @@ These are fixes, not new decisions, but each one changes behaviour that the D42 
 
 | ID | Finding | Suggested fix |
 |---|---|---|
-| C4-01 | **Pre-existing, minor.** A human `accept` on a pending revision that has a dispute entry records no review citation. After promotion, the same dissent reopens a dispute. | When a decision goes through a dispute or gap entry, it cites the latest review, whatever the revision's lifecycle. |
-| Note | Model rounds now run in submission checks and generation passes as well as in Reconcile. That fits D17 (models settle what they can before a human sees it). The cost is that `check` on a submission can call models. | Ilya to confirm, or keep rounds in Reconcile only and have other passes request a review. |
+| C4-01 | **Pre-existing, minor. Fixed after round 4 (Ilya "ok", 18:52Z), with a Codex check.** A human `accept` on a pending revision that has a dispute entry recorded no review citation, so after promotion the same dissent reopened a dispute. | `decide` now has every decision made through a dispute or gap entry cite the latest review, whether the revision is pending or current (I9, I3 `decisions`, M6 decision table). |
+| Note | Kept as is (Ilya "ok", 18:52Z, to the recommendation). Model rounds now run in submission checks and generation passes as well as in Reconcile. That fits D17 (models settle what they can before a human sees it). The cost is that `check` on a submission can call models. | Ilya to confirm, or keep rounds in Reconcile only and have other passes request a review. |
 
 ## Assessment
 

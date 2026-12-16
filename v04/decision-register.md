@@ -115,7 +115,7 @@ Trim (Ilya, 2026-12-15)
   - Completeness is a review `gap`, separate from dissent; gaps and dissent share a per-revision round limit that resets on a human decision or a new review basis; a persistent gap reaches a human as a `gap` attention entry.
   - Work IDs are single-use except for a follow-up that resubmits unchanged work to answer an evidence request; a stale slice blocks.
   - Story coverage requires the single valid plan to cite the story, its epic or its flow; plan edits leave handoffs and evidence current.
-  - Open after round 4: C4-01 (an accept on a disputed pending revision records no review citation) and whether model rounds should run outside Reconcile.
+  - After round 4 (Ilya "ok", 18:52Z): a decision made through a dispute or gap entry cites the latest review for pending revisions too (C4-01), and model rounds run in every pass type, Reconcile included.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
