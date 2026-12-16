@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D43)
+## 1. Decision ledger (D1–D44)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -116,6 +116,7 @@ Trim (Ilya, 2026-12-15)
   - Work IDs are single-use except for a follow-up that resubmits unchanged work to answer an evidence request; a stale slice blocks.
   - Story coverage requires the single valid plan to cite the story, its epic or its flow; plan edits leave handoffs and evidence current.
   - After round 4 (Ilya "ok", 18:52Z): a decision made through a dispute or gap entry cites the latest review for pending revisions too (C4-01), and model rounds run in every pass type, Reconcile included. Each upheld dissent yields one code-repair request, whether ruled on while pending or current, and only for an item with code paths; only acceptance through the dispute entry upholds (Codex checks of f4d12ab and 4b17d6b).
+- D44 (Ilya, 2026-12-16 19:56Z, card "When you accept a disputed item, should you name what gets repaired?" → "Yes, accept names what to repair"). An accept through a dispute entry names what to repair through its redirect list: the item's own ID requests its code repair (when it has code), other IDs are revisited, an empty list overrules the dissent. Applied in M5, M6, I3 `decisions`, I9 `valid`, `decide`, `continue_work`. Also from the C5 round (Ilya card 19:37Z "One more Codex fix round"): confirmed failures carry their own request identity, request dedup uses `same()`, and only non-test code discharges a code repair.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -164,6 +165,7 @@ Trim (Ilya, 2026-12-15)
 | D41 | M2, M5, I2, I3, I5, I6, I7; §5 |
 | D42 | Every section of both files (rewritten); §8 |
 | D43 | M2, M3, M4, M5, M6, M7; I1, I3, I5–I9; §6, §8 |
+| D44 | M5, M6; I3, I5, I6, I8, I9 |
 
 ## 2. Proposed items (P1–P34)
 

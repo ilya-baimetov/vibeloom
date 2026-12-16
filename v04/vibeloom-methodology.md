@@ -286,7 +286,7 @@ Attention entries track pending decisions separately from status.
 | Concern | Invariant |
 |---|---|
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
-| Conflict with code | Each decision that upholds a revision cites the current independent review. Once that revision is current and has code, the repair it calls for stays due after later agreement. A confirmed test failure on accepted code remains decisive until relevant code or contract inputs change. |
+| Conflict with code | Each decision that upholds a revision cites the current independent review. Once that revision is current and has code, a code repair the decision names stays due after later agreement. A confirmed test failure on accepted code remains decisive until relevant code or contract inputs change. |
 | Model rounds | Gaps and dissent share a limit per revision. The count resets on gap-free agreement, a human decision on that revision or a change of review basis. Unresolved cases go to a human at the limit, alternatives immediately. |
 
 **One direction per resolution**
@@ -340,7 +340,7 @@ A held direct accept stays visible with its reason and correction options. Appro
 | `reject` | Retire | Request replacement, retaining drift until replaced | Name items to derive or edit | Close |
 | `defer` | Await another decision | Keep open | Keep open | Keep open |
 
-Each revision rejection names the items to revisit. Deferrals resurface in passes affecting their targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. Guards apply after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
+Each revision rejection names the items to revisit. An accept through a dispute names what to repair: the item itself for its code, other items to revisit, or nothing, which overrules the dissent. Deferrals resurface in passes affecting their targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. Guards apply after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
 
 **Attention.** The view includes every pending and held revision. Unattended agents report unresolved problems.
 

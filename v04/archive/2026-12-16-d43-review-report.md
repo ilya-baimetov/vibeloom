@@ -59,6 +59,7 @@ These are fixes, not new decisions, but each one changes behaviour that the D42 
 | C5-03 | **Fixed, major.** Test-only edits answering code requests | `matches` requires a changed artifact with role `code` in `paths_for`, including code exercised by EARS tests. |
 | C5-04 | **Fixed, major.** Answered requests reissued from historical failures | `failing_runs` tracks unfulfilled failures by change and test ID against the accepted code at each attempt, so a successful retry cannot revive an old failure. |
 | C5-05 | **Fixed, minor.** Unanswerable code requests on removals | Only live revisions with code receive repairs for upheld disputes, leaving dangling signatures to structural repair. |
+| D44 | **Design decision (Ilya, card, 19:56Z).** A bare accept on a dispute mixed "the reviewer is wrong" with "the code is wrong", so every upheld dissent on an item with code forced a code change. | An accept through a dispute names the repair in its redirect list: own ID = code repair, other IDs revisited, empty = overrule (M5, M6, I3, I9). |
 | Note | Kept as is (Ilya "ok", 18:52Z, to the recommendation). Model rounds now run in submission checks and generation passes as well as in Reconcile. That fits D17 (models settle what they can before a human sees it). The cost is that `check` on a submission can call models. | Ilya to confirm, or keep rounds in Reconcile only and have other passes request a review. |
 
 ## Assessment

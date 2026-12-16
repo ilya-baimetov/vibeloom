@@ -115,7 +115,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `items`, `promoted`, `records` | Final states of touched refs, ordered promotions and new record IDs including appended ADRs. New refs start pending even if retired this pass |
 | `checks` | Graph or projection with realization IDs, or submission. Exact inputs, checks and findings. The line fixes code and record horizons |
 | `reviews` | Independent M4 judgment. `gap` names unmet obligations separately from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
-| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. `cites` is the review key a dispute or gap decision rules on, pending or current |
+| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited; an accept through a dispute entry that redirects to its own target also requests that target's code repair. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `change.rounds` is the highest count reached this pass. `cost` totals model work |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. Draft evidence maps IDs to import evidence. Scan lists inspected files, languages, indexed tests and candidate count including zero |
@@ -1186,7 +1186,10 @@ def valid(d):
         return False
     if not d.targets:
         return bool(q and q.type == "report" and not d.redirect)
-    if d.action == "reject" and (not d.redirect or not set(d.redirect) <= known_ids()):
+    if d.action == "reject" and not d.redirect:
+        return False
+    if d.redirect and (not set(d.redirect) <= known_ids()
+                       or (d.action == "accept" and (not q or q.type != "dispute"))):
         return False
     return d.action in ("accept","reject","defer") and all(
         lookup(k) in pending(k.id) or (q and q.type in ("dispute","gap") and k in q.targets)
@@ -1204,8 +1207,7 @@ def decide(c,ds):
     ids = set()
     for d in ds:
         d.id = new_id("DEC")
-        if d.action == "reject":
-            ids.update(d.redirect)
+        ids.update(d.redirect or [])
         for k in d.targets:
             x = state(k)
             ids.add(x.id)
@@ -1301,7 +1303,8 @@ def continue_work(c,x,fs):
         return
     if code_paths(accepted(),x.id):
         for d in rulings(history("decisions"),"dispute"):
-            if d.action == "accept" and ref(x) in d.targets and not fulfilled(x,"code",d.cites):
+            if (d.action == "accept" and ref(x) in d.targets and x.id in (d.redirect or [])
+                    and not fulfilled(x,"code",d.cites)):
                 need(c,x,"code",d.cites)
     for k in failing_runs(x):
         need(c,x,"code",k)
