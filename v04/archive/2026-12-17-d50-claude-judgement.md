@@ -83,7 +83,7 @@ One finding concerns both texts: where a check iterates a set, the order of its 
 
 | Point | Evidence |
 |---|---|
-| I5 is harder to read, not simpler. Several primitives share one table cell and are matched to their definitions by position: "`ref(x)`, `lookup(x)`, `state(x)`, `revision_view(x)` give item_rev, state or None, required state, joined view by pair" | Read. The present text has one row per primitive. Structured definitions are the first of the four criteria |
+| I5 is harder to read, not simpler. Several primitives share one table cell and are matched to their definitions by position: "`ref(x)`, `lookup(x)`, `state(x)`, `revision_view(x)` give item_rev, state or None, required state, joined view by pair" | Read and counted. In the present text 43 of 55 rows define one primitive and none more than three (72 primitives); in the candidate each of 19 rows defines two to six (66 primitives, 3.5 on average). Structured definitions are the first of the four criteria. Corrected on 2026-12-17: this cell first said "the present text has one row per primitive", which was false |
 | New mechanisms are thinly pinned. In its own harness 11 token edits and 47 node edits pass every case; the present text has none in mine | Reproduced its mutation run. 18 of the 58 are in `same`, which carries the fix for 49; 9 in `generate`, 7 in `pack_for` |
 | 127 of the 161 named edits no longer apply to its text, so they check nothing there | Its run: 34 of 161 |
 | It writes three shapes into one untyped field, the scope of an evaluation (C56) | Read. I3 was outside its scope |
@@ -104,7 +104,7 @@ Mechanism by mechanism, never line by line.
 | Structural checks, parent groups as data | Candidate | Closes 16, 47; answers 46, 48 |
 | Submission checks, one overlay in pseudo-code | Candidate, with `bound_path(p,g)` | Closes 8, 9, 12, 13, 15, 35 to 37. Fixes 50 |
 | Requests, disputes, rounds, promotion, propagation, executable evidence | Candidate | Closes 3, 7, 32, 43 and, by its cases alone, 1, 5, 14, 20, 29, 33, 34, 38, 42 |
-| The I5 tables | Present layout, candidate's set of primitives | One row per primitive, each with its own definition |
+| The I5 tables | Candidate's set of primitives, one row each (stricter than either text) | Each primitive has its own definition, none matched by position |
 | The scope of an evaluation | Neither: a typed field in I3 | C56. Needs a change outside I5 to I9, so it is Ilya's to allow |
 | Cases | Both harnesses | The candidate's 203, the 20 guards and the G40 sequence, my three probes, and cases for the 58 surviving edits |
 
