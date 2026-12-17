@@ -264,7 +264,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Measurable | A key result or metric states how it is measured. |
 | Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the reviewer's pack sufficed to judge them. |
 
-**Verdicts.** Only decidable and mechanical findings determine a submission's verdict, and only those the submission answers for: its scope, its test tags, tests for the EARS items it must verify, its runs, its signatures, every violation that it introduces or that names an item in the basis of the items whose code or tests it changes or that it cites as inputs, and every violation in the code references, the artifacts and, where it changes the plan, the plan entries of the code as it would stand. An item's other required realization and its plan citation count toward item status alone. A review's unresolved dissent causes `drift` (M5).
+**Verdicts.** Only decidable and mechanical findings determine a submission's verdict, and only those the submission answers for: its scope, its test tags, tests for the EARS items it must verify, its runs, its signatures, every violation that it introduces or that names an item in the basis of the items whose code or tests it changes, whose tests it submits or that it cites as inputs, and every violation in the code references, the artifacts and, where it changes the plan, the plan entries of the code as it would stand. An item's other required realization and its plan citation count toward item status alone. A review's unresolved dissent causes `drift` (M5).
 
 | Findings on the submission | Verdict |
 |---|---|

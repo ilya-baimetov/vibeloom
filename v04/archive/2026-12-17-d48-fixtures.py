@@ -26,20 +26,26 @@ reports every edit that leaves all cases passing. It makes four kinds of edit:
   operand of a condition, a union or a difference, drops a filter, cuts an
   iteration to its first element or to the rest, fixes a conditional value to
   one branch, replaces a string, and removes a statement or fixes a condition
-  that spans lines. It reports apart the edits that fail a case's assertion
-  and those that only break the code (a missing guard or name).
+  that spans lines. It reports apart the edits whose first failing case
+  fails an assertion and those whose first failing case raises an error.
 - HARNESS holds edits to this file's own primitives, so that a case notices a
   harness that has drifted from the I5 definitions.
 
 A surviving edit is either equivalent or a boundary that no case pins:
 EXCUSED and EXCUSED_NODES list the first kind, each with its reason, and
-UNPINNED the edits that a case could tell apart and none here does.
+UNPINNED the edits that a case could tell apart and none here does. A reason
+is an argument, not a run: one of the first eleven was false.
 
 What this does not show. Each edit changes one place: an edit that needs two
-places changed together is not tried. The node sweep does not swap arguments,
-fields or the order of statements. Functions outside SWEPT are not swept, and
-the reconcile pass, `approved`, `holds`, decisions, evidence and submissions
-are not executed at all.
+places changed together is not tried. The sweeps swap and remove. They do not
+add a condition, weaken a comparison, put a near-equal expression in place of
+the right one, or swap arguments, fields or the order of statements: a
+reviewer wrote 44 such edits that pass every case
+(`2026-12-17-d49-codex-diff-check-2.md`). Functions outside SWEPT are not
+swept, and the reconcile pass, `approved`, `holds`, decisions, evidence and
+submissions are not executed at all. Nor are the checks that would refuse a
+fixture: the I6 graph check, I7, and I9 `decide` and `promote`. Several
+fixtures hold states those checks forbid (the same file, rows E11 to E17).
 """
 import ast
 import copy
@@ -198,8 +204,8 @@ def _compiled(source):
 def _ears(text):
     """The I4 grammar: (subject, unwanted) of a whole statement, or None."""
     def field(v, bad):
-        v = v.strip()
         spaced = any(c.isspace() and c != " " for c in v)
+        v = v.strip()
         return v if v and not spaced and not re.search(r"(?i)\bshall\b", v) and not re.search(bad, v) else None
 
     phrase_bad = r",|\.$|[.!?] "
@@ -416,9 +422,16 @@ class Engine:
         s = ns["item_state"](id, revision, "digest", "current", old.revision if old else None,
                              "human", None, False, "ok", 0, None, None, approved_by, None)
         self.store[(id, revision)] = (item, s)
-        tier = ns["tier"](id)
-        self.promotions[tier] = self.promotions.get(tier, 0) + 1
+        self.promoted(id)
         return ns["item_rev"](id, revision)
+
+    def promoted(self, id):
+        """What I9 `promote` does beside the new current revision: the item's pending revisions retire.
+        The tier counts one more promotion, which I5 `create` reads for `first_generation`."""
+        for x in self.ns["pending"](id):
+            x.lifecycle = "retired"
+        tier = self.ns["tier"](id)
+        self.promotions[tier] = self.promotions.get(tier, 0) + 1
 
     def change(self, id, text, editorial=False, **kw):
         """Promote a new revision of a live item. `editorial` records the confirming review."""
@@ -442,13 +455,15 @@ class Engine:
         return self.ns["draft_result"](True, "astra", "gpt", items, evidence or {}, reason, summary)
 
     def promote(self, t):
-        """Make a pending revision current, as a pass does once it is approved."""
+        """Make a pending revision current, as a pass does once it is approved.
+        I9 `promote` itself is not run: it also appends an ADR for a design revision, which no case reads."""
         ns = self.ns
         old = ns["current"](t.id)
         if old:
             old.lifecycle = "superseded"
         ns["state"](t).lifecycle = "current"
         ns["open_change"]().promoted.append(t)
+        self.promoted(t.id)
 
     def generate(self, task, tier, roots, items, **kw):
         self.drafts.append(self.result(items, **kw))
@@ -1218,8 +1233,23 @@ def case_generation_slice_adds_what_binds(e):
     assert start(e, "derive", "prd", "INT-001") == ["INT-001", "INT-003"]
     design = start(e, "derive", "system", "PRD-007")
     assert {"INT-003", "PRD-005", "SYS-008"} <= set(design) and "SYS-009" not in design
+    e.add("PRD-008", "product_constraint", ["INT-003"], "The system shall keep an audit trail.")
     work = start(e, "handoff", "system", "SYS-003")
     assert "PRD-005" in work and "PRD-006" not in work, "a handoff's slice holds what binds its roots, and no more"
+    assert "PRD-008" not in work, "a product constraint scoped to no layer binds none"
+
+
+def case_component_without_its_container_stays_bound(e):
+    "Codex E26: what binds a component binds it directly, so it stays bound once its container is removed."
+    e.add("SYS-005", "system_requirement", ["PRD-002"], "The system shall log each stored contact.")
+    e.add("PRD-005", "product_constraint", ["INT-003"], "The system shall run in one region.",
+          container_layer="application")
+    basis = e.ns["basis"]
+    assert {"SYS-005", "PRD-005", "SYS-001"} <= basis({"SYS-002"}, e.ns["live_graph"]())
+    e.change("SYS-001", "gone", removed=True)
+    left = basis({"SYS-002"}, e.ns["live_graph"]())
+    assert "SYS-001" not in left and {"SYS-005", "PRD-002"} <= left, "a system-wide requirement still binds it"
+    assert "PRD-005" not in left, "its container layer went with the container"
 
 
 def known_unscoped_constraint_joins_a_design_slice(e):
@@ -1437,9 +1467,12 @@ def case_round_stops_once_a_human_has_ruled(e):
     "Check 1: a dissent asks for no further round once a human has accepted the revision through its dispute."
     u, x = derived_scenario(e, ["INT-001"])
     t, other = u.outputs[0], rev(e, "INT-002")
+    aside, _ = e.generate("agent", "intent", [rev(e, "INT-003")],
+                          [e.item("INT-003", "constraint", [], "a tighter limit", constraint_type="limit")],
+                          reason="tightened")
     c = e.ns["open_change"](entry_tier="intent")
     review, entry, decision = (e.ns[k] for k in ("review", "attention_entry", "decision"))
-    c.reviews += [review(t, e.ns["context"](x), "neon", "gemini", False, None, "too broad"),
+    c.reviews += [review(t, e.ns["context"](x), "neon", "gemini", False, None, "too broad", "no scenario for export"),
                   review(other, e.ns["context"](e.ns["state"](other)), "neon", "gemini", False, None, "too vague")]
     key, far = f"{c.id}/reviews/0", f"{c.id}/reviews/1"
     options = ["accept", "reject", "defer"]
@@ -1447,16 +1480,22 @@ def case_round_stops_once_a_human_has_ruled(e):
                     entry("ATT-002", "gap", [t], [], [key], options),
                     entry("ATT-003", "dispute", [other], [], [far], options)]
     unresolved, latest = e.ns["unresolved"], e.ns["latest_review"]
+
+    def rule(*fields):
+        d = decision(*fields)
+        assert e.ns["valid"](d), "a ruling that I9 `valid` refuses proves nothing"
+        c.decisions.append(d)
     assert unresolved(latest(x), "dispute") and unresolved(latest(e.ns["state"](other)), "dispute")
-    c.decisions.append(decision("DEC-002", "a human", "accept", [other], "ATT-003", [], "vague is fine", far))
+    rule("DEC-002", "a human", "accept", [other], "ATT-003", [], "vague is fine", far)
     assert unresolved(latest(x), "dispute"), "a ruling on another review"
     assert not unresolved(latest(e.ns["state"](other)), "dispute")
-    c.decisions.append(decision("DEC-003", "a human", "accept", [rev(e, "PRD-002")], None, [], "a ruling on no review"))
-    c.decisions.append(decision("DEC-004", "a human", "defer", [t], "ATT-001", [], "not now", key))
+    rule("DEC-003", "a human", "accept", [aside.outputs[0]], None, [], "a ruling on no review")
+    rule("DEC-004", "a human", "defer", [t], "ATT-001", [], "not now", key)
     assert unresolved(latest(x), "dispute"), "a deferral leaves the dissent open"
-    c.decisions.append(decision("DEC-005", "a human", "accept", [t], "ATT-002", [], "the gap can wait", key))
+    rule("DEC-005", "a human", "accept", [t], "ATT-002", [], "the gap can wait", key)
     assert unresolved(latest(x), "dispute"), "a ruling on the gap entry is no ruling on the dissent"
-    c.decisions.append(decision("DEC-006", "a human", "accept", [t], "ATT-001", [], "the scope is right", key))
+    assert not unresolved(latest(x), "gap"), "and it closes the gap"
+    rule("DEC-006", "a human", "accept", [t], "ATT-001", [], "the scope is right", key)
     assert not unresolved(latest(x), "dispute") and refused(e, "round", "intent", [t]), "the dissent is resolved"
 
 
@@ -1467,7 +1506,8 @@ def case_ears_exclusions(e):
     for two in ("Who? The system shall stop.", "Go! The system shall stop.",
                 "The system shall stop.\nStart again.", "The system shall stop.\rStart again.",
                 "The system shall stop.\tRestart.", "The\nsystem shall stop.",
-                "When a contact\nis stored, the system shall log it.", "The system shall stop.\u2028Start again."):
+                "When a contact\nis stored, the system shall log it.", "The system shall stop.\u2028Start again.",
+                "The system shall stop\t.", "The system shall stop\n.", "When ready\t, the system shall stop."):
         assert _ears(two) is None, two
 
 
@@ -1913,7 +1953,8 @@ def case_human_change_beside_a_pending_revision(e):
     u, f, s = written_together(e)
     t = e.change("USM-003", "a flow the human rewrote")
     assert t == rev(e, "USM-003", 3) and u.outputs[0] == rev(e, "USM-003", 2)
-    assert f.lifecycle == "pending" and e.ns["revision_view"](u.outputs[0]).text == "a reworked flow"
+    assert f.lifecycle == "retired", "I9 `promote`: the revision that becomes current retires the pending one"
+    assert e.ns["revision_view"](u.outputs[0]).text == "a reworked flow"
     assert not e.ns["cascade"](s), "the flow written with the story is not the one in force"
 
 
@@ -2299,28 +2340,27 @@ EXCUSED = {
 }
 
 # (function, node edit) -> why no case here can tell them apart
+# (function, start of the edited line, label) -> why no case can tell the edit from the original
 EXCUSED_NODES = {
-    ("editorial", "only the rest of `lines()`"):
+    ("editorial", "for c in lines():", "only the rest of `lines()`"):
         "the first line of a log is its init line, which holds no review",
-    ("equivalent", "without `a.id == b.id`"):
+    ("equivalent", "while a.id == b.id", "without `a.id == b.id`"):
         "refs of different items are never equal, so the walk ends in the same answer",
-    ("binds", "without `p.id not in i.departs_from`"):
+    ("binds", "return tier(i.id)", "without `p.id not in i.departs_from`"):
         "a default that an item departs from is among its relatives, so it stays in the basis",
-    ("binds", "another string for `component`"):
-        "a component's container is among its parents and is bound by the same items",
-    ("pack_for", "always `t`"):
+    ("pack_for", "t = None if", "always `t`"):
         "I1 starts an import without a tier, so the line never changes `t`",
-    ("pack_for", "another string for `import`"):
+    ("pack_for", "t = None if", "another string for `import`"):
         "I1 starts an import without a tier, so the line never changes `t`",
-    ("pack_for", "`ids_of(roots) & g.keys()` without its right side"):
+    ("pack_for", "ids = ids_of(roots)", "`ids_of(roots) & g.keys()` without its right side"):
         "every root has just been projected into the graph",
-    ("pack_for", "`ids_of(b.items) & g.keys()` without its right side"):
+    ("pack_for", "read |= ids_of(b.items)", "`ids_of(b.items) & g.keys()` without its right side"):
         "a review's basis is drawn from the graph its pack reads",
-    ("generate", "another string for `import`"):
+    ("generate", "c = open_change(", "another string for `import`"):
         "I1 starts an import without a tier, so its line names none either way",
-    ("lineage", "without `u.outcome == 'ok'`"):
+    ("lineage", "return (u is not None", "without `u.outcome == 'ok'`"):
         "a failed generation has no outputs, so no revision finds it",
-    ("import_ready", "without `p in intended`"):
+    ("import_ready", "return all(", "without `p in intended`"):
         "admission puts every parent among the sources or the outputs",
 }
 
@@ -2535,7 +2575,8 @@ def outcome(source):
     """How the cases meet an edited text: `invalid`, `survives`, `assertion` or `crash`.
 
     `assertion` means the first failing case failed one of its assertions or an engine `require`.
-    `crash` means it raised anything else, which shows the edit broke the code, not that a case pins it."""
+    `crash` means the first failing case raised anything else. A later case may still fail an assertion,
+    so `crash` counts the edits not shown to be pinned, and may overstate them."""
     try:
         _compiled(source)
     except SyntaxError:
@@ -2615,7 +2656,8 @@ def mutation_report(source):
     tally, left = {"assertion": 0, "crash": 0, "excused": 0}, []
     for name, n, label, changed in structural(source):
         verdict = outcome(changed)
-        if verdict == "survives" and (name, label) in EXCUSED_NODES:
+        if verdict == "survives" and any((name, label) == (f, text) and lines[n - 1].strip().startswith(start)
+                                         for f, start, text in EXCUSED_NODES):
             tally["excused"] += 1
         elif verdict == "survives":
             left.append((name, n, label))
@@ -2624,8 +2666,10 @@ def mutation_report(source):
     for name, n, label in left:
         print(f"SURVIVED {name} line {n}: {label}")
     print(f"node sweep: {sum(tally.values()) + len(left)} edits, {tally['assertion']} fail a case's assertion, "
-          f"{tally['crash']} only break the code, {tally['excused']} are excused, {len(left)} survive")
-    return 1 if survivors or alive or left or harness_report(source) else 0
+          f"{tally['crash']} raise an error in their first failing case, {tally['excused']} are excused, "
+          f"{len(left)} survive")
+    missed = harness_report(source)
+    return 1 if survivors or alive or left or missed else 0
 
 
 def main(path, mutate=False):

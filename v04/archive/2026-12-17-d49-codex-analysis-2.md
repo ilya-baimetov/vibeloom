@@ -139,6 +139,8 @@ Why not write the 44 cases as well. It is two to three hours and I can do it. It
 
 Why not a fourth pass. The stop rule cannot be "Codex finds nothing". It has to be a rule about the canon: a pass that finds no defect in the pseudo-code and at most a sentence in the prose. This pass meets it.
 
+Applied since, in the commit after this analysis: items 1 and 2, which every choice includes (report §9). Items 3 and 4 wait for Ilya's choice.
+
 ## Appendix: rows by class
 
 Edge-case rows, numbered in the order of the raw file.
