@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D48)
+## 1. Decision ledger (D1–D49)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -23,6 +23,7 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D46 separates what a task reads (pack) from what keeps it current (slice). Narrowing the basis at dependencies was tried and reverted.
 - D47 is a definitions pass over the three canon files. It changes names and where a definition lives, and one line of engine logic (I8 `admissible`). Where an earlier entry names a renamed term, read the D47 name: contract graph is graph, validation runner is runner, `rules(task,tiers)` is `method_text(task,tiers)`, the evidence trust boundary is reported evidence.
 - D48 completes D47's change to `admissible`: a generation's recorded inputs cover what its revisions relate to, and an upstream accept requires the trigger to stay a parent. `item.layer` and `layer(i,g)` are `container_layer`.
+- D49 replaces D48's recorded inputs. A generation records the task's slice again, each revision records the basis of what it relates to as its `sources`, and an upstream accept compares both. A round has one root, whose current review dissents.
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -137,6 +138,13 @@ Trim (Ilya, 2026-12-15)
   - Found by running the cases and left for the build: at the system tier, two revisions of one derivation end each other's inherited approval, because the first promotion changes the slice. It predates D47.
   - Not done: the other 20 engine defects, the eight choices in §5 of the analysis, and a rename of the I3 record `change`.
   - Codex final review of `f5e9664` (gpt-6.3-astra, extra high, read-only; the adversarial, edge-case hunter, verification gap and structure lenses of the BMad review skill, one call each). Raw output: `v04/archive/2026-12-17-d48-codex-review.md`, 121 rows. Analysis: `v04/archive/2026-12-17-d48-codex-analysis.md`. No lens re-raised a regression row. By Claude's classification 25 rows are 11 defects in what D48 added, 33 show that the cases do not pin the changed logic (17 of 17 mutations Codex proposed pass all 28 cases), 26 repeat listed defects, 30 are 20 older engine defects new to the list (numbered 22–41 in the analysis), 5 propose restructuring and 2 are not defects. The canon text is unchanged by the review; what follows awaits Ilya.
+- D49 (Ilya, 2026-12-17 12:44:53Z, card choice "Harden cases, fix, Codex diff check"). Applied by Claude alone. Report: `v04/archive/2026-12-17-d49-report.md`. Cases: `v04/archive/2026-12-17-d48-fixtures.py`, hardened, with a `--mutate` mode.
+  - Cases: 65, of which 2 pin listed defects (21 and 22). All 26 named edits to the pseudo-code fail a case, against 3 of 20 for the D48 cases. Of 378 one-line operator edits over 26 functions, 372 fail a case, 6 are excused with a reason and none survives.
+  - Engine: `generation.inputs` is the task's slice. `item_state.sources` is a snapshot, the basis of the items a revision relates to apart from those its generation also writes (I8 `revision_basis`), absent for humans. I9 `cascade` compares the slice and the sources, and requires each item that the revision relates to and that its generation also revised to be current at that revision (`in_force`). A round has one root with a current dissenting review. I8 `briefed` checks a handoff draft. `related` and `inputs_for` are gone.
+  - Text: the reject rule and report decisions (I3), subject keys (I3), EARS exclusions and the round's `# Task` keys (I4), the `draft` primitive (I5), failed replies (M5), status counts and the upstream accept (M6), the verdict sentence (M4), the slice and generation rows (M2).
+  - Cost stated in the report: a revision that relates to an item its generation also revised gets an approval entry until that other revision is current, and the entry then closes by itself.
+  - Left for the build: defects 21–41 as numbered in the analysis of the Codex final review, and a new one, 42: a change to a slice member outside a pending revision's own basis ends its inherited approval without the pass revisiting it.
+  - Codex checks this diff once, through the edge-case hunter and verification gap lenses.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -190,6 +198,7 @@ Trim (Ilya, 2026-12-15)
 | D46 | M2, M4, M7; I1, I3, I4, I5, I6, I8 |
 | D47 | `codæ.md` §2–§4; M1–M7; I1, I3, I4, I5, I6, I7, I8, I9; §8, §9 |
 | D48 | M2–M8; I1, I3–I9 |
+| D49 | M2, M4–M6; I3–I6, I8, I9 |
 
 ## 2. Proposed items (P1–P34)
 

@@ -74,7 +74,7 @@ store(schema, revisions[]: revision(item, state: item_state))
 item(id, aliases[], kind, title?, text, derives_from[], provenance[]?, container_layer?, owns[]?,
      depends_on[]?, constraint_type?, departs_from[]?, separates[]?, untestable_reason?, removed?)
 item_rev(id, revision)
-item_state(id, revision, digest, lifecycle, base?, origin, sources[]: item_rev,
+item_state(id, revision, digest, lifecycle, base?, origin, sources?: snapshot,
            first_generation, status, rounds=0, round_start?, author?: model_ref(model,family), approved_by?,
            imported?: import_evidence(confidence,evidence_refs[],uncertainty[]))
 decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, text)
@@ -87,8 +87,8 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, t
 | Identity | Immutable item version per change, aliases included. `item_rev` pairs ID with next unused positive revision. `digest` covers the whole item. `base` is the current number at creation or null |
 | Lifecycle | `pending`, `current`, `superseded`, `retired` (M2). Held is derived. Initial status `unverified`. `removed` marks a removal |
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
-| Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` lists exact inputs plus earlier import parents, empty for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
-| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). A supplied `untestable_reason` is nonblank and specific to EARS |
+| Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` is the snapshot of the basis of the items the revision relates to, apart from those its generation also writes (I8 `revision_basis`), absent for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
+| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). One that a kind does not require may be omitted and reads as empty. A supplied `untestable_reason` is nonblank and specific to EARS |
 | Kind fields | Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates`. `departs_from` names defaults |
 | Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision |
 
@@ -119,10 +119,10 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `items`, `promoted`, `records` | Final states of touched refs, ordered promotions and new record IDs including appended ADRs. New refs start pending even if retired this pass |
 | `checks` | Graph or projection with realization IDs, or submission. Exact inputs, checks and findings. The line fixes code and record horizons |
 | `reviews` | Independent M4 judgment. `gap` is a nonblank string naming unmet obligations, separate from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
-| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. A reject always redirects, a deferral may, and an accept redirects only through a dispute entry, where redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
+| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. A decision on a report names no target and redirects nothing. On revisions a reject always redirects, a deferral may, and an accept redirects only through a dispute entry, where redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `kind` is `review`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
-| `pack` | The M2 pack, by the fields in the table below. Refs in ID order. I4 fixes the rendering |
+| `pack` | The M2 pack, by the fields in the table below. Refs in ID order, except `roots`, which keep the task's order. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 | `draft_result` | The result of a generation: whole I3 items with distinct IDs, at the task's tier or at any tier for an import, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
 | `problem_report` | A nonblank reason and the IDs of the items it concerns, possibly none |
@@ -138,7 +138,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 
 | Subject conversion | Type and key |
 |---|---|
-| Every subject | `ref` holds the key and `revision` an item's revision or a submission's evaluating CHG ID. A key of several parts is one string, the parts joined by `#` in the order listed |
+| Every subject | `revision` holds an item's revision or a submission's evaluating CHG ID and is absent for every other type. `ref` holds the key: the other parts listed for the type, as one string joined by `#` in the order listed, with the empty string for a deleted artifact's hash. A key compares as one whole string |
 | Revision view, state or ref | `item`, ID and revision |
 | Artifact, signature, test, runner | `artifact` with path and hash, `signature` with qualified path, `test` or `runner` with ID |
 | Submission, test outcome, runner outcome | `submission` with work ID and evaluating CHG ID, adding `test` or `runner` for an outcome. Submission subjects resolve within the evaluating CHG line, array position in detail distinguishes duplicates |
@@ -208,15 +208,15 @@ core          = subject SP "shall" SP response ;
 subject       = [ "the" SP ] entity ;
 
 (* Lexical exclusions, applied to trimmed fields:
-   all fields: standalone word "shall"
+   all fields: standalone word "shall", line break
    phrase: comma, terminal period, or period, "!" or "?" followed by SP
-   entity: comma, period, semicolon, or initial standalone word
+   entity: comma, period, semicolon, "!", "?", or initial standalone word
            Where, While, When, If, then or the
    response: terminal period, or period, "!" or "?" followed by SP
    The optional article takes precedence whenever present. *)
 ```
 
-**Packs.** A pack renders as one Markdown document with the top-level sections `# Method`, `# Common`, `# Task`, `# Near`, `# Decisions`, `# Signatures`, `# Bases` and `# Targets`, in that order, each present even when empty. `# Method` holds `method_text(task,tiers)`. `# Task` is a fenced `yaml` block holding `task`, `tiers` and `roots`, the roots as `{id}@{revision}` in their order, and for a `round` the `review` key followed by that review's note and gap as paragraphs. Items appear as item-file sections in ID order, each with its `revision` added to the `yaml` block, decision records in file order and signatures as declarations in path order. `# Method` is byte-identical for every pack with the same task and tiers, and `# Common` for every pack of one tier while its items stay unchanged.
+**Packs.** A pack renders as one Markdown document with the top-level sections `# Method`, `# Common`, `# Task`, `# Near`, `# Decisions`, `# Signatures`, `# Bases` and `# Targets`, in that order, each present even when empty. `# Method` holds `method_text(task,tiers)`. `# Task` is a fenced `yaml` block holding `task`, `tiers` and `roots`, the roots as `{id}@{revision}` in their order, and for a `round` also `review` (the key of the review it answers), `note` and, when that review names a gap, `gap`. Items appear as item-file sections in ID order, each with its `revision` added to the `yaml` block, decision records in file order and signatures as declarations in path order. `# Method` is byte-identical for every pack with the same task and tiers, and `# Common` for every pack of one tier while its items stay unchanged.
 
 **Test tags.** `test.tags[]` includes every whole `ears:{id}` (verifies) and `negative:{id}` (triggers the unwanted condition and checks the response) token in attributes, runner tags and immediately preceding comments. A token is whole when no letter, digit, `_` or `-` adjoins it. IDs are case-sensitive.
 
@@ -284,7 +284,7 @@ subject       = [ "the" SP ] entity ;
 | `fresh_work_id()`, `append_work(w)` | Allocate ID unused across work files, or stage a handoff or submission in its I4 file |
 | `work()` | Submission history through the horizon, indexed by CHG ID in line order |
 | `method_text(task,tiers)` | The M2 method part of a pack for one task and its tiers, holding exactly the I6 content and identical on every call |
-| `draft(task,tier,roots,p,seed,paths)` | One bounded attempt in a fresh context on pack `p`, returning I3 `draft_result`. Import scans supplied code and evidence paths, retaining the summary even for zero candidates. Failure, timeout or a result that lacks its task's I3 fields sets `ok` false |
+| `draft(task,tier,roots,p,seed,paths)` | One bounded attempt in a fresh context on pack `p`, returning I3 `draft_result`. Import scans supplied code and evidence paths, retaining the summary even for zero candidates. Failure, timeout or a result that is not an I3 `draft_result` sets `ok` false |
 | `round_reply(x,b)` | One bounded author and reviewer exchange on `x` and snapshot `b`, each side in a fresh context, the author on the `round` pack of `x` and the reviewer on `review_pack(x)` (I6), yielding a review, a request for an alternative or timeout |
 | `send(q)` | Stage open requests on commit. A review request goes with `review_pack` of its subject (I6). Work and code-link repairs use `out`, record and item repairs use generation, judgments use independent review. Gap requests carry the keyed review and its latest gap redirect |
 
@@ -360,11 +360,8 @@ def design(ids,g):  # the IDs with their system-design descendants
     return closure(set(ids) & g.keys(),
                    lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system"])
 
-def related(items):  # every ID the items relate to
-    return {k for i in items for k in relatives(i)}
-
-def slice(ids,g,a,written=()):  # `written` adds what a generation's revisions relate to
-    return capture(basis(design(ids,g) | related(written) - {i.id for i in written},g),g,a)
+def slice(ids,g,a):
+    return capture(basis(design(ids,g),g),g,a)
 
 def context(x):  # includes pending removals
     i,g = revision_view(x),live_graph(x)
@@ -425,7 +422,7 @@ def pack_for(task,t,roots,b,g,a):
         read |= ids_of(b.items) & g.keys()
     linked = ids if task == "review" else ids | read
     read -= ids | common
-    r = latest_review(state(roots[0])) if task == "round" and roots else None
+    r = latest_review(state(roots[0])) if task == "round" else None
     return pack(task,sorted(set(TIERS.values())) if t is None else [t],roots,
                 sorted(ref(live[k]) for k in common),sorted(ref(g[k]) for k in read),
                 record_ids(ids | common | read),
@@ -932,10 +929,10 @@ def check_submission(s):
     return s.verdict
 ```
 
-**Generation.** Import drafts follow tier order, parents before children. The first line supplies intent provenance even for empty roots.
+**Generation.** Import drafts follow tier order, parents before children. The first line supplies intent provenance even for empty roots. A round governs the one revision whose current dissenting review it answers.
 
 ```pseudo
-def generation_basis(task,t,roots,g,a,written=()):
+def generation_basis(task,t,roots,g,a):
     for k in roots:
         g[k.id] = revision_view(k)
     ids = ids_of(roots)
@@ -943,7 +940,16 @@ def generation_basis(task,t,roots,g,a,written=()):
         ids |= {p.id for p in g.values() if p.kind == "constraint"
                 or (t == "system" and (p.kind == "product_constraint"
                     or (p.kind == "system_requirement" and system_subject(p))))}
-    return slice(ids,g,a,written)
+    return slice(ids,g,a)
+
+def revision_basis(i,own,roots,g,a):  # what a revision relates to besides the items its generation also writes
+    for k in roots:
+        g[k.id] = revision_view(k)
+    return capture(basis(set(relatives(i)) - own,g),g,a)
+
+def briefed(z):  # a handoff draft
+    return (known(z) and not z.items and nonblank(z.goal)
+            and all(v and all(nonblank(s) for s in v) for v in (z.reasons,z.invariants)))
 
 def generate(task,t,roots,answer_ids=[],paths=[]):
     c = open_change(entry_tier=None if task in ("handoff","import") else t)
@@ -955,12 +961,15 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
         require(roots and all(lookup(k) == current(k.id) for k in roots))
     if task == "handoff":
         require(ids <= g.keys())
+    if task == "round":  # it answers the dissent on one revision
+        r = latest_review(state(roots[0])) if len(roots) == 1 else None
+        require(r is not None and not r.agrees)
     seed_data = lines()[0].seed if t == "intent" or task == "import" else None
     p = pack_for(task,t,roots,b,g,a)
     z = draft(task,t,roots,p,seed_data,paths)
     u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)
     c.generations.append(u)
-    if z.ok and task == "handoff" and known(z):
+    if z.ok and task == "handoff" and briefed(z):
         w = fresh_work_id()
         h = handoff(c.schema,w,roots,b,p,touched_signatures(a,b),z.goal,z.reasons,
                     sorted(criteria(b)),sorted(scope_paths(b)),z.invariants)
@@ -968,11 +977,11 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
         u.work_id,u.outcome = w,"ok"
         match_answers(c,answer_ids,h)
     elif task != "handoff" and z.ok and admissible(u,z,g,p):
-        u.inputs = generation_basis(task,t,roots,g.copy(),a,z.items)
         origin = {"derive":"downward","repair":"agent","round":"agent"}.get(task,task)
+        own = {i.id for i in z.items}
         for i in z.items:
-            sources = inputs_for(u,i)
-            x = create(i,origin,model_ref(z.model,z.family),sources,z.evidence.get(i.id))
+            x = create(i,origin,model_ref(z.model,z.family),revision_basis(i,own,roots,g.copy(),a),
+                       z.evidence.get(i.id))
             u.outputs.append(ref(x))
             if origin == "downward":
                 x.approved_by = current(roots[0].id).approved_by
@@ -980,10 +989,6 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
         match_answers(c,answer_ids,u)
     reconcile_pass(c,ids_of(u.outputs),False)
     return u
-
-def inputs_for(u,i):
-    internal = [k for k in u.outputs if k.id in i.derives_from] if u.task == "import" else []
-    return sorted(u.inputs.items + internal)
 
 def admissible(u,z,g,p):
     if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):
@@ -997,7 +1002,7 @@ def admissible(u,z,g,p):
         return False
     earlier = set()
     for i in z.items:
-        if not (related([i]) <= read | drafted and set(i.derives_from) <= read | earlier):
+        if not (set(relatives(i)) <= read | drafted and set(i.derives_from) <= read | earlier):
             return False
         if u.task == "import":
             if not z.evidence.get(i.id):
@@ -1150,9 +1155,12 @@ def direct(x):
 
 def lineage(x):
     u = generation_of(x)
-    return (u is not None and u.outcome == "ok" and x.sources == inputs_for(u,revision_view(x))
-            and x.author == model_ref(u.model,u.family)
-            and set(u.roots) <= set(x.sources))
+    return (u is not None and u.outcome == "ok" and x.sources is not None
+            and x.author == model_ref(u.model,u.family))
+
+def in_force(t):  # the ref is current, or only editorial revisions follow it
+    h = current(t.id)
+    return bool(h and equivalent(t,ref(h)))
 
 def import_ready(x):
     u = generation_of(x)
@@ -1160,11 +1168,8 @@ def import_ready(x):
     if any(state(k).lifecycle == "pending" and rank[tier(k.id)] < rank[tier(x.id)]
            for k in u.outputs):
         return False
-    intended = {k.id:k for k in x.sources + u.outputs}
-    for p in revision_view(x).derives_from:
-        if p not in intended or not current(p) or not equivalent(intended[p],ref(current(p))):
-            return False
-    return True
+    intended = {k.id:k for k in x.sources.items + u.outputs}
+    return all(p in intended and in_force(intended[p]) for p in revision_view(x).derives_from)
 
 def cascade(x):
     if x.origin != "downward" or (x.first_generation and human_owned(tier(x.id))):
@@ -1174,12 +1179,12 @@ def cascade(x):
     u,i = generation_of(x),revision_view(x)
     if not (i.removed or u.roots[0].id in i.derives_from):
         return False
-    if any(not current(k.id) or not equivalent(k,ref(current(k.id))) for k in u.roots):
+    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):
         return False
-    roots = [ref(current(k.id)) for k in u.roots]
-    b = generation_basis(u.task,u.tier,roots,live_graph(),accepted(),
-                         [revision_view(k) for k in u.outputs])
-    return state(u.roots[0]).approved_by == x.approved_by and same(u.inputs,b)
+    roots,g,a = [ref(current(k.id)) for k in u.roots],live_graph(),accepted()
+    return (state(u.roots[0]).approved_by == x.approved_by
+            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a))
+            and same(x.sources,revision_basis(i,ids_of(u.outputs),roots,g,a)))
 
 def deferred(x):
     ds = [d for d in history("decisions") if ref(x) in d.targets]
@@ -1339,7 +1344,7 @@ def reconcile(ids,t,mode,replies,reports,ds):
         if old:
             set_lifecycle(old,"retired")
         if i:
-            create(i,"human",None,[],None)
+            create(i,"human",None,None,None)
     for r,answers in replies:
         x = lookup(r.target)
         if x and valid_review(r,x) and match_answers(c,answers,r):

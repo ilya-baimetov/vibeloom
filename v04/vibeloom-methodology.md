@@ -110,9 +110,9 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Concept | Definition |
 |---|---|
 | Task | One unit of work on its governing items, the items it is given: a generation, a review or delegated work. It reads one pack. |
-| Slice | A task's governing items, the system-design items that descend from them, the basis of all of these, the accepted decision records about any of them and the accepted code and tests owned by or linked to them. A generation's slice adds the items that bind what it writes and, once it has written, the basis of each item its revisions relate to besides one another. A downward derivation and a handoff stay current while their slice is unchanged. |
+| Slice | A task's governing items, the system-design items that descend from them, the basis of all of these, the accepted decision records about any of them and the accepted code and tests owned by or linked to them. A generation's slice adds the items that bind what it writes. A handoff stays current while its slice is unchanged. A downward derivation keeps its upstream accept at most that long (M6). |
 | Pack | Everything a task reads of the method, the contract and the system design, in the parts below. |
-| Generation | A task that writes pending revisions or a handoff. Downward derivation uses current sources. Each revision relates only to items in the task's pack or slice. An import candidate may also relate to the candidates written with it, taking parents from the earlier ones. Failure leaves a trace and zero revisions. |
+| Generation | A task that writes pending revisions or a handoff. Downward derivation uses current sources. Each revision relates only to items in the task's pack or slice. An import candidate may also relate to the candidates written with it, taking parents from the earlier ones. Each revision records its sources: the basis of the items it relates to, apart from those the same generation also writes, with the decision records and code that a slice would hold for them. Failure leaves a trace and zero revisions. |
 | Delegated work | Code, tests and the plan, which the developer and the product owner produce under handoffs. |
 | Handoff | A contract for delegated work (M7). |
 | Submission | Returned work, as artifacts (code, tests or the plan), with its verification evidence. Accepted submissions, in order, make up the accepted code, which includes its tests and the plan. |
@@ -264,7 +264,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Measurable | A key result or metric states how it is measured. |
 | Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the reviewer's pack sufficed to judge them. |
 
-**Verdicts.** Only decidable and mechanical findings determine a submission's verdict, and only those the submission answers for: its scope, its test tags, tests for the EARS items it must verify, its runs, its signatures and any violation on the items it affects. An item's other required realization and its plan citation count toward item status alone. A review's unresolved dissent causes `drift` (M5).
+**Verdicts.** Only decidable and mechanical findings determine a submission's verdict, and only those the submission answers for: its scope, its test tags, tests for the EARS items it must verify, its runs, its signatures, every violation that it introduces or that names an item in the basis of the items it affects or cites as inputs, and every violation in the code references, the artifacts and, where it changes the plan, the plan entries of the code as it would stand. An item's other required realization and its plan citation count toward item status alone. A review's unresolved dissent causes `drift` (M5).
 
 | Findings on the submission | Verdict |
 |---|---|
@@ -318,7 +318,7 @@ Attention entries track pending decisions separately from status.
 |---|---|
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
 | Conflict with code | Each decision that upholds a revision cites the current independent review. Once that revision is current and has code, a code repair the decision names stays due after later agreement. A confirmed test failure on accepted code remains decisive until relevant code or contract inputs change. |
-| Model rounds | Gaps and dissent share a limit per revision, three unless configured otherwise. The count resets on gap-free agreement, a human decision on that revision or a change to its review's inputs. Unresolved cases go to a human at the limit. An alternative, or a reply that fails or times out, goes to a human at once. |
+| Model rounds | Gaps and dissent share a limit per revision, three unless configured otherwise. The count resets on gap-free agreement, a human decision on that revision or a change to its review's inputs. Unresolved cases go to a human at the limit. An alternative, or a reply to dissent that fails or times out, goes to a human at once. A failed response to a gap leaves the gap open and counts no round. |
 
 **One direction per resolution.** Upholding upstream is the default. Either other direction takes a direct human accept.
 
@@ -340,7 +340,7 @@ Attention entries track pending decisions separately from status.
 | `dev` | technology | intent, system design |
 | `expert` | architect | every contract tier and system design |
 
-`pm` is the default. A query for status reports the counts of components, contributors and disputes, which inform a human's choice of a broader mode. A human mode change enters the trace and immediately re-evaluates pending approvals. Current revisions keep their authority.
+`pm` is the default. A query for status reports the counts of components, of humans who have decided and of disputes, which inform a human's choice of a broader mode. A human mode change enters the trace and immediately re-evaluates pending approvals. Current revisions keep their authority.
 
 **Approval paths**
 
@@ -353,7 +353,7 @@ Attention entries track pending decisions separately from status.
 | Agent-initiated proposal | A direct accept. |
 | Import candidate | A direct accept, top-down (M8). |
 
-An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes its item, while its generation's slice is unchanged but for editorial revisions, with an agreeing current independent review and consistent executable evidence.
+An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes its item, with an agreeing current independent review and consistent executable evidence. Editorial revisions aside, it holds while the slice of its generation and its own sources are unchanged and each item it relates to that the same generation also revised is current at that revision.
 
 **Held conditions**
 
