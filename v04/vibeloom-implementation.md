@@ -88,7 +88,7 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, t
 | Lifecycle | `pending`, `current`, `superseded`, `retired` (M2). Held is derived. Initial status `unverified`. `removed` marks a removal |
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
 | Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` is the snapshot of the basis of the items the revision relates to, apart from those its generation also writes (I8 `revision_basis`), absent for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
-| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). One that a kind does not require may be omitted and reads as empty. A supplied `untestable_reason` is nonblank and specific to EARS |
+| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). A supplied `untestable_reason` is nonblank and specific to EARS |
 | Kind fields | Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates`. `departs_from` names defaults |
 | Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision |
 
@@ -138,7 +138,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 
 | Subject conversion | Type and key |
 |---|---|
-| Every subject | `revision` holds an item's revision or a submission's evaluating CHG ID and is absent for every other type. `ref` holds the key: the other parts listed for the type, as one string joined by `#` in the order listed, with the empty string for a deleted artifact's hash. A key compares as one whole string |
+| Every subject | `revision` holds an item's revision or a submission's evaluating CHG ID and is absent for every other type. `ref` holds the key: the other parts listed for the type, as one string joined by `#` in the order listed, with the empty string for an absent part (a deleted artifact's hash, a code reference's missing target). A key compares as one whole string |
 | Revision view, state or ref | `item`, ID and revision |
 | Artifact, signature, test, runner | `artifact` with path and hash, `signature` with qualified path, `test` or `runner` with ID |
 | Submission, test outcome, runner outcome | `submission` with work ID and evaluating CHG ID, adding `test` or `runner` for an outcome. Submission subjects resolve within the evaluating CHG line, array position in detail distinguishes duplicates |
@@ -192,7 +192,7 @@ def verify_store(store):
                                   for c in lines() if k in c.promoted for y in c.items))
 ```
 
-**Item files.** Each item opens with `## {id}` and an optional ` — {title}`, followed by a fenced `yaml` block that holds `kind`, `derives_from` (ID list, default `[]`), `aliases` (default `[]`) and the optional fields of `item`. The next paragraph supplies `item.text`. Item state lives only in `items.json`. The engine writes a section with the `yaml` keys in I3 field order, fields at their defaults omitted and one blank line between blocks, and reads any key order.
+**Item files.** Each item opens with `## {id}` and an optional ` — {title}`, followed by a fenced `yaml` block that holds `kind`, `derives_from` (ID list, default `[]`), `aliases` (default `[]`) and the optional fields of `item`. The next paragraph supplies `item.text`. Item state lives only in `items.json`. The engine writes a section with the `yaml` keys in I3 field order, fields at their defaults omitted unless the item's kind requires them, one blank line between blocks, and reads any key order.
 
 **Decision records.** Humans append directly and agents through `generate`. Each record opens with `## {id}` (`PDR` for contract tiers and for a record about no item, `ADR` for design). Fenced `yaml` holds `about` (item IDs), optional `supersedes` (earlier record IDs, default `[]`), and optional `decision_id` and `justifies` (`{id}@{revision}`). Free prose gives context, decision and consequences. A human reason may seed a PDR. Corrections append superseding records.
 
@@ -208,7 +208,7 @@ core          = subject SP "shall" SP response ;
 subject       = [ "the" SP ] entity ;
 
 (* Lexical exclusions, applied to trimmed fields:
-   all fields: standalone word "shall", line break
+   all fields: standalone word "shall", whitespace other than the ASCII space
    phrase: comma, terminal period, or period, "!" or "?" followed by SP
    entity: comma, period, semicolon, "!", "?", or initial standalone word
            Where, While, When, If, then or the
@@ -929,7 +929,7 @@ def check_submission(s):
     return s.verdict
 ```
 
-**Generation.** Import drafts follow tier order, parents before children. The first line supplies intent provenance even for empty roots. A round governs the one revision whose current dissenting review it answers.
+**Generation.** Import drafts follow tier order, parents before children. The first line supplies intent provenance even for empty roots. A round governs the one revision whose current dissent it answers, while that dissent is unresolved.
 
 ```pseudo
 def generation_basis(task,t,roots,g,a):
@@ -961,9 +961,8 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
         require(roots and all(lookup(k) == current(k.id) for k in roots))
     if task == "handoff":
         require(ids <= g.keys())
-    if task == "round":  # it answers the dissent on one revision
-        r = latest_review(state(roots[0])) if len(roots) == 1 else None
-        require(r is not None and not r.agrees)
+    if task == "round":  # it answers the open dissent on one revision
+        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))
     seed_data = lines()[0].seed if t == "intent" or task == "import" else None
     p = pack_for(task,t,roots,b,g,a)
     z = draft(task,t,roots,p,seed_data,paths)

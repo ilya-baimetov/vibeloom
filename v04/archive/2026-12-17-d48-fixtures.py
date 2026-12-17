@@ -19,8 +19,12 @@ With `--mutate` the script changes the pseudo-code one edit at a time and
 reports every edit that leaves all cases passing. NAMED holds the edits a
 reviewer proposed. The sweep applies small operator swaps to each line of the
 functions in SWEPT. A surviving edit is either equivalent or a boundary that
-no case pins: EXCUSED lists the first kind, and the edits that fall outside
-this harness, each with its reason.
+no case pins: EXCUSED lists the first kind, each with its reason, and UNPINNED
+the edits that a case could tell apart and none here does.
+
+The sweep swaps single tokens. It says nothing about edits that narrow a set,
+index a list or swap two arguments: `2026-12-17-d49-codex-analysis.md` lists
+22 engine behaviours that no case here pins.
 """
 import re
 import signal
@@ -97,8 +101,11 @@ def _split(body):
     return [p.strip() for p in parts]
 
 
-def _shapes(text, out):
-    """Parse `name(field, field[]?, field?: type(...), field=default)` shapes."""
+def _shapes(text, out, absent=frozenset()):
+    """Parse `name(field, field[]?, field?: type(...), field=default)` shapes.
+
+    I3: an optional array defaults to empty unless the engine tests it against None.
+    `absent` holds the fields it tests so."""
     i = 0
     while True:
         m = re.compile(r"(\w+)\(").search(text, i)
@@ -114,15 +121,13 @@ def _shapes(text, out):
             fm = re.match(r"(\w+)(\[\])?(\?)?", arg)
             field, is_list, optional = fm.group(1), fm.group(2), fm.group(3)
             rest = arg[fm.end():].strip()
-            # An omitted relation list of an item reads as empty. Elsewhere an
-            # omitted optional array is absent, which the engine tells from empty.
-            default = (lambda: []) if is_list and (name == "item" or not optional) else None
+            default = (lambda: []) if is_list and not (optional and field in absent) else None
             eq = re.search(r"=\s*([^()]+)$", rest)
             if eq:
                 value = eval(eq.group(1))
                 default = (lambda v=value: list(v)) if isinstance(value, list) else value
             if rest.startswith(":"):
-                _shapes(rest[1:], out)
+                _shapes(rest[1:], out, absent)
             spec.append((field, default))
         out.setdefault(name, type(name, (Rec,), {"_name": name, "_spec": tuple(spec)}))
         i = j
@@ -165,7 +170,8 @@ def _ears(text):
     """The I4 grammar: (subject, unwanted) of a whole statement, or None."""
     def field(v, bad):
         v = v.strip()
-        return v if v and not re.search(r"(?i)\bshall\b|\n", v) and not re.search(bad, v) else None
+        spaced = any(c.isspace() and c != " " for c in v)
+        return v if v and not spaced and not re.search(r"(?i)\bshall\b", v) and not re.search(bad, v) else None
 
     phrase_bad = r",|\.$|[.!?] "
     if not text.endswith("."):
@@ -198,8 +204,10 @@ def _ears(text):
 class Engine:
     def __init__(self, source):
         ns = self.ns = {}
+        absent = frozenset(re.findall(r"\.(\w+) is (?:not )?None", "".join(
+            re.findall(r"```pseudo\n(.*?)```", source, re.S))))
         for block in re.findall(r"```text\n(.*?)```", source, re.S):
-            _shapes(re.sub(r"\s+", " ", block), ns)
+            _shapes(re.sub(r"\s+", " ", block), ns, absent)
         self.store = {}       # (id, revision) -> (item, state)
         self.log = []         # change lines
         self.code = ns["code_snapshot"]()
@@ -296,7 +304,7 @@ class Engine:
         def paths_for(a, ids, g):
             ids = set(ids)
             owned = [p for k in ids if k in g for p in g[k].owns]
-            paths = ({v.ref for v in a.artifacts if inside(v.ref, owned)}
+            paths = ({v.ref for v in a.artifacts if v.role != "plan" and inside(v.ref, owned)}
                      | {d.artifact for d in a.declared if set(d.realizes) & ids}
                      | {z.path for z in a.links if z.target in ids}
                      | {t.artifact for t in a.tests if {k.split(":", 1)[-1] for k in t.tags} & ids})
@@ -336,12 +344,15 @@ class Engine:
         def history(field):
             return [v for c in e.log for v in getattr(c, field)]
 
+        def entry(id):
+            return next((q for c in reversed(e.log) for q in reversed(c.attention) if q.id == id), None)
+
         return dict(
             closure=closure, ref=ref, state=state, revision_view=revision_view, lookup=lookup,
             active=active, current=current, pending=pending, live_graph=live_graph,
             create=create, open_change=open_change, draft=draft, container_layer=container_layer, key=key,
             paths_for=paths_for, inside=inside, fields=fields, generation_of=generation_of,
-            require=require, history=history,
+            require=require, history=history, entry=entry,
             lines=lambda: e.log,
             accepted=lambda: e.code,
             records=lambda: list(e.records),
@@ -814,10 +825,13 @@ def case_code_of_a_relative_is_an_input(e):
     artifact = e.ns["artifact"]
     e.code.artifacts.append(artifact("src/b/lib.rs", "h1", "code", "astra", "gpt"))
     e.code.artifacts.append(artifact("src/z/lib.rs", "h1", "code", "astra", "gpt"))
+    e.code.artifacts.append(artifact("src/b/plan.md", "h1", "plan", "astra", "gpt"))
     new = e.item("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/c"], depends_on=["SYS-004"])
     u, p = e.generate("derive", "system", [rev(e, "PRD-002")], [new])
     x = e.ns["state"](u.outputs[0])
     assert [f[0] for f in x.sources.code] == ["src/b/lib.rs"] and e.ns["cascade"](x)
+    e.code.artifacts[2] = artifact("src/b/plan.md", "h2", "plan", "astra", "gpt")  # M2: plan edits preserve slices
+    assert e.ns["cascade"](x)
     e.code.artifacts[1] = artifact("src/z/lib.rs", "h2", "code", "astra", "gpt")   # nobody's path
     assert e.ns["cascade"](x)
     e.code.artifacts[0] = artifact("src/b/lib.rs", "h2", "code", "astra", "gpt")   # the dependency's code
@@ -1070,20 +1084,33 @@ def case_pack_decision_records(e):
     assert p.records == ["PDR-002", "PDR-003", "PDR-005"]
 
 
+def start(e, task, tier, root):
+    "The IDs of the slice a generation would start from."
+    return ids(e.ns["generation_basis"](task, tier, [rev(e, root)], e.ns["live_graph"](), e.code).items)
+
+
 def case_generation_slice_adds_what_binds(e):
     "Closed 2: below intent a generation's slice adds the intent constraints, and design work adds what binds design."
-    e.add("PRD-005", "product_constraint", ["INT-003"], "The system shall run in one region.")
+    e.add("PRD-005", "product_constraint", ["INT-003"], "The system shall run in one region.",
+          container_layer="application")
+    e.add("PRD-006", "product_constraint", ["INT-003"], "The system shall keep one schema.",
+          container_layer="domain")
     e.add("PRD-007", "non_functional_requirement", ["INT-003"], "The system shall encrypt contacts at rest.")
     e.add("SYS-008", "system_requirement", ["PRD-001"], "When a contact is stored, the system shall log it.")
     e.add("SYS-009", "system_requirement", ["PRD-002"], "The exporter shall write CSV.")
-
-    def start(task, tier, root):
-        return ids(e.ns["generation_basis"](task, tier, [rev(e, root)], e.ns["live_graph"](), e.code).items)
-    assert start("derive", "intent", "INT-001") == ["INT-001"]
-    assert start("derive", "prd", "INT-001") == ["INT-001", "INT-003"]
-    design = start("derive", "system", "PRD-007")
+    assert start(e, "derive", "intent", "INT-001") == ["INT-001"]
+    assert start(e, "derive", "prd", "INT-001") == ["INT-001", "INT-003"]
+    design = start(e, "derive", "system", "PRD-007")
     assert {"INT-003", "PRD-005", "SYS-008"} <= set(design) and "SYS-009" not in design
-    assert "PRD-005" not in start("handoff", "system", "SYS-003"), "a handoff's slice is that of its roots alone"
+    work = start(e, "handoff", "system", "SYS-003")
+    assert "PRD-005" in work and "PRD-006" not in work, "a handoff's slice holds what binds its roots, and no more"
+
+
+def known_unscoped_constraint_joins_a_design_slice(e):
+    "Known, listed for the build (40): a design generation's slice adds a product constraint that binds no layer."
+    e.add("PRD-005", "product_constraint", ["INT-003"], "The system shall run in one region.")
+    e.add("PRD-007", "non_functional_requirement", ["INT-003"], "The system shall encrypt contacts at rest.")
+    assert "PRD-005" in start(e, "derive", "system", "PRD-007"), "the defect is closed: move this case to the passing ones"
 
 
 def case_generate_refuses_unusable_roots(e):
@@ -1254,6 +1281,37 @@ def case_round_answers_one_dissent(e):
     assert refused(e, "round", "intent", [u.outputs[0]])
 
 
+def case_round_stops_once_a_human_has_ruled(e):
+    "Check 1: a dissent that a human has overruled asks for no further round."
+    u, x = derived_scenario(e, ["INT-001"])
+    t = u.outputs[0]
+    c = e.ns["open_change"](entry_tier="intent")
+    c.reviews.append(e.ns["review"](t, e.ns["context"](x), "neon", "gemini", False, None, "too broad"))
+    key = f"{c.id}/reviews/0"
+    c.attention.append(e.ns["attention_entry"]("ATT-001", "dispute", [t], [], [key], ["accept", "reject", "defer"]))
+    assert e.ns["unresolved"](e.ns["latest_review"](x), "dispute")
+    c.decisions.append(e.ns["decision"]("DEC-002", "a human", "accept", [t], "ATT-001", [], "the scope is right", key))
+    assert refused(e, "round", "intent", [t]), "the dissent is resolved"
+
+
+def case_ears_exclusions(e):
+    "Check 4, of this harness's parser: one statement per requirement, by the I4 lexical exclusions."
+    assert _ears("When a contact is stored, the system shall log it.") == ("the system", False)
+    assert _ears("If the export fails, then the exporter shall retry once.") == ("the exporter", True)
+    for two in ("Who? The system shall stop.", "Go! The system shall stop.",
+                "The system shall stop.\nStart again.", "The system shall stop.\rStart again.",
+                "The system shall stop.\tRestart.", "The\nsystem shall stop.",
+                "When a contact\nis stored, the system shall log it.", "The system shall stop.\u2028Start again."):
+        assert _ears(two) is None, two
+
+
+def case_optional_arrays(e):
+    "Harness: I3 reads an omitted optional array as empty unless the engine tests it against None."
+    s = e.ns["submission"]("0.4.0", "W-1", False)
+    assert s.runner_outcomes == [] and s.valid_runs == [] and s.runs is None and s.declared is None
+    assert e.item("INT-009", "capability").depends_on == []
+
+
 def case_handoff_draft_is_complete(e):
     "Defect 11: a handoff draft gives a goal, reasons and invariants, and no items."
     draft = e.ns["draft_result"]
@@ -1375,11 +1433,15 @@ NAMED = {
         "    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):",
         "    if not all(in_force(k) for k in u.outputs if k.id != i.id):"),
     "a round may have several roots": (
-        "        r = latest_review(state(roots[0])) if len(roots) == 1 else None",
-        "        r = latest_review(state(roots[0])) if roots else None"),
+        "        require(len(roots) == 1 and unresolved(",
+        "        require(len(roots) >= 1 and unresolved("),
     "a round needs no dissent": (
-        "        require(r is not None and not r.agrees)",
-        "        require(r is not None)"),
+        "        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),\"dispute\"))",
+        "        require(len(roots) == 1 and latest_review(state(roots[0])) is not None)"),
+    "a round ignores a human ruling": (
+        "        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),\"dispute\"))",
+        "        r = latest_review(state(roots[0])) if len(roots) == 1 else None\n"
+        "        require(r is not None and not r.agrees)"),
     "a handoff draft is taken unchecked": (
         "    if z.ok and task == \"handoff\" and briefed(z):",
         "    if z.ok and task == \"handoff\" and known(z):"),
@@ -1394,15 +1456,19 @@ EXCUSED = {
     ('r = latest_review(state(roots[0])) if task == "round" else None',
      'r = latest_review(state(roots[-1])) if task == "round" else None'):
         "a round has one root",
-    ("r = latest_review(state(roots[0])) if len(roots) == 1 else None",
-     "r = latest_review(state(roots[-1])) if len(roots) == 1 else None"):
+    ('require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
+     'require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))'):
         "a round has one root",
-    ("match_answers(c,answer_ids,h)", "pass"):
-        "a handoff answers a request about a submission, which this harness does not model",
     ("reconcile_pass(c,ids_of(u.outputs),False)", "pass"):
         "the pass is a stub here",
     ('if i.kind == "component":', "if True:"):
         "only a component owns paths",
+}
+
+# (line, changed line) -> what a case would need to tell them apart, and none here has
+UNPINNED = {
+    ("match_answers(c,answer_ids,h)", "pass"):
+        "a replacement handoff that answers a request about a rejected submission",
 }
 
 SWEPT = ("editorial", "equivalent", "same", "children", "binds", "relatives", "basis_inputs", "basis",
@@ -1437,9 +1503,13 @@ def sweep(source):
         if name not in SWEPT:
             continue
         code = line.split("  #")[0]
+        made = set()
         for pattern, new in OPERATORS:
             for m in re.finditer(pattern, code):
-                yield name, n + 1, line, code[:m.start()] + new + code[m.end():]
+                changed = code[:m.start()] + new + code[m.end():]
+                if changed not in made:  # two operators can make the same line
+                    made.add(changed)
+                    yield name, n + 1, line, changed
         indent, body = code[:len(code) - len(code.lstrip())], code.strip()
         if continued or depth > 0:
             continue
@@ -1471,11 +1541,16 @@ def mutation_report(source):
         if source.count(old) != 1:
             print(f"STALE    {label}: its text occurs {source.count(old)} times")
             survivors += 1
-        elif survives(source.replace(old, new)):
+            continue
+        verdict = survives(source.replace(old, new))
+        if verdict is None:
+            print(f"INVALID  {label}: the edited text does not compile")
+        elif verdict:
             print(f"SURVIVED {label}")
+        if verdict is not False:
             survivors += 1
     print(f"{len(NAMED) - survivors} of {len(NAMED)} named edits fail a case")
-    lines, total, alive, excused = source.split("\n"), 0, [], 0
+    lines, total, alive, excused, unpinned = source.split("\n"), 0, [], 0, 0
     for name, n, line, changed in sweep(source):
         verdict = survives("\n".join(lines[:n - 1] + [changed] + lines[n:]))
         if verdict is None:
@@ -1483,12 +1558,14 @@ def mutation_report(source):
         total += 1
         if verdict and (line.strip(), changed.strip()) in EXCUSED:
             excused += 1
+        elif verdict and (line.strip(), changed.strip()) in UNPINNED:
+            unpinned += 1
         elif verdict:
             alive.append((name, n, line.strip(), changed.strip()))
     for name, n, line, changed in alive:
         print(f"SURVIVED {name} line {n}: {line}  =>  {changed}")
-    print(f"sweep: {total - len(alive) - excused} of {total} edits fail a case, "
-          f"{excused} are excused, {len(alive)} survive")
+    print(f"sweep: {total - len(alive) - excused - unpinned} of {total} distinct edits fail a case, "
+          f"{excused} are excused, {unpinned} listed as unpinned, {len(alive)} survive")
     return 1 if survivors or alive else 0
 
 
