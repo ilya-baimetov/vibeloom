@@ -16,13 +16,21 @@ inputs and inherited approval (I6 `slice` and `pack_for`, I8 `generate` and
 should do. A `known_` asserts a defect that is listed for the build, so that
 closing it shows up here.
 
-Every case ends with `lawful`, which refuses a fixture the canon forbids. It
-runs the canon's own I6 graph check (`structural`) on the live graph and the
-accepted code, and accepts a finding only where a removal explains it. It
-holds pending revisions to the M3 parents table, which PARENTS transcribes
-for I5 `valid_shape`, and accepted tests to I7. A state inside a case, between
-two of its steps, is not checked, except that a revision is held to its
-parents as it becomes current.
+Every case ends with `lawful`, which refuses some of the fixtures the canon
+forbids. It runs the canon's own I6 graph check (`structural`) on the live
+graph and the accepted code, and accepts a finding only where a removal
+explains it. It holds pending revisions to the M3 parents table, which
+PARENTS transcribes, and accepted tests to I7 `tagged`. A state inside a
+case, between two of its steps, is not checked, except that a revision is
+held to its parents as it becomes current.
+
+A fixture that passes `lawful` is not thereby lawful. A review found states it
+lets through (`2026-12-17-d49-codex-diff-check-3.md`, edge-case rows 1 to 42):
+`valid_shape` here is the parents rule alone, where I5 also names identity,
+tier, a closed kind and the I3 field rules; an unrelated removal can excuse a
+finding; of two pending revisions of one item only the later is checked; I7's
+rules on artifacts, declarations, runners and coverage are not run; and a
+case may log decisions or promotions that I9 would refuse.
 
 With `--mutate` the script changes the pseudo-code one edit at a time and
 reports every edit that leaves all cases passing. It makes four kinds of edit:
@@ -50,8 +58,11 @@ places changed together is not tried. The sweeps swap and remove. They do not
 add a condition, weaken a comparison, put a near-equal expression in place of
 the right one, or swap arguments, fields or the order of statements. Two
 reviews wrote such edits by hand, and NAMED holds them: 43 of them passed all
-102 cases of the day before (`2026-12-17-d49-codex-diff-check-2.md`), so a
-sweep that reports no survivor says little about edits of those kinds.
+102 cases of the day before (`2026-12-17-d49-codex-diff-check-2.md`). A third
+review then tried 100 more against these 143 cases and 78 passed, 71 of them
+with a shown difference in behaviour (`2026-12-17-d49-codex-diff-check-3.md`).
+NAMED does not hold those. A sweep that reports no survivor says little about
+edits of those kinds.
 Functions outside SWEPT are not swept. `structural` is run as the check on
 fixtures and is not swept: the cases show that it passes a lawful graph, not
 that it reports each fault, and most single edits to it pass every case. The
@@ -2144,14 +2155,25 @@ def case_derivation_adopts_an_existing_item(e):
 
 
 def case_every_relation_to_a_cowritten_revision_is_waited_for(e):
-    "A revision waits for a container it separates, rewritten with it, as it does for a parent written with it."
-    # A default it departs from is never written with it: M3 makes a default a root, and a derivation writes children.
+    "A revision waits for what it departs from or separates, written with it, as it does for a parent written with it."
+    e.add("INT-004", "scenario", ["INT-001"])
+    default = e.item("INT-004", "constraint", [], "a default in place of the scenario", constraint_type="default")
+    scenario = e.item("INT-005", "scenario", ["INT-001"], departs_from=["INT-004"])
+    u, p = e.generate("derive", "intent", [rev(e, "INT-001")], [default, scenario])
+    x = e.ns["state"](u.outputs[1])
+    assert u.outcome == "ok" and not e.ns["cascade"](x), "the default it departs from is still pending"
+    assert not e.ns["cascade"](e.ns["state"](u.outputs[0])), "a root is no child of the trigger: a human accepts it"
+    c = e.ns["open_change"](entry_tier="intent")
+    rule(e, c, "DEC-002", "a human", "accept", [u.outputs[0]], None, [], "a default")
+    e.ns["state"](u.outputs[0]).approved_by = "DEC-002"
+    e.promote(u.outputs[0])
+    assert e.ns["cascade"](x)
     e.add("PRD-007", "non_functional_requirement", ["INT-003"], "The system shall encrypt contacts at rest.")
     e.add("SYS-005", "container", ["PRD-007"], container_layer="application")
     unit = e.item("SYS-005", "container", ["PRD-007"], "a reworked container", container_layer="application")
     line = e.item("SYS-008", "trust_boundary", ["PRD-007"], separates=["SYS-005"])
-    rule = e.item("SYS-009", "system_requirement", ["PRD-007"], "The system shall log each stored contact.")
-    u, p = e.generate("derive", "system", [rev(e, "PRD-007")], [unit, line, rule])
+    extra = e.item("SYS-009", "system_requirement", ["PRD-007"], "The system shall log each stored contact.")
+    u, p = e.generate("derive", "system", [rev(e, "PRD-007")], [unit, line, extra])
     assert u.outcome == "ok"
     assert not e.ns["cascade"](e.ns["state"](u.outputs[1])), "the container it separates is still pending"
     assert e.ns["cascade"](e.ns["state"](u.outputs[2])), "a revision written beside them that relates to neither"
@@ -2991,6 +3013,9 @@ NAMED = {
     'a handoff of a pending revision': (
         '    if task in ("derive","handoff"):',
         '    if task in ("derive",):'),
+    "a revision does not wait for a default written with it (check 3, E44)": (
+        "    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):",
+        "    if not all(in_force(k) for k in u.outputs if k.id in i.derives_from + i.depends_on + i.separates):"),
     # the 43 edits of the second Codex diff check, by their rows in its file
     'an accept of the gap answers the dissent (V1.1)': (
         '        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
