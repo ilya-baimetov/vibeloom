@@ -42,7 +42,7 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 | Provenance | Unchecked material that informs the project or its items, including seed prose, exemplars, mockups, decision records and import evidence. |
 | Basis | All direct and indirect parents, dependencies, cited defaults, separated containers, applicable constraints, binding requirements, owned interfaces and local system requirements. |
 | Slice | The governing items of a task, the system design they touch, their transitive basis, attached provenance and accepted decision records about any included item. A task stays current while its slice is unchanged. |
-| Pack | Everything one agent task reads of the method, the contract and the system design: the rules for its task and tier, the items every task of that tier reads, the items one relation away from its targets with their siblings, the decision records about them and, last, the targets with any revision they replace. Targets are the items a task is given and the existing items it rewrites. A review’s pack adds the revision’s basis, and a handoff’s pack its completion criteria. |
+| Pack | Everything one agent task reads of the method, the contract and the system design: the rules for its task and tier; the items every task of that tier reads; each target’s parents, children, siblings at the task’s tier, dependencies with their interfaces, cited defaults, separated containers and binding items; the decision records about them; and, last, the targets with any revision they replace. Targets are the items a task is given and, for a derivation, their existing children at its tier. A review’s pack adds the revision’s basis, and a handoff’s pack its completion criteria. |
 
 **Change**
 

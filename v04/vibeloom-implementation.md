@@ -122,7 +122,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. Only a dispute accept may redirect; redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `change.rounds` is the highest count reached this pass. `cost` totals model work |
-| `pack` | Refs in ID order. `tiers` holds the task's tier, or every tier for an import. `common` holds the items every task of the tier reads, `near` the items one relation from the targets with their siblings, `records` the accepted decision records about any included item, `signatures` the declarations that realize one, `bases` the revisions that pending targets replace, `targets` the task's roots and, for a derivation, their existing children at its tier. A review's `near` adds its basis, a handoff's its completion criteria. I4 fixes the rendering |
+| `pack` | Refs in ID order. `tiers` holds the task's tier, or every tier for an import. `common` holds the live items every task of the tier reads and is the same for all of them. `near` holds each target's parents, dependencies with their interfaces, cited defaults, separated containers, binding items and children, and its siblings at the task's tier. `records` are the accepted decision records about any included item, `signatures` the declarations that realize a target or a `near` item, for a review the target alone. `bases` are the revisions that pending targets replace and, for a review, its subject's base. `targets` are the task's roots and, for a derivation, their existing children at its tier. A review's `near` adds its basis, a handoff's its completion criteria and the items its touched signatures realize. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. Draft evidence maps IDs to import evidence. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 
 | Subject conversion | Type and key |
@@ -369,14 +369,14 @@ def context(x):  # includes pending removals
 | Every task | The codæ principle statements and the I4 formats its result uses |
 | `derive`, `agent`, `upward`, `repair`, `round`, `import` | For each tier of the pack: its M3 kinds with meaning, form, parents and realization, the relations its items hold, its EARS subjects and its I2 prefix. The EARS grammar where a tier has EARS kinds. Container layers and the decision record format at the system tier |
 | `review` | The tier content above and the M4 review criteria |
-| `handoff` | The M7 handoff obligations, the M4 `verified` obligations, test tags, the I3 `submission` shape and the binding of each bound language in the write scope |
+| `handoff` | The M7 handoff obligations, the M4 `verified` obligations, test tags, the I3 `submission` shape and the binding of every bound language |
 
 ```pseudo
 def surface(i,g):  # what a dependent reads of its dependencies
     return {p.id for k in set(i.depends_on) & g.keys()
             for p in children(g[k],g) if p.kind == "interface"}
 
-def near(ids,t,g):  # one relation from the targets, and their siblings
+def near(ids,t,g):  # what the targets relate to, their children and siblings at tier t
     out = set()
     for i in [g[k] for k in ids & g.keys()]:
         out |= basis_inputs(i,g) | surface(i,g) | {j.id for j in children(i,g)}
@@ -385,35 +385,34 @@ def near(ids,t,g):  # one relation from the targets, and their siblings
     return out
 
 def pack_for(task,t,roots,b,g,a):
-    g = dict(g)
+    live,g = g,dict(g)
     for k in roots:
         g[k.id] = revision_view(k)
+    t = None if task == "import" else t
     ids = ids_of(roots) & g.keys()
     if task == "derive":  # existing children are rewritten
         ids |= {j.id for k in ids for j in children(g[k],g) if tier(j.id) == t}
     if task == "handoff":
         ids = closure(ids,lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system"])
-    common = {p.id for p in g.values() if t != "intent" and (
-              p.kind in ("constraint","term") or (t == "system" and (tier(p.id) == "system"
-              or p.kind in ("non_functional_requirement","product_constraint","bounded_context"))))}
+    common = {p.id for p in live.values() if
+              (tier(p.id) == "intent" if t == "intent" else p.kind in ("constraint","term"))
+              or (t == "system" and (tier(p.id) == "system" or p.kind in (
+                  "non_functional_requirement","product_constraint","bounded_context")))}
     read = near(ids,t,g)
     touched = touched_signatures(a,b) if task == "handoff" else []
     if task == "handoff":
         read |= criteria(b) | {k for d in touched for k in d.realizes if k in g}
     if task == "review":
         read |= ids_of(b.items) & g.keys()
-    if t == "intent":
-        read |= {p.id for p in g.values() if tier(p.id) == "intent"}
-    common -= ids
+    linked = ids if task == "review" else ids | read
     read -= ids | common
-    every = ids | common | read
-    refs = lambda ks: sorted(ref(g[k]) for k in ks)
-    return pack(task,sorted(set(TIERS.values())) if task == "import" else [t],
-                refs(common),refs(read),record_ids(every),
-                [d for d in a.declared if d in touched or set(d.realizes) & every],
-                sorted(item_rev(k.id,state(k).base) for k in roots
-                       if state(k).lifecycle == "pending" and state(k).base is not None),
-                refs(ids))
+    return pack(task,sorted(set(TIERS.values())) if t is None else [t],
+                sorted(ref(live[k]) for k in common),sorted(ref(g[k]) for k in read),
+                record_ids(ids | common | read),
+                [d for d in a.declared if d in touched or set(d.realizes) & linked],
+                sorted(item_rev(k.id,state(k).base) for k in roots if state(k).base is not None
+                       and (task == "review" or state(k).lifecycle == "pending")),
+                sorted(ref(g[k]) for k in ids))
 
 def review_pack(x):
     return pack_for("review",tier(x.id),[ref(x)],context(x),live_graph(),accepted())
