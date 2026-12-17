@@ -1,0 +1,33 @@
+# D49: brief for the fifth Codex diff check
+
+2026-12-17. A read-only review through two lenses (edge-case hunter and verification gap), one Codex call per lens. Ordered by Ilya (decision card, 20:43Z: "Cases, then a fifth Codex pass"). Nothing is fixed in this pass. `HEAD` below is the commit of the worktree this file is read in.
+
+- Scope: ONLY the diff afd5446..HEAD of these three files:
+    v04/vibeloom-methodology.md
+    v04/vibeloom-implementation.md
+    v04/archive/2026-12-17-d48-fixtures.py
+  The two canon files are unchanged in that diff, so in practice the scope is the harness. Codex may read the whole of each file and may run the harness, but a finding must be about a line the diff added or changed, or about behaviour of the engine pseudo-code that the diff's cases claim to pin. For anything else it sees, it sets scope to "older".
+- Stated intent of the diff, to give Codex with each lens:
+  (a) Canon text: none. Methodology unchanged since ada9d88, implementation since 03a0382.
+  (b) The fixture check is rebuilt. A case changes its project only through the canon's own functions, run as written. The helpers of `Engine` play the people and tools: `write`/`add`/`change` (a human edits the item files; I9 `reconcile` takes the files in through I5 `edits` and `create` and the accepting decision through I9 `decide`; then I9 `approved`, so I7 `guards`, and I9 `promote`); `review`, `reply`, `decide`, `record` (taken in by `reconcile`); `promote` (a pass that reviews a generated revision if none has, accepts it directly where the case says so, and promotes once `approved` holds); `attend` (I9 `continue_work` with scripted round replies); `generate` (I8 `generate` on a scripted draft); `submit` (a hot-fix judged by I8 `check_submission` and the I7 submission checks; accepted code is the fold of the accepted submissions). `reconcile_pass` is still a stub.
+  (c) `hand_set` reads the file and fails if a case writes a state, a log row or accepted code itself; HAND_SET names four allowed places. `lawful` ends every case: each revision that is or was current was promoted on a change line, each pending revision has a shape I5 `valid_shape` takes (`shape_fault`, a transcription that leaves out the two rules on files), and I7 `structural` on the live graph and the accepted code finds only a missing relative, a hosting or a link target.
+  (d) The 44 engine edits of the previous check (v04/archive/2026-12-17-d49-codex-diff-check-3.md, rows G2 to G34) are in NAMED, each failing a case: 21 new cases named "Codex 3, G…", 9 earlier cases extended, 4 caught by the rebuilt fixtures alone. Row E45 has a case and a named edit. Of the 27 harness edits (rows G35 to G57), 16 have self-check edits on the same or corresponding code, 2 are covered by other self-check edits, 9 have no target because the code they edited was replaced by the canon's functions (report section 12 has the table).
+  (e) The harness's claim, and no more: 173 cases pass; every named edit (161), every swept edit not listed as excused or unpinned, and every harness edit (116) makes at least one case fail. Run: `python3 v04/archive/2026-12-17-d48-fixtures.py v04/vibeloom-implementation.md --mutate` (about eight minutes).
+  (f) The canon's standing criteria: structured definitions, a minimal number of concepts, no reference to anything downstream, no leaky abstraction; engine logic spelled out in pseudo-code, agent-facing text as goals, invariants and exact formats (D30, D37).
+- Known items, which Codex should mark `listed` and not re-argue:
+    v04/archive/2026-12-17-d49-report.md sections 5 and 7 to 13 (section 13 is the build list, items 1 to 49, in one table; the ten excused node edits; the stated limits);
+    the three analyses (2026-12-17-d49-codex-analysis.md, -analysis-2.md, -analysis-3.md) and every row of the three earlier diff checks;
+    the EXCUSED, EXCUSED_NODES and UNPINNED tables in the harness;
+    the functions that are executed and NOT swept: I7 `structural`, `guards` and the submission checks, I8 `check_submission`, I9 `reconcile`, `decide`, `approved`, `holds`, `promote`, `settle`, `continue_work`. A single edit to one of these that passes every case is listed as a class. For this class I want only two numbers per function (edits tried, edits that survived) and at most ten example rows in all;
+    never called by any case: `verify_store`, `walk`, `status`, `recommend_next`, `realization`, `inspect_graph`, `findings_about`, `supplements`, `requests_for`, `fulfilled`, `digest`, `disputed`, and the pass itself.
+- What I most want from the verification-gap lens:
+    1. An edit to the pseudo-code of a function in SWEPT, of any shape, that leaves all 173 cases passing and is not in those tables. Codex runs each edit it proposes and reports only the ones it saw survive, with the exact old and new text and the line. A count of the edits it tried and the count that survived, so that the survival rate can be compared with the previous check (100 tried, 78 survived).
+    2. For the 22 new cases and the 9 extended ones: a case that passes for a reason other than the one its docstring states, or whose named edit fails it only by an error and not by the assertion meant for it.
+    3. An edit to a helper of `Engine`, to `shape_fault`, `lawful`, `hand_set` or a primitive that leaves every case passing and is not in HARNESS.
+- What I most want from the edge-case lens:
+    1. A step where a helper does for a case what the canon's own functions would refuse or would do differently: `write` (the order it promotes in, the single accepting decision), `promote` (the review and the direct accept it supplies), `attend`, `submit` (the extraction, the test run and the revisions it reports as the developer's tools), `record`.
+    2. A place where a case still writes a state, a log row or accepted code by hand and `hand_set` does not see it.
+    3. A line of `shape_fault` that departs from I5 `valid_shape`, the I2 and I3 rules it names or the M3 kinds table.
+    4. A finding that the closing check allows and the canon would not leave standing, or the reverse.
+    5. A new or changed case whose assertion is wrong about what the canon text says, and a primitive that departs from its I5 definition.
+- Output format: the lens file's own finding shape (location, trigger_condition, guard_snippet, potential_consequence, and the lens's other fields), plus two fields on every row: `listed` (listed | new) and `scope` (diff | older). For a row that carries edits: `evidence.edits` as a list of `{line, old, new}` with the exact text. No severity. No fixes applied.
