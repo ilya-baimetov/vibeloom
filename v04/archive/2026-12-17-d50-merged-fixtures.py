@@ -7,8 +7,8 @@ Usage: python3 v04/archive/2026-12-17-d50-merged-fixtures.py \
 This file is the harness of D48 and D49 (`2026-12-17-d48-fixtures.py`) as Codex
 adapted it to its rewrite of I5 to I9 (`2026-12-17-d50-codex-fixtures.py`), with
 the cases of the synthesis added: the guards of the fourth diff check, the
-sequence for build item 50 and both sides of item 49. It runs the merged text
-only. The earlier harnesses run the earlier texts.
+sequence for build item 50, both sides of item 49 and the swept edits.
+It runs the merged text only. The earlier harnesses run the earlier texts.
 
 The script executes every ```pseudo block of the implementation file as it is
 written, on a small in-memory store. It builds the record constructors from
@@ -26,7 +26,7 @@ A case changes its project only through the canon's own functions, run as
 written. The helpers of `Engine` play the people and the tools around them:
 
 - `write`, `add`, `change`: a human edits the item files and accepts the edit.
-  I9 `reconcile` takes the files in (I5 `edits`, `create`) and the decision
+  I9 `reconcile` takes the files in (I5 `sections`, `create`) and the decision
   (I9 `decide`); I9 `approved`, so the I7 `guards`, then I9 `promote`.
 - `review`, `reply`, `decide`, `record`: a reviewer's reply, a human's batch of
   decisions and a human's decision record, each taken in by `reconcile`.
@@ -45,13 +45,13 @@ accepted code itself. HAND_SET names the four places that do, each of them to
 show that a helper or the closing check refuses such a write.
 
 Every case ends with `lawful`: each revision that is or was current was
-promoted on a change line, each pending revision has a shape that I5
+promoted on a change line, each pending revision at the end has a shape that I5
 `valid_shape` takes, and I7 `structural` on the live graph and the accepted
 code finds only what a removal leaves behind.
 
 What the helpers leave out. Inside the helpers `reconcile_pass` is a stub: a
 case names the revision to promote or to attend to, where the pass would find
-it. Seven cases call `full_pass`, which runs the text's own pass. Of the 96
+it. Some cases call `full_pass`, which runs the text's own pass. Of the 96
 functions in the pseudo-code the cases call 93; the others are `digest`,
 `init` and `recommend_next`. `shape_fault` transcribes I5 `valid_shape` and
 leaves out the rules on files (one section for an ID, the file of a tier). The
@@ -81,13 +81,11 @@ EXCUSED and EXCUSED_NODES list the first kind, each with its reason, and
 UNPINNED the edits that a case could tell apart and none here does. A reason
 is an argument, not a run: two of mine were false.
 
-On the merged text, as measured on 2026-12-17: 127 of the 161 NAMED edits and
-19 of the HARNESS edits were written against the earlier text and no longer
-find their line, so they check nothing here and are reported as STALE. The
-sweeps leave 58 edits that pass every case (11 token, 47 node), most of them
-in the functions the rewrite added or reshaped: `same`, `generate`,
-`pack_for`, `generation_basis`. The tables of excuses were written for the
-earlier text and were not extended to them.
+The D50 swept cases exercise the survivors of the archived mutation run.
+Edits follow the behaviour they test. Where the implementation now provides
+a former harness primitive, its edits moved to NAMED. The D50 final review
+maps the old labels and lists the remaining survivors and attempts. Neither
+table of excuses was extended.
 
 What this does not show. Each edit changes one place: an edit that needs two
 places changed together is not tried. The sweeps swap and remove. They do not
@@ -102,7 +100,7 @@ survivor says little about edits of those kinds, and a NAMED table in which
 every edit fails a case says that these edits fail, not that the next will.
 Functions outside SWEPT are executed and not swept: I7 `structural`, `guards`
 and the submission checks, I8 `check_submission`, and I9 `reconcile`, `decide`,
-`approved`, `holds`, `promote`, `settle` and `continue_work`. The cases show
+`approved`, `holds`, `settle` and `continue_work`. The cases show
 that they pass what the fixtures do and refuse what `case_fixture_check`
 tries. They do not show that each of their lines matters: most single edits
 to `structural` passed every case when that was last measured.
@@ -421,7 +419,7 @@ def lawful(e):
       other finding would have stopped the promotion or the submission that caused it.
     - Of this harness, and stricter than the canon: a pending revision, projected alone as I7 `guards`
       projects it, has a shape I5 `valid_shape` takes. The canon holds such a revision and never promotes
-      it, and no case here is about one.
+      it. A case can correct a malformed edit before this check.
     `hand_set` lists the places where a case writes a state or a log row itself."""
     ns = e.ns
     promoted = ns["history"]("promoted")
@@ -935,9 +933,9 @@ class Engine:
         (x,) = [s for s in self.ns["pending"](id) if s.origin == "human"]
         return self.ns["ref"](x)
 
-    def record(self, id, about, text, supersedes=(), justifies=None):
+    def record(self, id, about, text, supersedes=(), justifies=None, decision_id=None):
         "The human appends a decision record to the decisions file, where the graph check reads it."
-        self.records.append(self.ns["decision_record"](id, list(about), list(supersedes), None, justifies, text))
+        self.records.append(self.ns["decision_record"](id, list(about), list(supersedes), decision_id, justifies, text))
         return self.records[-1]
 
     def promote(self, t, accept=False):
@@ -4271,6 +4269,254 @@ def case_deleted_declaration_stays_deleted(e):
     assert not e.code.declared and e.ns["extract"](e.code) == []
 
 
+# ---------------------------------------------- D50, the swept edits
+
+def case_editorial_record_window(e):
+    "Inherited approval skips both new automatic records, keeping the old ones at and across the lower bound."
+    def wording(k, text):
+        t = e.ns["ref"](e.ns["current"](k))
+        item = e.item(k, "component", ["SYS-001", "UX-001"], text, owns=["src/b"], depends_on=[])
+        u, _ = e.generate("agent", "system", [t], [item], reason="wording")
+        return e.promote(u.outputs[0], accept=True)
+
+    base = wording("SYS-004", "Exporter")
+    child = e.item("SYS-005", "system_requirement", ["SYS-002"], "The importer shall log.")
+    u, _ = e.generate("derive", "system", [rev(e, "SYS-002")], [child])
+    x = e.ns["state"](u.outputs[0])
+    assert base in u.inputs.items and u.inputs.records == ["ADR-001"] and e.ns["cascade"](x)
+    wording("SYS-004", "The exporter")
+    wording("SYS-004", "The exporter.")
+    assert len(e.records) == 3 and e.ns["cascade"](x)
+    # An overlapping numeric interval on another ID must not erase the old justification.
+    e.change("SYS-001", "The application.", editorial=True)
+    assert e.ns["cascade"](x)
+
+
+def case_first_pair_is_design(e):
+    "A system item can sort before every other member of its slice."
+    e.change("INT-003", "gone", removed=True)
+    e.change("USM-002", "gone", removed=True)
+    t = e.add("SYS-005", "container", ["UX-001"], container_layer="presentation")
+    child = e.item("SYS-006", "component", [t.id, "UX-001"], owns=[], depends_on=[])
+    u, _ = e.generate("derive", "system", [t], [child])
+    assert ids(u.inputs.items) == [t.id, "UX-001"]
+    v, _ = e.generate("agent", "system", [t], [
+        e.item(t.id, "container", ["UX-001"], "Display", container_layer="presentation")], reason="title")
+    e.promote(v.outputs[0], accept=True)
+    assert e.ns["cascade"](e.ns["state"](u.outputs[0]))
+
+
+def case_later_human_justification(e):
+    "A human record with a DEC and an editorial ref arrives on a different line from that promotion."
+    t = rev(e, "SYS-002")
+    u, _ = e.generate("derive", "system", [t], [
+        e.item("SYS-005", "system_requirement", [t.id], "The importer shall log.")])
+    x = e.ns["state"](u.outputs[0])
+    later = e.change("SYS-004", "The exporter.", editorial=True)
+    assert e.ns["cascade"](x)
+    p = e.record("ADR-001", [later.id], "Further rationale", justifies=later,
+                 decision_id=e.ns["state"](later).approved_by)
+    c = full_pass(e)
+    assert p.id in c.records and later not in c.promoted and not e.ns["cascade"](x)
+
+
+def case_human_record_at_promotion(e):
+    "An editorial human edit and its human justification without a DEC can enter the same pass."
+    t = rev(e, "SYS-002")
+    u, _ = e.generate("derive", "system", [t], [
+        e.item("SYS-005", "system_requirement", [t.id], "The importer shall log.")])
+    x = e.ns["state"](u.outputs[0])
+    k = "SYS-004"
+    e.files[k] = e.item(k, "component", ["SYS-001", "UX-001"], "The exporter.", owns=["src/b"], depends_on=[])
+    e.reconcile()
+    y = e.edit(k)
+    p = e.record("ADR-001", [k], "Rationale", justifies=y)
+    c = full_pass(e, decisions=[e.decision("accept", [y])], replies=[(e.reply(y), [])])
+    assert p.id in c.records and y in c.promoted and e.ns["editorial"](y)
+    assert not e.ns["cascade"](x)
+
+
+def case_pack_records_and_target_signature(e):
+    "Pack records include both a common-only term and a target-only screen. Its signature is visible."
+    e.record("PDR-001", ["DOM-001"], "term")
+    e.record("PDR-002", ["UX-001"], "screen")
+    p = "src/a/api.rs"
+    d = e.ns["sig"]("a::show", p, "pub fn show()", ["UX-001"])
+    e.submit({p: "1"}, tests=verifies(p, "PRD-001"), declared=[d])
+    _, pack = e.generate("agent", "usm", [rev(e, "UX-001")], [])
+    assert pack.records == ["PDR-001", "PDR-002"] and pack.signatures == [d]
+
+
+def case_first_child_in_pack(e):
+    "Revising the parent leaves the child first in graph order. Derivation still targets it."
+    o = bare(e, e.item("INT-001", "capability"), e.item("INT-002", "scenario", ["INT-001"]))
+    root = o.change("INT-001", "Updated")
+    assert next(iter(o.ns["live_graph"]())) == "INT-002"
+    _, p = o.generate("derive", "intent", [root], [])
+    assert ids(p.targets) == [root.id, "INT-002"]
+
+
+def case_default_departure_in_slice(e):
+    "The departed default is a source of the proposal but does not bind the rootless generation."
+    k = e.add("INT-004", "constraint", constraint_type="default")
+    i = e.item("PRD-003", "non_functional_requirement", ["INT-003"], "The system shall log.",
+               departs_from=[k.id])
+    u, _ = e.generate("agent", "prd", [], [i], reason="exception")
+    assert ids(u.inputs.items) == ["INT-003"] and k in e.ns["state"](u.outputs[0]).sources.items
+
+
+def case_unparsed_pending_system_requirement(e):
+    "A syntax hold on a pending design root still allows a repair pack."
+    i = e.item("SYS-005", "system_requirement", ["SYS-002"], "Shall log.")
+    u, _ = e.generate("agent", "system", [rev(e, "SYS-002")], [i], reason="logging")
+    assert any(f.detail == "syntax" for f in e.ns["guards"](e.ns["state"](u.outputs[0])))
+    v, p = e.generate("repair", "system", u.outputs, [], reason="retry")
+    assert v.outcome == "ok" and p.targets == u.outputs
+
+
+def case_design_seeds_and_descent(e):
+    "Skip missing seeds. Traverse intervening tiers without selecting every intermediate descendant."
+    e.submit({"src/a/plan.md": "1"}, plan={"src/a/plan.md": ["Missing USM-999."]}, expect="reject")
+    assert any(f.detail == ("citation", "USM-999") for f in e.log[-1].checks[0].findings)
+    e.add("USM-003", "story", ["USM-001"])
+    assert handoff(e, "INT-001").outcome == "ok"
+    assert "USM-003" not in ids(e.work[-1].pack.targets)
+    k = e.add("SYS-005", "container", ["UX-001"], container_layer="presentation")
+    assert {k, rev(e, "SYS-004")} <= set(e.ns["slice"]({"UX-001"}, e.ns["live_graph"](), e.code).items)
+    assert rev(e, "SYS-002") in e.ns["slice"]({"PRD-001"}, e.ns["live_graph"](), e.code).items
+
+
+def case_slice_two_hops(e):
+    "A container's component is two design edges below a requirement and has no direct link to it."
+    k = e.add("SYS-005", "container", ["PRD-002"], container_layer="presentation")
+    c = e.add("SYS-006", "component", [k.id, "UX-001"], owns=[], depends_on=[])
+    assert c in e.ns["slice"]({"PRD-002"}, e.ns["live_graph"](), e.code).items
+
+
+def case_owned_paths_and_later_justification(e):
+    "Review reads the second owned prefix and drops the target's justification after an unrelated record."
+    t = e.change("SYS-002", "Importer", owns=["src/a", "src/x"])
+    p = "src/x/lib.rs"
+    e.submit({p: "1"}, tests=verifies(p, "PRD-001"))
+    e.record("ADR-001", [t.id], "earlier context")
+    e.record("ADR-002", [t.id], "this change", justifies=t)
+    b = e.ns["context"](e.ns["state"](t))
+    assert b.records == ["ADR-001"] and p in [f[0] for f in b.code]
+
+
+def case_slice_follows_both_tests(e):
+    "Tests of selected code pull in both outside test files and each additional exercised file."
+    main, a, b = "src/b/lib.rs", "src/a/a.rs", "src/a/b.rs"
+    tests = {"src/a/tests/a.rs": [("a", [main, a], ["ears:PRD-001"])],
+             "src/a/tests/b.rs": [("b", [main, b], ["ears:PRD-001"])]}
+    e.submit({main: "1", a: "1", b: "1"}, tests=tests)
+    snap = e.ns["slice"]({"SYS-004"}, e.ns["live_graph"](), e.code)
+    assert {v[0] for v in snap.code} == {main, a, b, *tests}
+
+
+def case_projected_requirement_in_both_orders(e):
+    "The new subject binds the co-written container in either order. Capture uses its pre-write ref."
+    k = e.add("SYS-005", "system_requirement", ["PRD-002"], "The exporter shall log.")
+    requirement = e.item(k.id, "system_requirement", ["PRD-002"], "The system shall log.")
+    container = e.item("SYS-006", "container", ["PRD-002"], container_layer="application")
+    for writes in ([requirement, container], [container, requirement]):
+        u, _ = e.generate("agent", "system", [rev(e, "INT-002")], writes, reason="system logging")
+        assert u.outcome == "ok" and k in u.inputs.items
+
+
+def case_projection_of_new_binder(e):
+    "A co-imported binder has no input revision. A failed draft retains the opening scope."
+    items = [e.item("INT-004", "constraint", constraint_type="limit"),
+             e.item("PRD-003", "product_constraint", ["INT-004"], "The system shall log.")]
+    u, _ = e.generate("import", None, [], items, reason="scan", summary=scan(e, 2),
+                      evidence=evidence(e, *[i.id for i in items]))
+    assert u.outcome == "ok" and ids(u.inputs.items) == ["INT-003"]
+    e.add("SYS-005", "system_requirement", ["PRD-002"], "The system shall log.")
+    v, _ = e.generate("agent", "system", [], [e.item("SYS-006", "interface", ["SYS-002"])])
+    assert v.outcome == "failed" and "SYS-005" in ids(v.inputs.items)
+
+
+def case_graph_check_does_not_confirm_meaning(e):
+    "A pending projection names the ref but gives no editorial confirmation."
+    e.files["INT-001"] = e.item("INT-001", "capability", text="Different")
+    c = full_pass(e)
+    t = e.edit("INT-001")
+    assert any(v.scope[0] == t for v in c.checks) and not e.ns["editorial"](t)
+
+
+def case_interface_of_missing_dependency(e):
+    "Removing a dependency leaves its interface in the graph but outside the dependent's near items."
+    j = e.add("SYS-005", "interface", ["SYS-004"])
+    e.change("SYS-004", "gone", removed=True)
+    _, p = e.generate("agent", "ux", [rev(e, "SYS-002")], [])
+    assert j not in p.near
+
+
+def case_second_request_only(e):
+    "Only the second request is named. It alone reaches draft, and neither reaches a draft with no IDs."
+    c = e.line()
+    for k in ("INT-001", "INT-002"):
+        e.ns["need"](c, e.ns["current"](k), "derive", "prd")
+    a, b = e.ns["outstanding"]()
+    e.drafts.append(e.result([]))
+    e.ns["generate"]("derive", "prd", [rev(e, "INT-002")], [b.id])
+    assert e.goals == [b] and e.ns["outstanding"]() == [a, b]
+    e.generate("derive", "prd", [rev(e, "INT-002")], [])
+    assert e.goals == []
+
+
+def case_promotion_retires_every_rival(e):
+    "The winner supersedes the old head and retires both competitors."
+    t = rev(e, "INT-001")
+    refs = [e.generate("agent", "intent", [t], [e.item(t.id, "capability", text=s)], reason=s)[0].outputs[0]
+            for s in ("one", "two", "three")]
+    e.promote(refs[-1], accept=True)
+    assert [e.ns["state"](k).lifecycle for k in [t] + refs] == ["superseded", "retired", "retired", "current"]
+
+
+def case_downward_justification(e):
+    "A downward promotion takes the agreeing reviewer's note even when the draft supplied a reason."
+    child = e.item("SYS-005", "system_requirement", ["SYS-002"], "The importer shall log.")
+    u, _ = e.generate("derive", "system", [rev(e, "SYS-002")], [child], reason="draft")
+    e.review(u.outputs[0], note="review")
+    t = e.promote(u.outputs[0])
+    assert e.records[-1].text == "review" and e.records[-1].justifies == t
+
+
+def case_second_dispute_requests_replacement(e):
+    "Replacement follows the second dispute only. It settles dissent but does not itself rule on the gap."
+    a, b = rev(e, "INT-001"), rev(e, "INT-002")
+    for t, action in ((a, "accept"), (b, "reject")):
+        r = e.review(t, False, gap="missing example")
+        _, q = e.attend(t)
+        e.decide(e.decision(action, entry=q["dispute"], redirect=[t.id] if action == "reject" else []))
+    assert e.ns["replacing"](b) and not e.ns["replacing"](a)
+    assert not e.ns["unresolved"](r, "dispute") and e.ns["unresolved"](r, "gap")
+
+
+def case_shape_hold_then_correction(e):
+    "A human edit with an untyped constraint is held until the human replaces it."
+    k = "INT-004"
+    e.files[k] = e.item(k, "constraint")
+    e.reconcile()
+    x = e.ns["state"](e.edit(k))
+    assert any(f.detail[0] == "shape" for f in e.ns["guards"](x))
+    e.add(k, "constraint", constraint_type="limit")
+    assert x.lifecycle == "retired"
+
+
+def case_failed_and_handoff_inputs(e):
+    "Failed item drafts retain potential binders. A handoff ignores item drafts and keeps its own scope."
+    k = e.add("SYS-005", "system_requirement", ["PRD-002"], "The system shall log.")
+    i = e.item("SYS-006", "interface", ["SYS-002"])
+    e.drafts.append(e.ns["draft_result"](False, "astra", "gpt", [i], {}, "timeout"))
+    u = e.ns["generate"]("agent", "system", [])
+    assert u.outcome == "failed" and k in u.inputs.items
+    e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [i], {}, "unexpected", None, "g", ["r"], ["i"]))
+    v = e.ns["generate"]("handoff", "system", [rev(e, "INT-002")])
+    assert v.outcome == "failed" and v.inputs == handoff(e, "INT-002").inputs == e.work[-1].slice
+
+
 def run(source, stop=False):
     """Run every case on the implementation text: [(name, error or None)]."""
     out = []
@@ -4292,75 +4538,75 @@ def run(source, stop=False):
 
 # label -> (text in the implementation file, replacement)
 NAMED = {
-    "import ID check removed": (
-        "                               or drafted & read):",
-        "                               or False):"),
+    'import ID check removed': (
+        'or own & known_ids()',
+        ''),
     "every revision records the first one's relatives": (
-        "revision_basis(i,own,roots,g.copy(),a),",
-        "revision_basis(z.items[0],own,roots,g.copy(),a),"),
+        'revision_basis(i,ids_of(z.items),view,a)',
+        'revision_basis(z.items[0],ids_of(z.items),view,a)'),
     "separates dropped from relatives": (
         "    return i.derives_from + i.depends_on + i.departs_from + i.separates",
         "    return i.derives_from + i.depends_on + i.departs_from"),
     "design closure over a revision's relatives": (
-        "    return capture(basis(set(relatives(i)) - own,g),g,a)",
-        "    return capture(basis(design(set(relatives(i)) - own,g),g),g,a)"),
-    "design limited to one hop": (
-        "    return closure(set(ids) & g.keys(),\n"
-        "                   lambda k: [p.id for p in children(g[k],g) if tier(p.id) == \"system\"])",
-        "    return (set(ids) & g.keys()) | {p.id for k in set(ids) & g.keys()"
-        " for p in children(g[k],g) if tier(p.id) == \"system\"}"),
-    "roots sorted in place": (
-        "    r = latest_review(state(roots[0])) if task == \"round\" else None",
-        "    roots.sort()\n    r = latest_review(state(roots[0])) if task == \"round\" else None"),
-    "pack near dropped from read set": (
-        "    read = ids_of(u.inputs.items + p.common + p.near + p.targets)",
-        "    read = ids_of(u.inputs.items + p.common + p.targets)"),
-    "slice dropped from read set": (
-        "    read = ids_of(u.inputs.items + p.common + p.near + p.targets)",
-        "    read = ids_of(p.common + p.near + p.targets)"),
-    "any existing parent allowed": (
-        "        if not (set(relatives(i)) <= read | drafted and set(i.derives_from) <= read | earlier):",
-        "        if not (set(relatives(i)) - set(i.derives_from) <= read | drafted"
-        " and set(i.derives_from) <= g.keys() | read | earlier):"),
-    "repair, round, upward exempt": (
-        "        if not (set(relatives(i)) <= read | drafted and",
-        "        if u.task not in (\"repair\",\"round\",\"upward\") and not (set(relatives(i)) <= read | drafted and"),
-    "drafted for every task": (
-        "    drafted = {i.id for i in z.items} if u.task == \"import\" else set()",
-        "    drafted = {i.id for i in z.items}"),
-    "earlier instead of drafted": (
-        "        if not (set(relatives(i)) <= read | drafted and",
-        "        if not (set(relatives(i)) <= read | earlier and"),
+        'return capture(set(relatives(i)) - own,g,a)',
+        'return capture(design(set(relatives(i)) - own,g),g,a)'),
+    'design limited to one hop': (
+        'reached = closure(set(ids) & g.keys(),lambda k: [\n        j.id for j in children(g[k],g) if through'
+        ' or tier(j.id) == "system"])',
+        'reached = {j.id for k in set(ids) & g.keys() for j in children(g[k],g) if through or tier(j.id) =='
+        ' "system"}'),
+    'roots sorted in place': (
+        'targets = ids_of(roots)',
+        'roots.sort()\n    targets = ids_of(roots)'),
+    'pack near dropped from read set': (
+        'p.common + p.near + u.inputs.items',
+        'p.common + u.inputs.items'),
+    'slice dropped from read set': (
+        'p.near + u.inputs.items',
+        'p.near'),
+    'any existing parent allowed': (
+        'if not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:',
+        'if not set(i.derives_from) <= read | g.keys() or not set(relatives(i)) - set(i.derives_from) <= eligible:'),
+    'repair, round, upward exempt': (
+        'if not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:',
+        'if u.task not in ("repair","round","upward") and (not set(i.derives_from) <= read or not'
+        ' set(relatives(i)) <= eligible):'),
+    'drafted for every task': (
+        'eligible = read | own if scan else read',
+        'eligible = read | own'),
+    'earlier instead of drafted': (
+        'eligible = read | own if scan else read',
+        'eligible = read'),
     "evidence map merely nonempty": (
         "            if not z.evidence.get(i.id):",
         "            if not z.evidence:"),
-    "any root as trigger in admissible": (
-        "            if u.roots[0].id not in parents:",
-        "            if not ids_of(u.roots) & set(parents):"),
-    "any root as trigger in cascade": (
-        "    if not (i.removed or u.roots[0].id in i.derives_from):",
-        "    if not (i.removed or ids_of(u.roots) & set(i.derives_from)):"),
-    "removal returns early in cascade": (
-        "    if not (i.removed or u.roots[0].id in i.derives_from):\n        return False",
-        "    if i.removed:\n        return True\n    if u.roots[0].id not in i.derives_from:\n        return False"),
-    "trigger-parent check removed from cascade": (
-        "    if not (i.removed or u.roots[0].id in i.derives_from):\n        return False\n",
-        ""),
+    'any root as trigger in admissible': (
+        'u.roots[0].id not in (\n                i.derives_from + (g[i.id].derives_from if i.id in g else []))',
+        'not ids_of(u.roots).intersection(i.derives_from + (g[i.id].derives_from if i.id in g else []))'),
+    'any root as trigger in cascade': (
+        'source.id in i.derives_from',
+        'ids_of(u.roots).intersection(i.derives_from)'),
+    'removal returns early in cascade': (
+        '    g,a = live_graph(),accepted()\n    roots = [ref(current(k.id))',
+        '    if i.removed: return True\n    g,a = live_graph(),accepted()\n    roots = [ref(current(k.id))'),
+    'trigger-parent check removed from cascade': (
+        ' or not (i.removed or source.id in i.derives_from)',
+        ''),
     "a revision's own inputs not compared in cascade": (
-        "\n            and same(x.sources,revision_basis(i,ids_of(u.outputs),roots,g,a)))",
-        ")"),
+        'and same(x.sources,revision_basis(i,ids_of(writes),g,a),True)',
+        ''),
     "the generation's slice not compared in cascade": (
-        "            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a))\n",
-        ""),
-    "revisions written together are inputs of one another": (
-        "    return capture(basis(set(relatives(i)) - own,g),g,a)",
-        "    return capture(basis(set(relatives(i)),g),g,a)"),
-    "a co-written relative need not be in force": (
-        "    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):\n        return False\n",
-        ""),
-    "every co-written revision must be in force": (
-        "    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):",
-        "    if not all(in_force(k) for k in u.outputs if k.id != i.id):"),
+        'and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes),True)',
+        ''),
+    'revisions written together are inputs of one another': (
+        'return capture(set(relatives(i)) - own,g,a)',
+        'return capture(set(relatives(i)),g,a)'),
+    'a co-written relative need not be in force': (
+        'in_force([k for k in u.outputs if k.id in relatives(i)])',
+        'True'),
+    'every co-written revision must be in force': (
+        'in_force([k for k in u.outputs if k.id in relatives(i)])',
+        'in_force([k for k in u.outputs if k.id != i.id])'),
     "a round may have several roots": (
         "        require(len(roots) == 1 and unresolved(",
         "        require(len(roots) >= 1 and unresolved("),
@@ -4371,93 +4617,74 @@ NAMED = {
         "        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),\"dispute\"))",
         "        r = latest_review(state(roots[0])) if len(roots) == 1 else None\n"
         "        require(r is not None and not r.agrees)"),
-    "a handoff draft is taken unchecked": (
-        "    if z.ok and task == \"handoff\" and briefed(z):",
-        "    if z.ok and task == \"handoff\" and known(z):"),
+    'a handoff draft is taken unchecked': (
+        'return not z.items and nonblank(z.goal)',
+        'return True or not z.items and nonblank(z.goal)'),
     "roots not projected into a revision's inputs": (
-        "    for k in roots:\n        g[k.id] = revision_view(k)\n"
-        "    return capture(basis(set(relatives(i)) - own,g),g,a)",
-        "    return capture(basis(set(relatives(i)) - own,g),g,a)"),
+        'view = g | {k.id:revision_view(k) for k in roots}',
+        'view = g'),
     # the edits Codex proposed in its diff check of 535dbf5 (rows E12-E22, V1-V19, V30)
     'inherited approval waits only for the parents written with it': (
-        '    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):',
-        '    if not all(in_force(k) for k in u.outputs if k.id in i.derives_from):'),
+        'in_force([k for k in u.outputs if k.id in relatives(i)])',
+        'in_force([k for k in u.outputs if k.id in i.derives_from])'),
     "only the generation's first revision is waited for": (
-        '    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):',
-        '    if not all(in_force(k) for k in u.outputs[:1] if k.id in relatives(i)):'),
+        'in_force([k for k in u.outputs if k.id in relatives(i)])',
+        'in_force([k for k in u.outputs[:1] if k.id in relatives(i)])'),
     'sources leave out only the items written earlier': (
-        ('        own = {i.id for i in z.items}\n'
-         '        for i in z.items:\n'),
-        ('        own = set()\n'
-         '        for i in z.items:\n'
-         '            own.add(i.id)\n')),
+        'revision_basis(i,ids_of(z.items),view,a)',
+        'revision_basis(i,ids_of(z.items[:len(u.outputs)+1]),view,a)'),
     'one editorial revision at most': (
-        '    while a.id == b.id and b.revision > a.revision and editorial(state(b)):',
-        '    if a.id == b.id and b.revision > a.revision and editorial(state(b)):'),
+        'while b.id == a.id',
+        'if b.id == a.id'),
     "in force by the latest revision's editorial flag": (
-        '    return bool(h and equivalent(t,ref(h)))',
-        '    return bool(h and (t == ref(h) or (h.revision > t.revision and editorial(h))))'),
+        'equivalent(k,ref(current(k.id)))',
+        '(k == ref(current(k.id)) or (current(k.id).revision > k.revision and editorial(current(k.id))))'),
     'import_ready checks the first parent only': (
-        '    return all(p in intended and in_force(intended[p]) for p in revision_view(x).derives_from)',
-        ('    return all(p in intended and in_force(intended[p]) for p in'
-         ' revision_view(x).derives_from[:1])')),
+        'parents = revision_view(x).derives_from',
+        'parents = revision_view(x).derives_from[:1]'),
     'any current revision of a co-imported parent will do': (
-        '    return all(p in intended and in_force(intended[p]) for p in revision_view(x).derives_from)',
-        ('    return all(p in intended and (in_force(intended[p]) or (intended[p] in u.outputs and'
-         ' current(p) is not None)) for p in revision_view(x).derives_from)')),
+        'in_force([intended[p] for p in parents])',
+        'all(in_force([intended[p]]) or (intended[p] in batch and current(p)) for p in parents)'),
     "secondary roots left out of the generation's slice": (
-        ('    ids = ids_of(roots)\n'
-         '    if task != "handoff" and t != "intent":'),
-        ('    ids = ids_of(roots[:1])\n'
-         '    if task != "handoff" and t != "intent":')),
+        'design(ids_of(roots),g,task',
+        'design(ids_of(roots[:1]),g,task'),
     "every root added to a revision's sources": (
-        '    return capture(basis(set(relatives(i)) - own,g),g,a)',
-        '    return capture(basis((set(relatives(i)) | ids_of(roots)) - own,g),g,a)'),
+        'revision_basis(i,ids_of(z.items),view,a)',
+        'capture((set(relatives(i)) | ids_of(roots)) - ids_of(z.items),view,a)'),
     "the current trigger's decision, not the generating one's": (
-        '    return (state(u.roots[0]).approved_by == x.approved_by',
-        '    return (current(u.roots[0].id).approved_by == x.approved_by'),
+        'source.approved_by != x.approved_by',
+        'current(source.id).approved_by != x.approved_by'),
     'the slice compared only for a removal': (
-        ('            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a))\n'),
-        ('            and (not i.removed or same(u.inputs,generation_basis(u.task,u.tier,roots,g,a)))\n')),
+        'same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes),True)',
+        '(not i.removed or same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes),True))'),
     'the slice compared by its items alone': (
-        ('            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a))\n'),
-        ('            and same(snapshot(u.inputs.items,[],[]),'
-         'snapshot(generation_basis(u.task,u.tier,roots,g,a).items,[],[]))\n')),
+        'same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes),True)',
+        'same(snapshot(u.inputs.items,[],[]),snapshot(generation_basis(u.task,u.tier,roots,g,a,writes).items,[]'
+        ',[]),True)'),
     "design descendants left out of a derivation's slice": (
-        ('                    or (p.kind == "system_requirement" and system_subject(p))))}\n'
-         '    return slice(ids,g,a)'),
-        ('                    or (p.kind == "system_requirement" and system_subject(p))))}\n'
-         '    return slice(ids,g,a) if task == "handoff" else capture(basis(ids,g),g,a)')),
+        'ids = design(ids_of(roots),g,task == "handoff")',
+        'ids = ids_of(roots) if task == "derive" else design(ids_of(roots),g,task == "handoff")'),
     'a pending root projected only where no revision is live': (
-        ('    for k in roots:\n'
-         '        g[k.id] = revision_view(k)\n'
-         '    return capture(basis(set(relatives(i)) - own,g),g,a)'),
-        ('    for k in roots:\n'
-         '        g.setdefault(k.id,revision_view(k))\n'
-         '    return capture(basis(set(relatives(i)) - own,g),g,a)')),
+        'view = g | {k.id:revision_view(k) for k in roots}',
+        'view = {k.id:revision_view(k) for k in roots} | g'),
     'repair, upward and round revisions record the whole slice': (
-        ('            x ='
-         ' create(i,origin,model_ref(z.model,z.family),revision_basis(i,own,roots,g.copy(),a),'),
-        ('            x = create(i,origin,model_ref(z.model,z.family),b if task in'
-         ' ("repair","upward","round") else revision_basis(i,own,roots,g.copy(),a),')),
+        'revision_basis(i,ids_of(z.items),view,a)',
+        'u.inputs if task in ("repair","upward","round") else revision_basis(i,ids_of(z.items),view,a)'),
     "departures left out of a revision's sources": (
-        '    return capture(basis(set(relatives(i)) - own,g),g,a)',
-        '    return capture(basis(set(relatives(i)) - set(i.departs_from) - own,g),g,a)'),
+        'return capture(set(relatives(i)) - own,g,a)',
+        'return capture(set(relatives(i)) - set(i.departs_from) - own,g,a)'),
     "a revision's sources recorded in reverse": (
-        '    return capture(basis(set(relatives(i)) - own,g),g,a)',
-        ('    b = capture(basis(set(relatives(i)) - own,g),g,a)\n'
-         '    return snapshot(b.items[::-1],b.records,b.code)')),
+        'return capture(set(relatives(i)) - own,g,a)',
+        'b = capture(set(relatives(i)) - own,g,a)\n    return snapshot(b.items[::-1],b.records,b.code)'),
     'a human edit recorded with empty sources': (
-        '            create(i,"human",None,None,None)',
-        '            create(i,"human",None,[],None)'),
+        '"human",None,None,None)',
+        '"human",None,[],None)'),
     'separates not checked at admission': (
-        '        if not (set(relatives(i)) <= read | drafted and',
-        '        if not (set(relatives(i)) - set(i.separates) <= read | drafted and'),
+        'set(relatives(i)) <= eligible',
+        'set(relatives(i)) - set(i.separates) <= eligible'),
     'repair, round and upward may relate to any live item': (
-        '    drafted = {i.id for i in z.items} if u.task == "import" else set()',
-        ('    drafted = {i.id for i in z.items} if u.task == "import" else set()\n'
-         '    if u.task in ("repair","round","upward"):\n'
-         '        read |= g.keys()')),
+        '    eligible = read | own if scan else read',
+        '    if u.task in ("repair","round","upward"): read |= g.keys()\n    eligible = read | own if scan else read'),
     'a round whose roots all dissent': (
         '        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
         ('        require(bool(roots) and all(unresolved(latest_review(state(k)),"dispute") for k'
@@ -4479,20 +4706,18 @@ NAMED = {
         ('        require(len(roots) == 1 and state(roots[0]).lifecycle == "pending"\n'
          '                and unresolved(latest_review(state(roots[0])),"dispute"))')),
     'a handoff stores reasons and invariants swapped': (
-        ('z.goal,z.reasons,\n'
-         '                    sorted(criteria(b)),sorted(scope_paths(b)),z.invariants)'),
-        ('z.goal,z.invariants,\n'
-         '                    sorted(criteria(b)),sorted(scope_paths(b)),z.reasons)')),
+        'z.goal,z.reasons,sorted(criteria(b)),scope,z.invariants',
+        'z.goal,z.invariants,sorted(criteria(b)),scope,z.reasons'),
     'a handoff draft may leave its invariants empty': (
-        '            and all(v and all(nonblank(s) for s in v) for v in (z.reasons,z.invariants)))',
-        ('            and all(v and all(nonblank(s) for s in v) for v in (z.reasons,))\n'
-         '            and z.invariants is not None and all(nonblank(s) for s in z.invariants))')),
+        'xs and all(nonblank(v) for v in xs) for xs in (z.reasons,z.invariants)',
+        'xs and all(nonblank(v) for v in xs) for xs in (z.reasons,)) and z.invariants is not None and'
+        ' all(nonblank(v) for v in z.invariants'),
     'a failed handoff draft is published': (
-        '    if z.ok and task == "handoff" and briefed(z):',
-        '    if task == "handoff" and briefed(z):'),
+        'if not z.ok or not known(z):',
+        'if (not z.ok and u.task != "handoff") or not known(z):'),
     'import evidence dropped at creation': (
-        '                       z.evidence.get(i.id))',
-        '                       None)'),
+        'z.evidence[i.id] if scan_task else None',
+        'None'),
     "lineage compares the author's model alone": (
         '            and x.author == model_ref(u.model,u.family))',
         '            and x.author.model == u.model)'),
@@ -4500,15 +4725,15 @@ NAMED = {
         '            and x.author == model_ref(u.model,u.family))',
         '            and x.author.family == u.family)'),
     'a rootless import may reuse an ID': (
-        '                               or drafted & read):',
-        '                               or (bool(u.roots) and drafted & read)):'),
+        'or own & known_ids()',
+        'or (u.roots and own & known_ids())'),
     # further edits of the same kind
     "inherited approval never compares the trigger's decision": (
-        '    return (state(u.roots[0]).approved_by == x.approved_by',
-        '    return (True'),
+        'source.approved_by != x.approved_by or ',
+        ''),
     'a handoff stores no signatures': (
-        'h = handoff(c.schema,w,roots,b,p,touched_signatures(a,b),',
-        'h = handoff(c.schema,w,roots,b,p,[],'),
+        '[d for d in a.declared if inside(d.artifact,scope)]',
+        '[]'),
     "a repair's revision is an upward proposal": (
         '"repair":"agent"',
         '"repair":"upward"'),
@@ -4519,29 +4744,29 @@ NAMED = {
         'z.model,z.family,"failed",z.reason,None,z.summary)',
         'z.model,z.family,"failed",z.reason,None,None)'),
     'an import needs no reason': (
-        '(z.items and u.task != "derive" and not nonblank(z.reason))',
-        '(z.items and u.task not in ("derive","import") and not nonblank(z.reason))'),
+        'own and u.task != "derive" and not nonblank(z.reason)',
+        'own and u.task not in ("derive","import") and not nonblank(z.reason)'),
     'only a derivation is held to its tier': (
-        '        elif tier(i.id) != u.tier:',
-        '        elif u.task == "derive" and tier(i.id) != u.tier:'),
+        'elif tier(i.id) != u.tier or',
+        'elif (u.task == "derive" and tier(i.id) != u.tier) or'),
     'a rewritten child counts by its old parents alone': (
-        '            parents = i.derives_from + (g[i.id].derives_from if i.id in g else [])',
-        '            parents = g[i.id].derives_from if i.id in g else i.derives_from'),
+        'i.derives_from + (g[i.id].derives_from if i.id in g else [])',
+        'g[i.id].derives_from if i.id in g else i.derives_from'),
     'a handoff sorts its governing items': (
-        'h = handoff(c.schema,w,roots,b,p,',
-        'h = handoff(c.schema,w,sorted(roots),b,p,'),
+        'handoff(c.schema,u.work_id,roots',
+        'handoff(c.schema,u.work_id,sorted(roots)'),
     'evidence may be listed and empty': (
         '            if not z.evidence.get(i.id):',
         '            if i.id not in z.evidence:'),
     'a draft need not name its model': (
-        '    if not known(z) or (z.items',
-        '    if (z.items'),
+        'if not z.ok or not known(z):',
+        'if not z.ok:'),
     'a handoff of a pending revision': (
         '    if task in ("derive","handoff"):',
         '    if task in ("derive",):'),
-    "a revision does not wait for a default written with it (check 3, E44)": (
-        "    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):",
-        "    if not all(in_force(k) for k in u.outputs if k.id in i.derives_from + i.depends_on + i.separates):"),
+    'a revision does not wait for a default written with it (check 3, E44)': (
+        'in_force([k for k in u.outputs if k.id in relatives(i)])',
+        'in_force([k for k in u.outputs if k.id in i.derives_from + i.depends_on + i.separates])'),
     # the 43 edits of the second Codex diff check, by their rows in its file
     'an accept of the gap answers the dissent (V1.1)': (
         '        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
@@ -4553,100 +4778,99 @@ NAMED = {
         '        require(len(roots) == 1 and not direct(state(roots[0])) and '
         'unresolved(latest_review(state(roots[0])),"dispute"))'),
     'a ruling answers every review of its targets (V3.1)': (
-        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))',
-        '        d.action == "accept" and r.target in d.targets for d in rulings(history("decisions"),k)))'),
+        'd.cites == key(r) for d in rulings(k)',
+        'r.target in d.targets for d in rulings(k)'),
     'a ruling answers the review at the same place of any line (V4.1)': (
-        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))',
-        '        d.action == "accept" and d.cites.split("/")[2] == key(r).split("/")[2] for d in '
-        'rulings(history("decisions"),k)))'),
+        'd.cites == key(r) for d in rulings(k)',
+        'd.cites.split("/")[2] == key(r).split("/")[2] for d in rulings(k)'),
     'only the last ruling counts (V4.2)': (
-        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))',
-        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)[-1:]))'),
+        'for d in rulings(k))',
+        'for d in rulings(k)[-1:])'),
     'a review of any revision of the item is its latest (V5.1)': (
-        '                 if r.target == ref(x) and same(r.basis,context(x))), None)',
-        '                 if r.target.id == x.id and same(r.basis,context(x))), None)'),
+        'if r.target == ref(x) and same(r.basis,context(x)):',
+        'if r.target.id == x.id and same(r.basis,context(x)):'),
     'the latest review is sought on the last line that holds reviews (V6.1)': (
-        '    return next((r for r in reversed(history("reviews"))',
-        '    return next((r for r in reversed(next((c.reviews for c in reversed(lines()) if c.reviews),[]))'),
+        'for r in reversed(history("reviews")):',
+        'for r in reversed(next((c.reviews for c in reversed(lines()) if c.reviews),[])):'),
     'a review stands on identical inputs alone (V7.1)': (
-        '                 if r.target == ref(x) and same(r.basis,context(x))), None)',
-        '                 if r.target == ref(x) and r.basis == context(x)), None)'),
+        'and same(r.basis,context(x)):',
+        'and r.basis == context(x):'),
     'a review stands whatever its records and code (V8.1)': (
-        '                 if r.target == ref(x) and same(r.basis,context(x))), None)',
-        '                 if r.target == ref(x) and r.basis.items == context(x).items), None)'),
+        'and same(r.basis,context(x)):',
+        'and r.basis.items == context(x).items:'),
     "a review's context leaves out children at other tiers (V9.1)": (
-        '    ids = {i.id} | {j.id for j in children(i,g)}',
-        '    ids = {i.id} | {j.id for j in children(i,g) if tier(j.id) == tier(i.id)}'),
+        'if x.id in i.derives_from + i.separates',
+        'if (x.id in i.derives_from and tier(i.id) == tier(x.id)) or x.id in i.separates'),
     "a review's context takes test links alone (V10.1)": (
-        '    paths = {z.path for z in links(a) if z.target == i.id}',
-        '    paths = {z.path for z in links(a) if z.target == i.id and z.source == "test"}'),
+        'paths.update(z.path for z in links(a) if z.target in focus)',
+        'paths.update(z.path for z in links(a) if z.target in focus and (not target or z.source == "test"))'),
     'a round is recorded as a repair (V11.1)': (
         '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)',
         '    u = generation("repair" if task == "round" else '
         'task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)'),
     'a slice takes the design one hop down (V12.1)': (
-        '    return capture(basis(design(ids,g),g),g,a)',
-        '    return capture(basis(set(ids) | {p.id for k in ids if k in g for p in children(g[k],g) if '
-        'tier(p.id) == "system"},g),g,a)'),
+        'return capture(design(ids,g),g,a)',
+        'return capture(set(ids) | {j.id for k in ids if k in g for j in children(g[k],g) if tier(j.id) =='
+        ' "system"},g,a)'),
     'a revision waits for the last co-written relative alone (V13.1)': (
-        '    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):',
-        '    if not all(in_force(k) for k in [k for k in u.outputs if k.id in relatives(i)][-1:]):'),
+        'in_force([k for k in u.outputs if k.id in relatives(i)])',
+        'in_force([k for k in u.outputs if k.id in relatives(i)][-1:])'),
     'any confirming review makes a revision editorial (V14.1)': (
-        '                confirmed = r.agrees and r.same_meaning',
-        '                confirmed = confirmed or (r.agrees and r.same_meaning)'),
+        'if r and r.agrees and r.same_meaning and fields',
+        'if any(v.target == ref(x) and v.agrees and v.same_meaning for v in history("reviews")) and r and fields'),
     'equivalence walks revision numbers, not bases (V15.1)': (
-        '        b = item_rev(b.id, state(b).base)',
-        '        b = item_rev(b.id, b.revision - 1)'),
+        'b = item_rev(b.id,state(b).base)',
+        'b = item_rev(b.id,b.revision - 1)'),
     'a review pack names the revision before, not the base (V16.1)': (
-        '                sorted(item_rev(k.id,state(k).base) for k in roots if state(k).base is not None',
-        '                sorted(item_rev(k.id,state(k).revision - 1) for k in roots if state(k).base is not '
-        'None'),
+        'item_rev(x.id,x.base) for x in map(state,roots)',
+        'item_rev(x.id,x.revision - 1 if task == "review" else x.base) for x in map(state,roots)'),
     'records are compared by count (V17.1)': (
-        '    return (old.records == new.records and old.code == new.code',
-        '    return (len(old.records) == len(new.records) and old.code == new.code'),
+        'if old.records == new.records:',
+        'if len(old.records) == len(new.records):'),
     'the design is agent-owned in every mode (V18.1)': (
-        '    if x.origin != "downward" or (x.first_generation and human_owned(tier(x.id))):',
-        '    if x.origin != "downward" or (x.first_generation and tier(x.id) != "system"):'),
+        'x.first_generation and human_owned(tier(x.id))',
+        'x.first_generation and tier(x.id) != "system"'),
     'two revisions of one item as roots (V19.1)': (
-        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))',
-        '    require(unique(roots) and all(lookup(k) in active() for k in roots))'),
+        'len(ids_of(roots)) == len(roots)',
+        'unique(roots)'),
     'a root that never existed is skipped (V20.1)': (
-        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))',
-        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots if lookup(k)))'),
+        'all(lookup(k) in active() for k in roots)',
+        'all(lookup(k) in active() for k in roots if lookup(k))'),
     'drafted items are unique by content, not by ID (V21.1)': (
-        '    if not unique([i.id for i in z.items]):',
-        '    if not unique(z.items):'),
+        'len(own) != len(z.items)',
+        'not unique(z.items)'),
     'a blank reason counts as a reason (V22.1)': (
-        '    if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):',
-        '    if not known(z) or (z.items and u.task != "derive" and not z.reason):'),
+        'and not nonblank(z.reason)',
+        'and not z.reason'),
     'a round needs no reason (V22.2)': (
-        '    if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):',
-        '    if not known(z) or (z.items and u.task not in ("derive","round") and not nonblank(z.reason)):'),
+        'own and u.task != "derive" and not nonblank(z.reason)',
+        'own and u.task not in ("derive","round") and not nonblank(z.reason)'),
     'a rewritten item needs no tie to the trigger (V23.1)': (
-        '            if u.roots[0].id not in parents:',
-        '            if i.id not in g and u.roots[0].id not in parents:'),
+        'u.roots[0].id not in (\n                i.derives_from + (g[i.id].derives_from if i.id in g else []))',
+        'i.id not in g and u.roots[0].id not in (\n                i.derives_from + (g[i.id].derives_from if'
+        ' i.id in g else []))'),
     'a failed draft leaves no generation on its line (V24.1)': (
         '    c.generations.append(u)',
         '    if z.ok: c.generations.append(u)'),
     "only an import's first parent comes earlier (V25.1)": (
-        '        if not (set(relatives(i)) <= read | drafted and set(i.derives_from) <= read | earlier):',
-        '        if not (set(relatives(i)) <= read | drafted and set(i.derives_from[:1]) <= read | earlier):'),
+        'set(i.derives_from) <= read',
+        'set(i.derives_from[:1] if scan else i.derives_from) <= read'),
     'a scan may count fewer candidates than drafted (V26.1)': (
-        '    if u.task == "import" and (not z.summary or z.summary.candidates != len(z.items)',
-        '    if u.task == "import" and (not z.summary or z.summary.candidates > len(z.items)'),
+        'z.summary.candidates != len(own)',
+        'z.summary.candidates > len(own)'),
     'an empty import drops its scan (V27.1)': (
         '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)',
         '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary if z.items '
         'else None)'),
     'an empty import fails (V27.2)': (
-        '    elif task != "handoff" and z.ok and admissible(u,z,g,p):',
-        '    elif task != "handoff" and z.ok and (task != "import" or z.items) and admissible(u,z,g,p):'),
+        'if admissible(u,z,g,p):',
+        'if (not scan_task or z.items) and admissible(u,z,g,p):'),
     'an empty import needs no scan (V27.3)': (
-        '    if u.task == "import" and (not z.summary or z.summary.candidates != len(z.items)',
-        '    if u.task == "import" and z.items and (not z.summary or z.summary.candidates != len(z.items)'),
+        'if scan and (not z.summary',
+        'if scan and own and (not z.summary'),
     'import evidence is taken by position (V28.1)': (
-        '                       z.evidence.get(i.id))',
-        '                       list(z.evidence.values())[len(u.outputs)] if task == "import" else None)'),
+        'z.evidence[i.id] if scan_task else None',
+        'list(z.evidence.values())[len(u.outputs)] if scan_task else None'),
     'design candidates come with UX ones (V29.1)': (
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=3)'),
@@ -4654,32 +4878,32 @@ NAMED = {
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=4,system=4)'),
     'a retired candidate holds later ones back (V30.1)': (
-        '    if any(state(k).lifecycle == "pending" and rank[tier(k.id)] < rank[tier(x.id)]',
-        '    if any(state(k).lifecycle != "current" and rank[tier(k.id)] < rank[tier(x.id)]'),
+        'state(k).lifecycle != "pending" for k in batch',
+        'state(k).lifecycle == "current" for k in batch'),
     'a handoff may omit its goal (V31.1)': (
-        '    return (known(z) and not z.items and nonblank(z.goal)',
-        '    return (known(z) and not z.items and (z.goal is None or nonblank(z.goal))'),
+        'not z.items and nonblank(z.goal)',
+        'not z.items and (z.goal is None or nonblank(z.goal))'),
     "a handoff lists the pack's signatures as its own (V32.1)": (
-        '        h = handoff(c.schema,w,roots,b,p,touched_signatures(a,b),z.goal,z.reasons,',
-        '        h = handoff(c.schema,w,roots,b,p,p.signatures,z.goal,z.reasons,'),
+        '[d for d in a.declared if inside(d.artifact,scope)]',
+        'p.signatures'),
     'a handoff keeps one criterion (V33.1)': (
-        '                    sorted(criteria(b)),sorted(scope_paths(b)),z.invariants)',
-        '                    sorted(criteria(b))[:1],sorted(scope_paths(b)),z.invariants)'),
+        'sorted(criteria(b)),scope',
+        'sorted(criteria(b))[:1],scope'),
     'a pack shows the signatures of every common item (V34.1)': (
-        '    linked = ids if task == "review" else ids | read',
-        '    linked = ids if task == "review" else ids | read | common'),
+        'else targets | around',
+        'else targets | around | common'),
     "pack targets keep the roots' order (V35.1)": (
-        '                sorted(ref(g[k]) for k in ids),key(r) if r else None)',
-        '                roots + sorted(ref(g[k]) for k in ids - ids_of(roots)),key(r) if r else None)'),
+        'sorted(ref(g[k]) for k in targets)',
+        'roots + sorted(ref(g[k]) for k in targets - ids_of(roots))'),
     "near items are taken at the root's own tier (V36.1)": (
-        '                for j in children(g[k],g) if tier(j.id) == t}',
-        '                for j in children(g[k],g) if tier(j.id) == tier(i.id)}'),
+        'tier(j.id) == t and ps.intersection',
+        'tier(j.id) == tier(i.id) and ps.intersection'),
     'a review pack names no tier (V37.1)': (
         '    return pack_for("review",tier(x.id),[ref(x)],context(x),live_graph(),accepted())',
         '    return pack_for("review",None,[ref(x)],context(x),live_graph(),accepted())'),
     'a review pack takes the bases of current targets alone (V37.2)': (
-        '                       and (task == "review" or state(k).lifecycle == "pending")),',
-        '                       and (state(k).lifecycle == ("current" if task == "review" else "pending"))),'),
+        'task == "review" or x.lifecycle == "pending"',
+        'x.lifecycle == ("current" if task == "review" else "pending")'),
     'a gap ruling on a current revision answers its dissent (G2.1)': (
         '        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
         '        require(len(roots) == 1 and not (current(roots[0].id) == state(roots[0]) and any(d.action '
@@ -4691,63 +4915,55 @@ NAMED = {
         '        require(len(roots) == 1 and not (direct(state(roots[0])) and '
         'decision_for(state(roots[0])).cites) and unresolved(latest_review(state(roots[0])),"dispute"))'),
     'rulings are read from the last line that holds decisions (G4.1)': (
-        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))',
-        '        d.action == "accept" and d.cites == key(r) for d in rulings(next((c.decisions for c in '
-        'reversed(lines()) if c.decisions),[]),k)))'),
+        'for d in history("decisions") if d.cites and entry',
+        'for d in next((c.decisions for c in reversed(lines()) if c.decisions),[]) if d.cites and entry'),
     "a review's context leaves out the file that declares its item (G5.1)": (
-        '    paths = {z.path for z in links(a) if z.target == i.id}',
-        '    paths = {z.path for z in links(a) if z.target == i.id and z.source != "signature"}'),
+        'paths.update(z.path for z in links(a) if z.target in focus)',
+        'paths.update(z.path for z in links(a) if z.target in focus and (not target or z.source != "signature"))'),
     'a review skips a record that justified any revision of its item (G6.1)': (
-        '    skip = {p.id for p in records() if p.justifies == ref(x)}',
-        '    skip = {p.id for p in records() if p.justifies and p.justifies.id == x.id}'),
+        'why = [k for k in why if k != own]',
+        'why = [k for k in why if not any(p.id == k and p.justifies and p.justifies.id == target.id for p in'
+        ' records())]'),
     'a boundary is read with the first container it separates alone (G7.1)': (
-        '    ids |= {j.id for j in g.values() if i.id in j.separates}',
-        '    ids |= {j.id for j in g.values() if i.id in j.separates[:1]}'),
+        'x.id in i.derives_from + i.separates',
+        'x.id in i.derives_from + i.separates[:1]'),
     'an editorial revision is compared with the revision before, not its base (G8.1)': (
-        '    old = item_rev(x.id, x.base)',
-        '    old = item_rev(x.id, x.revision - 1)'),
+        'fields(revision_view(old)) == fields(revision_view(x))',
+        'fields(revision_view(item_rev(x.id,x.revision-1))) == fields(revision_view(x))'),
     'records are compared by count and first entry (G9.1)': (
-        '    return (old.records == new.records and old.code == new.code',
-        '    return (len(old.records) == len(new.records) and old.records[:1] == new.records[:1] and '
-        'old.code == new.code'),
+        'if old.records == new.records:',
+        'if len(old.records) == len(new.records) and old.records[:1] == new.records[:1]:'),
     'a first generation waits wherever its tier is still empty (G10.1)': (
-        '    if x.origin != "downward" or (x.first_generation and human_owned(tier(x.id))):',
-        '    if x.origin != "downward" or (x.first_generation and (human_owned(tier(x.id)) or not '
-        'any(tier(k) == tier(x.id) for k in live_graph()))):'),
+        'x.first_generation and human_owned(tier(x.id))',
+        'x.first_generation and (human_owned(tier(x.id)) or not any(tier(k) == tier(x.id) for k in live_graph()))'),
     'expert mode owns no design (G10.2)': (
-        '    if x.origin != "downward" or (x.first_generation and human_owned(tier(x.id))):',
-        '    if x.origin != "downward" or (x.first_generation and config.mode in ("pm","dev") and '
-        'human_owned(tier(x.id))):'),
+        'x.first_generation and human_owned(tier(x.id))',
+        'x.first_generation and config.mode in ("pm","dev") and human_owned(tier(x.id))'),
     'dev mode holds every design revision back (G11.1)': (
-        '    if x.origin != "downward" or (x.first_generation and human_owned(tier(x.id))):',
-        '    if x.origin != "downward" or (human_owned(tier(x.id)) and (x.first_generation or config.mode == '
-        '"dev")):'),
+        'x.first_generation and human_owned(tier(x.id))',
+        'human_owned(tier(x.id)) and (x.first_generation or config.mode == "dev")'),
     'a revision waits for the first and last outputs alone (G12.1)': (
-        '    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):',
-        '    if not all(in_force(k) for k in u.outputs[:1] + u.outputs[-1:] if k.id in relatives(i)):'),
+        'in_force([k for k in u.outputs if k.id in relatives(i)])',
+        'in_force([k for k in u.outputs[:1] + u.outputs[-1:] if k.id in relatives(i)])'),
     'a retired revision is a root (G13.1)': (
-        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))',
-        '    require(len(ids) == len(roots) and all(lookup(k) and lookup(k).lifecycle != "superseded" for k '
-        'in roots))'),
+        'all(lookup(k) in active() for k in roots)',
+        'all(lookup(k) and lookup(k).lifecycle != "superseded" for k in roots)'),
     'a retired revision with no current one beside it is a root (G13.2)': (
-        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))',
-        '    require(len(ids) == len(roots) and all(lookup(k) in active() or current(k.id) is None and '
-        'lookup(k) is not None for k in roots))'),
+        'all(lookup(k) in active() for k in roots)',
+        'all(lookup(k) in active() or current(k.id) is None and lookup(k) is not None for k in roots)'),
     'roots are distinct from their neighbours alone (G14.1)': (
-        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))',
-        '    require(all(a.id != b.id for a,b in zip(roots,roots[1:])) and all(lookup(k) in active() for k '
-        'in roots))'),
+        'len(ids_of(roots)) == len(roots)',
+        'all(a.id != b.id for a,b in zip(roots,roots[1:]))'),
     'drafted IDs are distinct from their neighbours alone (G15.1)': (
-        '    if not unique([i.id for i in z.items]):',
-        '    if not all(a.id != b.id for a,b in zip(z.items,z.items[1:])):'),
+        'len(own) != len(z.items)',
+        'any(a.id == b.id for a,b in zip(z.items,z.items[1:]))'),
     'a repair or a proposal needs no reason (G16.1)': (
-        '    if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):',
-        '    if not known(z) or (z.items and u.task not in ("derive","repair","upward") and not '
-        'nonblank(z.reason)):'),
+        'own and u.task != "derive" and not nonblank(z.reason)',
+        'own and u.task not in ("derive","repair","upward") and not nonblank(z.reason)'),
     'a derivation rewrites a child of any root (G17.1)': (
-        '            if u.roots[0].id not in parents:',
-        '            if u.roots[0].id not in parents and not (i.id in g and ids_of(u.roots) & '
-        'set(g[i.id].derives_from)):'),
+        'u.roots[0].id not in (\n                i.derives_from + (g[i.id].derives_from if i.id in g else []))',
+        'u.roots[0].id not in (\n                i.derives_from + (g[i.id].derives_from if i.id in g else []))'
+        ' and not (i.id in g and ids_of(u.roots).intersection(g[i.id].derives_from))'),
     'a failed draft drops its scan (G18.1)': (
         '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)',
         '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary if z.ok else '
@@ -4765,28 +4981,26 @@ NAMED = {
         '    u = generation("agent" if task == "repair" else '
         'task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)'),
     "a round's pack names the task agent (G20.1)": (
-        '    return pack(task,sorted(set(TIERS.values())) if t is None else [t],roots,',
-        '    return pack("agent" if task == "round" else task,sorted(set(TIERS.values())) if t is None else '
-        '[t],roots,'),
+        'return pack(task,sorted',
+        'return pack("agent" if task == "round" else task,sorted'),
     "a round's change line names no tier (G20.2)": (
         '    c = open_change(entry_tier=None if task in ("handoff","import") else t)',
         '    c = open_change(entry_tier=None if task in ("handoff","import","round") else t)'),
     "an import's draft is given no paths (G21.1)": (
-        '    z = draft(task,t,roots,p,seed_data,paths)',
-        '    z = draft(task,t,roots,p,seed_data,[])'),
+        'draft(task,t,roots,p,seed,paths,qs)',
+        'draft(task,t,roots,p,seed,[],qs)'),
     "only an import's last parent comes earlier (G22.1)": (
-        '        if not (set(relatives(i)) <= read | drafted and set(i.derives_from) <= read | earlier):',
-        '        if not (set(relatives(i)) <= read | drafted and set(i.derives_from[-1:]) <= read | earlier):'),
+        'set(i.derives_from) <= read',
+        'set(i.derives_from[-1:] if scan else i.derives_from) <= read'),
     'an empty import may count candidates (G23.1)': (
-        '    if u.task == "import" and (not z.summary or z.summary.candidates != len(z.items)',
-        '    if u.task == "import" and (not z.summary or (z.items and z.summary.candidates != len(z.items))'),
+        'z.summary.candidates != len(own)',
+        '(own and z.summary.candidates != len(own))'),
     'an empty import owes a reason (G23.2)': (
-        '    if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):',
-        '    if not known(z) or ((z.items or u.task == "import") and u.task != "derive" and not '
-        'nonblank(z.reason)):'),
+        'own and u.task != "derive" and not nonblank(z.reason)',
+        '(own or u.task == "import") and u.task != "derive" and not nonblank(z.reason)'),
     'import evidence is taken in sorted order (G24.1)': (
-        '                       z.evidence.get(i.id))',
-        '                       z.evidence[sorted(z.evidence)[len(u.outputs)]] if task == "import" else None)'),
+        'z.evidence[i.id] if scan_task else None',
+        'z.evidence[sorted(z.evidence)[len(u.outputs)]] if scan_task else None'),
     'evidence of zero confidence is none (G24.2)': (
         '            if not z.evidence.get(i.id):',
         '            if not z.evidence.get(i.id) or not z.evidence[i.id].confidence:'),
@@ -4794,60 +5008,99 @@ NAMED = {
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
         '    rank = dict(intent=0,prd=1,usm=1,domain=3,ux=3,system=4)'),
     'a candidate waits only for those drafted before it (G25.2)': (
-        '    if any(state(k).lifecycle == "pending" and rank[tier(k.id)] < rank[tier(x.id)]',
-        '    if any(state(k).lifecycle == "pending" and rank[tier(k.id)] < rank[tier(x.id)] and '
-        'u.outputs.index(k) < u.outputs.index(ref(x))'),
+        'state(k).lifecycle != "pending" for k in batch',
+        'state(k).lifecycle != "pending" or batch.index(k) >= batch.index(ref(x)) for k in batch'),
     'a retired parent candidate counts as in force (G26.1)': (
-        '    return all(p in intended and in_force(intended[p]) for p in revision_view(x).derives_from)',
-        '    return all(p in intended and (state(intended[p]).lifecycle == "retired" or '
-        'in_force(intended[p])) for p in revision_view(x).derives_from)'),
+        'in_force([intended[p] for p in parents])',
+        'all(state(intended[p]).lifecycle == "retired" or in_force([intended[p]]) for p in parents)'),
     'a handoff may leave its model blank (G27.1)': (
-        '    return (known(z) and not z.items and nonblank(z.goal)',
-        '    return (nonblank(z.family) and not z.items and nonblank(z.goal)'),
+        'if not z.ok or not known(z):',
+        'if not z.ok or not (nonblank(z.family) if u.task == "handoff" else known(z)):'),
     "a handoff's reasons and invariants pair up (G28.1)": (
-        '    return (known(z) and not z.items and nonblank(z.goal)',
-        '    return (known(z) and not z.items and nonblank(z.goal) and (not z.reasons or not z.invariants or '
-        'len(z.reasons) == len(z.invariants))'),
+        'return not z.items and nonblank(z.goal)',
+        'return (not z.reasons or not z.invariants or len(z.reasons) == len(z.invariants)) and not z.items and'
+        ' nonblank(z.goal)'),
     'a handoff says nothing twice (G28.2)': (
-        '            and all(v and all(nonblank(s) for s in v) for v in (z.reasons,z.invariants)))',
-        '            and all(v and all(nonblank(s) for s in v) and unique(v) for v in '
-        '(z.reasons,z.invariants)))'),
+        'xs and all(nonblank(v) for v in xs)',
+        'xs and unique(xs) and all(nonblank(v) for v in xs)'),
     'a handoff keeps product and design criteria alone (G29.1)': (
-        '                    sorted(criteria(b)),sorted(scope_paths(b)),z.invariants)',
-        '                    sorted(k for k in criteria(b) if tier(k) in '
-        '("prd","system")),sorted(scope_paths(b)),z.invariants)'),
+        'sorted(criteria(b)),scope',
+        'sorted(k for k in criteria(b) if tier(k) in ("prd","system")),scope'),
     'a handoff pack shows product criteria alone (G29.2)': (
-        '        read |= criteria(b) | {k for d in touched for k in d.realizes if k in g}',
-        '        read |= {k for k in criteria(b) if tier(k) == "prd"} | {k for d in touched for k in '
-        'd.realizes if k in g}'),
+        'around |= criteria(b)',
+        'around |= {k for k in criteria(b) if tier(k) == "prd"}'),
     'a pack shows a declaration by its first target alone (G30.1)': (
-        '                [d for d in a.declared if d in touched or set(d.realizes) & linked],',
-        '                [d for d in a.declared if d in touched or set(d.realizes[:1]) & linked],'),
+        'linked.intersection(d.realizes)',
+        'linked.intersection(d.realizes[:1])'),
     'a pack lists common and near items in reverse (G31.1)': (
-        '                sorted(ref(live[k]) for k in common),sorted(ref(g[k]) for k in read),',
-        '                sorted((ref(live[k]) for k in common),reverse=True),sorted((ref(g[k]) for k in '
-        'read),reverse=True),'),
+        'sorted(ref(live[k]) for k in common),\n                sorted(ref(g[k]) for k in around - targets -'
+        ' common),',
+        'sorted((ref(live[k]) for k in common),reverse=True),\n                sorted((ref(g[k]) for k in'
+        ' around - targets - common),reverse=True),'),
     "a pack lists bases in the roots' order (G32.1)": (
-        '                sorted(item_rev(k.id,state(k).base) for k in roots if state(k).base is not None',
-        '                list(item_rev(k.id,state(k).base) for k in roots if state(k).base is not None'),
+        'sorted(bases),sorted(ref(g[k]) for k in targets)',
+        'bases,sorted(ref(g[k]) for k in targets)'),
     "siblings are shown only at the root's own tier (G33.1)": (
-        '                for j in children(g[k],g) if tier(j.id) == t}',
-        '                for j in children(g[k],g) if tier(j.id) == t and tier(i.id) == t}'),
+        'tier(j.id) == t and ps.intersection',
+        'tier(i.id) == t and tier(j.id) == t and ps.intersection'),
     'a pack names the tier of its first root (G33.2)': (
-        '    return pack(task,sorted(set(TIERS.values())) if t is None else [t],roots,',
-        '    return pack(task,sorted(set(TIERS.values())) if t is None else [tier(roots[0].id) if roots else '
-        't],roots,'),
+        'if task == "import" else [t],roots',
+        'if task == "import" else [tier(roots[0].id) if roots else t],roots'),
     'a slice skips external systems and trust boundaries (G34.1)': (
-        '                   lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system"])',
-        '                   lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system" and p.kind '
-        'not in ("external_system","trust_boundary")])'),
+        'if through or tier(j.id) == "system"',
+        'if through or (tier(j.id) == "system" and j.kind not in ("external_system","trust_boundary"))'),
     'a slice skips trust boundaries (beside G34)': (
-        '                   lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system"])',
-        '                   lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system" and p.kind '
-        '!= "trust_boundary"])'),
+        'if through or tier(j.id) == "system"',
+        'if through or (tier(j.id) == "system" and j.kind != "trust_boundary")'),
     'a review reads one linked file of its item (E45)': (
-        '    paths = {z.path for z in links(a) if z.target == i.id}',
-        '    paths = set(sorted(z.path for z in links(a) if z.target == i.id)[:1])'),
+        'paths.update(z.path for z in links(a) if z.target in focus)',
+        'paths.update(sorted(z.path for z in links(a) if z.target in focus)[:1 if target else None])'),
+    # Former harness primitives now implemented by I6 to I9.
+    'paths_for takes every owned path': (
+        'for k in focus for p in g[k].owns',
+        'for k in g for p in g[k].owns'),
+    'paths_for counts plan artifacts': (
+        'v.role != "plan" and inside(v.ref,owned)',
+        'inside(v.ref,owned)'),
+    'paths_for skips links': (
+        'paths.update(z.path for z in links(a) if z.target in focus)',
+        'pass'),
+    'paths_for skips the tests of a path': (
+        'for p in [t.artifact] + t.exercises',
+        'for p in t.exercises'),
+    'paths_for skips what a test exercises': (
+        'for p in [t.artifact] + t.exercises',
+        'for p in [t.artifact]'),
+    'every EARS statement is about the system': (
+        'and ears(p)[0].casefold() == "the system"',
+        ''),
+    'a file is compared with the current content, not the open edit': (
+        'shown = revision_view(old) if old else live',
+        'shown = live'),
+    'a file that says what is current is a new edit': (
+        'if want != now:',
+        'if want is not None or now is not None:'),
+    'a deleted section is no edit': (
+        'if want != now:',
+        'if want is not None and want != now:'),
+    "an agent's pending revision counts as the open edit": (
+        'next((p for p in pending(k) if p.origin == "human"),None)',
+        'next(iter(pending(k)),None)'),
+    'a bare ID means any pending revision': (
+        '[x for x in pending(k) if x.origin == "human"]',
+        'pending(k)'),
+    'a decision on an entry may name other targets': (
+        '(given and given != q.targets)',
+        'False'),
+    'a deleted file stays in the accepted code': (
+        'rows.pop(v.ref,None)',
+        'pass'),
+    'the tests of a resubmitted file are kept beside the new': (
+        'tests = [t for t in a.tests if t.artifact not in given]',
+        'tests = list(a.tests)'),
+    'the assertions of a resubmitted file are kept': (
+        '[z for z in a.links if z.path not in given]+zs',
+        'list(a.links)+zs'),
 }
 # (line, changed line) -> why no case here can tell them apart
 EXCUSED = {
@@ -4898,12 +5151,6 @@ UNPINNED = {
 
 # label -> (text of this harness above the mutations section, replacement): each must make a case fail
 HARNESS = {
-    "paths_for takes every owned path": (
-        "owned = [p for k in ids if k in g for p in g[k].owns]", "owned = [p for k in g for p in g[k].owns]"),
-    "paths_for counts plan artifacts": (
-        'if v.role != "plan" and inside(v.ref, owned)}', "if inside(v.ref, owned)}"),
-    "paths_for skips links": (
-        "\n                     | {z.path for z in links(a) if z.target in ids})", ")"),
     "links leaves out test tags": (
         '            found = [link("test", t.artifact, n, k, sorted(ns["EARS_KINDS"]))\n'
         '                     for n, t in enumerate(a.tests) for k in sorted(tags(t, "ears"))]\n',
@@ -4913,12 +5160,6 @@ HARNESS = {
         "                      for n, d in enumerate(a.declared) for k in d.realizes]\n", ""),
     "links leaves out assertions": (
         'return found + [z for z in a.links if z.source == "assertion"]', "return found"),
-    "paths_for skips the tests of a path": (
-        "return paths | {t.artifact for t in tests} | {p for t in tests for p in t.exercises}",
-        "return paths | {p for t in tests for p in t.exercises}"),
-    "paths_for skips what a test exercises": (
-        "return paths | {t.artifact for t in tests} | {p for t in tests for p in t.exercises}",
-        "return paths | {t.artifact for t in tests}"),
     "inside takes any prefix": (
         'return any(p == q or p.startswith(q.rstrip("/") + "/") for q in paths)',
         "return any(p.startswith(q) for q in paths)"),
@@ -4945,8 +5186,6 @@ HARNESS = {
         "default = (lambda: []) if is_list and not optional else None"),
     "EARS takes any whitespace": (
         'spaced = any(c.isspace() and c != " " for c in v)', "spaced = False"),
-    "every EARS statement is about the system": (
-        'return parse is not None and parse[0].casefold() == "the system"', "return parse is not None"),
     "record_ids keeps superseded records": (
         "if p.id not in superseded and set(p.about) & set(ids)]", "if set(p.about) & set(ids)]"),
     "the live graph keeps removed items": (
@@ -4957,8 +5196,9 @@ HARNESS = {
         'phrase_bad = r",|\\.$|[.!?] "', 'phrase_bad = r",|\\.$"'),
     "any kind may be a parent": (
         "odd = [k for k in kinds if k not in allowed]", "odd = []"),
-    "every text parses as EARS": (
-        "parsed=lambda i: _ears(i.text) is not None,", "parsed=lambda i: True,"),
+    'every text parses as EARS': (
+        'ears=lambda i: _ears(i.text),',
+        'ears=lambda i: _ears(i.text) or ("unknown", False),'),
     "a component takes the layer of any container": (
         'return parents[0].container_layer if i.kind == "component" and len(parents) == 1 else None',
         'return parents[0].container_layer if i.kind == "component" and parents else None'),
@@ -5025,9 +5265,9 @@ HARNESS = {
     "an interaction derives from stories only (check 3, G44)": (
         '(1, None, {"story", "acceptance_criterion"})], set()),',
         '(1, None, {"story"})], set()),'),
-    "every shape is valid (check 3, G56)": (
-        'valid_shape=lambda i, g: shape_fault(i, g, ns["TIERS"], ns["EARS_KINDS"]) is None,',
-        'valid_shape=lambda i, g: True,'),
+    'every shape is valid (check 3, G56)': (
+        'valid_shape=lambda i: shape_fault(i, {}, ns["TIERS"], ns["EARS_KINDS"]) is None,',
+        'valid_shape=lambda i: True,'),
     "a revision may be current without a promotion": (
         's.lifecycle not in ("current", "superseded") or t in promoted, \\',
         'True, \\'),
@@ -5113,24 +5353,6 @@ HARNESS = {
     "a rejected edit stays in the human's file": (
         'if lifecycle == "current" or (lifecycle == "retired" and x.origin == "human"',
         'if lifecycle == "current" or (False and x.origin == "human"'),
-    "a file is compared with the current content, not the open edit": (
-        'shown, now = (written[0] if written else None), (written[-1] if live else None)',
-        'shown, now = (written[-1] if written else None), (written[-1] if live else None)'),
-    "a file that says what is current is a new edit": (
-        'found.append((old, None if want == now else want or gone))',
-        'found.append((old, want or gone))'),
-    "a deleted section is no edit": (
-        'found.append((old, None if want == now else want or gone))',
-        'found.append((old, None if want == now else want))'),
-    "an agent's pending revision counts as the open edit": (
-        '                opened = [s for s in pending(id) if s.origin == "human"]\n',
-        '                opened = pending(id)\n'),
-    "a bare ID means any pending revision": (
-        'mine = [s for s in pending(t) if s.origin == "human"] if isinstance(t, str) else [lookup(t)]',
-        'mine = pending(t) if isinstance(t, str) else [lookup(t)]'),
-    "a decision on an entry may name other targets": (
-        'if q is None or not ns["entry_open"](q) or (given and given != q.targets):',
-        'if q is None or not ns["entry_open"](q):'),
     "an attention entry is read as first put": (
         '                latest[q.id] = q\n',
         '                latest.setdefault(q.id, q)\n'),
@@ -5167,15 +5389,6 @@ HARNESS = {
     "only live items are known (check 3, G51)": (
         'known_ids=lambda: {k for k, _ in e.store},',
         'known_ids=lambda: set(live_graph()),'),
-    "a deleted file stays in the accepted code": (
-        'kept = [sole.get(v.ref, v) for v in a.artifacts if sole.get(v.ref, v).rev is not None]',
-        'kept = [sole.get(v.ref, v) for v in a.artifacts]'),
-    "the tests of a resubmitted file are kept beside the new": (
-        'tests = [t for t in a.tests if t.artifact not in given] + [t for t in s.tests if t.artifact in live]',
-        'tests = list(a.tests) + [t for t in s.tests if t.artifact in live]'),
-    "the assertions of a resubmitted file are kept": (
-        'stored = [z for z in a.links if z.path not in given]',
-        'stored = list(a.links)'),
     "a rejected submission changes the accepted code": (
         'done = [s for s in submissions() if s.verdict == "accept"]',
         'done = submissions()'),
@@ -5206,12 +5419,12 @@ HARNESS = {
     "links keeps one stored assertion (check 3, G47)": (
         'return found + [z for z in a.links if z.source == "assertion"]',
         'return found + [z for z in a.links[:1] if z.source == "assertion"]'),
-    "one file is taken in per pass (check 3, G49)": (
-        'for id, want in sorted(e.files.items()):',
-        'for id, want in sorted(e.files.items())[:1]:'),
-    "a text that says shall parses (check 3, G53)": (
-        'parsed=lambda i: _ears(i.text) is not None,',
-        'parsed=lambda i: "shall" in i.text.lower(),'),
+    'one file is taken in per pass (check 3, G49)': (
+        'return dict(sorted(e.files.items()))',
+        'return dict(sorted(e.files.items())[:1])'),
+    'a text that says shall parses (check 3, G53)': (
+        'ears=lambda i: _ears(i.text),',
+        'ears=lambda i: _ears(i.text) or (("unknown", False) if "shall" in i.text.lower() else None),'),
     "an EARS response ends only at a full stop (check 3, G54)": (
         'field(m.group(2), r"\\.$|[.!?] ")',
         'field(m.group(2), r"\\.$|[.] ")'),
