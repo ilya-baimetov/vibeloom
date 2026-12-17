@@ -16,6 +16,14 @@ inputs and inherited approval (I6 `slice` and `pack_for`, I8 `generate` and
 should do. A `known_` asserts a defect that is listed for the build, so that
 closing it shows up here.
 
+Every case ends with `lawful`, which refuses a fixture the canon forbids. It
+runs the canon's own I6 graph check (`structural`) on the live graph and the
+accepted code, and accepts a finding only where a removal explains it. It
+holds pending revisions to the M3 parents table, which PARENTS transcribes
+for I5 `valid_shape`, and accepted tests to I7. A state inside a case, between
+two of its steps, is not checked, except that a revision is held to its
+parents as it becomes current.
+
 With `--mutate` the script changes the pseudo-code one edit at a time and
 reports every edit that leaves all cases passing. It makes four kinds of edit:
 
@@ -25,9 +33,10 @@ reports every edit that leaves all cases passing. It makes four kinds of edit:
 - The node sweep edits one syntax node of the same functions: it drops an
   operand of a condition, a union or a difference, drops a filter, cuts an
   iteration to its first element or to the rest, fixes a conditional value to
-  one branch, replaces a string, and removes a statement or fixes a condition
-  that spans lines. It reports apart the edits whose first failing case
-  fails an assertion and those whose first failing case raises an error.
+  one branch, replaces a string, and removes a statement, fixes a condition or
+  empties a return that spans lines. It reports apart the edits whose first
+  failing case fails an assertion and those whose first failing case raises
+  an error.
 - HARNESS holds edits to this file's own primitives, so that a case notices a
   harness that has drifted from the I5 definitions.
 
@@ -39,13 +48,17 @@ is an argument, not a run: one of the first eleven was false.
 What this does not show. Each edit changes one place: an edit that needs two
 places changed together is not tried. The sweeps swap and remove. They do not
 add a condition, weaken a comparison, put a near-equal expression in place of
-the right one, or swap arguments, fields or the order of statements: a
-reviewer wrote 44 such edits that pass every case
-(`2026-12-17-d49-codex-diff-check-2.md`). Functions outside SWEPT are not
-swept, and the reconcile pass, `approved`, `holds`, decisions, evidence and
-submissions are not executed at all. Nor are the checks that would refuse a
-fixture: the I6 graph check, I7, and I9 `decide` and `promote`. Several
-fixtures hold states those checks forbid (the same file, rows E11 to E17).
+the right one, or swap arguments, fields or the order of statements. Two
+reviews wrote such edits by hand, and NAMED holds them: 43 of them passed all
+102 cases of the day before (`2026-12-17-d49-codex-diff-check-2.md`), so a
+sweep that reports no survivor says little about edits of those kinds.
+Functions outside SWEPT are not swept. `structural` is run as the check on
+fixtures and is not swept: the cases show that it passes a lawful graph, not
+that it reports each fault, and most single edits to it pass every case. The
+part of it that reads a plan file is not run (`plan` returns no entries). The
+reconcile pass, `approved`, `holds`, I9 `decide` and `promote`, evidence and
+the I7 submission checks are not executed at all: the harness promotes a
+revision itself and transcribes the I7 rules on tests into `lawful`.
 """
 import ast
 import copy
@@ -236,6 +249,109 @@ def _ears(text):
     return ("the " + entity if article else entity), unwanted
 
 
+_REQUIREMENT = {"functional_requirement", "non_functional_requirement", "product_constraint"}
+_PRODUCT = _REQUIREMENT | {"objective", "key_result", "metric"}
+_DOMAIN = {"term", "bounded_context", "aggregate", "entity", "value_object", "invariant"}
+_UX = {"screen", "interaction", "ux_constraint"}
+_BELOW = _PRODUCT | _DOMAIN | _UX
+
+# The Parents column of the M3 kinds table, transcribed: kind -> (required parts, kinds it may add).
+# A part is (least, most or None, kinds). I5 `valid_shape`: the parents fall exactly into these sets.
+PARENTS = {
+    "capability": ([], set()), "trait": ([], set()), "constraint": ([], set()),
+    "scenario": ([(1, None, {"capability", "trait"})], set()),
+    "objective": ([(1, None, {"capability", "trait"})], set()),
+    "key_result": ([(1, 1, {"objective"})], set()),
+    "metric": ([(1, None, {"key_result", "functional_requirement", "non_functional_requirement"})], set()),
+    "functional_requirement": ([(1, None, {"capability", "trait", "scenario"})], {"objective"}),
+    "non_functional_requirement": ([(1, None, {"constraint", "trait", "objective"})], set()),
+    "product_constraint": ([(1, None, {"constraint"})], set()),
+    "epic": ([(1, None, {"functional_requirement"})], {"objective"}),
+    "flow": ([(1, 1, {"epic"})], set()),
+    "story": ([(1, None, {"epic", "flow"})], _PRODUCT),
+    "acceptance_criterion": ([(1, 1, {"story"})], set()),
+    "milestone": ([(1, None, {"story"})], set()),
+    "term": ([(1, None, {"story"} | _REQUIREMENT)], set()),
+    "bounded_context": ([(1, None, {"story"} | _REQUIREMENT)], set()),
+    "aggregate": ([(1, 1, {"bounded_context"})], {"story"}),
+    "entity": ([(1, 1, {"aggregate"})], {"story"}),
+    "value_object": ([(1, 1, {"aggregate"})], set()),
+    "invariant": ([(1, 1, {"aggregate"})], {"story"} | _REQUIREMENT),
+    "screen": ([(1, None, {"story"})], set()),
+    "interaction": ([(1, 1, {"screen"}), (1, None, {"story", "acceptance_criterion"})], set()),
+    "ux_constraint": ([(1, None, {"product_constraint", "non_functional_requirement", "story"})], set()),
+    "external_system": ([(1, None, _REQUIREMENT)], set()),
+    "trust_boundary": ([(1, None, {"non_functional_requirement", "product_constraint"})], set()),
+    "container": ([(1, None, _BELOW)], set()),
+    "component": ([(1, 1, {"container"}), (1, None, _BELOW)], set()),
+    "interface": ([(1, 1, {"component"})], set()),
+    "system_requirement": ([(1, None, _REQUIREMENT | {"container", "component"})], _DOMAIN | _UX),
+}
+
+
+def shape_fault(i, g):
+    """Why M3 refuses the item's parents in graph `g`, or None. A parent that is not live is no fault
+    of the shape: a removal leaves its children standing, and the graph check reports it apart."""
+    if i.removed:
+        return None
+    parts, more = PARENTS[i.kind]
+    kinds = [g[k].kind for k in i.derives_from if k in g]
+    if len(kinds) < len(i.derives_from):
+        return None
+    for least, most, among in parts:
+        n = sum(k in among for k in kinds)
+        if n < least or (most is not None and n > most):
+            return f"{i.id}, a {i.kind}, has {n} of {sorted(among)} among its parents"
+    allowed = set().union(more, *[among for _, _, among in parts])
+    odd = [k for k in kinds if k not in allowed]
+    return f"{i.id}, a {i.kind}, may not derive from a {odd[0]}" if odd else None
+
+
+def lawful(e):
+    """A fixture stays inside what the canon allows: every case ends with this check.
+
+    The live graph and the accepted code pass the canon's own I6 graph check (`structural`), which
+    a pass runs before it promotes. A finding stands only where a removal explains it: a removal is
+    a lawful edit, and it leaves its relatives, the components it hosted and the code that names it
+    to be repaired. A pending revision has parents M3 permits: one that the graph check would block
+    is never promoted, so a case about its approval would prove nothing. I7: an accepted test sits
+    in a test file, exercises code files by another family and carries the tags `tagged` takes; an
+    accepted declaration realizes something. The snapshot stores assertion links alone, each
+    allowing the EARS kinds: I5 `links` derives the others."""
+    ns = e.ns
+    g = ns["live_graph"]()
+
+    def removed(k):
+        h = ns["current"](k)
+        return h is not None and ns["revision_view"](h).removed
+    for check, disposition, detail, subjects in ns["structural"](g, e.code):
+        what, x = detail[0] if isinstance(detail, tuple) else detail, subjects[0]
+        explained = (what == "missing" and removed(detail[1])
+                     or what == "hosting" and any(removed(k) for k in x.derives_from)
+                     or what == "target" and removed(x.target))
+        assert explained, f"fixture: the graph check blocks on {what} ({check}), and no removal explains it"
+    drafts = {s.id: ns["revision_view"](s) for _, s in sorted(e.store.values(), key=lambda v: v[1].revision)
+              if s.lifecycle == "pending"}
+    seen = dict(g, **drafts)
+    for i in drafts.values():
+        assert not shape_fault(i, seen), f"fixture: {shape_fault(i, seen)}"
+    made = {v.ref: v for v in e.code.artifacts}
+    for t in e.code.tests:
+        at, code = made.get(t.artifact), [made.get(q) for q in t.exercises]
+        assert at and at.role == "test", f"fixture: test {t.id} is not in a test file"
+        assert code and all(v and v.role == "code" for v in code), \
+            f"fixture: test {t.id} exercises something that is no code file"
+        assert all(v.family != at.family for v in code), f"fixture: test {t.id} is by the family of its code"
+        ears, negative = ns["tags"](t, "ears"), ns["tags"](t, "negative")
+        assert ears and len(ears) + len(negative) == len(t.tags) and negative <= ears, \
+            f"fixture: test {t.id} carries tags that I7 `tagged` refuses"
+    for d in e.code.declared:
+        assert d.realizes, f"fixture: declaration {d.path} realizes nothing"
+    for z in e.code.links:
+        assert z.source == "assertion" and z.allowed == sorted(ns["EARS_KINDS"]), \
+            f"fixture: a stored link at {z.path} is no assertion that allows the EARS kinds"
+
+
 class Engine:
     def __init__(self, source):
         ns = self.ns = {}
@@ -342,9 +458,7 @@ class Engine:
             ids = set(ids)
             owned = [p for k in ids if k in g for p in g[k].owns]
             paths = ({v.ref for v in a.artifacts if v.role != "plan" and inside(v.ref, owned)}
-                     | {d.artifact for d in a.declared if set(d.realizes) & ids}
-                     | {z.path for z in a.links if z.target in ids}
-                     | {t.artifact for t in a.tests if {k.split(":", 1)[-1] for k in t.tags} & ids})
+                     | {z.path for z in links(a) if z.target in ids})
             tests = [t for t in a.tests if set(t.exercises) & paths]
             return paths | {t.artifact for t in tests} | {p for t in tests for p in t.exercises}
 
@@ -355,6 +469,18 @@ class Engine:
                      sorted((d.path, d.sig, tuple(d.realizes)) for d in a.declared if d.artifact == p),
                      sorted((z.source, z.position, z.target) for z in a.links if z.path == p))
                     for p in sorted(paths)]
+
+        def tags(t, k):
+            return {v.split(":", 1)[1] for v in t.tags if v.startswith(k + ":")}
+
+        def links(a):
+            """Test tags, signature targets and assertions. Only the assertions are stored."""
+            link = ns["link"]
+            found = [link("test", t.artifact, n, k, sorted(ns["EARS_KINDS"]))
+                     for n, t in enumerate(a.tests) for k in sorted(tags(t, "ears"))]
+            found += [link("signature", d.artifact, n, k, sorted(ns["REALIZABLE"]))
+                      for n, d in enumerate(a.declared) for k in d.realizes]
+            return found + [z for z in a.links if z.source == "assertion"]
 
         def record_ids(ids):
             superseded = {k for p in e.records for k in p.supersedes}
@@ -382,7 +508,21 @@ class Engine:
             return [v for c in e.log for v in getattr(c, field)]
 
         def entry(id):
-            return next((q for c in reversed(e.log) for q in reversed(c.attention) if q.id == id), None)
+            return copy.deepcopy(next((q for c in reversed(e.log) for q in reversed(c.attention) if q.id == id),
+                                      None))
+
+        def edits():
+            found, e.edits = e.edits, []      # once read, an edit is open and no longer differs from its file
+            return found
+
+        findings = []
+
+        def emit(check, disposition, detail, *xs):
+            findings.append((check, disposition, detail, xs))    # the offending objects, not I3 subjects
+
+        def result():
+            found, findings[:] = list(findings), []
+            return found
 
         return dict(
             closure=closure, ref=ref, state=state, revision_view=revision_view, lookup=lookup,
@@ -391,12 +531,15 @@ class Engine:
             paths_for=paths_for, inside=inside, fields=fields, generation_of=generation_of,
             require=require, history=history, entry=entry,
             lines=lambda: e.log,
-            edits=lambda: list(e.edits),
+            edits=edits, tags=tags, links=links, emit=emit, result=result,
+            parsed=lambda i: _ears(i.text) is not None,
+            plan=lambda a: [],          # no fixture models what a plan file says
+            known_ids=lambda: {k for k, _ in e.store},
+            valid_shape=lambda i, g: shape_fault(i, g) is None,
             _part=_part,
             accepted=lambda: e.code,
             records=lambda: list(e.records),
             record_ids=record_ids,
-            links=lambda a: a.links,
             fingerprints=fingerprints,
             prefix=lambda id: id.split("-")[0],
             unique=lambda xs: len(xs) == len({_freeze(x) for x in xs}),
@@ -405,7 +548,7 @@ class Engine:
                 isinstance(v, str) and bool(v.strip()) for v in (a.model, a.family)),
             system_subject=system_subject,
             decision_for=lambda x: next((d for d in history("decisions") if d.id == x.approved_by), None),
-            fresh_work_id=lambda: "W-1",
+            fresh_work_id=lambda: f"W-{1 + len(e.work)}",
             append_work=e.work.append,
             work=lambda: {},
         )
@@ -432,6 +575,8 @@ class Engine:
             x.lifecycle = "retired"
         tier = self.ns["tier"](id)
         self.promotions[tier] = self.promotions.get(tier, 0) + 1
+        g = self.ns["live_graph"]()
+        assert id not in g or not shape_fault(g[id], g), f"fixture: {shape_fault(g[id], g)}"
 
     def change(self, id, text, editorial=False, **kw):
         """Promote a new revision of a live item. `editorial` records the confirming review."""
@@ -444,7 +589,7 @@ class Engine:
         t = self.add(id, old.kind, parents, text, old.approved_by, **merged)
         if editorial:
             c = ns["open_change"](entry_tier=ns["tier"](id))
-            c.reviews.append(ns["review"](t, ns["snapshot"](), "m", "f", True, True))
+            c.reviews.append(ns["review"](t, ns["context"](ns["state"](t)), "m", "f", True, True, "the wording alone"))
             c.promoted.append(t)
         return t
 
@@ -490,11 +635,17 @@ def project(source):
     e.add("SYS-002", "component", ["SYS-001", "PRD-001"], owns=["src/a"], depends_on=["SYS-004"])
     e.add("SYS-003", "interface", ["SYS-002"])
     e.add("SYS-004", "component", ["SYS-001", "UX-001"], owns=["src/b"], depends_on=[])
+    e.log[0].promoted += [e.ns["item_rev"](k, n) for k, n in sorted(e.store)]
     return e
 
 
 def ids(refs):
     return sorted(t.id for t in refs)
+
+
+def asserts(e, path, position, target):
+    "A stored link: an assertion in a code file that names an EARS item."
+    return e.ns["link"]("assertion", path, position, target, sorted(e.ns["EARS_KINDS"]))
 
 
 def rev(e, id, revision=1):
@@ -511,13 +662,14 @@ def unread(e, u, p, id):
 
 
 def case_pack_signature_of_common_item(e):
-    "Closed 1: a declaration that realizes an item held in `common` stays in the pack."
+    "Closed 1: a declaration that realizes an item the pack read and then held in `common` stays in the pack."
     sig = e.ns["sig"]("a::api", "src/a/api.rs", "pub fn api()", ["SYS-003"])
-    own = e.ns["sig"]("a::run", "src/a/run.rs", "pub fn run()", ["SYS-002"])
-    e.code.declared += [sig, e.ns["sig"]("b::screen", "src/b/screen.rs", "pub fn screen()", ["UX-001"]), own]
+    e.code.declared += [sig, e.ns["sig"]("b::screen", "src/b/screen.rs", "pub fn screen()", ["UX-001"])]
     u, p = e.generate("agent", "system", [e.ns["item_rev"]("SYS-002", 1)], [], reason="none")
     assert "SYS-003" in ids(p.common) and "SYS-003" not in ids(p.near)
-    assert p.signatures == [sig, own], "and a declaration that realizes nothing the pack shows stays out"
+    assert p.signatures == [sig], "and a declaration that realizes nothing the pack shows stays out"
+    u, p = e.generate("agent", "system", [e.ns["item_rev"]("SYS-003", 1)], [], reason="none")
+    assert p.signatures == [sig], "a declaration that realizes the target"
 
 
 def case_pack_intent_parent_in_common(e):
@@ -535,18 +687,23 @@ def case_pack_handoff_targets(e):
 
 
 def case_pack_handoff_touched_signature(e):
-    "Closed 4: a handoff reads the items that touched declarations of a dependency realize."
+    "Closed 4: a handoff reads the items that the declarations in its write scope realize."
+    for screen in ("UX-002", "UX-003", "UX-004"):
+        e.add(screen, "screen", ["USM-002"])
+    e.add("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/c"], depends_on=[])
     sig = e.ns["sig"]("b::screen", "src/b/screen.rs", "pub fn screen()", ["UX-001"])
-    far = e.ns["sig"]("z::far", "src/z/far.rs", "pub fn far()", ["PRD-002"])
-    two = e.ns["sig"]("b::list", "src/b/list.rs", "pub fn list()", ["SYS-777", "USM-002"])
-    bare = e.ns["sig"]("b::util", "src/b/util.rs", "fn util()", [])
-    e.code.declared += [sig, far, two, bare]
+    far = e.ns["sig"]("c::far", "src/c/far.rs", "pub fn far()", ["UX-003"])
+    two = e.ns["sig"]("b::list", "src/b/list.rs", "pub fn list()", ["UX-004", "UX-002"])
+    old = e.ns["sig"]("b::old", "src/b/old.rs", "pub fn old()", ["UX-004"])
+    e.code.declared += [sig, far, two, old]
+    e.change("UX-004", "gone", removed=True)          # removed after its declarations were accepted
     e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [], {}, None, None, "goal", ["why"], ["inv"]))
     e.ns["generate"]("handoff", "system", [e.ns["item_rev"]("SYS-002", 1)])
     p = e.packs[-1]
-    assert {"UX-001", "USM-002"} <= set(ids(p.near)), "each live item that a touched declaration realizes"
-    assert p.signatures == [sig, two, bare], "every touched declaration, whatever it realizes, and no other"
-    assert e.work[-1].signatures == [sig, two, bare], "the handoff keeps the touched declarations"
+    assert {"UX-001", "UX-002"} <= set(ids(p.near)), "each live item that a declaration in the write scope realizes"
+    assert not {"UX-003", "UX-004"} & set(ids(p.near + p.common))
+    assert p.signatures == [sig, two, old], "every declaration in the write scope, whatever it realizes, and no other"
+    assert e.work[-1].signatures == [sig, two, old], "the handoff keeps them"
 
 
 def derived_scenario(e, parents):
@@ -804,13 +961,13 @@ def case_draft_shape(e):
     req = e.item("PRD-009", "functional_requirement", ["INT-001"], "The system shall archive contacts.")
     u, p = e.generate("agent", "intent", [root], [req], reason="a requirement")
     assert u.outcome == "failed", "an agent task stays at its tier, as a derivation does"
-    cand = e.item("DOM-002", "term", ["INT-001"])
+    cand = e.item("DOM-002", "term", ["PRD-001"])
     u, p = e.generate("import", None, [root], [cand], evidence=evidence(e, "DOM-002"), summary=scan(e, 1))
     assert u.outcome == "failed", "an import gives a reason too"
     u, p = e.generate("import", None, [root], [cand], reason="scan", evidence=evidence(e, "DOM-002"),
                       summary=scan(e, 1))
     assert u.outcome == "ok"
-    u, p = e.generate("import", None, [root], [e.item("DOM-003", "term", ["INT-001"])], reason="scan",
+    u, p = e.generate("import", None, [root], [e.item("DOM-003", "term", ["PRD-001"])], reason="scan",
                       evidence=evidence(e, "DOM-003"))
     assert u.outcome == "failed", "an import gives its scan"
     u, p = e.generate("agent", "intent", [root], [])
@@ -835,12 +992,14 @@ def case_scoped_constraint_binds_its_layer(e):
     e.add("SYS-010", "container", ["PRD-002"], container_layer="application")
     assert "SYS-010" not in e.ns["basis"]({"SYS-002"}, e.ns["live_graph"]()), "only a product constraint binds by layer"
     e.add("PRD-008", "product_constraint", ["INT-003"], "The system shall ship weekly.")
-    e.add("SYS-011", "component", ["PRD-002"], owns=["src/x"], depends_on=[])
-    assert "PRD-008" not in e.ns["basis"]({"SYS-011"}, e.ns["live_graph"]()), "no layer binds no layer"
-    e.add("SYS-012", "component", ["SYS-001", "SYS-010"], owns=["src/y"], depends_on=[])
+    e.add("SYS-011", "component", ["SYS-010", "PRD-002"], owns=["src/x"], depends_on=[])
     g = e.ns["live_graph"]()
-    assert e.ns["container_layer"](g["SYS-012"], g) is None, "of this harness: two containers give no layer"
+    two = e.item("SYS-012", "component", ["SYS-001", "SYS-010", "PRD-002"], owns=["src/y"], depends_on=[])
+    assert e.ns["container_layer"](two, g) is None, "of this harness: a draft under two containers has no layer"
     assert e.ns["container_layer"](g["SYS-002"], g) == "application"
+    e.change("SYS-010", "gone", removed=True)
+    assert "PRD-008" not in e.ns["basis"]({"SYS-011"}, e.ns["live_graph"]()), \
+        "a component left without a layer is not bound by a constraint scoped to none"
     assert "INT-003" in e.ns["basis"]({"PRD-001"}, e.ns["live_graph"]()), "an intent constraint binds below intent"
     assert e.ns["basis"]({"INT-001"}, e.ns["live_graph"]()) == {"INT-001"}
 
@@ -908,18 +1067,15 @@ def case_code_of_a_relative_is_an_input(e):
     "Regression 1: the accepted code of a pack-only relative is a recorded input, by content."
     artifact = e.ns["artifact"]
     e.code.artifacts.append(artifact("src/b/lib.rs", "h1", "code", "astra", "gpt"))
-    e.code.artifacts.append(artifact("src/z/lib.rs", "h1", "code", "astra", "gpt"))
     e.code.artifacts.append(artifact("src/b/plan.md", "h1", "plan", "astra", "gpt"))
     e.code.artifacts.append(artifact("src/a/lib.rs", "h1", "code", "astra", "gpt"))
     new = e.item("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/c"], depends_on=["SYS-004"])
     u, p = e.generate("derive", "system", [rev(e, "PRD-002")], [new])
     x = e.ns["state"](u.outputs[0])
     assert [f[0] for f in x.sources.code] == ["src/b/lib.rs"] and e.ns["cascade"](x)
-    e.code.artifacts[2] = artifact("src/b/plan.md", "h2", "plan", "astra", "gpt")  # M2: plan edits preserve slices
+    e.code.artifacts[1] = artifact("src/b/plan.md", "h2", "plan", "astra", "gpt")  # M2: plan edits preserve slices
     assert e.ns["cascade"](x)
-    e.code.artifacts[1] = artifact("src/z/lib.rs", "h2", "code", "astra", "gpt")   # nobody's path
-    assert e.ns["cascade"](x)
-    e.code.artifacts[3] = artifact("src/a/lib.rs", "h2", "code", "astra", "gpt")   # SYS-002's, no relative (Codex V23)
+    e.code.artifacts[2] = artifact("src/a/lib.rs", "h2", "code", "astra", "gpt")   # SYS-002's, no relative (Codex V23)
     assert e.ns["cascade"](x)
     e.code.artifacts[0] = artifact("src/b/lib.rs", "h2", "code", "astra", "gpt")   # the dependency's code
     assert not e.ns["cascade"](x)
@@ -1141,26 +1297,29 @@ def case_import_resolves_earlier_tiers_first(e):
 
 def case_editorial_revision(e):
     "Edge: a revision is editorial when its fields are unchanged and the review before its promotion says so."
-    editorial, state, review, snapshot = (e.ns[k] for k in ("editorial", "state", "review", "snapshot"))
+    editorial, state, review = (e.ns[k] for k in ("editorial", "state", "review"))
+
+    def inputs(t):
+        return e.ns["context"](state(t))
     assert not editorial(state(rev(e, "INT-002"))), "a first revision"
     t = e.change("INT-002", "Capability INT-002.", editorial=True)
     assert editorial(state(t)) and e.ns["equivalent"](t, t) and e.ns["equivalent"](rev(e, "INT-002"), t)
     c = e.ns["open_change"](entry_tier="intent")
-    c.reviews.append(review(t, snapshot(), "m", "f", True, False))
+    c.reviews.append(review(t, inputs(t), "m", "f", True, False))
     assert editorial(state(t)), "promotion froze the comparison"
     assert not editorial(state(e.change("INT-001", "another wording"))), "no review confirmed it"
     for agrees, same_meaning in ((True, False), (False, True)):
         t = e.add("INT-001", "capability", text=f"wording {agrees}")
         c = e.ns["open_change"](entry_tier="intent")
-        c.reviews.append(review(t, snapshot(), "m", "f", agrees, same_meaning))
+        c.reviews.append(review(t, inputs(t), "m", "f", agrees, same_meaning))
         c.promoted.append(t)
         assert not editorial(state(t))
     t = e.change("PRD-001", "The system shall store contacts.", editorial=True, parents=["INT-001", "INT-002"])
     assert not editorial(state(t)), "a changed field is a change of meaning"
     t = e.add("DOM-001", "term", ["USM-002"], "Term DOM-001.")
     c = e.ns["open_change"](entry_tier="domain")
-    c.reviews += [review(rev(e, "INT-002"), snapshot(), "m", "f", True, None),
-                  review(t, snapshot(), "m", "f", True, True)]
+    c.reviews += [review(rev(e, "INT-003"), inputs(rev(e, "INT-003")), "m", "f", True, None),
+                  review(t, inputs(t), "m", "f", True, True)]
     c.promoted.append(t)
     assert editorial(state(t)), "the confirming review may share its line with others"
 
@@ -1181,8 +1340,7 @@ def case_pack_targets(e):
     u, p = e.generate("derive", "intent", [rev(e, "INT-002"), root], [])
     assert ids(p.targets) == ["INT-001", "INT-002", "INT-004", "INT-006"], "the children of every root"
     u, p = e.generate("agent", "usm", [rev(e, "USM-002")], [], reason="none")
-    assert "USM-002" in e.ns["near"]({"USM-002"}, "usm", e.ns["live_graph"]()), "a target is its own sibling"
-    assert not set(ids(p.near)) & set(ids(p.targets + p.common)), "and still no near item of the pack"
+    assert not set(ids(p.near)) & set(ids(p.targets + p.common)), "a target or a common item is no near item"
 
 
 def case_review_pack(e):
@@ -1192,10 +1350,11 @@ def case_review_pack(e):
     assert (p.task, ids(p.targets), p.bases) == ("review", ["SYS-002"], [])
     assert "INT-001" in ids(p.near), "a basis item two steps up"
     assert "PRD-002" not in ids(p.near + p.common)
-    own = e.ns["sig"]("a::run", "src/a/run.rs", "pub fn run()", ["SYS-002"])
-    e.code.declared += [e.ns["sig"]("a::host", "src/a/host.rs", "pub fn host()", ["SYS-001"]), own]
-    assert review_pack(state(rev(e, "SYS-002"))).signatures == [own], "a review reads its target's declarations"
-    u, p = e.generate("agent", "system", [rev(e, "SYS-002")], [], reason="none")
+    e.add("SYS-005", "interface", ["SYS-002"])
+    own = e.ns["sig"]("a::run", "src/a/run.rs", "pub fn run()", ["SYS-003"])
+    e.code.declared += [e.ns["sig"]("a::list", "src/a/list.rs", "pub fn list()", ["SYS-005"]), own]
+    assert review_pack(state(rev(e, "SYS-003"))).signatures == [own], "a review reads its target's declarations"
+    u, p = e.generate("agent", "system", [rev(e, "SYS-003")], [], reason="none")
     assert len(p.signatures) == 2, "a generation reads those of what its pack shows as well"
     t = e.change("SYS-002", "a different component")
     assert review_pack(state(t)).bases == [rev(e, "SYS-002")]
@@ -1250,6 +1409,15 @@ def case_component_without_its_container_stays_bound(e):
     left = basis({"SYS-002"}, e.ns["live_graph"]())
     assert "SYS-001" not in left and {"SYS-005", "PRD-002"} <= left, "a system-wide requirement still binds it"
     assert "PRD-005" not in left, "its container layer went with the container"
+
+
+def known_second_justification_is_skipped(e):
+    "Known, listed for the build (30): a review's context skips every record that justifies the revision, not one."
+    record = e.ns["decision_record"]
+    e.records += [record("ADR-001", ["SYS-002"], [], None, rev(e, "SYS-002"), "why this revision"),
+                  record("ADR-002", ["SYS-002"], [], None, rev(e, "SYS-002"), "why, in other words")]
+    assert e.ns["context"](e.ns["state"](rev(e, "SYS-002"))).records == [], \
+        "the defect is closed: move this case to the passing ones"
 
 
 def known_unscoped_constraint_joins_a_design_slice(e):
@@ -1358,12 +1526,14 @@ def case_near_items(e):
     e.add("SYS-010", "interface", ["SYS-004"])
     e.add("SYS-011", "system_requirement", ["SYS-004"], "The exporter shall write CSV.")
     e.add("SYS-012", "interface", ["SYS-004"])
-    e.add("SYS-013", "component", ["SYS-001"], owns=["src/d"], depends_on=[])
+    e.add("SYS-013", "component", ["SYS-001", "PRD-002"], owns=["src/d"], depends_on=[])
     e.add("SYS-014", "interface", ["SYS-013"])
     e.add("SYS-015", "system_requirement", ["PRD-001"], "The exporter shall write CSV.")
-    e.add("SYS-016", "interface", ["SYS-098"])           # its parent is not live
+    e.add("SYS-017", "component", ["SYS-001", "PRD-002"], owns=["src/e"], depends_on=[])
+    e.add("SYS-016", "interface", ["SYS-017"])
     e.add("USM-003", "flow", ["USM-001"])
-    e.change("SYS-002", "component SYS-002", depends_on=["SYS-004", "SYS-013", "SYS-099"])
+    e.change("SYS-002", "component SYS-002", depends_on=["SYS-004", "SYS-013", "SYS-017"])
+    e.change("SYS-017", "gone", removed=True)            # a dependency, and an interface's parent, no longer live
     near, g = e.ns["near"], e.ns["live_graph"]()
     design = near({"SYS-002"}, "system", g)
     assert {"SYS-001", "PRD-001", "SYS-003", "SYS-004"} <= design and "SYS-011" not in design
@@ -1382,24 +1552,27 @@ def case_review_context(e):
     context, state, artifact = e.ns["context"], e.ns["state"], e.ns["artifact"]
     e.add("PRD-007", "non_functional_requirement", ["INT-003"], "The system shall encrypt contacts at rest.")
     e.add("SYS-007", "trust_boundary", ["PRD-007"], separates=["SYS-001"])
-    e.add("SYS-012", "component", ["SYS-001"], owns=["src/e"], depends_on=[])  # a child nothing else leads to
+    e.add("SYS-012", "component", ["SYS-001", "PRD-002"], owns=["src/e"], depends_on=[])  # no relative leads to it
     assert {"SYS-007", "PRD-007", "SYS-002", "SYS-012"} <= set(ids(context(state(rev(e, "SYS-001"))).items))
     e.code.artifacts += [artifact("src/a/lib.rs", "h1", "code", "astra", "gpt"),
                          artifact("src/a/plan.md", "h1", "plan", "astra", "gpt"),
                          artifact("src/b/lib.rs", "h1", "code", "astra", "gpt"),
-                         artifact("src/a/util.rs", "h1", "code", "astra", "gpt")]
-    e.code.links += [e.ns["link"]("test", "tests/a.rs", 1, "SYS-002", []),
-                     e.ns["link"]("test", "tests/b.rs", 1, "SYS-004", []),
-                     e.ns["link"]("test", "tests/a2.rs", 1, "SYS-002", [])]
+                         artifact("src/a/util.rs", "h1", "code", "astra", "gpt"),
+                         artifact("src/a/tests/store.rs", "h1", "test", "neon", "gemini"),
+                         artifact("src/b/tests/export.rs", "h1", "test", "neon", "gemini")]
+    e.code.tests += [e.ns["test"]("t1", "src/a/tests/store.rs", ["src/a/lib.rs"], ["ears:PRD-001"]),
+                     e.ns["test"]("t2", "src/b/tests/export.rs", ["src/b/lib.rs"], ["ears:PRD-002"])]
+    e.code.links.append(asserts(e, "src/b/lib.rs", 3, "PRD-001"))
     record = e.ns["decision_record"]
     e.records += [record("ADR-001", ["SYS-002"], [], None, rev(e, "SYS-002"), "why this revision"),
                   record("ADR-002", ["SYS-002"], [], None, None, "a later thought"),
-                  record("ADR-003", ["SYS-002"], [], None, rev(e, "SYS-002"), "why, in other words"),
                   record("ADR-004", ["SYS-004"], [], None, None, "about its dependency")]
     b = context(state(rev(e, "SYS-002")))
-    assert [f[0] for f in b.code] == ["src/a/lib.rs", "src/a/util.rs", "tests/a.rs", "tests/a2.rs"], \
-        "its code, without the plan"
-    assert b.records == ["ADR-002", "ADR-004"], "without the records that justify this very revision"
+    assert [f[0] for f in b.code] == ["src/a/lib.rs", "src/a/tests/store.rs", "src/a/util.rs"], \
+        "a component's own paths, without the plan"
+    assert [f[0] for f in context(state(rev(e, "PRD-001"))).code] == ["src/a/tests/store.rs", "src/b/lib.rs"], \
+        "a requirement's tests and assertions, and not the code they exercise"
+    assert b.records == ["ADR-002", "ADR-004"], "without the record that justifies this very revision"
     assert context(state(rev(e, "SYS-004"))).records == ["ADR-004"]
     gone = e.item("SYS-003", "interface", [], removed=True)
     u, p = e.generate("agent", "system", [rev(e, "SYS-003")], [gone], reason="unused")
@@ -1432,11 +1605,14 @@ def case_each_revision_has_its_own_inputs(e):
 def refused(e, task, tier, roots, result=None):
     "The operation aborts before it drafts."
     e.drafts.append(result or e.result([], reason="none"))
+    lines, counter = len(e.log), e.counter
     try:
         e.ns["generate"](task, tier, roots)
     except AssertionError as err:
         assert str(err) == "require failed", err
         e.drafts.pop()
+        del e.log[lines:]              # I8: a refused operation leaves no line
+        e.counter = counter
         return True
     return False
 
@@ -1471,31 +1647,25 @@ def case_round_stops_once_a_human_has_ruled(e):
                           [e.item("INT-003", "constraint", [], "a tighter limit", constraint_type="limit")],
                           reason="tightened")
     c = e.ns["open_change"](entry_tier="intent")
-    review, entry, decision = (e.ns[k] for k in ("review", "attention_entry", "decision"))
+    review, entry = e.ns["review"], e.ns["attention_entry"]
     c.reviews += [review(t, e.ns["context"](x), "neon", "gemini", False, None, "too broad", "no scenario for export"),
                   review(other, e.ns["context"](e.ns["state"](other)), "neon", "gemini", False, None, "too vague")]
     key, far = f"{c.id}/reviews/0", f"{c.id}/reviews/1"
-    options = ["accept", "reject", "defer"]
-    c.attention += [entry("ATT-001", "dispute", [t], [], [key], options),
-                    entry("ATT-002", "gap", [t], [], [key], options),
-                    entry("ATT-003", "dispute", [other], [], [far], options)]
+    c.attention += [entry("ATT-001", "dispute", [t], [], [key], list(OPTIONS)),
+                    entry("ATT-002", "gap", [t], [], [key], list(OPTIONS)),
+                    entry("ATT-003", "dispute", [other], [], [far], list(OPTIONS))]
     unresolved, latest = e.ns["unresolved"], e.ns["latest_review"]
-
-    def rule(*fields):
-        d = decision(*fields)
-        assert e.ns["valid"](d), "a ruling that I9 `valid` refuses proves nothing"
-        c.decisions.append(d)
     assert unresolved(latest(x), "dispute") and unresolved(latest(e.ns["state"](other)), "dispute")
-    rule("DEC-002", "a human", "accept", [other], "ATT-003", [], "vague is fine", far)
+    rule(e, c, "DEC-002", "a human", "accept", [other], "ATT-003", [], "vague is fine", far)
     assert unresolved(latest(x), "dispute"), "a ruling on another review"
     assert not unresolved(latest(e.ns["state"](other)), "dispute")
-    rule("DEC-003", "a human", "accept", [aside.outputs[0]], None, [], "a ruling on no review")
-    rule("DEC-004", "a human", "defer", [t], "ATT-001", [], "not now", key)
+    rule(e, c, "DEC-003", "a human", "accept", [aside.outputs[0]], None, [], "a ruling on no review")
+    rule(e, c, "DEC-004", "a human", "defer", [t], "ATT-001", [], "not now", key)
     assert unresolved(latest(x), "dispute"), "a deferral leaves the dissent open"
-    rule("DEC-005", "a human", "accept", [t], "ATT-002", [], "the gap can wait", key)
+    rule(e, c, "DEC-005", "a human", "accept", [t], "ATT-002", [], "the gap can wait", key)
     assert unresolved(latest(x), "dispute"), "a ruling on the gap entry is no ruling on the dissent"
     assert not unresolved(latest(x), "gap"), "and it closes the gap"
-    rule("DEC-006", "a human", "accept", [t], "ATT-001", [], "the scope is right", key)
+    rule(e, c, "DEC-006", "a human", "accept", [t], "ATT-001", [], "the scope is right", key)
     assert not unresolved(latest(x), "dispute") and refused(e, "round", "intent", [t]), "the dissent is resolved"
 
 
@@ -1507,8 +1677,107 @@ def case_ears_exclusions(e):
                 "The system shall stop.\nStart again.", "The system shall stop.\rStart again.",
                 "The system shall stop.\tRestart.", "The\nsystem shall stop.",
                 "When a contact\nis stored, the system shall log it.", "The system shall stop.\u2028Start again.",
-                "The system shall stop\t.", "The system shall stop\n.", "When ready\t, the system shall stop."):
+                "The system shall stop\t.", "The system shall stop\n.", "When ready\t, the system shall stop.",
+                "The system shall stop. Restart.", "The system shall stop! Restart.", "The system shall stop? Restart.",
+                "When ready. Set, the system shall stop.", "The system shall stop..",
+                "When ready., the system shall stop."):
         assert _ears(two) is None, two
+
+
+def case_parent_shapes(e):
+    "Harness: the M3 parents table, as transcribed, refuses a missing part, one over its count and a foreign parent."
+    e.add("USM-003", "epic", ["PRD-001"])
+    g = e.ns["live_graph"]()
+
+    def fault(kind, parents, **kw):
+        return shape_fault(e.item("USM-009", kind, parents, **kw), g)
+    assert fault("story", ["USM-001"]) is None and fault("story", ["USM-001", "PRD-001"]) is None
+    assert fault("story", ["PRD-001"]), "a story lies in an epic or a flow"
+    assert fault("flow", ["USM-001"]) is None and fault("flow", ["USM-001", "USM-003"]), "a flow has one epic"
+    assert fault("story", ["USM-001", "DOM-001"]), "a term is no parent of a story"
+    assert fault("capability", ["INT-002"]), "a capability is a root"
+    assert fault("story", ["PRD-001"], removed=True) is None, "a removal is held to no shape"
+    assert fault("story", ["USM-404"]) is None, "a parent that is not live is the graph check's to report"
+
+
+def case_fixture_check(e):
+    "Harness: the check that ends every case refuses a fixture that the I6 graph check, M3 or I7 forbids."
+    artifact, test, sig, link = (e.ns[k] for k in ("artifact", "test", "sig", "link"))
+
+    def refuses(why):
+        try:
+            lawful(e)
+        except AssertionError as err:
+            return why in str(err)
+        return False
+    code = e.code
+    code.artifacts += [artifact("src/a/lib.rs", "h1", "code", "astra", "gpt"),
+                       artifact("src/a/plan.md", "h1", "plan", "astra", "gpt"),
+                       artifact("src/a/tests/t.rs", "h1", "test", "neon", "gemini"),
+                       artifact("src/a/tests/own.rs", "h1", "test", "astra", "gpt")]
+    at, lib, tag = "src/a/tests/t.rs", ["src/a/lib.rs"], ["ears:PRD-001"]
+    for bad, why in ((test("t1", lib[0], lib, tag), "not in a test file"),
+                     (test("t1", at, ["src/a/plan.md"], tag), "no code file"),
+                     (test("t1", at, [], tag), "no code file"),
+                     (test("t1", "src/a/tests/own.rs", lib, tag), "the family of its code"),
+                     (test("t1", at, lib, ["ears:USM-001"]), "blocks on target (coverage)"),
+                     (test("t1", at, lib, []), "`tagged` refuses"),
+                     (test("t1", at, lib, tag + ["smoke:PRD-001"]), "`tagged` refuses"),
+                     (test("t1", at, lib, tag + ["negative:PRD-002"]), "`tagged` refuses")):
+        code.tests = [bad]
+        assert refuses(why), why
+    code.tests = [test("t1", at, lib, tag + ["negative:PRD-001"])]
+    for realizes, why in ((["PRD-001"], "blocks on target (signatures)"), ([], "realizes nothing")):
+        code.declared = [sig("a::f", lib[0], "pub fn f()", realizes)]
+        assert refuses(why), why
+    code.declared = [sig("a::f", lib[0], "pub fn f()", ["SYS-003"])]
+    for bad, why in ((asserts(e, lib[0], 3, "USM-001"), "blocks on target (signatures)"),
+                     (link("test", lib[0], 3, "PRD-001", sorted(e.ns["EARS_KINDS"])), "no assertion"),
+                     (link("assertion", lib[0], 3, "SYS-003", ["interface"]), "no assertion")):
+        code.links = [bad]
+        assert refuses(why), why
+    code.links = [asserts(e, lib[0], 3, "PRD-001")]
+    code.artifacts.append(artifact("lib/z.rs", "h1", "code", "astra", "gpt"))
+    assert refuses("blocks on ownership"), "a code file that no component owns"
+    code.artifacts.pop()
+    kept = dict(e.store)
+    for kind, parents, why, fields in (
+            ("component", ["SYS-001", "PRD-001"], "missing", dict(owns=["src/c"], depends_on=["SYS-404"])),
+            ("component", ["SYS-009", "PRD-001"], "hosting", dict(owns=["src/c"], depends_on=[])),
+            ("system_requirement", ["PRD-001"], "syntax", dict(text="Contacts get stored."))):
+        e.add("SYS-009", "container", ["PRD-001"], container_layer="infrastructure")
+        e.add("SYS-005", kind, parents, **fields)
+        assert refuses(f"blocks on {why}"), why
+        e.store.clear()
+        e.store.update(kept)
+    u, _ = e.generate("derive", "intent", [rev(e, "INT-001")], [e.item("INT-005", "scenario", ["INT-001", "INT-003"])])
+    assert u.outcome == "ok" and refuses("may not derive from a constraint"), "admission does not check the shape"
+    e.ns["state"](u.outputs[0]).lifecycle = "retired"
+    try:
+        e.add("USM-009", "story", ["PRD-001"])
+    except AssertionError as err:
+        assert "fixture: USM-009" in str(err)
+        del e.store[("USM-009", 1)]
+    else:
+        raise AssertionError("a revision that M3 refuses became current")
+
+
+def case_primitives_follow_i5(e):
+    "Harness: a work ID is used once, an attention entry is read as a copy, a confirming review judges real inputs."
+    assert handoff(e, "SYS-002").outcome == "ok" and handoff(e, "SYS-004").outcome == "ok"
+    assert [h.work_id for h in e.work] == ["W-1", "W-2"]
+    t = rev(e, "INT-002")
+    _, q = dispute(e, t, dissent(e, t))
+    e.ns["entry"](q["dispute"]).options.clear()
+    assert e.ns["entry"](q["dispute"]).options == OPTIONS
+    again = e.change("INT-002", "Capability INT-002.", editorial=True)
+    assert e.ns["latest_review"](e.ns["state"](again)).same_meaning, "the review that confirmed the wording stands"
+
+
+def case_refused_operation_leaves_no_line(e):
+    "Harness: an operation that aborts leaves neither a change line nor a used change ID (I8)."
+    lines, last = len(e.log), e.counter
+    assert refused(e, "round", "intent", [rev(e, "INT-001")]) and (len(e.log), e.counter) == (lines, last)
 
 
 def case_optional_arrays(e):
@@ -1704,6 +1973,25 @@ def dissent(e, t, note="too broad", agrees=False, gap=None):
     return f"{c.id}/reviews/0"
 
 
+OPTIONS = ["accept", "reject", "defer"]
+
+
+def rule(e, c, *fields):
+    "Log a human decision on line `c`, having checked that I9 `valid` takes it."
+    d = e.ns["decision"](*fields)
+    assert e.ns["valid"](d), f"fixture: I9 `valid` refuses {fields[0]}"
+    c.decisions.append(d)
+
+
+def dispute(e, t, key, types=("dispute",)):
+    "Open the entries a pass raises for a review: (their change line, entry ID by type)."
+    c = e.ns["open_change"](entry_tier=e.ns["tier"](t.id))
+    for kind in types:
+        n = 1 + sum(len(line.attention) for line in e.log)
+        c.attention.append(e.ns["attention_entry"](f"ATT-{n:03d}", kind, [t], [], [key], list(OPTIONS)))
+    return c, {q.type: q.id for q in c.attention}
+
+
 def case_rewrite_records_its_own_relatives(e):
     "Codex V9: a repair, an upward proposal and a round record what the rewrite relates to, not the task's slice."
     text = "The system shall store contacts."
@@ -1856,19 +2144,14 @@ def case_derivation_adopts_an_existing_item(e):
 
 
 def case_every_relation_to_a_cowritten_revision_is_waited_for(e):
-    "A revision waits for what it departs from or separates as it does for a parent written with it."
-    e.add("INT-004", "constraint", ["INT-001"], constraint_type="default")
-    default = e.item("INT-004", "constraint", ["INT-001"], "a reworked default", constraint_type="default")
-    scenario = e.item("INT-005", "scenario", ["INT-001"], departs_from=["INT-004"])
-    u, p = e.generate("derive", "intent", [rev(e, "INT-001")], [default, scenario])
-    x = e.ns["state"](u.outputs[1])
-    assert u.outcome == "ok" and not e.ns["cascade"](x)
-    e.promote(u.outputs[0])
-    assert e.ns["cascade"](x)
-    unit = e.item("SYS-001", "container", ["PRD-001"], "a reworked container", container_layer="application")
-    line = e.item("SYS-008", "trust_boundary", ["PRD-001"], separates=["SYS-001"])
-    rule = e.item("SYS-009", "system_requirement", ["PRD-001"], "The system shall log each stored contact.")
-    u, p = e.generate("derive", "system", [rev(e, "PRD-001")], [unit, line, rule])
+    "A revision waits for a container it separates, rewritten with it, as it does for a parent written with it."
+    # A default it departs from is never written with it: M3 makes a default a root, and a derivation writes children.
+    e.add("PRD-007", "non_functional_requirement", ["INT-003"], "The system shall encrypt contacts at rest.")
+    e.add("SYS-005", "container", ["PRD-007"], container_layer="application")
+    unit = e.item("SYS-005", "container", ["PRD-007"], "a reworked container", container_layer="application")
+    line = e.item("SYS-008", "trust_boundary", ["PRD-007"], separates=["SYS-005"])
+    rule = e.item("SYS-009", "system_requirement", ["PRD-007"], "The system shall log each stored contact.")
+    u, p = e.generate("derive", "system", [rev(e, "PRD-007")], [unit, line, rule])
     assert u.outcome == "ok"
     assert not e.ns["cascade"](e.ns["state"](u.outputs[1])), "the container it separates is still pending"
     assert e.ns["cascade"](e.ns["state"](u.outputs[2])), "a revision written beside them that relates to neither"
@@ -1908,32 +2191,41 @@ def each_change_ends_approval(e, x, field, changes):
 def case_code_paths_of_a_relative(e):
     "Codex V24, of this harness's `paths_for`: owned and linked paths, their tests and what those tests exercise."
     artifact, link, test, sig = (e.ns[k] for k in ("artifact", "link", "test", "sig"))
-    paths = ["src/a/api.rs", "src/a/guard.rs", "src/a/lib.rs", "src/b/lib.rs", "src/bb/lib.rs", "src/q/util.rs",
-             "tests/b.rs", "tests/tagged.rs"]
-    e.code.artifacts += [artifact(p, "h1", "test" if p.startswith("tests") else "code", "astra", "gpt")
-                         for p in paths]
-    e.code.links.append(link("assertion", "src/a/guard.rs", 7, "PRD-001", []))
-    e.code.tests += [test("t1", "tests/b.rs", ["src/b/lib.rs", "src/q/util.rs"], []),
-                     test("t2", "tests/tagged.rs", [], ["ears:PRD-002"])]
-    e.code.declared.append(sig("a::export", "src/a/api.rs", "pub fn export()", ["PRD-002"]))
+    e.add("SYS-006", "component", ["SYS-001", "PRD-001"], owns=["src/bb"], depends_on=[])   # a namesake folder
+    e.add("PRD-009", "functional_requirement", ["INT-001"], "The system shall archive contacts.")
+    paths = ["src/a/api.rs", "src/a/exp.rs", "src/a/guard.rs", "src/a/lib.rs", "src/a/tests/b.rs",
+             "src/a/tests/tagged.rs", "src/a/util.rs", "src/b/lib.rs", "src/bb/lib.rs"]
+
+    def made(p, rev):
+        if "/tests/" in p:
+            return artifact(p, rev, "test", "neon", "gemini")
+        return artifact(p, rev, "code", "astra", "gpt")
+    e.code.artifacts += [made(p, "h1") for p in paths]
+    e.code.links.append(asserts(e, "src/a/guard.rs", 7, "PRD-001"))
+    e.code.tests += [test("t1", "src/a/tests/b.rs", ["src/b/lib.rs", "src/a/util.rs"], ["ears:PRD-009"]),
+                     test("t2", "src/a/tests/tagged.rs", ["src/a/exp.rs"], ["ears:PRD-002"])]
+    e.code.declared.append(sig("a::screen", "src/a/api.rs", "pub fn screen()", ["UX-001"]))
     x = dependent_component(e)
-    reached = [p for p in paths if p not in ("src/a/lib.rs", "src/bb/lib.rs")]
-    assert [f[0] for f in x.sources.code] == reached, "all but an unrelated component's file and a namesake folder"
-    each_change_ends_approval(e, x, "artifacts", [(n, artifact(p, "h2", e.code.artifacts[n].role, "astra", "gpt"))
-                                                  for n, p in enumerate(paths) if p in reached])
-    e.code.artifacts[2] = artifact("src/a/lib.rs", "h2", "code", "astra", "gpt")
-    assert e.ns["cascade"](x)
+    aside = ("src/a/exp.rs", "src/a/lib.rs", "src/bb/lib.rs")
+    reached = [p for p in paths if p not in aside]
+    assert [f[0] for f in x.sources.code] == reached, \
+        "all but another component's files, a namesake folder and what a tagged test alone exercises"
+    each_change_ends_approval(e, x, "artifacts", [(n, made(p, "h2")) for n, p in enumerate(paths) if p in reached])
+    for p in aside:
+        e.code.artifacts[paths.index(p)] = made(p, "h2")
+        assert e.ns["cascade"](x), p
 
 
 def case_code_fingerprint_of_a_relative(e):
     "Codex V25, of this harness's `fingerprints`: hash, role, authorship, tests, declarations and links all count."
     artifact, link, test, sig = (e.ns[k] for k in ("artifact", "link", "test", "sig"))
-    e.code.artifacts.append(artifact("src/b/lib.rs", "h1", "code", "astra", "gpt"))
+    e.code.artifacts += [artifact("src/b/lib.rs", "h1", "code", "astra", "gpt"),
+                         artifact("src/b/tests/t.rs", "h1", "test", "neon", "gemini")]
     e.code.declared.append(sig("b::screen", "src/b/lib.rs", "pub fn screen()", ["UX-001"]))
-    e.code.tests.append(test("t1", "src/b/lib.rs", ["src/b/lib.rs"], ["ears:PRD-001"]))
-    e.code.links.append(link("assertion", "src/b/lib.rs", 7, "PRD-001", []))
+    e.code.tests.append(test("t1", "src/b/tests/t.rs", ["src/b/lib.rs"], ["ears:PRD-001"]))
+    e.code.links.append(asserts(e, "src/b/lib.rs", 7, "PRD-001"))
     x = dependent_component(e)
-    assert [f[0] for f in x.sources.code] == ["src/b/lib.rs"]
+    assert [f[0] for f in x.sources.code] == ["src/b/lib.rs", "src/b/tests/t.rs"]
     each_change_ends_approval(e, x, "artifacts", [(0, artifact("src/b/lib.rs", "h2", "code", "astra", "gpt")),
                                                   (0, artifact("src/b/lib.rs", "h1", "test", "astra", "gpt")),
                                                   (0, artifact("src/b/lib.rs", "h1", "code", "neon", "gpt")),
@@ -1942,10 +2234,11 @@ def case_code_fingerprint_of_a_relative(e):
         (0, sig("b::screen", "src/b/lib.rs", "pub fn screen()", ["SYS-003"])),
         (0, sig("b::screen", "src/b/lib.rs", "pub fn screen(n: u8)", ["UX-001"])),
         (0, sig("b::view", "src/b/lib.rs", "pub fn screen()", ["UX-001"]))])
-    each_change_ends_approval(e, x, "tests", [(0, test("t1", "src/b/lib.rs", ["src/b/lib.rs"], ["ears:PRD-002"])),
-                                              (0, test("t9", "src/b/lib.rs", ["src/b/lib.rs"], ["ears:PRD-001"]))])
-    each_change_ends_approval(e, x, "links", [(0, link("assertion", "src/b/lib.rs", 8, "PRD-001", [])),
-                                              (0, link("assertion", "src/b/lib.rs", 7, "PRD-002", []))])
+    each_change_ends_approval(e, x, "tests", [
+        (0, test("t1", "src/b/tests/t.rs", ["src/b/lib.rs"], ["ears:PRD-002"])),
+        (0, test("t9", "src/b/tests/t.rs", ["src/b/lib.rs"], ["ears:PRD-001"]))])
+    each_change_ends_approval(e, x, "links", [(0, asserts(e, "src/b/lib.rs", 8, "PRD-001")),
+                                              (0, asserts(e, "src/b/lib.rs", 7, "PRD-002"))])
 
 
 def case_human_change_beside_a_pending_revision(e):
@@ -2010,8 +2303,8 @@ def case_later_roots_are_read_as_named(e):
     v, p = e.generate("agent", "intent", [rev(e, "INT-006")],
                       [e.item("INT-006", "scenario", ["INT-002"], "another second take")], reason="sharper")
     a, b = u.outputs[0], v.outputs[0]
-    joined = e.item("INT-007", "scenario", ["INT-004", "INT-006"])
-    w, p = e.generate("agent", "intent", [a, b], [joined], reason="joined")
+    joined = e.item("PRD-003", "functional_requirement", ["INT-004", "INT-006"], "The system shall merge contacts.")
+    w, p = e.generate("agent", "prd", [a, b], [joined], reason="joined")
     assert w.outcome == "ok" and p.targets == [a, b] and p.bases == [rev(e, "INT-004"), rev(e, "INT-006")]
     assert [t for t in w.inputs.items if t.id in ("INT-004", "INT-006")] == [a, b]
     sources = e.ns["state"](w.outputs[0]).sources.items
@@ -2056,13 +2349,389 @@ def known_round_after_a_reject_through_the_dispute(e):
     assert not refused(e, "round", "intent", [t]), "the defect is closed: move this case to the passing ones"
 
 
+# ---------------------------------------------- the second Codex diff check
+# One case for each edit that check proposed (rows V1 to V37 of
+# `2026-12-17-d49-codex-diff-check-2.md`); NAMED holds the edits.
+
+def narrower(e, t, key):
+    "A round on the revision is admitted and its pack names that review."
+    again = e.item("INT-005", "scenario", ["INT-001"], "a narrower one")
+    v, p = e.generate("round", "intent", [t], [again], reason="narrowed")
+    return v.outcome == "ok" and p.review == key
+
+
+def case_gap_ruling_leaves_the_dissent(e):
+    "Codex 2, V1: a human who accepts only the gap of a dissent has not answered the dissent: a round follows."
+    u, x = derived_scenario(e, ["INT-001"])
+    t = u.outputs[0]
+    key = dissent(e, t, "too broad", gap="no scenario covers export")
+    c, q = dispute(e, t, key, ("dispute", "gap"))
+    rule(e, c, "DEC-002", "a human", "accept", [t], q["gap"], [], "the gap can wait", key)
+    assert narrower(e, t, key)
+
+
+def case_direct_accept_does_not_answer_a_later_dissent(e):
+    "Codex 2, V2: a revision a human accepted directly still takes a round when a later review dissents."
+    u, x = derived_scenario(e, ["INT-001"])
+    t = u.outputs[0]
+    c = e.ns["open_change"](entry_tier="intent")
+    rule(e, c, "DEC-002", "a human", "accept", [t], None, [], "as drafted")
+    x.approved_by = "DEC-002"
+    e.promote(t)
+    assert e.ns["direct"](x)
+    assert narrower(e, t, dissent(e, t, "on a second reading, too broad"))
+
+
+def case_ruling_answers_the_review_it_cites(e):
+    "Codex 2, V3: a ruling answers the review it cites: a fresh dissent on the same revision opens a round again."
+    u, x = derived_scenario(e, ["INT-001"])
+    t = u.outputs[0]
+    key = dissent(e, t)
+    c, q = dispute(e, t, key)
+    rule(e, c, "DEC-002", "a human", "accept", [t], q["dispute"], [], "the scope is right", key)
+    e.promote(t)
+    assert refused(e, "round", "intent", [t])
+    fresh = dissent(e, t, "a different objection")
+    assert fresh != key and e.ns["unresolved"](e.ns["latest_review"](x), "dispute")
+    assert narrower(e, t, fresh)
+
+
+def case_rulings_are_matched_by_the_whole_key(e):
+    "Codex 2, V4: a ruling is matched by the whole review key, and an earlier ruling stands after a later one."
+    u, x = derived_scenario(e, ["INT-001"])
+    a, b = u.outputs[0], rev(e, "INT-002")
+    ka, kb = dissent(e, a), dissent(e, b, "too vague")
+    assert ka != kb and ka.split("/")[2] == kb.split("/")[2], "the same place on two change lines"
+    _, qa = dispute(e, a, ka)
+    _, qb = dispute(e, b, kb)
+    c = e.ns["open_change"](entry_tier="intent")
+    rule(e, c, "DEC-002", "a human", "accept", [b], qb["dispute"], [], "vague is fine", kb)
+    assert e.ns["unresolved"](e.ns["latest_review"](x), "dispute"), "a review at the same place of another line"
+    rule(e, c, "DEC-003", "a human", "accept", [a], qa["dispute"], [], "the scope is right", ka)
+    assert refused(e, "round", "intent", [b]), "the earlier ruling stands"
+    assert refused(e, "round", "intent", [a])
+
+
+def wording_alone(e):
+    "A pending editorial rewrite of INT-002: (the revision before, the new one, its state)."
+    one = rev(e, "INT-002")
+    again = e.item("INT-002", "capability", text="Capability INT-002.")
+    u, _ = e.generate("agent", "intent", [one], [again], reason="wording")
+    assert u.outcome == "ok"
+    return one, u.outputs[0], e.ns["state"](u.outputs[0])
+
+
+def case_dissent_on_the_revision_before(e):
+    "Codex 2, V5: a dissent on the revision before is not a review of its editorial successor."
+    one, two, x = wording_alone(e)
+    c = e.ns["open_change"](entry_tier="intent")
+    c.reviews.append(e.ns["review"](two, e.ns["context"](x), "neon", "gemini", True, True, "the wording alone"))
+    dissent(e, one, "too broad")
+    e.promote(two)
+    assert e.ns["editorial"](x) and e.ns["latest_review"](x).target == two
+    assert refused(e, "round", "intent", [two])
+
+
+def case_latest_review_is_sought_on_every_line(e):
+    "Codex 2, V6: a review of another item on a later line leaves the revision's own dissent its latest review."
+    key = dissent(e, rev(e, "PRD-001"))
+    dissent(e, rev(e, "INT-002"))
+    assert not refused(e, "round", "prd", [rev(e, "PRD-001")]) and e.packs[-1].review == key
+
+
+def case_dissent_outlives_an_editorial_parent(e):
+    "Codex 2, V7: a dissent still stands after a parent of the revision was reworded."
+    t = rev(e, "PRD-001")
+    key = dissent(e, t)
+    e.change("INT-001", "Capability INT-001.", editorial=True)
+    assert not refused(e, "round", "prd", [t]) and e.packs[-1].review == key
+
+
+def case_new_record_ends_a_review(e):
+    "Codex 2, V8: a new decision record about the item ends the standing of its review."
+    t = rev(e, "PRD-001")
+    dissent(e, t)
+    assert not refused(e, "round", "prd", [t])
+    e.records.append(e.ns["decision_record"]("PDR-001", ["PRD-001"], [], None, None, "first"))
+    assert refused(e, "round", "prd", [t])
+
+
+def case_child_at_another_tier_ends_a_review(e):
+    "Codex 2, V9: a review of a capability reads its children at every tier: a changed requirement ends it."
+    t = rev(e, "INT-001")
+    dissent(e, t)
+    e.change("PRD-001", "The system shall archive contacts.")
+    assert refused(e, "round", "intent", [t])
+
+
+def case_asserting_code_ends_a_review(e):
+    "Codex 2, V10: a review reads the code that asserts the requirement: a change to that file ends it."
+    artifact = e.ns["artifact"]
+    e.code.artifacts.append(artifact("src/a/lib.rs", "h1", "code", "astra", "gpt"))
+    e.code.links.append(asserts(e, "src/a/lib.rs", 7, "PRD-001"))
+    t = rev(e, "PRD-001")
+    dissent(e, t)
+    assert not refused(e, "round", "prd", [t])
+    e.code.artifacts[0] = artifact("src/a/lib.rs", "h2", "code", "astra", "gpt")
+    assert refused(e, "round", "prd", [t])
+
+
+def case_round_is_recorded_as_a_round(e):
+    "Codex 2, V11: the generation of a round records the task `round`, which a revision's origin is read from."
+    t = rev(e, "INT-002")
+    dissent(e, t)
+    again = e.item("INT-002", "capability", text="a narrower capability")
+    v, _ = e.generate("round", "intent", [t], [again], reason="narrowed")
+    assert v.task == "round" and e.ns["generation_of"](e.ns["state"](v.outputs[0])).task == "round"
+
+
+def case_design_is_followed_by_descent(e):
+    "Codex 2, V12: a slice follows the design down by descent: a component is read with no dependency leading to it."
+    assert "SYS-004" in start(e, "derive", "system", "PRD-001")
+    e.change("SYS-002", "component SYS-002", depends_on=[])
+    assert "SYS-004" in start(e, "derive", "system", "PRD-001")
+
+
+def case_revision_waits_for_each_cowritten_relative(e):
+    "Codex 2, V13: a revision waits for every relative written with it, whichever is promoted first."
+    e.add("USM-003", "flow", ["USM-001"])
+    e.add("USM-005", "flow", ["USM-001"])
+    one = e.item("USM-003", "flow", ["USM-001"], "a reworked first flow")
+    story = e.item("USM-004", "story", ["USM-001", "USM-003", "USM-005"])
+    two = e.item("USM-005", "flow", ["USM-001"], "a reworked second flow")
+    u, _ = e.generate("derive", "usm", [rev(e, "USM-001")], [one, story, two])
+    s = e.ns["state"](u.outputs[1])
+    e.promote(u.outputs[2])
+    assert not e.ns["cascade"](s), "the flow drafted before the story is still pending"
+    e.promote(u.outputs[0])
+    assert e.ns["cascade"](s)
+
+
+def case_last_review_before_promotion_decides(e):
+    "Codex 2, V14: of two reviews before promotion, the last decides whether the revision is editorial."
+    one, two, x = wording_alone(e)
+    c = e.ns["open_change"](entry_tier="intent")
+    review, context = e.ns["review"], e.ns["context"]
+    c.reviews += [review(two, context(x), "neon", "gemini", True, True, "the wording alone"),
+                  review(two, context(x), "neon", "gemini", True, False, "no: it now excludes groups")]
+    e.promote(two)
+    assert not e.ns["editorial"](x)
+
+
+def case_editorial_revision_is_compared_with_its_base(e):
+    "Codex 2, V15 and V16: an editorial revision is compared with its base, across a retired revision between them."
+    one = rev(e, "INT-002")
+    wider = e.item("INT-002", "capability", text="a wider capability")
+    u, _ = e.generate("agent", "intent", [one], [wider], reason="wider")
+    two = u.outputs[0]
+    _, y = derived_scenario(e, ["INT-001", "INT-002"])
+    assert e.ns["cascade"](y)
+    three = e.change("INT-002", "Capability INT-002.", editorial=True)
+    x = e.ns["state"](three)
+    assert e.ns["state"](two).lifecycle == "retired" and (three.revision, x.base) == (3, 1)
+    assert e.ns["equivalent"](one, three) and e.ns["cascade"](y)
+    assert e.ns["review_pack"](x).bases == [one]
+
+
+def case_superseding_record_ends_inherited_approval(e):
+    "Codex 2, V17: one decision record in place of another is a change of the recorded inputs."
+    record = e.ns["decision_record"]
+    e.records.append(record("PDR-001", ["INT-002"], [], None, None, "why INT-002"))
+    u, x = derived_scenario(e, ["INT-001", "INT-002"])
+    assert x.sources.records == ["PDR-001"] and e.ns["cascade"](x)
+    e.records.append(record("PDR-002", ["INT-002"], ["PDR-001"], None, None, "why, after all"))
+    assert not e.ns["cascade"](x)
+
+
+def case_dev_mode_owns_the_design(e):
+    "Codex 2, V18: a design revision that waits for approval stops inheriting it once the mode is dev."
+    e.promotions["system"] = 0
+    draft = e.item("SYS-005", "system_requirement", ["PRD-002"], "The system shall export nightly.")
+    u, _ = e.generate("derive", "system", [rev(e, "PRD-002")], [draft])
+    z = e.ns["state"](u.outputs[0])
+    assert z.first_generation and e.ns["cascade"](z)
+    e.ns["config"].mode = "dev"
+    assert not e.ns["cascade"](z)
+
+
+def case_roots_are_distinct_items_that_exist(e):
+    "Codex 2, V19 and V20: two revisions of one item are not two roots, and a root that never existed is refused."
+    a = rev(e, "INT-001")
+    u, _ = e.generate("agent", "intent", [a], [e.item(a.id, "capability", text="revised")], reason="edit")
+    assert refused(e, "agent", "intent", [a, u.outputs[0]])
+    assert refused(e, "agent", "intent", [rev(e, "INT-099")])
+
+
+def case_draft_ids_are_unique(e):
+    "Codex 2, V21: two drafted items with one ID and different text are refused whole."
+    items = [e.item("INT-004", "scenario", ["INT-001"], s) for s in ("one", "two")]
+    u, _ = e.generate("derive", "intent", [rev(e, "INT-001")], items)
+    assert u.outcome == "failed" and not e.ns["pending"]("INT-004")
+
+
+def case_round_states_its_reason(e):
+    "Codex 2, V22: a round's rewrite with a blank reason is refused."
+    t = rev(e, "INT-001")
+    dissent(e, t)
+    u, _ = e.generate("round", "intent", [t], [e.item(t.id, "capability", text="revised")], reason=" ")
+    assert u.outcome == "failed" and not e.ns["pending"](t.id)
+
+
+def case_derivation_rewrites_only_its_trigger_s_children(e):
+    "Codex 2, V23: a derivation that rewrites an item which is no child of its trigger is refused."
+    e.add("INT-004", "scenario", ["INT-002"])
+    u, _ = e.generate("derive", "intent", [rev(e, "INT-001")], [e.item("INT-004", "scenario", ["INT-002"], "changed")])
+    assert u.outcome == "failed" and u.outputs == []
+
+
+def case_failed_draft_is_on_its_change_line(e):
+    "Codex 2, V24: a draft that reports its own failure is still recorded as a generation on its change line."
+    item = e.item("INT-005", "scenario", ["INT-001"])
+    e.drafts.append(e.ns["draft_result"](False, "astra", "gpt", [item], {}, "a scenario", None))
+    u = e.ns["generate"]("agent", "intent", [rev(e, "INT-001")])
+    assert u.outcome == "failed" and e.log[-1].generations == [u]
+
+
+def case_import_parents_all_come_earlier(e):
+    "Codex 2, V25: an import candidate is refused when any of its parents, not only the first, is drafted after it."
+    items = [e.item("INT-004", "capability"), e.item("INT-005", "scenario", ["INT-004", "INT-006"]),
+             e.item("INT-006", "capability")]
+    u, _ = e.generate("import", None, [], items, reason="scan", evidence=evidence(e, *[i.id for i in items]),
+                      summary=scan(e, 3))
+    assert u.outcome == "failed" and u.outputs == []
+
+
+def case_scan_counts_every_candidate(e):
+    "Codex 2, V26: an import whose scan reports fewer candidates than the draft holds is refused."
+    u, _ = e.generate("import", None, [], [e.item("INT-004", "capability")], reason="scan",
+                      evidence=evidence(e, "INT-004"), summary=scan(e, 0))
+    assert u.outcome == "failed" and u.outputs == []
+
+
+def case_empty_import_keeps_its_scan(e):
+    "Codex 2, V27: an import that finds nothing succeeds and records its scan; one without a scan is refused."
+    summary = scan(e, 0)
+    u, _ = e.generate("import", None, [], [], reason="scan", summary=summary)
+    assert u.outcome == "ok" and u.summary == summary
+    v, _ = e.generate("import", None, [], [], reason="scan")
+    assert v.outcome == "failed"
+
+
+def case_import_evidence_goes_by_id(e):
+    "Codex 2, V28: each import candidate records the evidence filed under its ID, whatever the order of the map."
+    unit = e.item("SYS-005", "container", ["DOM-001"], container_layer="application")
+    part = e.item("SYS-006", "component", ["SYS-005", "DOM-001"], owns=["src/c"], depends_on=[])
+    proof = {"SYS-006": e.ns["import_evidence"](0.4, ["src/c.rs"], ["one caller only"]),
+             "SYS-005": e.ns["import_evidence"](0.8, ["src/a.rs"], [])}
+    u, _ = e.generate("import", None, [], [unit, part], reason="scan", evidence=proof, summary=scan(e, 2))
+    assert u.outcome == "ok"
+    assert [e.ns["state"](k).imported for k in u.outputs] == [proof["SYS-005"], proof["SYS-006"]]
+
+
+def case_import_tiers_in_order(e):
+    "Codex 2, V29: domain and UX candidates are ready together, and a design candidate after both."
+    items = [e.item("PRD-003", "non_functional_requirement", ["INT-003"], "The system shall answer within a second."),
+             e.item("DOM-002", "term", ["PRD-003"]),
+             e.item("UX-002", "ux_constraint", ["PRD-003"], "The user interface shall show progress."),
+             e.item("SYS-005", "container", ["DOM-001"], container_layer="application")]
+    u, _ = e.generate("import", None, [], items, reason="scan", evidence=evidence(e, *[i.id for i in items]),
+                      summary=scan(e, 4))
+    assert u.outcome == "ok"
+
+    def ready():
+        return [e.ns["import_ready"](e.ns["state"](k)) for k in u.outputs[1:]]
+    assert ready() == [False, False, False]
+    e.promote(u.outputs[0])
+    assert ready() == [True, True, False]
+    e.promote(u.outputs[1])
+    assert ready()[2] is False, "the UX candidate is still pending"
+    e.promote(u.outputs[2])
+    assert ready()[2] is True
+
+
+def case_rejected_candidate_holds_nothing_back(e):
+    "Codex 2, V30: an earlier import candidate that was turned down holds no later candidate back."
+    items = [e.item("INT-004", "capability"),
+             e.item("SYS-005", "container", ["DOM-001"], container_layer="application")]
+    u, _ = e.generate("import", None, [], items, reason="scan", evidence=evidence(e, "INT-004", "SYS-005"),
+                      summary=scan(e, 2))
+    later = e.ns["state"](u.outputs[1])
+    assert u.outcome == "ok" and not e.ns["import_ready"](later)
+    e.ns["state"](u.outputs[0]).lifecycle = "retired"  # as a reject leaves it
+    assert e.ns["import_ready"](later)
+
+
+def handoff(e, root, goal="goal"):
+    "Draft a handoff for the item and return the generation."
+    e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [], {}, None, None, goal, ["why"], ["inv"]))
+    return e.ns["generate"]("handoff", "system", [rev(e, root)])
+
+
+def case_handoff_states_its_goal(e):
+    "Codex 2, V31: a handoff draft that omits its goal is refused and appends no handoff."
+    n = len(e.work)
+    assert handoff(e, "SYS-002", goal=None).outcome == "failed" and len(e.work) == n
+
+
+def case_handoff_signatures_are_the_touched_ones(e):
+    "Codex 2, V32: a handoff lists the signatures in its write scope; one the pack shows from elsewhere is read only."
+    e.add("SYS-005", "interface", ["SYS-004"])
+    api = e.ns["sig"]("a::export", "src/a/api.rs", "pub fn export()", ["SYS-005"])
+    e.code.declared.append(api)
+    assert handoff(e, "SYS-004").outcome == "ok"
+    h = e.work[-1]
+    assert h.write_scope == ["src/b"] and h.pack.signatures == [api] and h.signatures == []
+    assert e.ns["slice_current"](h, e.ns["live_graph"](), e.code)
+
+
+def case_handoff_keeps_every_criterion(e):
+    "Codex 2, V33: a handoff carries every EARS requirement of its slice as a criterion."
+    e.add("SYS-005", "system_requirement", ["SYS-002"], "The system shall export nightly.")
+    assert handoff(e, "SYS-002").outcome == "ok"
+    h = e.work[-1]
+    assert h.criteria == ["PRD-001", "SYS-005"] and e.ns["slice_current"](h, e.ns["live_graph"](), e.code)
+
+
+def case_pack_signature_of_an_unrelated_common_item(e):
+    "Codex 2, V34: a pack shows no signature of an interface it holds only as common design."
+    e.add("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/c"], depends_on=[])
+    e.add("SYS-006", "interface", ["SYS-005"])
+    e.code.declared.append(e.ns["sig"]("c::api", "src/c/api.rs", "pub fn api()", ["SYS-006"]))
+    u, p = e.generate("agent", "system", [rev(e, "SYS-002")], [], reason="none")
+    assert "SYS-006" in ids(p.common) and "SYS-006" not in ids(p.near) and p.signatures == []
+
+
+def case_pack_roots_as_named_targets_sorted(e):
+    "Codex 2, V35: a pack keeps the roots in the order the task named them and lists its targets sorted."
+    roots = [rev(e, "PRD-002"), rev(e, "PRD-001")]
+    u, p = e.generate("agent", "prd", list(roots), [], reason="none")
+    assert p.roots == roots and p.targets == sorted(roots)
+
+
+def case_near_items_are_at_the_task_s_tier(e):
+    "Codex 2, V36: a derivation into another tier is not shown the root's siblings at the root's own tier."
+    e.add("PRD-003", "functional_requirement", ["INT-001"], "The system shall log events.")
+    _, p = e.generate("derive", "usm", [rev(e, "PRD-001")], [])
+    assert "PRD-003" not in ids(p.near)
+
+
+def case_review_pack_names_tier_and_base(e):
+    "Codex 2, V37: the pack for reviewing a pending rewrite names its tier and the live revision it replaces."
+    a = rev(e, "INT-001")
+    u, _ = e.generate("agent", "intent", [a], [e.item(a.id, "capability", text="new")], reason="rewrite")
+    p = e.ns["review_pack"](e.ns["state"](u.outputs[0]))
+    assert p.tiers == ["intent"] and p.bases == [a]
+
+
 def run(source, stop=False):
     """Run every case on the implementation text: [(name, error or None)]."""
     out = []
     for name, case in list(globals().items()):
         if name.startswith(("case_", "known_")):
             try:
-                case(project(source))
+                e = project(source)
+                case(e)
+                lawful(e)
                 out.append((name, None))
             except Exception as err:  # an assertion, or a case that strays outside the harness
                 out.append((name, f"{type(err).__name__}: {err}"))
@@ -2322,6 +2991,144 @@ NAMED = {
     'a handoff of a pending revision': (
         '    if task in ("derive","handoff"):',
         '    if task in ("derive",):'),
+    # the 43 edits of the second Codex diff check, by their rows in its file
+    'an accept of the gap answers the dissent (V1.1)': (
+        '        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
+        '        r = latest_review(state(roots[0])) if len(roots) == 1 else None\n'
+        '        require(r and not r.agrees and not any(d.cites == key(r) and d.action == "accept" for d in '
+        'history("decisions")))'),
+    'a directly accepted revision takes no round (V2.1)': (
+        '        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
+        '        require(len(roots) == 1 and not direct(state(roots[0])) and '
+        'unresolved(latest_review(state(roots[0])),"dispute"))'),
+    'a ruling answers every review of its targets (V3.1)': (
+        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))',
+        '        d.action == "accept" and r.target in d.targets for d in rulings(history("decisions"),k)))'),
+    'a ruling answers the review at the same place of any line (V4.1)': (
+        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))',
+        '        d.action == "accept" and d.cites.split("/")[2] == key(r).split("/")[2] for d in '
+        'rulings(history("decisions"),k)))'),
+    'only the last ruling counts (V4.2)': (
+        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))',
+        '        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)[-1:]))'),
+    'a review of any revision of the item is its latest (V5.1)': (
+        '                 if r.target == ref(x) and same(r.basis,context(x))), None)',
+        '                 if r.target.id == x.id and same(r.basis,context(x))), None)'),
+    'the latest review is sought on the last line that holds reviews (V6.1)': (
+        '    return next((r for r in reversed(history("reviews"))',
+        '    return next((r for r in reversed(next((c.reviews for c in reversed(lines()) if c.reviews),[]))'),
+    'a review stands on identical inputs alone (V7.1)': (
+        '                 if r.target == ref(x) and same(r.basis,context(x))), None)',
+        '                 if r.target == ref(x) and r.basis == context(x)), None)'),
+    'a review stands whatever its records and code (V8.1)': (
+        '                 if r.target == ref(x) and same(r.basis,context(x))), None)',
+        '                 if r.target == ref(x) and r.basis.items == context(x).items), None)'),
+    "a review's context leaves out children at other tiers (V9.1)": (
+        '    ids = {i.id} | {j.id for j in children(i,g)}',
+        '    ids = {i.id} | {j.id for j in children(i,g) if tier(j.id) == tier(i.id)}'),
+    "a review's context takes test links alone (V10.1)": (
+        '    paths = {z.path for z in links(a) if z.target == i.id}',
+        '    paths = {z.path for z in links(a) if z.target == i.id and z.source == "test"}'),
+    'a round is recorded as a repair (V11.1)': (
+        '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)',
+        '    u = generation("repair" if task == "round" else '
+        'task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)'),
+    'a slice takes the design one hop down (V12.1)': (
+        '    return capture(basis(design(ids,g),g),g,a)',
+        '    return capture(basis(set(ids) | {p.id for k in ids if k in g for p in children(g[k],g) if '
+        'tier(p.id) == "system"},g),g,a)'),
+    'a revision waits for the last co-written relative alone (V13.1)': (
+        '    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):',
+        '    if not all(in_force(k) for k in [k for k in u.outputs if k.id in relatives(i)][-1:]):'),
+    'any confirming review makes a revision editorial (V14.1)': (
+        '                confirmed = r.agrees and r.same_meaning',
+        '                confirmed = confirmed or (r.agrees and r.same_meaning)'),
+    'equivalence walks revision numbers, not bases (V15.1)': (
+        '        b = item_rev(b.id, state(b).base)',
+        '        b = item_rev(b.id, b.revision - 1)'),
+    'a review pack names the revision before, not the base (V16.1)': (
+        '                sorted(item_rev(k.id,state(k).base) for k in roots if state(k).base is not None',
+        '                sorted(item_rev(k.id,state(k).revision - 1) for k in roots if state(k).base is not '
+        'None'),
+    'records are compared by count (V17.1)': (
+        '    return (old.records == new.records and old.code == new.code',
+        '    return (len(old.records) == len(new.records) and old.code == new.code'),
+    'the design is agent-owned in every mode (V18.1)': (
+        '    if x.origin != "downward" or (x.first_generation and human_owned(tier(x.id))):',
+        '    if x.origin != "downward" or (x.first_generation and tier(x.id) != "system"):'),
+    'two revisions of one item as roots (V19.1)': (
+        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))',
+        '    require(unique(roots) and all(lookup(k) in active() for k in roots))'),
+    'a root that never existed is skipped (V20.1)': (
+        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))',
+        '    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots if lookup(k)))'),
+    'drafted items are unique by content, not by ID (V21.1)': (
+        '    if not unique([i.id for i in z.items]):',
+        '    if not unique(z.items):'),
+    'a blank reason counts as a reason (V22.1)': (
+        '    if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):',
+        '    if not known(z) or (z.items and u.task != "derive" and not z.reason):'),
+    'a round needs no reason (V22.2)': (
+        '    if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):',
+        '    if not known(z) or (z.items and u.task not in ("derive","round") and not nonblank(z.reason)):'),
+    'a rewritten item needs no tie to the trigger (V23.1)': (
+        '            if u.roots[0].id not in parents:',
+        '            if i.id not in g and u.roots[0].id not in parents:'),
+    'a failed draft leaves no generation on its line (V24.1)': (
+        '    c.generations.append(u)',
+        '    if z.ok: c.generations.append(u)'),
+    "only an import's first parent comes earlier (V25.1)": (
+        '        if not (set(relatives(i)) <= read | drafted and set(i.derives_from) <= read | earlier):',
+        '        if not (set(relatives(i)) <= read | drafted and set(i.derives_from[:1]) <= read | earlier):'),
+    'a scan may count fewer candidates than drafted (V26.1)': (
+        '    if u.task == "import" and (not z.summary or z.summary.candidates != len(z.items)',
+        '    if u.task == "import" and (not z.summary or z.summary.candidates > len(z.items)'),
+    'an empty import drops its scan (V27.1)': (
+        '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)',
+        '    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary if z.items '
+        'else None)'),
+    'an empty import fails (V27.2)': (
+        '    elif task != "handoff" and z.ok and admissible(u,z,g,p):',
+        '    elif task != "handoff" and z.ok and (task != "import" or z.items) and admissible(u,z,g,p):'),
+    'an empty import needs no scan (V27.3)': (
+        '    if u.task == "import" and (not z.summary or z.summary.candidates != len(z.items)',
+        '    if u.task == "import" and z.items and (not z.summary or z.summary.candidates != len(z.items)'),
+    'import evidence is taken by position (V28.1)': (
+        '                       z.evidence.get(i.id))',
+        '                       list(z.evidence.values())[len(u.outputs)] if task == "import" else None)'),
+    'design candidates come with UX ones (V29.1)': (
+        '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
+        '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=3)'),
+    'UX candidates wait for domain ones (V29.2)': (
+        '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
+        '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=4,system=4)'),
+    'a retired candidate holds later ones back (V30.1)': (
+        '    if any(state(k).lifecycle == "pending" and rank[tier(k.id)] < rank[tier(x.id)]',
+        '    if any(state(k).lifecycle != "current" and rank[tier(k.id)] < rank[tier(x.id)]'),
+    'a handoff may omit its goal (V31.1)': (
+        '    return (known(z) and not z.items and nonblank(z.goal)',
+        '    return (known(z) and not z.items and (z.goal is None or nonblank(z.goal))'),
+    "a handoff lists the pack's signatures as its own (V32.1)": (
+        '        h = handoff(c.schema,w,roots,b,p,touched_signatures(a,b),z.goal,z.reasons,',
+        '        h = handoff(c.schema,w,roots,b,p,p.signatures,z.goal,z.reasons,'),
+    'a handoff keeps one criterion (V33.1)': (
+        '                    sorted(criteria(b)),sorted(scope_paths(b)),z.invariants)',
+        '                    sorted(criteria(b))[:1],sorted(scope_paths(b)),z.invariants)'),
+    'a pack shows the signatures of every common item (V34.1)': (
+        '    linked = ids if task == "review" else ids | read',
+        '    linked = ids if task == "review" else ids | read | common'),
+    "pack targets keep the roots' order (V35.1)": (
+        '                sorted(ref(g[k]) for k in ids),key(r) if r else None)',
+        '                roots + sorted(ref(g[k]) for k in ids - ids_of(roots)),key(r) if r else None)'),
+    "near items are taken at the root's own tier (V36.1)": (
+        '                for j in children(g[k],g) if tier(j.id) == t}',
+        '                for j in children(g[k],g) if tier(j.id) == tier(i.id)}'),
+    'a review pack names no tier (V37.1)': (
+        '    return pack_for("review",tier(x.id),[ref(x)],context(x),live_graph(),accepted())',
+        '    return pack_for("review",None,[ref(x)],context(x),live_graph(),accepted())'),
+    'a review pack takes the bases of current targets alone (V37.2)': (
+        '                       and (task == "review" or state(k).lifecycle == "pending")),',
+        '                       and (state(k).lifecycle == ("current" if task == "review" else "pending"))),'),
 }
 # (line, changed line) -> why no case here can tell them apart
 EXCUSED = {
@@ -2376,12 +3183,17 @@ HARNESS = {
         "owned = [p for k in ids if k in g for p in g[k].owns]", "owned = [p for k in g for p in g[k].owns]"),
     "paths_for counts plan artifacts": (
         'if v.role != "plan" and inside(v.ref, owned)}', "if inside(v.ref, owned)}"),
-    "paths_for skips declarations": (
-        "                     | {d.artifact for d in a.declared if set(d.realizes) & ids}\n", ""),
     "paths_for skips links": (
-        "                     | {z.path for z in a.links if z.target in ids}\n", ""),
-    "paths_for skips tagged tests": (
-        '\n                     | {t.artifact for t in a.tests if {k.split(":", 1)[-1] for k in t.tags} & ids})', ")"),
+        "\n                     | {z.path for z in links(a) if z.target in ids})", ")"),
+    "links leaves out test tags": (
+        '            found = [link("test", t.artifact, n, k, sorted(ns["EARS_KINDS"]))\n'
+        '                     for n, t in enumerate(a.tests) for k in sorted(tags(t, "ears"))]\n',
+        "            found = []\n"),
+    "links leaves out signature targets": (
+        '            found += [link("signature", d.artifact, n, k, sorted(ns["REALIZABLE"]))\n'
+        "                      for n, d in enumerate(a.declared) for k in d.realizes]\n", ""),
+    "links leaves out assertions": (
+        'return found + [z for z in a.links if z.source == "assertion"]', "return found"),
     "paths_for skips the tests of a path": (
         "return paths | {t.artifact for t in tests} | {p for t in tests for p in t.exercises}",
         "return paths | {p for t in tests for p in t.exercises}"),
@@ -2425,6 +3237,81 @@ HARNESS = {
         "if p.id not in superseded and set(p.about) & set(ids)]", "if set(p.about) & set(ids)]"),
     "the live graph keeps removed items": (
         "return {k: v for k, v in g.items() if not v.removed}", "return g"),
+    "an EARS response may hold two sentences": (
+        'field(m.group(2), r"\\.$|[.!?] ")', 'field(m.group(2), r"\\.$")'),
+    "an EARS condition may hold two sentences": (
+        'phrase_bad = r",|\\.$|[.!?] "', 'phrase_bad = r",|\\.$"'),
+    "a part of the parents may be missing": (
+        "if n < least or (most is not None and n > most):", "if most is not None and n > most:"),
+    "a part of the parents may exceed its count": (
+        "if n < least or (most is not None and n > most):", "if n < least:"),
+    "any kind may be a parent": (
+        "odd = [k for k in kinds if k not in allowed]", "odd = []"),
+    "a removal is held to its parents": (
+        "    if i.removed:\n        return None\n    parts, more = PARENTS[i.kind]",
+        "    parts, more = PARENTS[i.kind]"),
+    "a parent that is not live is a fault of the shape": (
+        "    if len(kinds) < len(i.derives_from):\n        return None\n", ""),
+    "pending revisions are held to no shape": (
+        '        assert not shape_fault(i, seen), f"fixture: {shape_fault(i, seen)}"', "        pass"),
+    "a new current revision is held to no shape": (
+        '        assert id not in g or not shape_fault(g[id], g), f"fixture: {shape_fault(g[id], g)}"', "        pass"),
+    "a test may sit in any file": (
+        'assert at and at.role == "test", f"fixture', 'assert at, f"fixture'),
+    "a test may exercise what is no code": (
+        'assert code and all(v and v.role == "code" for v in code), \\', "assert code and all(code), \\"),
+    "a test may exercise nothing": (
+        'assert code and all(v and v.role == "code" for v in code), \\',
+        'assert all(v and v.role == "code" for v in code), \\'),
+    "a test may be by the family of its code": (
+        "assert all(v.family != at.family for v in code), f", "assert True, f"),
+    "a test may carry no tag": (
+        "assert ears and len(ears) + len(negative) == len(t.tags)", "assert len(ears) + len(negative) == len(t.tags)"),
+    "a test may carry a stray tag": (
+        "assert ears and len(ears) + len(negative) == len(t.tags) and negative <= ears",
+        "assert ears and negative <= ears"),
+    "a negative tag may stand alone": (
+        "len(ears) + len(negative) == len(t.tags) and negative <= ears", "len(ears) + len(negative) == len(t.tags)"),
+    "a declaration may realize nothing": (
+        'assert d.realizes, f"fixture', 'assert True, f"fixture'),
+    "a stored link may be of any source": (
+        'assert z.source == "assertion" and z.allowed == sorted(ns["EARS_KINDS"]), \\',
+        'assert z.allowed == sorted(ns["EARS_KINDS"]), \\'),
+    "a stored link may allow any kinds": (
+        'assert z.source == "assertion" and z.allowed == sorted(ns["EARS_KINDS"]), \\',
+        'assert z.source == "assertion", \\'),
+    "the graph check is not run on a fixture": (
+        'for check, disposition, detail, subjects in ns["structural"](g, e.code):',
+        "for check, disposition, detail, subjects in []:"),
+    "a removal explains no missing relative": (
+        'explained = (what == "missing" and removed(detail[1])', "explained = (False"),
+    "any missing relative is explained": (
+        'what == "missing" and removed(detail[1])', 'what == "missing"'),
+    "a removal explains no component left without its container": (
+        'or what == "hosting" and any(removed(k) for k in x.derives_from)', "or False"),
+    "any hosting fault is explained": (
+        'what == "hosting" and any(removed(k) for k in x.derives_from)', 'what == "hosting"'),
+    "a removal explains no code that names the item": (
+        'or what == "target" and removed(x.target))', "or False)"),
+    "any target fault is explained": (
+        'what == "target" and removed(x.target))', 'what == "target")'),
+    "every text parses as EARS": (
+        "parsed=lambda i: _ears(i.text) is not None,", "parsed=lambda i: True,"),
+    "a refused operation leaves its change line": (
+        "        del e.log[lines:]              # I8: a refused operation leaves no line\n", ""),
+    "a refused operation uses up a change ID": (
+        "        e.counter = counter\n        return True", "        return True"),
+    "every work ID is the first": (
+        'fresh_work_id=lambda: f"W-{1 + len(e.work)}"', 'fresh_work_id=lambda: "W-1"'),
+    "a test tag of any kind is an EARS tag": (
+        '{v.split(":", 1)[1] for v in t.tags if v.startswith(k + ":")}', '{v.split(":", 1)[-1] for v in t.tags}'),
+    "an editorial change is confirmed on no inputs": (
+        'c.reviews.append(ns["review"](t, ns["context"](ns["state"](t)), "m", "f", True, True, "the wording alone"))',
+        'c.reviews.append(ns["review"](t, ns["snapshot"](), "m", "f", True, True, "the wording alone"))'),
+    "an attention entry is handed out, not a copy": (
+        "return copy.deepcopy(next((q for c in reversed(e.log) for q in reversed(c.attention) if q.id == id),\n"
+        "                                      None))",
+        "return next((q for c in reversed(e.log) for q in reversed(c.attention) if q.id == id), None)"),
     "a component takes the layer of any container": (
         'return parents[0].container_layer if i.kind == "component" and len(parents) == 1 else None',
         'return parents[0].container_layer if i.kind == "component" and parents else None'),
@@ -2491,7 +3378,7 @@ def _sites(fn):
     An edit takes the node's copy and returns what stands in its place. These are the edits a
     token swap cannot make: an operand dropped from a condition, a union or a difference, a
     filter dropped, an iteration cut to its first element or to the rest, a conditional value
-    fixed to one branch, a string replaced, and a statement or condition that spans lines."""
+    fixed to one branch, a string replaced, and a statement, condition or return that spans lines."""
     def without(k):
         def edit(c):
             rest = c.values[:k] + c.values[k + 1:]
@@ -2536,6 +3423,8 @@ def _sites(fn):
             yield n, f"another string for `{node.value}`", lambda c: ast.Constant("~")
         elif isinstance(node, (ast.Expr, ast.Assign, ast.AugAssign)) and node.end_lineno > node.lineno:
             yield n, f"without `{ast.unparse(node)[:60]}`", lambda c: ast.Pass()
+        elif isinstance(node, ast.Return) and node.value is not None and node.end_lineno > node.lineno:
+            yield n, f"`return {ast.unparse(node.value)[:50]}` returning nothing", lambda c: ast.Return(None)
         elif isinstance(node, ast.If) and node.test.end_lineno > node.lineno:
             yield n, f"`{ast.unparse(node.test)[:60]}` taken as true", tested(True)
             yield n, f"`{ast.unparse(node.test)[:60]}` taken as false", tested(False)
@@ -2552,7 +3441,7 @@ def _replace(root, old, new):
                 return
 
 
-def structural(source):
+def node_sweep(source):
     """One-node variants of the swept functions: (function, line number, label, the changed source)."""
     for m in re.finditer(r"```pseudo\n(.*?)```", source, re.S):
         block, first = m.group(1), source[:m.start(1)].count("\n")
@@ -2654,7 +3543,7 @@ def mutation_report(source):
     print(f"token sweep: {total - len(alive) - excused - unpinned} of {total} distinct edits fail a case, "
           f"{excused} are excused, {unpinned} listed as unpinned, {len(alive)} survive")
     tally, left = {"assertion": 0, "crash": 0, "excused": 0}, []
-    for name, n, label, changed in structural(source):
+    for name, n, label, changed in node_sweep(source):
         verdict = outcome(changed)
         if verdict == "survives" and any((name, label) == (f, text) and lines[n - 1].strip().startswith(start)
                                          for f, start, text in EXCUSED_NODES):
