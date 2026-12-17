@@ -19,55 +19,59 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 | Two-way reconciliation | Propagation and one direction per resolution (M5) |
 | Climb the ladder | One rung per check (M4) |
 
-**Fit.** VibeLoom suits long-lived software, shared work and decisions worth keeping. Prompt-only work suits throwaway prototypes. Verification requires evidence and allows any development order. Formal proof, design tooling and deterministic compilation lie outside the method. The long-term goal is a dark factory where the contract drives code generation. Humans retain access to the code.
+**Fit.** VibeLoom suits long-lived software, shared work and decisions worth keeping. Prompt-only work suits throwaway prototypes. Verification requires evidence and allows any development order. Formal proof, design tooling and deterministic compilation lie outside the method.
 
 ## M2. Concepts
+
+Terms defined in codæ keep their meaning. A row that repeats a codæ term refines it for VibeLoom.
 
 **Structure**
 
 | Concept | Definition |
 |---|---|
-| Layer | One of contract, system design and code, each with its own authority (M3). |
+| Layer | One of contract, system design and code, each with its own authority (M3). System design and code are the work the contract governs. System design is held as items, so the graph, the rules and reconciliation cover it as well. |
 | Container layer | Presentation, application, domain or infrastructure (M3). |
-| Tier | A level within a layer (M3). |
-| Product requirement | A functional requirement, a non-functional requirement or a product constraint. |
-| Item | A governed unit with an ID, kind, text, parents, provenance and permitted attributes. |
+| Tier | A level within a layer (M3). The contract has five tiers. System design and code are one tier each. |
+| Item | A governed unit of the contract or the system design, with an ID, kind, text, parents, provenance and permitted attributes. |
 | Kind | The closed type fixing tier, form, permitted parents and required realization (M3). |
-| Form | EARS for requirements. Other items use plain language with the attributes required in M3. |
+| Product requirement | A functional requirement, a non-functional requirement or a product constraint. |
+| Form | EARS or structured. A structured item is plain language with the attributes M3 requires of its kind. An EARS item is an item of a kind whose form is EARS. |
 | EARS statement | One sentence in the Easy Approach to Requirements Syntax with optional feature, state and trigger conditions, at most one unwanted condition, a subject and its required response. |
 | ID | A permanent, unique, human-readable item identity assigned by VibeLoom. External identities map to it. |
 | Relation | A typed link between the sources and targets in M3. |
 | Live | An item whose current revision exists and is not a removal. |
-| Contract graph | All live items and their relations. |
+| Graph | All live items and their relations. |
 | Provenance | Unchecked material that informs the project or its items, including seed prose, exemplars, mockups, decision records and import evidence. |
-| Basis | All direct and indirect parents, dependencies, cited defaults, separated containers, applicable constraints, binding requirements, owned interfaces and local system requirements. |
-| Slice | The governing items of a task, the system design they touch, their transitive basis, attached provenance and accepted decision records about any included item. A task stays current while its slice is unchanged. |
-| Pack | Everything one agent task reads of the method, the contract and the system design: the rules for its task and tier; the items every task of that tier reads; each target’s parents, children, siblings at the task’s tier, dependencies with their interfaces, cited defaults, separated containers and binding items; the decision records about them; and, last, the targets with any revision they replace. Targets are the items a task is given and, for a derivation, their existing children at its tier. A review’s pack adds the revision’s basis, and a handoff’s pack its completion criteria. |
+| Basis | Everything an item's meaning depends on: transitively, its parents, the items it depends on, departs from or separates, the items that bind it, and its child interfaces and system requirements. |
 
 **Change**
 
 | Concept | Definition |
 |---|---|
-| Revision | One version of an item with a lifecycle state below. |
+| Revision | One version of an item, with a lifecycle state and an origin from the tables below. |
 | Base | The current revision that a pending revision revises. |
-| Removal | A revision that takes its item out of the contract graph once current. The item's ID stays reserved. |
-| Generation | Agent work that reads one pack. Downward derivation uses current sources. Failure leaves a trace and zero revisions. |
-| Revision origin | Human edit, downward derivation, upward proposal, agent-initiated proposal or import candidate (M6). |
-| Proposal | A revision whose origin is upward, agent-initiated or import. |
-| Change | One entry and the passes that follow from it. A shared continuation retains each originating change. |
-| Entry tier | The contract tier, system design or code where a change starts. |
-| Change class | Editorial, meaning, relation, addition or removal (M5). |
-| Pass | One run of reconciliation over the items a change affects, recorded as one entry in the trace. |
-| Reconciliation | Restoring agreement between neighbouring items after a change, in either direction (M5). |
+| Removal | A revision that takes its item out of the graph once current. The item's ID stays reserved. |
+| Proposal | A revision of any origin other than human edit and downward derivation. |
+| Change | One entry (M5) and the passes that follow from it. Its entry tier is the contract tier, system design or code where it starts. A shared continuation retains each originating change. |
+| Pass | One run of reconciliation over the items a change affects, recorded once in the trace. |
+| Reconciliation | Restoring agreement between neighbouring items after a change, in either direction (M5). Each disagreement ends in one resolution. |
 | Status | One of `ok`, `unverified` or `drift` (M5). Every new revision starts `unverified`. |
 
 | Lifecycle state | Meaning |
 |---|---|
 | pending | Written and awaiting a decision or approval. |
-| held | Pending, and kept from becoming current by a condition of M6. |
-| current | The item's revision in force. Becoming current is the only way a revision takes effect. |
+| held | Pending, and kept from becoming current by a held condition (M6). |
+| current | The item's revision in force. Promotion, a revision becoming current, is the only way it takes effect. |
 | superseded | A current revision replaced by a newer current revision of its item. |
 | retired | A pending revision that was rejected, replaced by a later human edit of its item, or whose base stopped being current. Its history remains available. |
+
+| Revision origin | Meaning |
+|---|---|
+| Human edit | A human's change to an item, including its deletion. On a contract item it is a codæ mend. |
+| Downward derivation | An agent's refinement of current items into their children. |
+| Upward proposal | An agent's change to an upstream item that captures downstream behaviour. |
+| Agent-initiated proposal | Any other change an agent proposes, such as a repair or an alternative from a model round. |
+| Import candidate | An item an agent proposes from existing code (M8). |
 
 **Verification**
 
@@ -75,13 +79,13 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 |---|---|
 | Rule | One of the four obligations in M4. |
 | Check | A named evaluation of one obligation on one rung (M4). |
-| Rung | A rung of the codæ ladder: decidable (computation over the contract graph), mechanical (running code) or heuristic (independent model judgment). |
+| Rung | A rung of the codæ ladder: decidable (computation over the graph), mechanical (running code) or heuristic (independent model judgment). |
 | Evidence | Tests, runs, runner outcomes, extracted signatures and reviews. Currency follows the table below. |
-| Finding | A decidable or mechanical check result tied to exact subjects, with disposition `block` or `incomplete`. |
+| Finding | A decidable or mechanical check result tied to exact subjects. Its disposition is `block` for a violation or `incomplete` for missing evidence. |
 | Verdict | Acceptance, rejection or a wait for submission evidence (M4). |
-| Review | Independent judgment of an exact revision against M4, its basis, existing realizations and relevant code. It records agreement, gaps, reasons for dissent and design judgments, and any change of meaning from the base. |
+| Review | Independent judgment of an exact revision against the review criteria (M4), its basis, existing realizations and relevant code. It records agreement or reasoned dissent, any gap (an obligation the children leave unrefined), design judgments and any change of meaning from the base. |
 | Dispute | A revision with unresolved dissent in its latest current review, or a current revision whose replacement a human requested. |
-| Independence | A reviewer is a different model from the author, from a different family wherever another family is configured. Tests always come from a different family than the code they test. |
+| Independence | A reviewer is a different model from the author, from a different model family wherever another is configured. Tests always come from a different model family than the code they test. |
 | Model round | An author’s answer to dissent or a gap and the reviewer’s response. |
 
 | Evidence input | Allowed differences |
@@ -96,31 +100,41 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 |---|---|
 | Role | A responsibility held by an analyst, product manager, designer, product owner, architect, developer or independent reviewer. |
 | Mode | A project setting that names the tiers a human owns (M6). |
-| Decision | A human's reasoned `accept`, `reject` or `defer` on pending revisions or an attention entry (M6). |
+| Decision | A human's reasoned `accept`, `reject` or `defer` on pending revisions or an attention entry (M6). A direct accept names the revision. An upstream accept is the accept that made a derivation's source current. |
 | Attention entry | A dispute, gap, proposal, pending approval, held accept, deferral or problem report awaiting a human, with targets, reasons and options. Closes on resolution or loss of cause. |
-| Review cut | An entry with the basis, evidence, impact and options for its targets and cited items. |
-| Attention view | The review cuts of everything waiting on a human, plus the digest. |
+| Review cut | An attention entry shown with the basis, evidence, impact and options for its targets and cited items. |
 | Digest | The revisions made current under an upstream accept since a given change. |
-| Review walk | The presentation of attention entries to a human, one at a time (M6). |
+| Review walk | The presentation of review cuts to a human, one at a time (M6). |
 
 **Work**
 
 | Concept | Definition |
 |---|---|
-| Delegated work | The developer and product owner generate code, tests and the plan under handoffs. |
+| Task | One unit of work on its governing items, the items it is given: a generation, a review or delegated work. It reads one pack. |
+| Slice | A task's governing items, the system-design items that descend from them, the basis of all of these, the accepted decision records about any of them and the accepted code and tests owned by or linked to them. A generation's slice adds the items that bind what it writes. A downward derivation and a handoff stay current while their slice is unchanged. |
+| Pack | Everything a task reads of the method, the contract and the system design, in the parts below. |
+| Generation | A task that writes pending revisions or a handoff. Downward derivation uses current sources. Each revision relates only to items in the task's pack or slice. Failure leaves a trace and zero revisions. |
+| Delegated work | Code, tests and the plan, which the developer and the product owner produce under handoffs. |
 | Handoff | A contract for delegated work (M7). |
-| Evidence trust boundary | VibeLoom trusts developers and product owners to report work origin, complete changes, artifact roles, versions, authorship, test inventory, tags, exercised code, execution and build observations. It checks the reports against the contract, scope, accepted work and each other after delivery. |
-| Submission | Returned work with its verification evidence. |
-| Plan | A nonempty execution order over the story map, with contract citations. |
+| Submission | Returned work, as artifacts (code, tests or the plan), with its verification evidence. Accepted submissions, in order, make up the accepted code. |
+| Plan | A nonempty ordered list of entries over the story map. Each entry cites contract items. |
 | Signature | A public code element at C4 level 4 that realizes domain, UX or system-design items. |
 | Code contract | An executable assertion in the code, such as a precondition, postcondition or invariant, that enforces EARS items and names them. |
-| Binding | Language-specific rules for signature declaration and extraction and for naming items in tests and code contracts. |
-| Bound language | A language with a binding whose signatures VibeLoom can reliably extract. Code in any other language is verified through its tests. |
+| Binding | Language-specific rules for signature declaration and extraction and for naming items in tests and code contracts. A bound language has a binding whose signatures VibeLoom can reliably extract. Code in any other language is verified through its tests. |
 | Test | Code that verifies EARS items and names them. A negative test triggers an unwanted condition and checks the required response. |
-| Run | An execution of tests with its outcomes. |
-| Validation runner | A named means of evaluating an executable obligation, such as tests, type checks, linting, static analysis, security or smoke checks, that produces run evidence. |
+| Run | An execution of tests with its outcomes. A confirmed failure is a failing outcome in valid run evidence. |
+| Runner | A named means of evaluating an executable obligation, such as tests, type checks, linting, static analysis, security or smoke checks. It produces run evidence. |
 | Problem report | A report, by an agent or a human, of a problem the reporter cannot resolve in place. It becomes an attention entry. |
 | Request | An outstanding obligation for an exact subject and basis. A matching validated response fulfils it. Replacement of the subject, basis or obligation ends it. A response starts another pass. |
+
+| Pack part | Holds |
+|---|---|
+| Method | What the method requires of the task at its tiers. |
+| Common items | The items every task of the tier reads: intent constraints and domain terms, or the whole intent tier for intent work. System-design work also reads the system design, the non-functional requirements, the product constraints and the bounded contexts. |
+| Targets | The task's governing items, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design items that descend from them. |
+| Near items | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces, the defaults it departs from, the containers it separates and the items that bind it. A review adds the revision's basis. A handoff adds its completion criteria and the items that the signatures in its write scope realize. |
+| Decision records | The accepted decision records about any item in the pack. |
+| Signatures | The declared signatures that realize a target or a near item, or for a review a target alone. A handoff adds those in its write scope. |
 
 **Records and operations**
 
@@ -128,7 +142,6 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 |---|---|
 | Trace | An append-only record of revisions, changes, submissions and decisions (M8). |
 | Decision record | Rationale kept as provenance, as a product or an architecture decision record (M8). |
-| Operation | A way to use VibeLoom. |
 
 | Operation | Purpose | Result |
 |---|---|---|
@@ -144,8 +157,8 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 | Layer | Tiers | Authority | Role |
 |---|---|---|---|
 | Contract | Intent → product → story map → domain and, beside it, UX | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
-| System design | C4 levels 1–3. The system context (C1) is a product view. Containers (C2) and components (C3) are declared | Agent-declared, independently reviewed, human-editable (M6) | Architect |
-| Code | C4 level 4 signatures, the code behind them, tests, and the migrations, build and deployment configuration that components own | Delegated. Governed down to signatures | Developer |
+| System design | One tier, at C4 levels 1–3. The system context (C1) is a product view. Containers (C2) and components (C3) are declared | Agent-declared, independently reviewed, human-editable (M6) | Architect |
+| Code | One tier: C4 level 4 signatures, the code behind them, tests, and the migrations, build and deployment configuration that components own | Delegated. Governed down to signatures | Developer |
 
 **Intent by patterns.** A human supplies prose, exemplars, contrasts, deltas and mockups. Agents distil these into capabilities, traits, constraints and scenarios for approval. Exemplars inform traits. Mockups inform screens and can guide product and story-map work.
 
@@ -179,14 +192,14 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 | UX | UX constraint | A rule every affected screen shall follow | EARS with subject "the user interface", a screen or an actor | ≥1 product constraint, non-functional requirement or story | tests |
 | System design | external system | An actor or system outside the product that it interacts with | structured | ≥1 product requirement | — |
 | System design | trust boundary | A line that data or control crosses under stated protections | structured, with one or more containers it separates | ≥1 non-functional requirement or product constraint | — |
-| System design | container | A separately deployed unit | structured, with a container layer and deployment target in text | ≥1 product, domain or UX item | component, except in the infrastructure layer |
+| System design | container | A separately deployed unit | structured, with a container layer and deployment target in text | ≥1 product, domain or UX item | component, except in the infrastructure container layer |
 | System design | component | The unit of ownership for generation, communication and change | structured, with owned code and dependencies and local notes in text | exactly 1 container + ≥1 product, domain or UX item | — |
 | System design | interface | A surface a component exposes to others | structured | exactly 1 component | — |
 | System design | system requirement | A behaviour or quality of the whole system, a container or a component | EARS with subject "the system", the container or the component | ≥1 product requirement, container or component, may add domain and UX items | tests |
 
-Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table. The architect records the stack choice for each layer left open by mandates in an architecture decision record.
+Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table.
 
-**Container layers.** Every container has one container layer, and its components share it.
+**Container layers.** Every container has one container layer, and its components share it. The architect records the stack choice for each container layer left open by stack mandates in an architecture decision record.
 
 | Container layer | Holds | Bounded contexts |
 |---|---|---|
@@ -200,11 +213,11 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
-| hosts | domain-layer component → bounded context | Among components, exactly those in the domain layer derive from a bounded context, each from one. Each context permits at most one such component. Only a structurally valid component supplies this realization. |
+| hosts | component in the domain container layer → bounded context | Among components, exactly those in the domain container layer derive from a bounded context, each from one. Each context permits at most one such component. Only a structurally valid component supplies this realization. |
 | binds | intent constraint → every item below intent | Limits and mandates always apply. A default applies except at an explicit departure. |
-| binds | layer-specific product constraint → container and component | Applies throughout that container layer. |
+| binds | product constraint scoped to a container layer → container and component | Applies throughout that container layer. |
 | binds | system requirement with subject "the system" → container and component | Applies throughout the system. |
-| owns | component → code | Each piece of governed code has exactly one owning component. |
+| owns | component → code | Every code and test artifact has exactly one owning component, which makes it governed code. |
 | depends on | component → component or external system and infrastructure container → external system | Every target is live. |
 | departs from | item → default constraint | Every target is a live default. A decision record about the item keeps the reason. |
 | separates | trust boundary → container | Every target is a live container. |
@@ -219,18 +232,18 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 | Rule | Obligation | Evaluated by |
 |---|---|---|
-| `approved` | Every current contract and system-design revision became current through a human `accept`, given directly or under an upstream accept (M6). | The approval guard on every promotion |
+| `approved` | Every current contract and system-design revision became current through a human `accept`, given directly or under an upstream accept (M6). | The held conditions of M6, at every promotion |
 | `traced` | Every item has an ID, a kind, a form and permitted parents, and its relations meet M3. | `graph`, `ears-form` |
-| `verified` | Code satisfies coverage, run and independence obligations, plus signatures and code contracts for bound languages. | `coverage`, `run`, `signatures`, `review` |
+| `verified` | Each revision has a current independent review and each current item its required realization. Code satisfies coverage, run and independence obligations, plus signatures and code contracts for bound languages. | `coverage`, `run`, `signatures`, `review` |
 | `reconciled` | Each affected revision ends the pass `ok`, awaiting a human or requested evidence, or approved and awaiting the next Reconcile operation (M5). | The reconciliation pass |
 
 | Check | Rung | Obligation |
 |---|---|---|
 | `graph` | decidable | M3 holds for identity, form, references, derivation, ownership and hosting. Delegated work answers one handoff on its governing revisions. Code, tests and declarations respect ownership and scope. A plan change leaves one valid plan. |
 | `ears-form` | decidable | Every item of an EARS kind is exactly one EARS statement. |
-| `coverage` | decidable | Each current item has its required realization. Each testable EARS item has a test naming it, including a negative test for an `If` clause. Exemptions explain infeasibility. Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. |
-| `run` | mechanical | All tests naming an item run and pass on current revisions. All scoped validation runners pass. Tests meet M2 independence. Code contracts stay active in the tested build. |
-| `signatures` | mechanical | In a bound language, declared and extracted signatures match across the governed surface. Signatures and code contracts satisfy M3. |
+| `coverage` | decidable | Each current item has its required realization. Each EARS item has a test naming it, including a negative test for an `If` clause, or states why it is untestable. Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. |
+| `run` | mechanical | All tests naming an item run and pass on current revisions. All runners in scope pass. Tests meet M2 independence. Code contracts stay active in the tested build. |
+| `signatures` | mechanical | In a bound language, declared and extracted signatures match across all governed code. Signatures and code contracts satisfy M3. |
 | `review` | heuristic | An independent model judges each revision against the review criteria below. |
 
 **Review criteria.** Agreement requires all applicable criteria except Completeness, which judges the children separately.
@@ -250,15 +263,28 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Plan | Each entry orders work and refers to requirements by citation alone. |
 | Purpose | A root serves the product. A refinement serves a live parent. A removal addresses lost purpose. Purpose is judged independently of missing children. |
 | Measurable | A key result or metric states how it is measured. |
-| Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the pack sufficed for the task. |
+| Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the reviewer's pack sufficed to judge them. |
 
-**Dispositions.** Only decidable and mechanical findings determine submission verdicts. Any violation (`block`) rejects. Otherwise missing evidence (`incomplete`) means wait, and complete evidence means accept. Unresolved dissent causes `drift` (M5).
+**Verdicts.** Only decidable and mechanical findings determine a submission's verdict. A review's unresolved dissent causes `drift` (M5).
 
-**Ladder.** Each check sits on the most rigorous rung that can settle its obligation and moves up as codæ §4 describes. Code evidence ranks compiler or type guarantees above contracts, tests and monitors, in that order.
+| Findings on the submission | Verdict |
+|---|---|
+| Any `block` | Reject |
+| No `block`, any `incomplete` | Wait for evidence |
+| No finding | Accept |
+
+**Ladder.** Each check has the one rung in the table above and moves up as codæ §4 describes. Code evidence ranks compiler or type guarantees above contracts, tests and monitors, in that order.
 
 ## M5. Change and reconciliation
 
-**Entry.** A human edit, including deletion, creates a pending revision. Agents write through generation. A hot-fix enters through a submission. An unsubmitted change relative to accepted code raises a problem report.
+**Entry**
+
+| Entry | Starts as |
+|---|---|
+| A human edit of an item, including its deletion | A pending revision |
+| Agent work on items | A generation |
+| A hot-fix, a code change made without a handoff | A submission |
+| An unsubmitted change relative to accepted code | A problem report |
 
 **Change classes.** Editorial classification requires unchanged structure and independent confirmation of unchanged meaning before promotion.
 
@@ -266,13 +292,13 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|---|
 | editorial | Typos, formatting and wording with unchanged meaning | Tests, runs and reviews below stay current without re-derivation. |
 | meaning | Any change of behaviour, kind or attributes, and every change whose class is unsettled | Children are re-derived. Evidence below becomes unverified. |
-| relation | A changed basis | The former and new endpoints and their dependents are affected. |
+| relation | A changed parent or other relation of an item | The former and new endpoints and their dependents are affected. |
 | addition | A new item | The item's parents gain an obligation. The item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed. Obsolete descendants are proposed for removal. |
 
 **Typical starts.** New projects start at intent, existing ones with import. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
-**Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. Each affected current or pending revision ends `ok`, awaiting a human or requested evidence, or approved pending Reconcile. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
+**Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
 **Status.** Each evaluated revision has one status. The current revision sets the item's status.
 
@@ -280,7 +306,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|
 | `ok` | Current evidence confirms that the revision agrees with its upstream and downstream. |
 | `unverified` | The revision is pending, lacks coverage or needs current valid evidence. |
-| `drift` | A dispute, a confirmed failure or a structural violation establishes disagreement. |
+| `drift` | A dispute, a confirmed failure or a violation establishes disagreement. |
 
 Attention entries track pending decisions separately from status.
 
@@ -302,7 +328,7 @@ Attention entries track pending decisions separately from status.
 
 ## M6. Human control
 
-**Modes.** A mode names the tiers a human owns. Intent is always human-owned.
+**Modes.** Intent is always human-owned.
 
 | Mode | Lead | Human-owned tiers |
 |---|---|---|
@@ -314,7 +340,7 @@ Attention entries track pending decisions separately from status.
 
 `pm` is the default. Growing component counts, more contributors or recurring disputes prompt a recommendation for broader human ownership. A human mode change enters the trace and immediately re-evaluates pending approvals. Current revisions keep their authority.
 
-**Approval paths.** A direct accept names the revision. An upstream accept made its derivation source current.
+**Approval paths**
 
 | Origin | Becomes current through |
 |---|---|
@@ -325,12 +351,14 @@ Attention entries track pending decisions separately from status.
 | Agent-initiated proposal | A direct accept. |
 | Import candidate | A direct accept, top-down (M8). |
 
-Upstream approval requires a sole pending revision, a current derivation basis allowing editorial changes, an agreeing current independent review and consistent executable evidence.
+An upstream accept applies only to a sole pending revision with a current derivation basis allowing editorial changes, an agreeing current independent review and consistent executable evidence.
+
+**Held conditions**
 
 | Held while | Released by |
 |---|---|
 | The latest decision is `defer`. | A new decision on that revision. |
-| The candidate has a structural violation or introduces one elsewhere, including on a plan or accepted code. | Repair or replacement. A removal may leave dangling citations, which require repair. Each code and test artifact must still have exactly one owner. |
+| The revision has a violation or introduces one elsewhere, including on a plan or accepted code. | Repair or replacement. A removal may leave dangling citations, which require repair. Each code and test artifact must still have exactly one owner. |
 | Agent attribution or generation lineage is incomplete. | An attributed replacement. |
 | Agent-authored design lacks current independent review or justification. | For downward design, an agreeing review with its justification. For proposals, review and the proposal reason. Persistent dissent on accepted downward design calls for rejection or a human edit or reviewed alternative. |
 | An import lacks its accepted basis or awaits an earlier tier. | Top-down resolution (M8). |
@@ -339,13 +367,13 @@ A held direct accept stays visible with its reason and correction options. Appro
 
 | Decision | Pending revision | Dispute on current revision | Gap on current revision | Report |
 |---|---|---|---|---|
-| `accept` | Authorize guarded promotion. Accepting through its dispute entry also upholds it against that dispute | Uphold, citing current review | Judge children complete while the cited review remains latest | Close |
+| `accept` | Authorize promotion once nothing holds the revision. Accepting through its dispute entry also upholds it against that dispute | Uphold, citing current review | Judge children complete while the cited review remains latest | Close |
 | `reject` | Retire | Request replacement, retaining drift until replaced | Name items to derive or edit | Close |
 | `defer` | Await another decision | Keep open | Keep open | Keep open |
 
-Each revision rejection names the items to revisit. An accept through a dispute names what to repair: the item itself for its code, other items to revisit, or nothing, which overrules the dissent. Deferrals resurface in passes affecting their targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. Guards apply after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
+Each revision rejection names the items to revisit. An accept through a dispute names what to repair: the item itself for its code, other items to revisit, or nothing, which overrules the dissent. Deferrals resurface in passes affecting their targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. The held conditions apply again after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
 
-**Attention.** The view includes every pending and held revision. Unattended agents report unresolved problems.
+**Attention.** A query for attention returns the review cut of every open attention entry, every pending and held revision, and the digest. Unattended agents report unresolved problems.
 
 **Review walk.** An agent presents one cut at a time by descending impact, with a recommendation and, for genuine ambiguity, up to two alternative revisions. Promotion retires competing revisions. Each answer includes the human's reason. The walk resumes after reconciliation and ends with a recommendation once all covered entries close.
 
@@ -359,16 +387,18 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 |---|---|
 | Precondition | The governing revisions it names are current. |
 | Slice | The task's slice (M2), which keeps the handoff current. |
-| Pack | The task's pack (M2), with the declared signatures it touches and those of the interfaces it depends on. |
+| Pack | The task's pack (M2). |
 | Goal | The outcome, with the reasons behind it. |
 | Write scope | The code and tests owned by components in the slice, including their signature declarations. |
 | Completion criteria | Every EARS item in the slice. Verification also covers requirements affected by the actual changes, including removed links. |
 | Invariants | M4 obligations including signature equality, independent test authorship and explicit test and code contract links. |
 | Result | A submission. |
 
-**Code.** Early signature declarations enable parallel test writing by an independent family. Completion requires equality with extraction across the governed surface.
+**Reported evidence.** VibeLoom trusts developers and product owners to report work origin, complete changes, artifact roles, versions, authorship, test inventory, the items each test names, exercised code, execution and build observations. It checks the reports against the contract, scope, accepted code and each other after delivery.
 
-**Submissions.** Runs name their runner, revisions and artifacts. Only accepted work advances the baseline. Submissions carry plan changes. If the latest attempt awaits evidence, unchanged work may reuse its work ID with revised evidence. Each attempt gets a full evaluation. Rejection requires a fresh handoff or hot-fix ID. Delegated work isolates rejected output.
+**Code.** Early signature declarations enable parallel test writing by an independent family. Completion requires equality with extraction across all governed code in bound languages.
+
+**Submissions.** Runs name their runner, revisions and artifacts. Only an accepted submission changes the accepted code. Submissions carry plan changes. While the latest attempt awaits evidence, the same work may be resubmitted unchanged with revised evidence. Each attempt gets a full evaluation. Rejected work is replaced under a fresh handoff or as a new hot-fix. Delegated work isolates rejected output.
 
 ## M8. Records
 
