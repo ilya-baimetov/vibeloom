@@ -102,8 +102,8 @@ change(id, schema, at, roots[], entry_tier?, settings?: config, mode?, seed?: se
        requests[]: request(id,kind,subjects[]: subject,basis: snapshot,detail),
        answers[]: answer(id,result), rounds?, cost?: cost(tokens_in,tokens_out,wall_ms))
 snapshot(items[]: item_rev, records[], code[])
-pack(task, tier, bound[]: item_rev, near[]: item_rev, records[], signatures[]: sig,
-     targets[]: item_rev)
+pack(task, tiers[], common[]: item_rev, near[]: item_rev, records[], signatures[]: sig,
+     bases[]: item_rev, targets[]: item_rev)
 generation(task,tier,roots[]: item_rev,inputs: snapshot,outputs[]: item_rev,model,family,
            outcome,reason?,work_id?,summary?: scan(files[],languages[],tests[],candidates))
 finding(check,subjects[]: subject(type,ref,revision?),disposition,detail)
@@ -122,7 +122,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. Only a dispute accept may redirect; redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `change.rounds` is the highest count reached this pass. `cost` totals model work |
-| `pack` | Refs in ID order. `bound` holds the items that bind the tier, `near` the items one relation from the targets, `records` the accepted decision records about any included item, `signatures` the declarations that realize one, `targets` the items the task writes, judges or implements. I4 fixes the rendering |
+| `pack` | Refs in ID order. `tiers` holds the task's tier, or every tier for an import. `common` holds the items every task of the tier reads, `near` the items one relation from the targets with their siblings, `records` the accepted decision records about any included item, `signatures` the declarations that realize one, `bases` the revisions that pending targets replace, `targets` the task's roots and, for a derivation, their existing children at its tier. A review's `near` adds its basis, a handoff's its completion criteria. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. Draft evidence maps IDs to import evidence. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 
 | Subject conversion | Type and key |
@@ -204,7 +204,7 @@ subject       = [ "the" SP ] entity ;
    The optional article takes precedence whenever present. *)
 ```
 
-**Packs.** A pack renders as one Markdown document with the top-level sections `# Rules`, `# Bound`, `# Near`, `# Decisions`, `# Signatures` and `# Targets`, in that order, each present even when empty. `# Rules` holds `rules(task,tier)`. Items appear as item-file sections in ID order, decision records in file order and signatures as declarations in path order. `# Rules` and `# Bound` are byte-identical for every task of one tier while the bound items stay unchanged.
+**Packs.** A pack renders as one Markdown document with the top-level sections `# Rules`, `# Common`, `# Near`, `# Decisions`, `# Signatures`, `# Bases` and `# Targets`, in that order, each present even when empty. `# Rules` holds `rules(task,tiers)`. Items appear as item-file sections in ID order, decision records in file order and signatures as declarations in path order. `# Rules` is byte-identical for every pack with the same task and tiers, and `# Common` for every pack of one tier while its items stay unchanged.
 
 **Test tags.** `test.tags[]` includes every whole `ears:{id}` (verifies) and `negative:{id}` (triggers the unwanted condition and checks the response) token in attributes, runner tags and immediately preceding comments. IDs are case-sensitive.
 
@@ -271,10 +271,10 @@ subject       = [ "the" SP ] entity ;
 | `handoff_for(w)`, `attempts(w)` | Handoff by work ID or None, submissions under that ID in line order |
 | `fresh_work_id()`, `append_work(w)` | Allocate ID unused across work files, or stage a handoff or submission in its I4 file |
 | `work()` | Submission history through the horizon, indexed by CHG ID in line order |
-| `rules(task,tier)` | The installed rule text for one task and tier, holding exactly the I6 content and identical on every call |
+| `rules(task,tiers)` | The installed rule text for one task and its tiers, holding exactly the I6 content and identical on every call |
 | `draft(task,tier,roots,p,seed,paths)` | One bounded attempt in a fresh context on pack `p`, returning I3 `draft_result`. Import scans supplied code and evidence paths, retaining the summary even for zero candidates. Failure or timeout sets `ok` false |
-| `round_reply(x,b)` | One bounded author and reviewer exchange on `x` and snapshot `b`, each side in a fresh context on its own pack (I6), yielding a review, a request for an alternative or timeout |
-| `send(q)` | Stage open requests on commit. A request answered by an agent goes with the pack of its task and subjects (I6). Work and code-link repairs use `out`, record and item repairs use generation, judgments use independent review. Gap requests carry the keyed review and its latest gap redirect |
+| `round_reply(x,b)` | One bounded author and reviewer exchange on `x` and snapshot `b`, each side in a fresh context, the author on its `round` pack and the reviewer on `review_pack(x)` (I6), yielding a review, a request for an alternative or timeout |
+| `send(q)` | Stage open requests on commit. A review request goes with `review_pack` of its subject (I6). Work and code-link repairs use `out`, record and item repairs use generation, judgments use independent review. Gap requests carry the keyed review and its latest gap redirect |
 
 ## I6. Basis, packs, evidence and status
 
@@ -320,21 +320,12 @@ def binds(p,i,g):
 def relatives(i):
     return i.derives_from + i.depends_on + i.departs_from + i.separates
 
-def surface(i,g):  # what a dependent relies on
-    out = set()
-    for k in set(i.depends_on) & g.keys():
-        out |= {k} if g[k].kind == "external_system" else {
-            p.id for p in children(g[k],g) if p.kind == "interface"}
-    return out
-
 def basis_inputs(i,g):
-    return ((set(i.derives_from + i.departs_from + i.separates) & g.keys())
-            | {p.id for p in g.values() if binds(p,i,g)}
+    return ((set(relatives(i)) & g.keys()) | {p.id for p in g.values() if binds(p,i,g)}
             | {p.id for p in children(i,g) if p.kind in ("interface","system_requirement")})
 
-def basis(ids,g):  # a dependency's surface joins unexpanded
-    core = closure(set(ids) & g.keys(),lambda k: basis_inputs(g[k],g))
-    return core | {k for c in core for k in surface(g[c],g)}
+def basis(ids,g):
+    return closure(set(ids) & g.keys(),lambda k: basis_inputs(g[k],g))
 
 def walk(ids):
     out = set(ids)
@@ -343,9 +334,7 @@ def walk(ids):
         for i in g.values():
             for k in basis_inputs(i,g):
                 reverse[k].add(i.id)
-        seeds = (ids & g.keys()) | {i.id for i in g.values()
-                                    if ids & (surface(i,g) | set(i.depends_on))}
-        for k in closure(seeds,reverse.get):
+        for k in closure(ids & g.keys(),reverse.get):
             out.add(k)
             out.update(g[k].derives_from + g[k].separates)
     return out
@@ -373,17 +362,21 @@ def context(x):  # includes pending removals
                     fingerprints(a,paths))
 ```
 
-**Packs.** `rules(task,tier)` holds exactly this content.
+**Packs.** `rules(task,tiers)` holds exactly this content.
 
 | Task | Rules |
 |---|---|
 | Every task | The codæ principle statements and the I4 formats its result uses |
-| `derive`, `agent`, `upward`, `repair`, `round`, `import` | For the tier: its M3 kinds with meaning, form, parents and realization, the relations its items hold, its EARS subjects and its I2 prefix. The EARS grammar where the tier has EARS kinds. Container layers and the decision record format at the system tier |
+| `derive`, `agent`, `upward`, `repair`, `round`, `import` | For each tier of the pack: its M3 kinds with meaning, form, parents and realization, the relations its items hold, its EARS subjects and its I2 prefix. The EARS grammar where a tier has EARS kinds. Container layers and the decision record format at the system tier |
 | `review` | The tier content above and the M4 review criteria |
 | `handoff` | The M7 handoff obligations, the M4 `verified` obligations, test tags, the I3 `submission` shape and the binding of each bound language in the write scope |
 
 ```pseudo
-def near(ids,t,g):  # one relation from the targets
+def surface(i,g):  # what a dependent reads of its dependencies
+    return {p.id for k in set(i.depends_on) & g.keys()
+            for p in children(g[k],g) if p.kind == "interface"}
+
+def near(ids,t,g):  # one relation from the targets, and their siblings
     out = set()
     for i in [g[k] for k in ids & g.keys()]:
         out |= basis_inputs(i,g) | surface(i,g) | {j.id for j in children(i,g)}
@@ -396,20 +389,34 @@ def pack_for(task,t,roots,b,g,a):
     for k in roots:
         g[k.id] = revision_view(k)
     ids = ids_of(roots) & g.keys()
+    if task == "derive":  # existing children are rewritten
+        ids |= {j.id for k in ids for j in children(g[k],g) if tier(j.id) == t}
     if task == "handoff":
         ids = closure(ids,lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system"])
-    bound = {p.id for p in g.values() if t != "intent" and (
-             p.kind in ("constraint","term") or (t == "system" and (tier(p.id) == "system"
-             or p.kind in ("non_functional_requirement","product_constraint","bounded_context"))))}
-    read = near(ids,t,g) | (criteria(b) if task == "handoff" else set())
+    common = {p.id for p in g.values() if t != "intent" and (
+              p.kind in ("constraint","term") or (t == "system" and (tier(p.id) == "system"
+              or p.kind in ("non_functional_requirement","product_constraint","bounded_context"))))}
+    read = near(ids,t,g)
+    touched = touched_signatures(a,b) if task == "handoff" else []
+    if task == "handoff":
+        read |= criteria(b) | {k for d in touched for k in d.realizes if k in g}
+    if task == "review":
+        read |= ids_of(b.items) & g.keys()
     if t == "intent":
         read |= {p.id for p in g.values() if tier(p.id) == "intent"}
-    bound -= ids
-    read -= ids | bound
-    every = ids | bound | read
+    common -= ids
+    read -= ids | common
+    every = ids | common | read
     refs = lambda ks: sorted(ref(g[k]) for k in ks)
-    return pack(task,t,refs(bound),refs(read),record_ids(every),
-                [d for d in a.declared if set(d.realizes) & every],refs(ids))
+    return pack(task,sorted(set(TIERS.values())) if task == "import" else [t],
+                refs(common),refs(read),record_ids(every),
+                [d for d in a.declared if d in touched or set(d.realizes) & every],
+                sorted(item_rev(k.id,state(k).base) for k in roots
+                       if state(k).lifecycle == "pending" and state(k).base is not None),
+                refs(ids))
+
+def review_pack(x):
+    return pack_for("review",tier(x.id),[ref(x)],context(x),live_graph(),accepted())
 
 def independent(r,x):
     if not known(r):

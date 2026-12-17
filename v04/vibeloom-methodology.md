@@ -40,9 +40,9 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 | Live | An item whose current revision exists and is not a removal. |
 | Contract graph | All live items and their relations. |
 | Provenance | Unchecked material that informs the project or its items, including seed prose, exemplars, mockups, decision records and import evidence. |
-| Basis | All direct and indirect parents, cited defaults, separated containers, applicable constraints, binding requirements, owned interfaces and local system requirements. A dependency adds only what its dependents rely on: a component’s interfaces, or the external system itself. |
+| Basis | All direct and indirect parents, dependencies, cited defaults, separated containers, applicable constraints, binding requirements, owned interfaces and local system requirements. |
 | Slice | The governing items of a task, the system design they touch, their transitive basis, attached provenance and accepted decision records about any included item. A task stays current while its slice is unchanged. |
-| Pack | Everything one agent task reads of the method, the contract and the system design: the rules for its task and tier, the items that bind the tier, the items one relation away from its targets, the decision records about them and, last, the targets. A handoff’s pack also holds its completion criteria. |
+| Pack | Everything one agent task reads of the method, the contract and the system design: the rules for its task and tier, the items every task of that tier reads, the items one relation away from its targets with their siblings, the decision records about them and, last, the targets with any revision they replace. Targets are the items a task is given and the existing items it rewrites. A review’s pack adds the revision’s basis, and a handoff’s pack its completion criteria. |
 
 **Change**
 
@@ -272,7 +272,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 **Typical starts.** New projects start at intent, existing ones with import. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
-**Propagation.** A change affects the changed items, those whose basis includes them, those that depend on them and, one hop from any of these, their parents and the containers they separate. Each affected current or pending revision ends `ok`, awaiting a human or requested evidence, or approved pending Reconcile. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
+**Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. Each affected current or pending revision ends `ok`, awaiting a human or requested evidence, or approved pending Reconcile. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
 **Status.** Each evaluated revision has one status. The current revision sets the item's status.
 
