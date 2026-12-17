@@ -2,20 +2,22 @@
 
 ## M1. Purpose and principles
 
-VibeLoom applies contract-driven agentic engineering (codæ) throughout a product’s life. Design by Contract gives each tier explicit, checked obligations to the work it governs. Changes enter at any tier and propagate both ways.
+VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic engineering, throughout a product’s life. codæ defines the contract, the principles and the ladder. VibeLoom adds the tiers, kinds, rules and human control that make them operable.
 
-| Principle | Statement |
+| Principle (codæ §3) | Applied through |
 |---|---|
-| Live contract | The contract stays current and authoritative throughout the product’s life. |
-| Contract as eval | The same items govern generation and verification. |
-| Bounded human surface | Review cuts limit the cognitive surface, the items a human holds in mind to govern a change. Whole artifacts and code remain accessible. |
-| Traceability by ID | Every item has a permanent ID and an explicit derivation basis. |
-| Scoped generation | Every agent task works from a slice computed from the contract graph. |
-| Traces inform, decisions change | Records of past work inform proposals and change the contract only through a decision. |
-| False positives beat false negatives | An item whose agreement is unconfirmed is flagged. |
-| Executable evidence decides | Tests decide wherever they exist. Independent model judgment covers the rest, and a human settles what models leave open. |
-| Code presumed wrong | When the contract or system design and the code disagree, the code is presumed wrong, and a human may still rule for the code. |
-| Climb the ladder | Each obligation is checked on the most rigorous rung available, and checks move up the ladder as the method matures. |
+| Explicit obligations | Kinds, relations and rules (M3, M4) |
+| Live contract | Entry at any tier and reconciliation (M5) |
+| Contract as eval | EARS items as completion and review criteria (M3, M4, M7) |
+| Bounded human surface | Modes, review cuts and the review walk (M6) |
+| Traceability by ID | Permanent IDs, derivation and traces (M2, M3, M8) |
+| Scoped generation | Packs (M2, M7) |
+| Traces inform, decisions change | Decisions and decision records (M6, M8) |
+| False positives beat false negatives | The `unverified` status and attention entries (M5, M6) |
+| Executable evidence decides | Checks, dispositions and model rounds (M4, M5) |
+| Code presumed wrong | Resolution criteria, for the contract and the system design alike (M5) |
+| Two-way reconciliation | Propagation and one direction per resolution (M5) |
+| Climb the ladder | One rung per check (M4) |
 
 **Fit.** VibeLoom suits long-lived software, shared work and decisions worth keeping. Prompt-only work suits throwaway prototypes. Verification requires evidence and allows any development order. Formal proof, design tooling and deterministic compilation lie outside the method. The long-term goal is a dark factory where the contract drives code generation. Humans retain access to the code.
 
@@ -38,8 +40,9 @@ VibeLoom applies contract-driven agentic engineering (codæ) throughout a produc
 | Live | An item whose current revision exists and is not a removal. |
 | Contract graph | All live items and their relations. |
 | Provenance | Unchecked material that informs the project or its items, including seed prose, exemplars, mockups, decision records and import evidence. |
-| Basis | All direct and indirect parents, dependencies, cited defaults, separated containers, applicable constraints, binding requirements, owned interfaces and local system requirements. |
-| Slice | The governing items of a task, the system design they touch, their transitive basis, attached provenance and accepted decision records about any included item. |
+| Basis | All direct and indirect parents, cited defaults, separated containers, applicable constraints, binding requirements, owned interfaces and local system requirements. A dependency adds only what its dependents rely on: a component’s interfaces, or the external system itself. |
+| Slice | The governing items of a task, the system design they touch, their transitive basis, attached provenance and accepted decision records about any included item. A task stays current while its slice is unchanged. |
+| Pack | Everything one agent task reads of the method, the contract and the system design: the rules for its task and tier, the items that bind the tier, the items one relation away from its targets, the decision records about them and, last, the targets. A handoff’s pack also holds its completion criteria. |
 
 **Change**
 
@@ -48,7 +51,7 @@ VibeLoom applies contract-driven agentic engineering (codæ) throughout a produc
 | Revision | One version of an item with a lifecycle state below. |
 | Base | The current revision that a pending revision revises. |
 | Removal | A revision that takes its item out of the contract graph once current. The item's ID stays reserved. |
-| Generation | Agent work from exact inputs. Downward derivation uses current sources. Failure leaves a trace and zero revisions. |
+| Generation | Agent work that reads one pack. Downward derivation uses current sources. Failure leaves a trace and zero revisions. |
 | Revision origin | Human edit, downward derivation, upward proposal, agent-initiated proposal or import candidate (M6). |
 | Proposal | A revision whose origin is upward, agent-initiated or import. |
 | Change | One entry and the passes that follow from it. A shared continuation retains each originating change. |
@@ -72,7 +75,7 @@ VibeLoom applies contract-driven agentic engineering (codæ) throughout a produc
 |---|---|
 | Rule | One of the four obligations in M4. |
 | Check | A named evaluation of one obligation on one rung (M4). |
-| Rung | Decidable (computation over the contract graph), mechanical (running code) or heuristic (independent model judgment). |
+| Rung | A rung of the codæ ladder: decidable (computation over the contract graph), mechanical (running code) or heuristic (independent model judgment). |
 | Evidence | Tests, runs, runner outcomes, extracted signatures and reviews. Currency follows the table below. |
 | Finding | A decidable or mechanical check result tied to exact subjects, with disposition `block` or `incomplete`. |
 | Verdict | Acceptance, rejection or a wait for submission evidence (M4). |
@@ -247,11 +250,11 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Plan | Each entry orders work and refers to requirements by citation alone. |
 | Purpose | A root serves the product. A refinement serves a live parent. A removal addresses lost purpose. Purpose is judged independently of missing children. |
 | Measurable | A key result or metric states how it is measured. |
-| Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the slice sufficed for the task. |
+| Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the pack sufficed for the task. |
 
 **Dispositions.** Only decidable and mechanical findings determine submission verdicts. Any violation (`block`) rejects. Otherwise missing evidence (`incomplete`) means wait, and complete evidence means accept. Unresolved dissent causes `drift` (M5).
 
-**Ladder.** Code evidence ranks compiler or type guarantees above contracts, tests and monitors, in that order. Checks favour decidable over mechanical and mechanical over heuristic where each can settle the obligation. A heuristic dimension that becomes expressible as a runner moves to mechanical, and a runner that becomes a structural rule moves to decidable.
+**Ladder.** Each check sits on the most rigorous rung that can settle its obligation and moves up as codæ §4 describes. Code evidence ranks compiler or type guarantees above contracts, tests and monitors, in that order.
 
 ## M5. Change and reconciliation
 
@@ -269,7 +272,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 **Typical starts.** New projects start at intent, existing ones with import. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
-**Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. Each affected current or pending revision ends `ok`, awaiting a human or requested evidence, or approved pending Reconcile. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
+**Propagation.** A change affects the changed items, those whose basis includes them, those that depend on them and, one hop from any of these, their parents and the containers they separate. Each affected current or pending revision ends `ok`, awaiting a human or requested evidence, or approved pending Reconcile. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
 **Status.** Each evaluated revision has one status. The current revision sets the item's status.
 
@@ -355,7 +358,8 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 | Part | Content |
 |---|---|
 | Precondition | The governing revisions it names are current. |
-| Slice | The task's slice (M2), with the declared signatures it touches. |
+| Slice | The task's slice (M2), which keeps the handoff current. |
+| Pack | The task's pack (M2), with the declared signatures it touches and those of the interfaces it depends on. |
 | Goal | The outcome, with the reasons behind it. |
 | Write scope | The code and tests owned by components in the slice, including their signature declarations. |
 | Completion criteria | Every EARS item in the slice. Verification also covers requirements affected by the actual changes, including removed links. |

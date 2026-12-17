@@ -8,6 +8,8 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 
 **Trust boundary.** The engine trusts the reported entry route, complete artifact changes, roles, hashes, authorship, tests, attempted tags, exercised paths, runner and build observations. It checks consistency after delivery.
 
+**Context boundary.** Every agent call receives one pack (I6), which holds all it reads of the method, the contract and the system design. Code is read from the paths in its scope.
+
 | Operation | Input | Result |
 |---|---|---|
 | `init` | Unconfigured project, optional I3 settings and `seed` | Empty tiers and stores, config, first change with settings and seed |
@@ -100,6 +102,8 @@ change(id, schema, at, roots[], entry_tier?, settings?: config, mode?, seed?: se
        requests[]: request(id,kind,subjects[]: subject,basis: snapshot,detail),
        answers[]: answer(id,result), rounds?, cost?: cost(tokens_in,tokens_out,wall_ms))
 snapshot(items[]: item_rev, records[], code[])
+pack(task, tier, bound[]: item_rev, near[]: item_rev, records[], signatures[]: sig,
+     targets[]: item_rev)
 generation(task,tier,roots[]: item_rev,inputs: snapshot,outputs[]: item_rev,model,family,
            outcome,reason?,work_id?,summary?: scan(files[],languages[],tests[],candidates))
 finding(check,subjects[]: subject(type,ref,revision?),disposition,detail)
@@ -118,6 +122,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. Only a dispute accept may redirect; redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `change.rounds` is the highest count reached this pass. `cost` totals model work |
+| `pack` | Refs in ID order. `bound` holds the items that bind the tier, `near` the items one relation from the targets, `records` the accepted decision records about any included item, `signatures` the declarations that realize one, `targets` the items the task writes, judges or implements. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. Draft evidence maps IDs to import evidence. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 
 | Subject conversion | Type and key |
@@ -129,7 +134,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | Code reference | `relation` with source path, position, relation kind and target, for incoming and retained links alike |
 
 ```text
-handoff(schema, work_id, governing[]: item_rev, slice: snapshot, signatures[]: sig,
+handoff(schema, work_id, governing[]: item_rev, slice: snapshot, pack: pack, signatures[]: sig,
         goal,reasons,criteria[],write_scope[],invariants)
 submission(schema,work_id,hotfix,change_id?,answers[],input_revisions[]: item_rev,
            artifacts[]: artifact(ref,rev,role,model?,family?),
@@ -143,7 +148,7 @@ submission(schema,work_id,hotfix,change_id?,answers[],input_revisions[]: item_re
 
 | Fields | Invariant |
 |---|---|
-| Handoff | Immutable snapshot under a fresh task ID. Criteria are item IDs, signatures the touched declaration, scope the permitted prefixes, invariants the M4 obligations |
+| Handoff | Immutable snapshot under a fresh task ID. `slice` decides currency, `pack` is what the developer reads. Criteria are item IDs, signatures the touched declaration, scope the permitted prefixes, invariants the M4 obligations |
 | Submission | `answers` lists claimed REQ IDs. Engine sets `change_id`, `basis`, `valid_runs` and `verdict` (null awaits evidence). Raw declarations and outcomes remain intact |
 | Artifacts | One row per changed or relied-on path. Role `code`, `test` or `plan`. `rev` is content hash or null for deletion. A move includes both paths. Paths are canonical project-relative paths resolved through symlinks within the root. Prefix comparisons use whole path segments |
 | Plan | Nonempty Markdown ordered list of work entries. Whole-word item IDs are citations |
@@ -198,6 +203,8 @@ subject       = [ "the" SP ] entity ;
    response: terminal period, period followed by SP
    The optional article takes precedence whenever present. *)
 ```
+
+**Packs.** A pack renders as one Markdown document with the top-level sections `# Rules`, `# Bound`, `# Near`, `# Decisions`, `# Signatures` and `# Targets`, in that order, each present even when empty. `# Rules` holds `rules(task,tier)`. Items appear as item-file sections in ID order, decision records in file order and signatures as declarations in path order. `# Rules` and `# Bound` are byte-identical for every task of one tier while the bound items stay unchanged.
 
 **Test tags.** `test.tags[]` includes every whole `ears:{id}` (verifies) and `negative:{id}` (triggers the unwanted condition and checks the response) token in attributes, runner tags and immediately preceding comments. IDs are case-sensitive.
 
@@ -264,11 +271,12 @@ subject       = [ "the" SP ] entity ;
 | `handoff_for(w)`, `attempts(w)` | Handoff by work ID or None, submissions under that ID in line order |
 | `fresh_work_id()`, `append_work(w)` | Allocate ID unused across work files, or stage a handoff or submission in its I4 file |
 | `work()` | Submission history through the horizon, indexed by CHG ID in line order |
-| `draft(task,tier,roots,b,seed,paths)` | One bounded attempt returning I3 `draft_result`. Import scans supplied code and evidence paths, retaining the summary even for zero candidates. Failure or timeout sets `ok` false |
-| `round_reply(x,b)` | One bounded author and reviewer exchange on `x` and snapshot `b`, yielding a review, a request for an alternative or timeout |
-| `send(q)` | Stage open requests on commit. Work and code-link repairs use `out`, record and item repairs use generation, judgments use independent review. Gap requests carry the keyed review and its latest gap redirect |
+| `rules(task,tier)` | The installed rule text for one task and tier, holding exactly the I6 content and identical on every call |
+| `draft(task,tier,roots,p,seed,paths)` | One bounded attempt in a fresh context on pack `p`, returning I3 `draft_result`. Import scans supplied code and evidence paths, retaining the summary even for zero candidates. Failure or timeout sets `ok` false |
+| `round_reply(x,b)` | One bounded author and reviewer exchange on `x` and snapshot `b`, each side in a fresh context on its own pack (I6), yielding a review, a request for an alternative or timeout |
+| `send(q)` | Stage open requests on commit. A request answered by an agent goes with the pack of its task and subjects (I6). Work and code-link repairs use `out`, record and item repairs use generation, judgments use independent review. Gap requests carry the keyed review and its latest gap redirect |
 
-## I6. Basis, evidence and status
+## I6. Basis, packs, evidence and status
 
 **Horizon.** Nested lookups share one log prefix, including initial settings, mode updates, records, promotions, lifecycle, accepted code and evidence. Review citations use the pre-decision prefix. Promotion freezes the editorial comparison.
 
@@ -312,12 +320,21 @@ def binds(p,i,g):
 def relatives(i):
     return i.derives_from + i.depends_on + i.departs_from + i.separates
 
+def surface(i,g):  # what a dependent relies on
+    out = set()
+    for k in set(i.depends_on) & g.keys():
+        out |= {k} if g[k].kind == "external_system" else {
+            p.id for p in children(g[k],g) if p.kind == "interface"}
+    return out
+
 def basis_inputs(i,g):
-    return ((set(relatives(i)) & g.keys()) | {p.id for p in g.values() if binds(p,i,g)}
+    return ((set(i.derives_from + i.departs_from + i.separates) & g.keys())
+            | {p.id for p in g.values() if binds(p,i,g)}
             | {p.id for p in children(i,g) if p.kind in ("interface","system_requirement")})
 
-def basis(ids,g):
-    return closure(set(ids) & g.keys(),lambda k: basis_inputs(g[k],g))
+def basis(ids,g):  # a dependency's surface joins unexpanded
+    core = closure(set(ids) & g.keys(),lambda k: basis_inputs(g[k],g))
+    return core | {k for c in core for k in surface(g[c],g)}
 
 def walk(ids):
     out = set(ids)
@@ -326,7 +343,9 @@ def walk(ids):
         for i in g.values():
             for k in basis_inputs(i,g):
                 reverse[k].add(i.id)
-        for k in closure(ids & g.keys(),reverse.get):
+        seeds = (ids & g.keys()) | {i.id for i in g.values()
+                                    if ids & (surface(i,g) | set(i.depends_on))}
+        for k in closure(seeds,reverse.get):
             out.add(k)
             out.update(g[k].derives_from + g[k].separates)
     return out
@@ -352,6 +371,45 @@ def context(x):  # includes pending removals
     skip = {p.id for p in records() if p.justifies == ref(x)}
     return snapshot(sorted(ref(g[k]) for k in ids),[k for k in record_ids(ids) if k not in skip],
                     fingerprints(a,paths))
+```
+
+**Packs.** `rules(task,tier)` holds exactly this content.
+
+| Task | Rules |
+|---|---|
+| Every task | The codæ principle statements and the I4 formats its result uses |
+| `derive`, `agent`, `upward`, `repair`, `round`, `import` | For the tier: its M3 kinds with meaning, form, parents and realization, the relations its items hold, its EARS subjects and its I2 prefix. The EARS grammar where the tier has EARS kinds. Container layers and the decision record format at the system tier |
+| `review` | The tier content above and the M4 review criteria |
+| `handoff` | The M7 handoff obligations, the M4 `verified` obligations, test tags, the I3 `submission` shape and the binding of each bound language in the write scope |
+
+```pseudo
+def near(ids,t,g):  # one relation from the targets
+    out = set()
+    for i in [g[k] for k in ids & g.keys()]:
+        out |= basis_inputs(i,g) | surface(i,g) | {j.id for j in children(i,g)}
+        out |= {j.id for k in i.derives_from if k in g
+                for j in children(g[k],g) if tier(j.id) == t}
+    return out
+
+def pack_for(task,t,roots,b,g,a):
+    g = dict(g)
+    for k in roots:
+        g[k.id] = revision_view(k)
+    ids = ids_of(roots) & g.keys()
+    if task == "handoff":
+        ids = closure(ids,lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system"])
+    bound = {p.id for p in g.values() if t != "intent" and (
+             p.kind in ("constraint","term") or (t == "system" and (tier(p.id) == "system"
+             or p.kind in ("non_functional_requirement","product_constraint","bounded_context"))))}
+    read = near(ids,t,g) | (criteria(b) if task == "handoff" else set())
+    if t == "intent":
+        read |= {p.id for p in g.values() if tier(p.id) == "intent"}
+    bound -= ids
+    read -= ids | bound
+    every = ids | bound | read
+    refs = lambda ks: sorted(ref(g[k]) for k in ks)
+    return pack(task,t,refs(bound),refs(read),record_ids(every),
+                [d for d in a.declared if set(d.realizes) & every],refs(ids))
 
 def independent(r,x):
     if not known(r):
@@ -860,12 +918,13 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
     if task == "handoff":
         require(ids <= g.keys())
     seed_data = lines()[0].seed if t == "intent" or task == "import" else None
-    z = draft(task,t,roots,b,seed_data,paths)
+    p = pack_for(task,t,roots,b,g,a)
+    z = draft(task,t,roots,p,seed_data,paths)
     u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)
     c.generations.append(u)
     if z.ok and task == "handoff" and known(z):
         w = fresh_work_id()
-        h = handoff(c.schema,w,roots,b,touched_signatures(a,b),z.goal,z.reasons,
+        h = handoff(c.schema,w,roots,b,p,touched_signatures(a,b),z.goal,z.reasons,
                     sorted(criteria(b)),sorted(scope_paths(b)),z.invariants)
         append_work(h)
         u.work_id,u.outcome = w,"ok"

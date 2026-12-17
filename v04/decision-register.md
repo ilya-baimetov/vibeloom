@@ -1,8 +1,8 @@
 # VibeLoom v04 decision register
 
-This register is the human-only companion to the canon (D31); agents never load it. It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
+This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D44)
+## 1. Decision ledger (D1–D46)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -19,6 +19,8 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D41 adds four v03 concepts that never reached v04 and records three as deliberate v04 cuts.
 - D42 supersedes D41's three deliberate cuts and §7 rows 4, 6 (tokens and wall time only), 10, 15 and 16: every v03 concept is in v04 (§8).
 - D43 supersedes D41's "first explicit review is final" for editorial classification (the latest review before promotion decides) and makes work IDs single-use except for evidence follow-ups.
+- D45 amends D42's layering rule from "the methodology names no other document" to "no file names anything downstream of it", and supersedes §8's retirement of templates as a canon part: rule text is derived from the canon and kept outside it.
+- D46 narrows the basis at dependencies and separates what a task reads (pack) from what keeps it current (slice).
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -117,6 +119,8 @@ Trim (Ilya, 2026-12-15)
   - Story coverage requires the single valid plan to cite the story, its epic or its flow; plan edits leave handoffs and evidence current.
   - After round 4 (Ilya "ok", 18:52Z): a decision made through a dispute or gap entry cites the latest review for pending revisions too (C4-01), and model rounds run in every pass type, Reconcile included. Each upheld dissent yields one code-repair request, whether ruled on while pending or current, and only for an item with code paths; only acceptance through the dispute entry upholds (Codex checks of f4d12ab and 4b17d6b).
 - D44 (Ilya, 2026-12-16 19:56Z, card "When you accept a disputed item, should you name what gets repaired?" → "Yes, accept names what to repair"). An accept through a dispute entry names what to repair through its redirect list: the item's own ID requests its code repair (when it has code), other IDs are revisited, an empty list overrules the dissent. Applied in M5, M6, I3 `decisions`, I9 `valid`, `decide`, `continue_work`. Also from the C5 round (Ilya card 19:37Z "One more Codex fix round"): confirmed failures carry their own request identity, request dedup uses `same()`, and only non-test code discharges a code repair.
+- D45 (Ilya, 2026-12-17). 05:49:32Z, verbatim: "i think it was my mistake to exclude codæ file from the canon. presumably, methodology should be generated with codæ in mind not vice versa." 09:17:32Z, verbatim: "yes, go ahead. you can even rewrite all 3 files. the 4th part of the canon used to be templates, but just as adapters of all sorts i think they should be outside of canon". Applied: the canon is three files in dependency order, `codæ.md` (why: the contract, the principles, the ladder), the methodology (what) and the implementation (how). Each file may cite the files above it and names nothing below it. Templates and adapters sit outside the canon: rule text per task and tier is derived from the canon (I6 `rules`), and adapters stay transparent to it. `codæ.md` is a new, tool-neutral page reconciled upward to D1–D44, not the v0.3 manifesto, which stays outside the canon at `v03/codæ-manifesto.html`; §9 lists every difference for Ilya to confirm. M1 cites codæ and maps each principle to the sections that apply it. The methodology was not regenerated.
+- D46 (Ilya, 2026-12-17 09:17:32Z "yes, go ahead", on proposals 1–3 of the context-minimization memo of 05:21Z and the canon-slicing answer of 05:58Z). Applied: (1) a task reads a pack and stays current by its slice: the pack holds the rules for the task and tier, the items that bind the tier, the items one relation from the targets, their decision records and the targets, and is the whole project input of an agent call; (2) a dependency adds to a basis only what its dependents rely on, a component's interfaces or the external system itself, so write scope and completion criteria stop at a dependency's interface; (3) rule text travels in the pack, so no agent loads the canon. Memo proposal 4 (byte-stable order) is in the pack format; 5–9 are not applied. Not yet checked by a second model or by fixtures.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -166,6 +170,8 @@ Trim (Ilya, 2026-12-15)
 | D42 | Every section of both files (rewritten); §8 |
 | D43 | M2, M3, M4, M5, M6, M7; I1, I3, I5–I9; §6, §8 |
 | D44 | M5, M6; I3, I5, I6, I8, I9 |
+| D45 | `codæ.md` (new); M1, M2, M4; I6 `rules`; §8, §9 |
+| D46 | M2, M4, M5, M7; I1, I3, I4, I5, I6, I8 |
 
 ## 2. Proposed items (P1–P34)
 
@@ -541,7 +547,7 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 
 | v03 concept | v03 source | Disposition | v04 home |
 |---|---|---|---|
-| codæ paradigm; VibeLoom as its instantiation | vM §1 | retained | M1 purpose |
+| codæ paradigm; VibeLoom as its instantiation | vM §1 | retained | `codæ.md`; M1 maps each principle to the sections that apply it (D45) |
 | Principles 1–8 (live contract, contract as eval, human-mendable surface, traceability by ID, scoped generation, traces are evidence, false positives beat false negatives, decidability) | vM §2 | retained | M1 principles ("traces are evidence" renamed "Traces inform, decisions change", since evidence now means verification evidence) |
 | When to use / not to use; non-goals (incl. "not a TDD methodology") | vM §3, §17 | retained | M1 fit, including freedom of development order |
 | Contract, context, code, traces | vM §4 | changed | M3 layers (contract, system design, code); context became the computed slice (M2) and the handoff (M7); traces M8 |
@@ -590,11 +596,11 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Generation cost | vI §8.3 | changed | I3 `change.cost` per pass (tokens and wall time); per-generation and monetary cost retired |
 | Approval units | vI §6.1 | changed | M6, I9. Decisions in a batch stand or fall together. Promotion is per revision. Across batches the latest eligible direct accept wins per item. Structural units retired with per-file approval |
 | Multi-basis staleness lookup | vI §10 | changed | I6 recomputes the transitive item basis. Review code inputs cover only directly linked tests, signatures and assertions plus component-owned paths. Plan edits preserve handoff slices and executable evidence. I8–I9 check derivation sources and import parents |
-| Task templates (Design-by-Contract structure), versioning | vI §12 | changed | M7 handoff as a contract for delegated work; internal generation is governed by the slice, the review criteria and the checks. Template versioning retired |
+| Task templates (Design-by-Contract structure), versioning | vI §12 | changed | M7 handoff as a contract for delegated work; internal generation reads a pack (M2, I6) and is governed by the review criteria and the checks. Template versioning retired |
 | Dispatch plans, waves, subagent header, budgets, read boundaries, no direct subagent communication | vI §13 | delegated | D12, D13: the host plans and dispatches; VibeLoom sees only handoffs, submissions and problem reports, and checks write scope after the fact (M7) |
 | Patch staging, write-scope validation, atomic apply | vI §14 | changed | Pending revisions for spec; M4 `graph` write scope and I7 `scope` for code; I4 atomic commits for the engine's own files. Working-tree isolation of rejected code is delegated to the host (M7) |
 | Import with per-candidate confidence; evidence scan | vI §8.6, §15.8 | changed | M8, I8–I9. Earlier tiers in the scan resolve first and intended parents must be current or editorially equivalent. The review cut carries candidate evidence. Mode-specific inference emphasis retired |
-| Templates as canonical source; extraction and round-trip checks | vI §17 | retired | A v03 build mechanism; I4 file formats are the canonical v04 formats |
+| Templates as canonical source; extraction and round-trip checks | vI §17 | changed | Templates are outside the canon (D45). I6 `rules(task,tier)` fixes what each holds, derived from the canon; I4 file formats are the canonical v04 formats. Extraction is a build concern |
 | Approver identity on approval traces | vI §8.1 | retained | M6 decisions record the human; I3 `decision.by` |
 | Amending the contract to preserve downstream behaviour | vM §12 | retained | M5 direction "Amend upstream"; upward proposals need a direct accept (M6) |
 | Code edited outside the workflow (code-sync drift) | vI §8.2 | retained | M5, I5 `unsubmitted` and I9 report entries |
@@ -649,3 +655,21 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | Dependency, local behaviour, note | Structured component content | Dependency relation, system requirement or component text | The behaviour gains an item and explicit derivation |
 | Interface | Not a graph node | Exactly one component | Interfaces became items so signatures can realize them |
 
+## 9. codæ reconciliation (D45, to confirm)
+
+`codæ.md` was written from the v0.3 manifesto (`v03/codæ-manifesto.html`, May 2026) and reconciled upward to D1–D44. Each row is a difference Ilya can overrule.
+
+| # | Manifesto v0.3 | v04 decisions | `codæ.md` |
+|---|---|---|---|
+| 1 | "Industry-promised 10×–100× productivity gain"; the contract is "~24% of code"; "small enough for humans to mend" | D40: size is an unverified assumption with no effect on the canon. The 24% source (Vasilopoulos, Feb 2026) fails the citation rule | No size or productivity claim. The control surface is "bounded enough for a human to mend". Say so if the assumption should appear, labelled as one |
+| 2 | The atoms are "specs" | v04 calls them items | "Item" |
+| 3 | Tiers are intent, product, UX, system, runtime | Intent, product, story map, domain, UX; system design is its own layer; no runtime tier | Tiers are not named: they "run from intent down to the boundary where generated work begins". Naming them is the method's job |
+| 4 | The contract includes the system tier | System design is agent-declared, human-editable and approved under an upstream accept | "An item takes effect only under a human decision". Which layers count as contract is left to the method |
+| 5 | "Drift returns to the contract — never to the factory floor"; humans stay out of generated code | Changes enter at any tier, hot-fixes included, and propagate both ways. Humans keep access to the code | Principle "Two-way reconciliation"; "Humans keep access to everything generated" |
+| 6 | "Humans mend. Agents compile." | M1 Fit: deterministic compilation lies outside the method | "Agents derive, generate, verify and repair". The compiler stays as a precedent, with checks standing in for its determinism |
+| 7 | Ladder numbered from semantic eval (rung 1) up to structural checks (rung 3) | Rungs are decidable, mechanical and heuristic | The three rungs by those names. The ranking of code evidence stays in M4 |
+| 8 | "Many agents" in specialized roles | Roles are responsibilities; author and reviewer are independent | Not in codæ. Roles and independence stay in the methodology |
+| 9 | An evidence essay with citations, most from H1 2026 or 2025 | Citation rule; the canon holds no evidence | No citations and no numbers. The essay stays outside the canon |
+| 10 | Ends by naming `vibeloom-methodology.md` | No file names anything downstream | Names no other document and no tool |
+| 11 | Positions codæ against spec-first, spec-anchored and spec-as-source | Not decided | Left to the essay. The "Whole-system" property keeps the substance |
+| 12 | Principles are spread through the prose | M1 listed ten | §3 lists twelve: M1's ten plus "Explicit obligations" and "Two-way reconciliation", which were M1's opening sentences |
