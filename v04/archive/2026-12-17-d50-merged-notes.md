@@ -1,6 +1,8 @@
 # D50: the merged implementation text
 
-2026-12-17 and 18. Ilya asked that Claude and Codex synthesize one text from today's implementation and Codex's rewrite of I5 to I9, which he then reviews by hand. This note says what the merged text is, what each of the two did, what was run on it and what waits for his ruling. The canon files are untouched.
+2026-12-17 and 18. Ilya asked that Claude and Codex synthesize one text from today's implementation and Codex's rewrite of I5 to I9, which he then reviews by hand. This note says what the merged text is, what each of the two did, what was run on it and what waits for his ruling.
+
+Status, 2026-12-18 03:41Z: Ilya chose to put the merged text in place of the canon file before his hand review. `v04/vibeloom-implementation.md` is now this text. Below, "today's canon" and "today's text" mean the implementation before that swap (the file as of commit dee957c, unchanged since 03a0382). The methodology and codæ are untouched.
 
 ## 1. Files
 
@@ -132,7 +134,7 @@ Cut 2 needs one sentence in the methodology (an automatic justification is prove
 |---|---|---|---|---|
 | R1 | Item 52 | Is an automatic justification an input for what read the item? | No: cut 2, with one sentence in the methodology | §7 |
 | R2 | E3 | May a return rely on a realized item whose parent, shown nowhere, changed meaning after the handoff? | Leave as is. The author works from the item it was shown, and that revision is still in force. The changed parent sends the item itself to re-derivation, and a new revision of it ends the evidence. Codex's edit refuses unchanged graphs too | §6 |
-| R3 | The canon file | Should the merged text replace `v04/vibeloom-implementation.md` now, before the hand review? | Yes | Decision card |
+| R3 | The canon file | Should the merged text replace `v04/vibeloom-implementation.md` now, before the hand review? | Answered 2026-12-18: yes, replaced | Decision card |
 | R4 | Codex's 21 concept cuts | Each changes the methodology or I1 to I4. None is applied | Per cut in the judgement, §7 | `2026-12-17-d50-codex-concept-cuts.md` |
 | R5 | 12 edits with no difference found | Remove the clauses behind them? | Remove the three that repeat what another line ensures. Keep the two guards that save work. Two go with cut 2 | §5 |
 | R6 | Inherited approval | The merged text ends it less often than today's: not on the automatic record of an editorial promotion (item 49), and on a smaller slice (items 23, 40). A human is asked again less often | Accept | Judgement §4, §5 |

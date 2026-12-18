@@ -222,345 +222,323 @@ subject       = [ "the" SP ] entity ;
 
 ## I5. Primitives
 
-`x` may denote a ref, state or revision view sharing `(id, revision)`. Graphs map IDs to views. Snapshots of code hold live data. Views track staged lifecycle updates. Inputs are finite. Records compare by value, sets serialize in canonical key order. Standard operations have their usual meanings.
+A component runner scope names an I2 ID prospectively and applies when that component owns work. Load calls `load(store)` for every initialized operation.
 
-| Function | Definition |
-|---|---|
-| `open_change(…)` | Open the sole staged line, allocating CHG ID, current schema and RFC 3339 UTC time. Preserve supplied arguments, default other arrays to empty. I9 closes it |
-| `require(p)` | False aborts the entire operation with a diagnostic |
-| `unique(xs)`, `nonblank(v)`, `known(a)` | Distinct elements, present non-whitespace string, or present attribution with known nonblank model and family, respectively |
-| `hash_json(v)`, `prefix(id)`, `new_id(p)` | I3 digest, part before hyphen, next I2 identity for prefix |
-| `ref(x)`, `state(x)`, `revision_view(x)` | Pair as `item_rev`, mutable working `item_state` by pair, or item joined with that state. Log entries are copies |
-| `active()`, `current(id)`, `pending(id)` | All current and pending states, current state or None (removals included), pending states of one ID |
-| `live_graph(x=None)` | Current views replacing the head of `x.id` by `x` when supplied, omitting removals |
-| `lookup(t)`, `known_ids()` | State for exact ref or None, all item IDs ever allocated |
-| `create(i,origin,author,sources,imported)` | Allocate I3 version of item `i` with current base and given metadata. Set `first_generation` iff its tier has had zero promotions. Store pending and return state |
-| `set_lifecycle(x,L)` | Set working lifecycle. On promotion write the current section or remove it for deletion. Retiring a human edit restores current content if the file still reflects that edit |
-| `edits()` | Per changed ID, pair of prior open human state or None and new item or None. Compare files against open edits, otherwise current content. A missing live section denotes removal. Reversion to current content (including absence) yields None as new item |
-| `changed_states()` | States created or mutated since opening the operation, including terminal states |
-| `append_adr(x,text)` | Append fresh I4 ADR about `x.id` justifying `ref(x)`, with text and approving DEC ID |
-| `records()`, `record_ids(ids)` | All decision records in file order, or IDs of accepted records about any given ID |
-| `commit(c)` | Set `c.cost` to the model work of the pass, append the line and atomically publish I4 writes |
-| `lines()`, `history(field)` | Ordered lines through the horizon including staged prefix, or concatenated named arrays |
-| `key(r)`, `review_at(k)` | Locator of the row instance, including staged rows, or review at that key |
-| `generation_of(x)` | Sole logged generation with `ref(x)` in outputs, or None |
-| `continued(c)` | Union of `continues` from the lines of answered requests, returned handoffs, prior attempts continued with evidence, decided entries, decision and review targets and derivation triggers. Add this CHG ID for independent inputs (including edits and reports) or an empty union. Incidental traversal adds nothing |
-| `decision_for(x)` | Decision with ID `x.approved_by` or None |
-| `entries()`, `entry(id)` | Copies of latest rows by ATT ID, or one copy or None |
-| `put(c,q)` | Upsert attention entry `q` by ID on `c` |
-| `resolve(d)` | Pure expansion of open entry targets or supplied targets. Bare item IDs resolve to their sole human edit. Unknown, closed, ambiguous or conflicting inputs yield None |
-| `refuse(ds)` | Return batch unapplied |
-| `unsubmitted()` | Pairs of component ID and owned paths whose working bytes or presence differ from accepted code |
+One ordered prefix includes staged writes. Log values freeze on commit. Graphs map IDs to item views joined to working states. Standard Python operations, I3 constructors, value equality and canonical set order apply.
 
-| Graph primitive | Definition |
-|---|---|
-| `closure(ids,edges)` | Reachable IDs including seeds. Pop each unvisited ID once and enqueue its neighbours from `edges(id)` |
-| `projections()` | Live graphs at pass entry and now, each with its variants projecting one pending revision at that horizon |
-| `fields(i)` | Item fields except title, text and aliases |
-| `container_layer(i,g)` | Container layer, inherited through the sole container parent for components, else None |
-| `parsed(i)`, `system_subject(i)`, `unwanted(i)` | Whole I4 parse succeeds, parsed subject equals “the system” ignoring case, or parse includes `unwanted_tail`. The latter predicates are false on parse failure |
-| `valid_shape(i,g)` | I2 identity and file tier for sections, unique entity, closed kind and I3 field constraints, including valid prefixes. Parent IDs partition exactly into M3 permitted sets with required counts |
-| `parts(i)` | Required alternative kind sets in M3 realized-by order, tests and plan citations excluded. Infrastructure containers yield an empty list |
-| `inside(p,paths)` | Canonical path `p` equals or descends from a prefix in `paths` |
-| `citations(e)` | All contract citation tokens in entry `e` under I3 |
-| `names(f,x)` | Finding `f` includes the exact item subject of `x` |
-| `emit(check,disposition,detail,*xs)` | Accumulate a finding with I3 subject conversions and a distinct detail per fault and offending edge or position in the innermost evaluation |
-| `result()` | Close that evaluation and return its distinct findings |
-
-| Work primitive | Definition |
-|---|---|
-| `accepted()` | Code snapshot from folding only accepted submissions in line order over empty code via `overlay` |
-| `overlay(a,s)` | Overlay artifact updates and deletions by path on snapshot `a`, replacing tests and assertions for supplied paths. Declarations use `merge(s,a,g)` at the submission horizon. Ambiguous rows supply zero evidence |
-| `links(a)` | Test tags, signature targets and assertion IDs (a missing assertion ID yields a null target) in snapshot `a`. Each link gives `source` (test, signature or assertion), artifact path, position, `target` and `allowed` kinds (EARS except `REALIZABLE` for signatures) |
-| `paths_for(a,ids,g)` | Set of code and test paths owned or directly linked to the IDs, tests exercising them and code exercised by those tests |
-| `fingerprints(a,paths)` | Sorted path, artifact hash, role, authorship and relation data including tests, assertions and declarations for those paths |
-| `plan(a)` | Ordered entries if snapshot `a` has exactly one live plan in I3 format, else `[]` |
-| `tags(t,k)` | Set of IDs of complete I4 tokens of kind `k` on test `t` |
-| `live_artifact(s,p)` | Unique live row of submission `s` for path `p`, else None |
-| `bound_path(p)` | Path in the I7 binding |
-| `extract(a)` | Complete unambiguous I7 extraction on code snapshot `a`, or None for unsupported or ambiguous syntax |
-| `normalized(xs)` | Map from signature path to defining artifact and normalized signature per I7 |
-| `handoff_for(w)`, `attempts(w)` | Handoff by work ID or None, submissions under that ID in line order |
-| `fresh_work_id()`, `append_work(w)` | Allocate ID unused across work files, or stage a handoff or submission in its I4 file |
-| `work()` | Submission history through the horizon, indexed by CHG ID in line order |
-| `method_text(task,tiers)` | The M2 method part of a pack for one task and its tiers, holding exactly the I6 content and identical on every call |
-| `draft(task,tier,roots,p,seed,paths)` | One bounded attempt in a fresh context on pack `p`, returning I3 `draft_result`. Import scans supplied code and evidence paths, retaining the summary even for zero candidates. Failure, timeout or a result that is not an I3 `draft_result` sets `ok` false |
-| `round_reply(x,b)` | One bounded author and reviewer exchange on `x` and snapshot `b`, each side in a fresh context, the author on the `round` pack of `x` and the reviewer on `review_pack(x)` (I6), yielding a review, a request for an alternative or timeout |
-| `send(q)` | Stage open requests on commit. A review request goes with `review_pack` of its subject (I6). Work and code-link repairs use `out`, record and item repairs use generation, judgments use independent review. Gap requests carry the keyed review and its latest gap redirect |
-
-## I6. Basis, packs, evidence and status
-
-**Horizon.** Nested lookups share one log prefix, including initial settings, mode updates, records, promotions, lifecycle, accepted code and evidence. Review citations use the pre-decision prefix. Promotion freezes the editorial comparison.
+| Boundary | Primitive | Definition |
+|---|---|---|
+| Transaction | `require(p)` | Abort the whole operation when `p` is false |
+|  | `open_change(**kw)` | Stage one CHG with schema, UTC RFC 3339 time, the given fields and empty arrays by default |
+|  | `commit(c)` | Freeze the states it touched, total the cost and publish atomically |
+| Trace | `lines()` | The change lines in order |
+|  | `history(field)` | The named array of every line, concatenated in order |
+|  | `key(v)` | The locator of a row: `submissions/{change_id}` once the evaluating change is assigned, `handoffs/{work_id}`, and `{change_id}/{array}/{index}` by occurrence for a logged review or generation |
+|  | `review_at(k)` | The review at a locator |
+| Values | `new_id(p)` | The next I2 identity for a prefix |
+|  | `prefix(id)` | The part of an ID before its hyphen |
+|  | `hash_json(v)` | The I3 digest |
+|  | `unique(xs)` | All elements are distinct |
+|  | `nonblank(v)` | A string with a non-whitespace character |
+|  | `known(a)` | An attribution whose model and family are both nonblank |
+| Version | `ref(x)` | The `item_rev` of a ref, state or view |
+|  | `lookup(x)` | The state at an exact ref, or None |
+|  | `state(x)` | The state at a ref, which must exist |
+|  | `revision_view(x)` | The item joined to its state |
+|  | `generation_of(x)` | The sole generation with `ref(x)` among its outputs, or None |
+|  | `decision_for(x)` | The decision that approved `x`, or None |
+| Inventory | `known_ids()` | Every item ID allocated so far |
+|  | `active()` | The pending and current states |
+|  | `pending(id)` | The pending states of one ID |
+|  | `current(id)` | The head state of one ID, a removal included, or None |
+| Projection | `live_graph(x=None)` | The current views, with `x` in place of its item's head when given, then without removals |
+|  | `projections()` | The graph at entry and the graph now, each followed by one variant per pending revision |
+|  | `changed_states()` | The states that differ from entry, new and terminal ones included |
+| Files | `sections()` | Map of item IDs to I4 items, None for an absent section |
+|  | `fields(i,whole=False)` | The item as a dictionary, without title, aliases and text unless `whole` |
+| Mutation | `create(i,origin,author,sources,imported)` | Store and return a pending I3 state on the current base. `first_generation` holds iff the tier has had no promotion |
+|  | `set_lifecycle(x,L)` | Update the state. On promotion write the head. On retiring a human edit that is still shown, restore the head |
+| Provenance | `records()` | The decision records in file order |
+|  | `record_ids(ids)` | The IDs of accepted records about any of `ids`, in file order |
+|  | `append_adr(x,text)` | Stage a fresh justification about `x`, with its exact ref and the approving DEC |
+| Attention | `entries()` | Copies of the latest row of each ATT |
+|  | `entry(id)` | A copy of the latest row of one ATT, or None |
+|  | `put(c,q)` | Upsert entry `q` on line `c` |
+|  | `refuse(ds)` | Return the batch unapplied |
+|  | `unsubmitted()` | Pairs of a component and its owned paths whose bytes or presence differ from accepted code |
+| Graph | `closure(ids,edges)` | The IDs reachable from the seeds, seeds included, each expanded once |
+|  | `container_layer(i,g)` | The layer of a container, or of a component's sole parent container, else None |
+| Form | `ears(i)` | (subject, whether an unwanted clause is present) on a whole I4 parse, else None |
+|  | `valid_shape(i)` | The local I2 to I4 schema holds: section uniqueness, tier, closed kind and typed fields |
+|  | `parts(i,parents=False)` | The M3 realization kind sets, tests and plan excluded. With `parents`: (groups of minimum, optional maximum and kinds, optional kinds) |
+| Evaluation | `emit(check,disposition,detail,*xs)` | Add an I3 finding to the innermost collection, one per fault and offending edge or position |
+|  | `names(f,x)` | Finding `f` has the exact revision of `x` among its subjects |
+|  | `result()` | Close the innermost collection and return its distinct findings |
+| Code | `inside(p,paths)` | `p` equals a prefix in `paths` or descends from one, by path segment |
+|  | `plan(a)` | The entries of the sole valid plan in snapshot `a`, else `[]` |
+|  | `citations(e)` | The I3 citation tokens of entry `e` |
+|  | `tags(t,k)` | The set of IDs in the complete I4 tags of kind `k` on test `t` |
+| Evidence | `accepted()` | Accepted code: the accepted submissions folded in line order from empty code through I7 `overlay` |
+|  | `read_code(s,vs)` | The graph submission `s` was evaluated on, and the assertion links in the exact (ref, rev) bytes of its live rows `vs`. Missing or mismatched accepted bytes abort as missing history under I4 |
+|  | `links(a)` | The I3 test, signature and assertion links of snapshot `a`, missing targets included |
+|  | `fingerprints(a,paths)` | One row per path of `paths` in path order: the path itself, hash, role, authorship, tests, assertion links and declarations |
+| Work | `work()` | The submissions by CHG ID, in line order |
+|  | `attempts(w)` | The submissions under a work ID, in line order |
+|  | `handoff_for(w)` | The handoff of a work ID, or None |
+|  | `fresh_work_id()` | An ID unused in both work files |
+|  | `append_work(w)` | Stage a handoff or a submission in its I4 file. An accepted submission keeps each of its live artifacts readable by (ref, rev) after replacement or deletion |
+| Binding | `bound_path(p,g)` | `p` is in the I7 binding on graph `g` |
+|  | `extract(a)` | The complete I7 extraction of snapshot `a`, or None |
+|  | `normalized(xs)` | Map from signature path to its artifact and normalized signature |
+| Task | `method_text(task,tiers)` | The I6 method content for a task and its tiers |
+|  | `draft(task,tier,roots,p,seed,paths,requests)` | One attempt on pack `p` and the requested outcomes, decoded to I3 types. Timeout, failure or a decoding error gives `ok` false. I8 judges admissibility. The author receives only the requested outcomes, without the request snapshots |
+| Response | `round_reply(x,b)` | A review, “alternative” or timeout from one bounded exchange on the round and review packs, in fresh contexts on each call |
+|  | `send(q)` | Publish open requests on commit: a review request with its review pack, a gap request with the keyed review and its latest redirect |
 
 ```pseudo
-def editorial(x):
-    if x.base is None:
-        return False
-    old = item_rev(x.id, x.base)
-    if fields(revision_view(old)) != fields(revision_view(x)):
-        return False
-    confirmed = False
-    for c in lines():
-        for r in c.reviews:
-            if r.target == ref(x):
-                confirmed = r.agrees and r.same_meaning
-        if ref(x) in c.promoted:
-            break
-    return confirmed
+def load(store):
+    verify_store(store)
+    keys = [ref(v.state) for v in store.revisions]
+    require(unique(keys) and set(keys) == {ref(x) for x in history("items")})
 
-def equivalent(a,b):  # refs
-    while a.id == b.id and b.revision > a.revision and editorial(state(b)):
-        b = item_rev(b.id, state(b).base)
-    return a == b
+def init(config,seed):
+    c = open_change(settings=config,mode=config.mode,seed=seed)
+    c.continues = [c.id]
+    commit(c)
+```
 
-def same(old,new):  # snapshots
-    return (old.records == new.records and old.code == new.code
-            and len(old.items) == len(new.items)
-            and all(equivalent(a,b) for a,b in zip(old.items,new.items)))
+## I6. Inputs
+
+Slices include tests exercising selected code and all code those tests exercise. A tag by itself selects the test file. Reviews use direct links and component ownership.
+
+Item slices descend by system edges. Delegation crosses intervening tiers. Opening scope covers potential binders, committed outputs select actual ones.
+
+```pseudo
+def ids_of(xs):
+    return {x.id for x in xs}
 
 def children(i,g):
     return [j for j in g.values() if i.id in j.derives_from]
 
-def binds(p,i,g):
-    if p.kind == "constraint":
-        return tier(i.id) != "intent" and p.id not in i.departs_from
-    if i.kind not in ("component","container"):
-        return False
-    return ((p.kind == "product_constraint" and p.container_layer is not None
-             and p.container_layer == container_layer(i,g))
-            or (p.kind == "system_requirement" and system_subject(p)))
-
 def relatives(i):
     return i.derives_from + i.depends_on + i.departs_from + i.separates
 
-def basis_inputs(i,g):
-    return ((set(relatives(i)) & g.keys()) | {p.id for p in g.values() if binds(p,i,g)}
-            | {p.id for p in children(i,g) if p.kind in ("interface","system_requirement")})
+def binders(t,g,i=None):
+    layer = container_layer(i,g) if i else None
+    design = i.kind in ("component","container") if i else t == "system"
+    out = set()
+    for p in g.values():
+        if p.kind == "constraint" and t != "intent" and (not i or p.id not in i.departs_from):
+            out.add(p.id)
+        if design and p.kind == "product_constraint" and p.container_layer and (
+                not i or p.container_layer == layer):
+            out.add(p.id)
+        if design and p.kind == "system_requirement" and ears(p) and ears(p)[0].casefold() == "the system":
+            out.add(p.id)
+    return out
+
+def inputs(i,g):
+    return (set(relatives(i)) & g.keys()) | binders(tier(i.id),g,i) | {
+        j.id for j in children(i,g) if j.kind in ("interface","system_requirement")}
 
 def basis(ids,g):
-    return closure(set(ids) & g.keys(),lambda k: basis_inputs(g[k],g))
+    return closure(set(ids) & g.keys(),lambda k: inputs(g[k],g))
 
-def walk(ids):
-    out = set(ids)
-    for g in projections():
-        reverse = {k:set() for k in g}
-        for i in g.values():
-            for k in basis_inputs(i,g):
-                reverse[k].add(i.id)
-        for k in closure(ids & g.keys(),reverse.get):
-            out.add(k)
-            out.update(g[k].derives_from + g[k].separates)
-    return out
+def design(ids,g,through=False):
+    reached = closure(set(ids) & g.keys(),lambda k: [
+        j.id for j in children(g[k],g) if through or tier(j.id) == "system"])
+    return set(ids) | {k for k in reached if tier(k) == "system"}
 
-def capture(ids,g,a):
-    return snapshot(sorted(ref(g[k]) for k in ids),record_ids(ids),
-                    fingerprints(a,paths_for(a,ids,g)))
+def capture(ids,g,a,target=None):
+    members = basis(ids,g)
+    focus = {target.id} if target else members
+    owned = [p for k in focus for p in g[k].owns]
+    paths = {v.ref for v in a.artifacts if v.role != "plan" and inside(v.ref,owned)}
+    paths.update(z.path for z in links(a) if z.target in focus)
+    why = record_ids(members)
+    if target:
+        own = next((p.id for p in records() if p.justifies == ref(target)),None)
+        why = [k for k in why if k != own]
+    else:
+        tests = [t for t in a.tests if paths.intersection(t.exercises)]
+        paths.update(p for t in tests for p in [t.artifact] + t.exercises)
+    return snapshot(sorted(ref(g[k]) for k in members),why,fingerprints(a,paths))
 
-def design(ids,g):  # the IDs with their system-design descendants
-    return closure(set(ids) & g.keys(),
-                   lambda k: [p.id for p in children(g[k],g) if tier(p.id) == "system"])
+def context(x):
+    g = live_graph() | {x.id:revision_view(x)}
+    return capture({x.id} | {i.id for i in g.values() if x.id in i.derives_from + i.separates},
+                   g,accepted(),x)
 
 def slice(ids,g,a):
-    return capture(basis(design(ids,g),g),g,a)
+    return capture(design(ids,g),g,a)
 
-def context(x):  # includes pending removals
-    i,g = revision_view(x),live_graph(x)
-    g[x.id] = i
-    ids = {i.id} | {j.id for j in children(i,g)}
-    ids |= {j.id for j in g.values() if i.id in j.separates}
-    ids,a = basis(ids,g),accepted()
-    paths = {z.path for z in links(a) if z.target == i.id}
-    if i.kind == "component":
-        paths.update(v.ref for v in a.artifacts if v.role != "plan" and inside(v.ref,i.owns))
-    skip = {p.id for p in records() if p.justifies == ref(x)}
-    return snapshot(sorted(ref(g[k]) for k in ids),[k for k in record_ids(ids) if k not in skip],
-                    fingerprints(a,paths))
+def generation_basis(task,t,roots,g,a,writes=None):
+    g = g | {k.id:revision_view(k) for k in roots}
+    ids = design(ids_of(roots),g,task == "handoff")
+    if writes is None and task != "handoff":
+        ids |= binders(t,g)
+    elif writes:
+        projected = g | {i.id:i for i in writes}
+        for i in writes:
+            ids |= binders(tier(i.id),projected,i) & g.keys()
+    return capture(ids,g,a)
 ```
 
-**Packs.** `method_text(task,tiers)` holds exactly this content.
-
-| Task | Method text |
-|---|---|
-| Every task | The codæ principle statements, the I3 shapes and I4 formats of the task's result and of a problem report, with their field invariants, and the codæ and M2 definition of each term this content uses, closed over the terms those definitions use and ordered as their tables are |
-| `derive`, `agent`, `upward`, `repair`, `round`, `import` | For each tier of the pack: its M3 kinds with their legend, the relations its items hold, its EARS subjects and its I2 prefix. The EARS grammar where a tier has EARS kinds. Container layers and the decision record format at the system tier |
-| `review` | The tier content above and the M4 review criteria |
-| `handoff` | M7, the M4 `verified` rule with the checks that evaluate it, test tags, the binding of every bound language, the configured runners with their scopes and the I7 `inputs_digest` definition |
-| `walk` | The M6 decision table, held conditions and review walk |
+Promotion records editorial confirmation as a review evaluation. M6 treats its automatic justification as part of that editorial change.
 
 ```pseudo
-def surface(i,g):  # what a dependent reads of its dependencies
-    return {p.id for k in set(i.depends_on) & g.keys()
-            for p in children(g[k],g) if p.kind == "interface"}
+def editorial(x):
+    return any(e.checks == ["review"] and e.scope[0] == ref(x) for e in history("checks"))
 
-def near(ids,t,g):  # what the targets relate to, their children and siblings at tier t
-    out = set()
-    for i in [g[k] for k in ids & g.keys()]:
-        out |= basis_inputs(i,g) | surface(i,g) | {j.id for j in children(i,g)}
-        out |= {j.id for k in i.derives_from if k in g
-                for j in children(g[k],g) if tier(j.id) == t}
-    return out
+def equivalent(a,b):
+    while b.id == a.id and b.revision > a.revision and editorial(b):
+        b = item_rev(b.id,state(b).base)
+    return b == a
 
-def pack_for(task,t,roots,b,g,a):
-    live,g = g,dict(g)
-    for k in roots:
-        g[k.id] = revision_view(k)
-    t = None if task == "import" else t
-    ids = ids_of(roots) & g.keys()
-    if task == "derive":  # existing children are rewritten
-        ids |= {j.id for k in ids for j in children(g[k],g) if tier(j.id) == t}
-    if task == "handoff":
-        ids = design(ids,g)
-    common = {p.id for p in live.values() if
-              (tier(p.id) == "intent" if t == "intent" else p.kind in ("constraint","term"))
-              or (t == "system" and (tier(p.id) == "system" or p.kind in (
-                  "non_functional_requirement","product_constraint","bounded_context")))}
-    read = near(ids,t,g)
-    touched = touched_signatures(a,b) if task == "handoff" else []
-    if task == "handoff":
-        read |= criteria(b) | {k for d in touched for k in d.realizes if k in g}
-    if task == "review":
-        read |= ids_of(b.items) & g.keys()
-    linked = ids if task == "review" else ids | read
-    read -= ids | common
-    r = latest_review(state(roots[0])) if task == "round" else None
-    return pack(task,sorted(set(TIERS.values())) if t is None else [t],roots,
-                sorted(ref(live[k]) for k in common),sorted(ref(g[k]) for k in read),
-                record_ids(ids | common | read),
-                [d for d in a.declared if d in touched or set(d.realizes) & linked],
-                sorted(item_rev(k.id,state(k).base) for k in roots if state(k).base is not None
-                       and (task == "review" or state(k).lifecycle == "pending")),
-                sorted(ref(g[k]) for k in ids),key(r) if r else None)
-
-def review_pack(x):
-    return pack_for("review",tier(x.id),[ref(x)],context(x),live_graph(),accepted())
-
-def independent(r,x):
-    if not known(r):
+def same(old,new,inherit=False):
+    if old.code != new.code or len(old.items) != len(new.items):
         return False
-    a = x.author
-    return x.origin == "human" or (known(a) and r.model != a.model and
-        (r.family != a.family or not (set(config.families) - {a.family})))
+    pairs = list(zip(old.items,new.items))
+    if not all(equivalent(a,b) for a,b in pairs):
+        return False
+    if old.records == new.records:
+        return True
+    if not inherit:
+        return False
+    joins = {k for a,b in pairs for k in history("promoted")
+             if k.id == a.id and a.revision < k.revision <= b.revision}
+    def automatic(c):
+        refs = [k for k in c.promoted if tier(k.id) == "system" and state(k).origin != "human"]
+        return zip(refs,c.records[len(c.records)-len(refs):])
+    appended = {p for c in lines() for k,p in automatic(c) if k in joins}
+    return old.records == [k for k in new.records if k not in appended]
+
+def latest_review(x):
+    for r in reversed(history("reviews")):
+        if r.target == ref(x) and same(r.basis,context(x)):
+            return r
 
 def valid_review(r,x):
-    return (x in active() and r.target == ref(x) and independent(r,x)
-            and isinstance(r.agrees,bool) and same(r.basis,context(x))
+    a = x.author
+    return (x in active() and r.target == ref(x) and known(r)
+            and (x.origin == "human" or (known(a) and r.model != a.model and
+                 (r.family != a.family or set(config.families) <= {a.family})))
+            and same(r.basis,context(x)) and isinstance(r.agrees,bool)
             and (r.gap is None or nonblank(r.gap))
             and (nonblank(r.note) or (r.agrees and tier(x.id) != "system"))
             and (isinstance(r.same_meaning,bool) if x.base is not None else r.same_meaning is None))
-
-def latest_review(x):
-    return next((r for r in reversed(history("reviews"))
-                 if r.target == ref(x) and same(r.basis,context(x))), None)
 ```
 
-**Executable evidence and status**
+**Method text**
+
+| Task | Exact content in source order |
+|---|---|
+| All | codæ principles, result and problem report shapes, invariants and formats, transitive definitions from codæ and M2 |
+| Item generation | Each tier’s M3 kinds, legend, relations, subjects, prefix and applicable EARS grammar. System adds container layers and decision record format |
+| Review | Same tier content plus M4 criteria |
+| Handoff | M7, M4 verified and its checks, test tags, bindings, configured runners and scopes, I7 `inputs_digest` |
+| Walk | M6 decisions, holds and review walk |
 
 ```pseudo
-def ids_of(refs):
-    return {t.id for t in refs}
+def near(ids,t,g):
+    out = set()
+    for k in ids & g.keys():
+        i = g[k]
+        out.update(inputs(i,g))
+        for j in g.values():
+            ps = set(j.derives_from)
+            if (k in ps or (tier(j.id) == t and ps.intersection(i.derives_from) & g.keys())
+                    or (j.kind == "interface" and ps.intersection(i.depends_on) & g.keys())):
+                out.add(j.id)
+    return out
 
-def applicable(s,g,a,failure=False):
-    ids = ids_of(s.input_revisions)
-    if not s.basis or not ids <= g.keys():
-        return False
-    b = capture(basis(ids,g),g,a)
-    if failure:
-        b = snapshot(b.items,s.basis.records,b.code)
-    return same(s.basis,b)
+def pack_for(task,t,roots,b,live,a):
+    g = live | {k.id:revision_view(k) for k in roots}
+    targets = ids_of(roots)
+    if task == "derive":
+        targets |= {j.id for j in g.values() if tier(j.id) == t and targets.intersection(j.derives_from)}
+    if task == "handoff":
+        targets = design(targets,g,True)
+    common = {i.id for i in live.values() if
+              (tier(i.id) == "intent" if t == "intent" else i.kind in ("constraint","term"))
+              or (t == "system" and (tier(i.id) == "system" or i.kind in
+                  ("bounded_context","non_functional_requirement","product_constraint")))}
+    around = near(targets,t,g)
+    touched = []
+    if task == "handoff":
+        touched = [d for d in a.declared if inside(d.artifact,scope_paths(b))]
+        around |= criteria(b) | {k for d in touched for k in d.realizes if k in g}
+    if task == "review":
+        around |= ids_of(b.items)
+    linked = targets if task == "review" else targets | around
+    bases = [item_rev(x.id,x.base) for x in map(state,roots) if x.base is not None
+             and (task == "review" or x.lifecycle == "pending")]
+    return pack(task,sorted(TIERS.values()) if task == "import" else [t],roots,
+                sorted(ref(live[k]) for k in common),
+                sorted(ref(g[k]) for k in around - targets - common),
+                record_ids(common | targets | around),
+                [d for d in a.declared if d in touched or linked.intersection(d.realizes)],
+                sorted(bases),sorted(ref(g[k]) for k in targets),
+                key(latest_review(state(roots[0]))) if task == "round" else None)
 
-def linked(i,g,a):
-    return [t for s in work().values() if s.verdict == "accept" and applicable(s,g,a)
-            for t in s.tests if i.id in tags(t,"ears") and t in a.tests
-            and any(r.test_id == t.id and r.outcome == "pass" for r in s.valid_runs)]
-
-def failing_runs(x):
-    # A failure must match accepted code at the attempt and after each later acceptance.
-    g,a = live_graph(x),code_snapshot([],[],[],[])
-    failed = []
-    for s in work().values():
-        if s.verdict == "accept":
-            a = overlay(a,s)
-            failed = [(p,k) for p,k in failed if applicable(p,g,a,True)]
-        elif applicable(s,g,a,True):
-            for r in s.valid_runs:
-                if r.outcome == "fail" and any(
-                        t.id == r.test_id and x.id in tags(t,"ears") for t in s.tests):
-                    failed.append((s,(s.change_id,r.test_id)))
-    return [k for p,k in failed if not fulfilled(x,"code",k)]
-
-def current_failure(x):
-    return bool(failing_runs(x))
-
-def status(x,fs):
-    if disputed(x) or current_failure(x) or any(f.disposition == "block" for f in fs):
-        return "drift"
-    r = latest_review(x)
-    if x.lifecycle == "pending" or fs or not r or unresolved(r,"gap") or requests_for(x):
-        return "unverified"
-    return "ok"
-
-def recommend_next(states):
-    if any(approved(x) for x in states):
-        return "reconcile"
-    ids = {x.id for x in states}
-    if any(entry_open(q) and (not q.targets or ids & ids_of(q.targets)) for q in entries()):
-        return "query attention"
-    for x in states:
-        for q in requests_for(x):
-            if q.kind in ("evidence","code"):
-                return "check"
-            return "reconcile" if q.kind == "review" else "generate"
-    return "reconcile" if any(status(x,findings_about(x)) != "ok" for x in states) else None
+def review_pack(x):
+    return pack_for("review",tier(x.id),[ref(x)],context(x),live_graph(),accepted())
 ```
 
 ## I7. Checks
 
-`structural`, `realization` and `submission_findings` each open a private finding set. Inspections and projections are pure.
+Each of `structural`, `realization` and `submission_findings` collects its own findings. A missing parent fails the edge. Live parents still meet kinds and maxima. Minima apply to complete sets. Kinds may change within the ID tier (M5).
 
 ```pseudo
-def components(g):
-    return [i for i in g.values() if i.kind == "component"]
-
 def owners(p,g):
-    return [i for i in components(g) if inside(p,i.owns)]
+    return [i for i in g.values() if i.kind == "component" and inside(p,i.owns)]
 
 def hosts(c,b,g):
     return (c.kind == "component" and container_layer(c,g) == "domain"
             and [k for k in c.derives_from if k in g and g[k].kind == "bounded_context"] == [b])
 
 def structural(g,a):
+    components = [i for i in g.values() if i.kind == "component"]
     for i in g.values():
-        if not valid_shape(i,g):
-            emit("graph","block",("shape",[(k,g[k].kind) for k in i.derives_from if k in g]),i)
+        ps = [(k,g[k].kind) for k in i.derives_from if k in g]
+        ok = valid_shape(i)
+        if ok:
+            groups,allowed = parts(i,True)
+            for lo,hi,kinds in groups:
+                allowed = allowed | kinds
+                n = sum(kind in kinds for k,kind in ps)
+                ok &= (hi is None or n <= hi) and (len(ps) < len(i.derives_from) or n >= lo)
+            ok &= all(kind in allowed for k,kind in ps)
+        if not ok:
+            emit("graph","block",("shape",ps),i)
         for k in relatives(i):
             if k not in g:
                 emit("graph","block",("missing",k),i)
-        if i.id in closure([k for k in i.derives_from if k in g],
-                            lambda k: set(g[k].derives_from) & g.keys()):
+        if i.id in closure([k for k,_ in ps],lambda k: set(g[k].derives_from) & g.keys()):
             emit("graph","block","cycle",i)
-        for k in i.depends_on:
-            if k in g and not (g[k].kind == "external_system" or
-                    (i.kind == "component" and g[k].kind == "component")):
+        for k in set(i.depends_on) & g.keys():
+            if g[k].kind != "external_system" and not i.kind == g[k].kind == "component":
                 emit("graph","block",("dependency",k),i)
-        for k in i.departs_from:
-            if k in g and (g[k].kind != "constraint" or g[k].constraint_type != "default"):
+        for k in set(i.departs_from) & g.keys():
+            if g[k].kind != "constraint" or g[k].constraint_type != "default":
                 emit("graph","block",("departure",k),i)
-        for k in i.separates:
-            if k in g and g[k].kind != "container":
+        if i.departs_from and not record_ids([i.id]):
+            emit("graph","block","departure record",i)
+        for k in set(i.separates) & g.keys():
+            if g[k].kind != "container":
                 emit("graph","block",("separates",k),i)
-        if is_ears(i) and not parsed(i):
+        if is_ears(i) and not ears(i):
             emit("ears-form","block","syntax",i)
         if i.kind == "component":
-            bs = [k for k in i.derives_from if k in g and g[k].kind == "bounded_context"]
             at = container_layer(i,g)
-            if at in (None,"infrastructure") or len(bs) != int(at == "domain"):
+            if at in (None,"infrastructure") or sum(t == "bounded_context" for k,t in ps) != int(at == "domain"):
                 emit("graph","block","hosting",i)
         if i.kind == "bounded_context":
-            hs = [c for c in components(g) if hosts(c,i.id,g)]
+            hs = [c for c in components if hosts(c,i.id,g)]
             if len(hs) > 1:
                 emit("graph","block","multiple hosts",i,*hs)
-    for c in components(g):
-        for d in components(g):
+    for c in components:
+        for d in components:
             if c.id < d.id and (any(inside(p,d.owns) for p in c.owns)
                                 or any(inside(p,c.owns) for p in d.owns)):
                 emit("graph","block","overlap",c,d)
@@ -569,7 +547,8 @@ def structural(g,a):
             emit("graph","block","ownership",v,*owners(v.ref,g))
     earlier = set()
     for p in records():
-        if (prefix(p.id) not in ("ADR","PDR") or p.id in earlier
+        design = {tier(k) == "system" for k in p.about}
+        if (len(design) > 1 or prefix(p.id) != ("ADR" if True in design else "PDR") or p.id in earlier
                 or not set(p.about) <= known_ids() or not set(p.supersedes) <= earlier
                 or (p.decision_id and not any(d.id == p.decision_id for d in history("decisions")))
                 or (p.justifies and (p.justifies.id not in p.about or prefix(p.id) != "ADR"
@@ -587,13 +566,11 @@ def structural(g,a):
             emit("coverage" if z.source == "test" else "signatures","block","target",z)
     return result()
 
-def covered(i,tests):
+def covered(i,tests,a=None):
     ts = [t for t in tests if i.id in tags(t,"ears")]
-    return (i.untestable_reason is not None and nonblank(i.untestable_reason)) or (
-        bool(ts) and (not unwanted(i) or any(i.id in tags(t,"negative") for t in ts)))
-
-def tested(i,tests,a):
-    return covered(i,tests) and all(t in tests for t in a.tests if i.id in tags(t,"ears"))
+    if a and any(t not in ts and i.id in tags(t,"ears") for t in a.tests): return False
+    return nonblank(i.untestable_reason) or bool(ts and (
+        not (ears(i) and ears(i)[1]) or any(i.id in tags(t,"negative") for t in ts)))
 
 def planned(g,a,blocks):
     if any(u.type == "plan_entry" for f in blocks for u in f.subjects):
@@ -607,8 +584,7 @@ def realization(g,a,blocks,ids):
     stories = planned(g,a,blocks)
     for k in ids & g.keys():
         i = g[k]
-        if i.lifecycle != "current":
-            continue
+        if i.lifecycle != "current": continue
         if i.kind == "story" and i.id not in stories:
             emit("coverage","incomplete","plan",i)
         for part in parts(i):
@@ -616,7 +592,7 @@ def realization(g,a,blocks,ids):
                        and (i.kind != "bounded_context" or c.kind != "component"
                             or hosts(c,i.id,g)) for c in children(i,g)):
                 emit("coverage","incomplete",("uncovered",part),i)
-        if is_ears(i) and not tested(i,linked(i,g,a),a):
+        if is_ears(i) and not covered(i,linked(i,g,a),a):
             emit("coverage","incomplete","tests",i)
     return result()
 
@@ -639,9 +615,32 @@ def findings_about(x,inspection=None):
     return [f for f in e.findings if names(f,x)]
 ```
 
-**Submission scope.** Checks use the full basis. Only direct impact seeds propagation.
+**Submission projection**
 
 ```pseudo
+def overlay(a,s):
+    rows = {v.ref:v for v in a.artifacts}
+    given = {v.ref for v in s.artifacts}
+    for v in s.artifacts:
+        if sum(u.ref == v.ref for u in s.artifacts) == 1:
+            if v.rev is None:
+                rows.pop(v.ref,None)
+            else:
+                rows[v.ref] = v
+    vs = [v for v in s.artifacts if v.rev is not None and v == live_artifact(s,v.ref)]
+    g,zs = read_code(s,vs)
+    ds = a.declared
+    if s.declared is not None:
+        ids = replacements(s,a,g)
+        ds = [d for d in ds if not ids.intersection(ids_of(owners(d.artifact,g)))] + s.declared
+    tests = [t for t in a.tests if t.artifact not in given]
+    tests.extend(t for t in s.tests if live_artifact(s,t.artifact))
+    return code_snapshot(list(rows.values()),tests,ds,[z for z in a.links if z.path not in given]+zs)
+
+def live_artifact(s,p):
+    rows = [v for v in s.artifacts if v.ref == p]
+    return rows[0] if len(rows) == 1 and rows[0].rev is not None else None
+
 def criteria(b):
     return {t.id for t in b.items if is_ears(revision_view(t))}
 
@@ -649,55 +648,48 @@ def scope_paths(b):
     return {p for t in b.items for p in revision_view(t).owns}
 
 def slice_current(h,g,a):
-    ids = ids_of(h.governing)
-    b = slice(ids,g,a)
-    return (ids <= g.keys() and same(h.slice,b) and criteria(b) == set(h.criteria)
+    b = generation_basis("handoff",None,[ref(g[k.id]) for k in h.governing if k.id in g],g,a)
+    return (ids_of(h.governing) <= g.keys() and same(h.slice,b) and criteria(b) == set(h.criteria)
             and scope_paths(b) == set(h.write_scope)
-            and touched_signatures(a,b) == h.signatures)
-
-def touched_signatures(a,b):
-    return [d for d in a.declared if inside(d.artifact,scope_paths(b))]
+            and [d for d in a.declared if inside(d.artifact,h.write_scope)] == h.signatures)
 
 def changed_paths(s,a):
-    return {v.ref for v in s.artifacts
-            if not any((v.ref,v.rev,v.role) == (u.ref,u.rev,u.role) for u in a.artifacts)}
+    return {v.ref for v in s.artifacts if v not in a.artifacts}
 
 def plan_changed(s,a):
-    paths = changed_paths(s,a)
-    return any(v.role == "plan" and v.ref in paths for v in s.artifacts)
-
-def path_ids(paths,a,g):
-    tests = [t for t in a.tests if t.artifact in paths or paths.intersection(t.exercises)]
-    ids = {c.id for p in paths for c in owners(p,g)}
-    ids |= {z.target for z in links(a) if z.path in paths}
-    ids |= {k for t in tests for k in tags(t,"ears")}
-    ids |= {c.id for t in tests for p in t.exercises for c in owners(p,g)}
-    return ids
+    return any(v.role == "plan" and v not in a.artifacts for v in s.artifacts)
 
 def impact(s,a,b,g):
-    paths = changed_paths(s,a) - {v.ref for v in s.artifacts if v.role == "plan"}
-    # Include both ends of declaration-only edits and all submitted test targets.
-    paths |= {d.artifact for d in a.declared + b.declared
-              if d not in a.declared or d not in b.declared}
-    paths |= {t.artifact for t in s.tests}
-    return path_ids(paths,a,g) | path_ids(paths,b,g)
+    paths = {v.ref for v in s.artifacts if v.role != "plan" and v not in a.artifacts}
+    paths.update(d.artifact for d in a.declared + b.declared if d not in a.declared or d not in b.declared)
+    paths.update(t.artifact for t in s.tests)
+    ids = {c.id for p in paths for c in owners(p,g)}
+    for code in (a,b):
+        ids.update(z.target for z in links(code) if z.path in paths)
+        for t in code.tests:
+            if t.artifact in paths or paths.intersection(t.exercises):
+                ids.update(tags(t,"ears"))
+                ids.update(c.id for p in t.exercises for c in owners(p,g))
+    return ids
 
 def supplements(q,s):
     u = q.subjects[0]
-    if q.kind != "evidence" or u.type != "submission" or u.ref != s.work_id:
-        return False
+    if q.kind != "evidence" or u.type != "submission" or u.ref != s.work_id: return False
     p = attempts(u.ref)[-1]
-    def fixed(v):
-        return (v.hotfix,v.input_revisions,v.tests,v.extracted,
-                [(a.ref,a.rev,a.role) for a in v.artifacts])
-    return p.change_id == u.revision and p.verdict is None and fixed(p) == fixed(s)
+    return (p.change_id == u.revision and p.verdict is None and p.hotfix == s.hotfix
+            and p.input_revisions == s.input_revisions and p.tests == s.tests and p.extracted == s.extracted
+            and p.declared == s.declared and len(p.artifacts) == len(s.artifacts)
+            and all((a.ref,a.rev,a.role) == (b.ref,b.rev,b.role)
+                    and (not nonblank(a.model) or a.model == b.model)
+                    and (not nonblank(a.family) or a.family == b.family)
+                    for a,b in zip(p.artifacts,s.artifacts)))
 
 def scope(s,h,a,b,g,replan):
-    paths = changed_paths(s,a)
     ids = impact(s,a,b,g)
     if replan and not plan(b):
         emit("graph","block","plan",s)
-    roots = ids | ({k for e in plan(b) for k in citations(e)} if replan and s.hotfix else set())
+    cited = {k for e in plan(b) for k in citations(e)} if replan else set()
+    roots = ids | cited
     actual = basis(roots,g)
     need = {k for k in actual if is_ears(g[k])}
     if not unique([v.ref for v in s.artifacts]):
@@ -705,7 +697,7 @@ def scope(s,h,a,b,g,replan):
     for v in s.artifacts:
         if any(u.ref == v.ref and u.role != v.role for u in a.artifacts):
             emit("graph","block","changed role",v)
-        if v.role != "plan" and v.ref in paths:
+        if v.role != "plan" and v not in a.artifacts:
             if len(owners(v.ref,g)) != 1 or (h and not inside(v.ref,h.write_scope)):
                 emit("graph","block","write scope",v)
     if (s.hotfix != (h is None) or not nonblank(s.work_id) or
@@ -716,7 +708,10 @@ def scope(s,h,a,b,g,replan):
     if h:
         expected = h.slice.items
         need |= set(h.criteria)
-        if not slice_current(h,g,a) or not actual <= ids_of(expected):
+        linked = {k for d in h.signatures for k in d.realizes}
+        shown = h.pack.near + h.pack.common + h.pack.targets
+        allowed = ids_of(expected) | {t.id for t in shown if t.id in linked and in_force([t])}
+        if not slice_current(h,g,a) or not cited <= ids_of(expected) or not actual <= basis(allowed,g):
             emit("graph","block","refresh",s)
             return ids,need,None
     else:
@@ -726,120 +721,93 @@ def scope(s,h,a,b,g,replan):
     if s.input_revisions != expected:
         emit("graph","block","governing revisions",s)
         return ids,need,None
-    return ids,need,capture(basis(ids_of(expected),g),g,b)
+    return ids,need,capture(ids_of(expected) | actual,g,b)
 
 def tagged(t,g):
     ids,neg = tags(t,"ears"),tags(t,"negative")
     return (bool(ids) and len(ids)+len(neg) == len(t.tags) and neg <= ids
-            and all(k in g and is_ears(g[k]) for k in ids))
+            and all(k in g and is_ears(g[k]) for k in ids)
+            and all(ears(g[k]) and ears(g[k])[1] for k in neg))
 
-def coverage(s,need,g,b):
-    for t in s.tests:
-        if not tagged(t,g):
-            emit("coverage","block","tags",t)
-    for k in need & g.keys():
-        i = g[k]
-        if not tested(i,s.tests + linked(i,g,b),b):
-            emit("coverage","block","tests",i)
-```
-
-**Run evidence**
-
-```pseudo
 def inputs_digest(s):
     return hash_json([s.work_id, sorted(s.input_revisions),
-                      sorted((a.ref,a.rev) for a in s.artifacts)])
+                      sorted(((a.ref,a.rev) for a in s.artifacts),key=lambda pair: pair[0])])
 
 def runners(s,g,a):
     paths = changed_paths(s,a) | {p for t in s.tests for p in t.exercises + [t.artifact]}
+    paths.update(d.artifact for d in s.declared or [])
     ids = {c.id for p in paths for c in owners(p,g)}
     return [r for r in config.runners if r.scope == "workspace" or r.scope in ids]
 
-def invalid(*xs):
-    emit("run","block","invalid_evidence",*xs)
-
 def run(s,g,a):
-    valid = []
-    scoped = runners(s,g,a)
-    digest = inputs_digest(s)
+    valid,good = [],set()
+    scoped = {p.id:p for p in runners(s,g,a)}
+    digest,rows = inputs_digest(s),s.runs or []
+    def sound(r):
+        return r.inputs == digest and r.outcome in ("pass","fail")
     for v in s.artifacts:
         if not known(v):
             emit("run","incomplete","attribution",v)
     for o in s.runner_outcomes:
-        if o.runner not in [p.id for p in scoped]:
+        if o.runner not in scoped:
             invalid(s,o)
-    good = set()
-    for p in scoped:
-        os = [o for o in s.runner_outcomes if o.runner == p.id]
-        rows = [r for r in (s.runs or []) if r.runner == p.id]
+    for k,p in scoped.items():
+        os = [o for o in s.runner_outcomes if o.runner == k]
+        failed = any(r.runner == k and r.outcome == "fail" for r in rows)
         if not os:
             emit("run","incomplete","runner",s,p)
-        elif (len(os) != 1 or os[0].inputs != digest or os[0].outcome not in ("pass","fail")
-              or (p.family == "tests" and
-                  (os[0].outcome == "fail") != any(r.outcome == "fail" for r in rows))):
+        elif len(os) != 1 or not sound(os[0]) or (p.family == "tests" and failed != (os[0].outcome == "fail")):
             invalid(s,*os)
-        else:
-            if p.family == "tests":
-                good.add(p.id)
-            elif os[0].outcome == "fail":
-                emit("run","block","runner failed",s,p)
+        elif p.family == "tests":
+            good.add(k)
+        elif os[0].outcome == "fail":
+            emit("run","block","runner failed",s,p)
     if s.runs is None and (s.tests or any(v.role != "plan" for v in s.artifacts)):
         emit("run","incomplete","runs",s)
-    for r in s.runs or []:
-        if (not any(t.id == r.test_id for t in s.tests)
-                or r.runner not in [p.id for p in scoped if p.family == "tests"]
-                or r.inputs != digest or r.outcome not in ("pass","fail")):
+    for r in rows:
+        if (r.test_id not in ids_of(s.tests) or not sound(r)
+                or r.runner not in scoped or scoped[r.runner].family != "tests"):
             invalid(s,r)
     for t in s.tests:
         v = live_artifact(s,t.artifact)
         code = [live_artifact(s,p) for p in t.exercises]
-        rows = [r for r in (s.runs or []) if r.test_id == t.id]
-        if (not nonblank(t.id) or sum(u.id == t.id for u in s.tests) != 1
-                or not v or v.role != "test" or not code
-                or any(not c or c.role != "code" for c in code)):
+        rs = [r for r in rows if r.test_id == t.id]
+        if (not nonblank(t.id) or sum(u.id == t.id for u in s.tests) != 1 or not v
+                or v.role != "test" or not code or any(not c or c.role != "code" for c in code)):
             invalid(s,t)
         elif not all(known(w) for w in [v]+code):
             emit("run","incomplete","authorship",t)
-        elif any(v.family == c.family for c in code):
+        elif any(v.family == c.family for c in code) or (s.runs is not None and len(rs) != 1):
             invalid(s,t)
-        elif s.runs is not None:
-            if len(rows) != 1:
-                invalid(s,t)
-            elif (rows[0].runner in good and rows[0].inputs == digest
-                  and rows[0].outcome in ("pass","fail") and s.basis is not None
-                  and unique([v.ref for v in s.artifacts]) and tagged(t,g)):
-                valid.append(rows[0])
-                if rows[0].outcome == "fail":
-                    emit("run","block","test failed",t)
-    if any(v.role == "code" and bound_path(v.ref) and v.rev for v in s.artifacts):
+        elif (rs and rs[0].runner in good and sound(rs[0]) and s.basis
+              and unique([v.ref for v in s.artifacts]) and tagged(t,g)):
+            valid.append(rs[0])
+            if rs[0].outcome == "fail":
+                emit("run","block","test failed",t)
+    build = {"Cargo.toml","Cargo.lock","config.toml","build.rs"}
+    if (any(v.role == "code" and bound_path(v.ref,g) and v.rev for v in s.artifacts)
+            or (any(p.split("/")[-1] in build for p in changed_paths(s,a))
+                and any(v.role == "code" and bound_path(v.ref,g) for v in a.artifacts))):
         if s.ci_evidence is False:
             emit("run","block","inactive assertions",s)
         elif s.ci_evidence is not True:
             emit("run","incomplete","build",s)
     return valid
-```
 
-**Component declarations and submission evaluation**
+def invalid(*xs):
+    emit("run","block","invalid_evidence",*xs)
 
-```pseudo
 def replacements(s,a,g):
-    paths = {v.ref for v in s.artifacts if v.role == "code" and bound_path(v.ref)
+    paths = {v.ref for v in s.artifacts if v.role == "code" and bound_path(v.ref,g)
              and v.ref in changed_paths(s,a)}
     paths |= {d.artifact for d in s.declared or []}
     return {c.id for p in paths for c in owners(p,g)}
-
-def merge(s,a,g):
-    ids = replacements(s,a,g)
-    if s.declared is None:
-        return a.declared
-    return [d for d in a.declared if not any(
-        c.id in ids for c in owners(d.artifact,g))] + s.declared
 
 def signatures(s,h,a,b,g):
     ids = replacements(s,a,g)
     for d in s.declared or []:
         v = live_artifact(s,d.artifact)
-        if (not v or v.role != "code" or not bound_path(d.artifact)
+        if (not v or v.role != "code" or not bound_path(d.artifact,g)
                 or len(owners(d.artifact,g)) != 1 or (h and not inside(d.artifact,h.write_scope))):
             emit("signatures","block","declaration scope",d)
     for d in a.declared:
@@ -866,57 +834,167 @@ def submission_findings(s):
     b,h = overlay(a,s),handoff_for(s.work_id)
     replan = plan_changed(s,a)
     ids,need,s.basis = scope(s,h,a,b,g,replan)
-    coverage(s,need,g,b)
+    for t in s.tests:
+        if not tagged(t,g):
+            emit("coverage","block","tags",t)
+    for k in need:
+        if not covered(g[k],s.tests + linked(g[k],g,b),b):
+            emit("coverage","block","tests",g[k])
     s.valid_runs = run(s,g,a)
     signatures(s,h,a,b,g)
     fs = result()
     before,after = structural(g,a),structural(g,b)
-    relevant = basis(ids | ids_of(s.input_revisions),g)
+    relevant = basis(ids | ids_of(s.input_revisions) | need,g)
     fs += [f for f in after if f not in before
            or any(names(f,g[k]) for k in relevant)
            or any(u.type in ("relation","artifact") or (replan and u.type == "plan_entry")
                   for u in f.subjects)]
+    if s.basis and any(f.detail == "runner failed" for f in fs):
+        ids.update(ids_of(s.basis.items))
     if replan and not fs:
         ids |= planned(g,a,before) ^ planned(g,b,after)
     return evaluation("submission",sorted(ref(i) for i in g.values()),
                       ["graph","ears-form","coverage","run","signatures"],fs),ids
+
+```
+
+Evidence follows the whole submission basis. Failures survive record changes and expire on displacement of code or meaning.
+
+```pseudo
+def applicable(s,g,a,failure=False):
+    if not s.basis or not ids_of(s.basis.items) <= g.keys(): return False
+    b = capture(ids_of(s.basis.items),g,a)
+    if failure:
+        b.records = s.basis.records
+    return same(s.basis,b)
+
+def linked(i,g,a):
+    return [t for s in work().values() if s.verdict == "accept" and applicable(s,g,a)
+            for t in s.tests if i.id in tags(t,"ears") and t in a.tests
+            and any(r.test_id == t.id and r.outcome == "pass" for r in s.valid_runs)]
+
+def failures(x):
+    g,a = live_graph(x),code_snapshot([],[],[],[])
+    failed = []
+    for s in work().values():
+        if s.verdict == "accept":
+            a = overlay(a,s)
+            failed = [(p,k) for p,k in failed if applicable(p,g,a,True)]
+        elif applicable(s,g,a,True):
+            for r in s.valid_runs:
+                if r.outcome == "fail" and any(
+                        t.id == r.test_id and x.id in tags(t,"ears") for t in s.tests):
+                    failed.append((s,(s.change_id,r.test_id)))
+            if x.id in ids_of(s.basis.items):
+                c = next(c for c in lines() if c.id == s.change_id)
+                failed.extend((s,(c.id,"runner",f.subjects[-1].ref))
+                              for f in c.checks[0].findings if f.detail == "runner failed"
+                              and any(r.id == f.subjects[-1].ref and r.scope in ("workspace",x.id)
+                                      for r in config.runners))
+    return [k for p,k in failed if not fulfilled(x,"code",k)]
 ```
 
 **Rust binding**
 
 | Part | Rule |
 |---|---|
-| Bound code | Every `.rs` file under a component's `owns[]` |
-| Signature key | Qualified owner path and name |
-| Normalization | Preserves visibility, ordered parameter types, result and generic constraints, and drops formatting |
-| Declaration and extraction | Declarations and `syn` 2 extraction without macro expansion cover every governed `pub` signature. A `pub` item produced by a macro makes the extraction incomplete |
-| Code contracts | Rust `contracts` 0.6.11 assertions carry EARS IDs in their trailing messages. An unwanted condition requires a system response, and a precondition expresses a caller obligation |
-| Tested build | The tested CI build and manifest preserve every required assertion. `debug_*` assertions need debug assertions enabled, `test_*` assertions need the test harness, and a deliberate violation must trigger the assertion probe |
+| Surface | Component-owned `.rs`, every `pub` signature by qualified owner and name. `syn` 2 without expansion. Macro-produced public items make extraction incomplete |
+| Equality | Visibility, ordered parameter types, result and generic constraints modulo formatting |
+| Assertions | `contracts` 0.6.11 trailing messages name EARS IDs. Preconditions bind callers. Unwanted conditions require responses |
+| `ci_evidence` | True for tested build and manifest preserving assertions and triggering a deliberate violation probe, false if either fails, unknown otherwise. `debug_*` requires debug assertions, `test_*` the test harness |
 
-The first matching row sets `ci_evidence`.
+## I8. Work and responses
 
-| Evidence | `ci_evidence` |
-|---|---|
-| The assertion-preservation check or the probe fails | `false` |
-| The build preserves every required assertion and the probe fires | `true` |
-| Any other case | `unknown` |
-
-## I8. Submissions, generation and answers
-
-Initialization creates empty I4 stores and commits `open_change(settings=config, mode=config.mode, seed=seed)`, which continues only itself. Each mutation owns one pass. Only `reconcile` ingests edits and promotes.
+Import calls `generate("import",None,[],paths=paths)`. Generate also accepts rooted imports. The draft receives request outcomes with its pack.
 
 ```pseudo
-def verdict(fs):
-    if any(f.disposition == "block" for f in fs):
-        return "reject"
-    return None if fs else "accept"
+def revision_basis(i,own,g,a):
+    return capture(set(relatives(i)) - own,g,a)
+
+def admissible(u,z,g,p):
+    if not z.ok or not known(z): return False
+    if u.task == "handoff":
+        return not z.items and nonblank(z.goal) and all(
+            xs and all(nonblank(v) for v in xs) for xs in (z.reasons,z.invariants))
+    own = ids_of(z.items)
+    if len(own) != len(z.items) or (own and u.task != "derive" and not nonblank(z.reason)):
+        return False
+    read = ids_of(p.targets + p.common + p.near + u.inputs.items)
+    scan = u.task == "import"
+    if scan and (not z.summary or z.summary.candidates != len(own) or own & known_ids()):
+        return False
+    eligible = read | own if scan else read
+    for i in z.items:
+        if not set(i.derives_from) <= read or not set(relatives(i)) <= eligible: return False
+        if scan:
+            if not z.evidence.get(i.id): return False
+            read.add(i.id)
+        elif tier(i.id) != u.tier or (i.id in g and i.id not in read):
+            return False
+        if u.task == "derive" and u.roots[0].id not in (
+                i.derives_from + (g[i.id].derives_from if i.id in g else [])):
+            return False
+    return True
+
+def generate(task,t,roots,answer_ids=[],paths=[]):
+    scan_task = task == "import"
+    c = open_change(entry_tier=None if task in ("handoff","import") else t)
+    g,a = live_graph(),accepted()
+    require(len(ids_of(roots)) == len(roots) and all(lookup(k) in active() for k in roots))
+    if task in ("derive","handoff"):
+        require(roots and all(lookup(k) == current(k.id) for k in roots))
+    if task == "handoff":
+        require(ids_of(roots) <= g.keys())
+    if task == "upward":
+        require(roots)
+    if task == "round":
+        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))
+    b = generation_basis(task,t,roots,g,a)
+    p = pack_for(task,t,roots,b,g,a)
+    seed = lines()[0].seed if t == "intent" or scan_task else None
+    qs = [q for q in outstanding() if q.id in answer_ids] if answer_ids else []
+    def addressed(u):
+        h = handoff_for(u.ref)
+        return ids_of(h.governing) <= ids_of(roots) if h else item_rev(u.ref,u.revision) in roots
+    require(all(addressed(u) for q in qs for u in q.subjects))
+    z = draft(task,t,roots,p,seed,paths,qs)
+    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)
+    c.generations.append(u)
+    if z.ok and task != "handoff":
+        u.inputs = generation_basis(task,t,roots,g,a,z.items)
+    if admissible(u,z,g,p):
+        u.outcome = "ok"
+        if task == "handoff":
+            u.work_id = fresh_work_id()
+            scope = sorted(scope_paths(b))
+            h = handoff(c.schema,u.work_id,roots,b,p,[d for d in a.declared if inside(d.artifact,scope)],
+                        z.goal,z.reasons,sorted(criteria(b)),scope,z.invariants)
+            append_work(h)
+            match_answers(c,answer_ids,h)
+        else:
+            origin = {"derive":"downward","repair":"agent","round":"agent"}.get(task,task)
+            view = g | {k.id:revision_view(k) for k in roots}
+            for i in z.items:
+                x = create(i,origin,model_ref(z.model,z.family),revision_basis(i,ids_of(z.items),view,a),
+                           z.evidence[i.id] if scan_task else None)
+                if origin == "downward":
+                    x.approved_by = state(roots[0]).approved_by
+                u.outputs.append(ref(x))
+            match_answers(c,answer_ids,u)
+    else:
+        u.inputs = b
+    if scan_task:
+        c.checks.append(evaluation(("import",paths),u.inputs.items,[],[]))
+    reconcile_pass(c,ids_of(u.outputs),False)
+    return u
 
 def check_submission(s):
     c = open_change(entry_tier="code",work_id=s.work_id)
     s.change_id = c.id
     e,ids = submission_findings(s)
     c.checks.append(e)
-    s.verdict = verdict(e.findings)
+    s.verdict = ("reject" if any(f.disposition == "block" for f in e.findings)
+                 else None if e.findings else "accept")
     match_answers(c,s.answers,s)
     append_work(s)
     if s.verdict != "accept" and all(f.detail != "work identity" for f in e.findings):
@@ -924,138 +1002,23 @@ def check_submission(s):
         g,a = live_graph(),accepted()
         roots = ids_of(s.input_revisions) if s.verdict is None else impact(s,a,overlay(a,s),g)
         ask(c,kind,[subject("submission",s.work_id,c.id)],
-            capture(basis(roots,g),g,a),e.findings)
+            capture(roots,g,a),e.findings)
     reconcile_pass(c,ids,False)
     return s.verdict
 ```
 
-**Generation.** Import drafts follow tier order, parents before children. The first line supplies intent provenance even for empty roots. A round governs the one revision whose current dissent it answers, while that dissent is unresolved.
-
-```pseudo
-def generation_basis(task,t,roots,g,a):
-    for k in roots:
-        g[k.id] = revision_view(k)
-    ids = ids_of(roots)
-    if task != "handoff" and t != "intent":
-        ids |= {p.id for p in g.values() if p.kind == "constraint"
-                or (t == "system" and (p.kind == "product_constraint"
-                    or (p.kind == "system_requirement" and system_subject(p))))}
-    return slice(ids,g,a)
-
-def revision_basis(i,own,roots,g,a):  # what a revision relates to besides the items its generation also writes
-    for k in roots:
-        g[k.id] = revision_view(k)
-    return capture(basis(set(relatives(i)) - own,g),g,a)
-
-def briefed(z):  # a handoff draft
-    return (known(z) and not z.items and nonblank(z.goal)
-            and all(v and all(nonblank(s) for s in v) for v in (z.reasons,z.invariants)))
-
-def generate(task,t,roots,answer_ids=[],paths=[]):
-    c = open_change(entry_tier=None if task in ("handoff","import") else t)
-    g,a = live_graph(),accepted()
-    ids = ids_of(roots)
-    require(len(ids) == len(roots) and all(lookup(k) in active() for k in roots))
-    b = generation_basis(task,t,roots,g.copy(),a)
-    if task in ("derive","handoff"):
-        require(roots and all(lookup(k) == current(k.id) for k in roots))
-    if task == "handoff":
-        require(ids <= g.keys())
-    if task == "round":  # it answers the open dissent on one revision
-        require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))
-    seed_data = lines()[0].seed if t == "intent" or task == "import" else None
-    p = pack_for(task,t,roots,b,g,a)
-    z = draft(task,t,roots,p,seed_data,paths)
-    u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)
-    c.generations.append(u)
-    if z.ok and task == "handoff" and briefed(z):
-        w = fresh_work_id()
-        h = handoff(c.schema,w,roots,b,p,touched_signatures(a,b),z.goal,z.reasons,
-                    sorted(criteria(b)),sorted(scope_paths(b)),z.invariants)
-        append_work(h)
-        u.work_id,u.outcome = w,"ok"
-        match_answers(c,answer_ids,h)
-    elif task != "handoff" and z.ok and admissible(u,z,g,p):
-        origin = {"derive":"downward","repair":"agent","round":"agent"}.get(task,task)
-        own = {i.id for i in z.items}
-        for i in z.items:
-            x = create(i,origin,model_ref(z.model,z.family),revision_basis(i,own,roots,g.copy(),a),
-                       z.evidence.get(i.id))
-            u.outputs.append(ref(x))
-            if origin == "downward":
-                x.approved_by = current(roots[0].id).approved_by
-        u.outcome = "ok"
-        match_answers(c,answer_ids,u)
-    reconcile_pass(c,ids_of(u.outputs),False)
-    return u
-
-def admissible(u,z,g,p):
-    if not known(z) or (z.items and u.task != "derive" and not nonblank(z.reason)):
-        return False
-    if not unique([i.id for i in z.items]):
-        return False
-    read = ids_of(u.inputs.items + p.common + p.near + p.targets)  # the slice and the pack
-    drafted = {i.id for i in z.items} if u.task == "import" else set()
-    if u.task == "import" and (not z.summary or z.summary.candidates != len(z.items)
-                               or drafted & read):
-        return False
-    earlier = set()
-    for i in z.items:
-        if not (set(relatives(i)) <= read | drafted and set(i.derives_from) <= read | earlier):
-            return False
-        if u.task == "import":
-            if not z.evidence.get(i.id):
-                return False
-            earlier.add(i.id)
-        elif tier(i.id) != u.tier:
-            return False
-        if u.task == "derive":  # a new child or a rewritten one
-            parents = i.derives_from + (g[i.id].derives_from if i.id in g else [])
-            if u.roots[0].id not in parents:
-                return False
-    return True
-```
-
-**Requests.** Each revision request targets an exact ref. Code request detail is the ruling’s cited review key or the failing run’s `(change_id,test_id)`. Evidence follow-ups cite the latest attempt’s REQ ID.
+**Responses** match the prefix before staging. Locators include the staged response.
 
 ```pseudo
 def outstanding():
-    answered = {a.id for a in history("answers")}
-    return [q for q in history("requests") if q.id not in answered and applies(q)]
-
-def applies(q):
-    u = q.subjects[0]
-    if u.type == "submission":
-        g = live_graph()
-        ids = ids_of(q.basis.items)
-        return (attempts(u.ref)[-1].change_id == u.revision and ids <= g.keys()
-                and same(q.basis,capture(basis(ids,g),g,accepted())))
-    if u.type != "item":
-        return q.detail in structural(live_graph(),accepted())
-    x = lookup(item_rev(u.ref,u.revision))
-    if x not in active() or not same(q.basis,context(x)):
-        return False
-    if q.kind == "review":
-        return latest_review(x) is None
-    if q.kind == "code":
-        if isinstance(q.detail,str):
-            return not fulfilled(x,"code",q.detail)
-        return q.detail in failing_runs(x)
-    if q.kind == "realization":
-        if waiting(x,"gap"):
-            return False
-        if isinstance(q.detail,str):
-            r = latest_review(x)
-            return unresolved(r,"gap") and key(r) == q.detail
-    if isinstance(q.detail,finding):
-        return q.detail in findings_about(x)
-    return True
+    done = ids_of(history("answers"))
+    return [q for q in history("requests") if q.id not in done and matches(q)]
 
 def requests_for(x):
     return [q for q in outstanding() if subject("item",x.id,x.revision) in q.subjects]
 
 def fulfilled(x,k,detail):
-    done = {a.id for a in history("answers")}
+    done = ids_of(history("answers"))
     return any(q.id in done and (q.kind,q.detail) == (k,detail)
                and subject("item",x.id,x.revision) in q.subjects for q in history("requests"))
 
@@ -1071,69 +1034,73 @@ def need(c,x,k,detail):
     ask(c,k,[subject("item",x.id,x.revision)],context(x),detail)
 
 def code_paths(a,id):
-    paths = paths_for(a,{id},live_graph())
-    return {v.ref for v in a.artifacts if v.role == "code" and v.ref in paths}
+    paths = {z.path for z in links(a) if z.target == id}
+    paths.update(p for t in a.tests if id in tags(t,"ears") for p in t.exercises)
+    return {v.ref for v in a.artifacts if v.role == "code" and (
+        v.ref in paths or id in ids_of(owners(v.ref,live_graph())))}
 
-def matches(q,v):
-    u = q.subjects[0]
+def matches(q,v=None):
+    u,k,d = q.subjects[0],q.kind,q.detail
+    g,a = live_graph(),accepted()
+    ok = isinstance(v,submission) and v.verdict == "accept"
     if u.type == "submission":
-        old = work()[u.revision]
+        old,ids = work()[u.revision],ids_of(q.basis.items)
+        if v is None:
+            return (attempts(u.ref)[-1] == old and ids <= g.keys() and same(q.basis,capture(ids,g,a)))
         if old.verdict is None:
             return isinstance(v,submission) and supplements(q,v)
-        if q.kind == "handoff":
-            h = handoff_for(old.work_id)
-            return (isinstance(v,handoff) and v.work_id != old.work_id
-                    and h is not None and ids_of(h.governing) <= ids_of(v.governing)
-                    and ids_of(q.basis.items) <= ids_of(v.slice.items)
-                    and slice_current(v,live_graph(),accepted()))
-        return (isinstance(v,submission) and v.verdict == "accept" and v.hotfix
-                and v.work_id != old.work_id and {p.ref for p in old.artifacts}
-                <= {p.ref for p in v.artifacts} and ids_of(q.basis.items) <= ids_of(v.basis.items))
+        if k == "handoff":
+            h = handoff_for(u.ref)
+            return (isinstance(v,handoff) and v.work_id != u.ref and h is not None
+                    and ids_of(h.governing) <= ids_of(v.governing)
+                    and ids <= ids_of(v.slice.items) and slice_current(v,g,a))
+        return (ok and v.hotfix and v.work_id != u.ref and ids <= ids_of(v.basis.items)
+                and {p.ref for p in old.artifacts} <= {p.ref for p in v.artifacts})
     if u.type != "item":
-        return (isinstance(v,submission) and v.verdict == "accept"
-                and q.detail not in structural(live_graph(),overlay(accepted(),v)))
+        return d in structural(g,a) if v is None else ok and d not in structural(g,overlay(a,v))
     t = item_rev(u.ref,u.revision)
-    if q.kind == "review":
-        return isinstance(v,review) and v.target == t and valid_review(v,state(t))
-    if q.kind == "evidence" and q.detail.detail == "plan":
-        return (isinstance(v,submission) and v.verdict == "accept" and plan_changed(v,accepted())
-                and t.id in planned(live_graph(),overlay(accepted(),v),[]))
-    if q.kind in ("code","evidence"):
-        return (isinstance(v,submission) and v.verdict == "accept" and t in v.basis.items
-                and (q.kind != "code" or bool(changed_paths(v,accepted())
-                    & code_paths(overlay(accepted(),v),t.id)))
-                and (not is_ears(revision_view(t)) or covered(revision_view(t),v.tests)))
+    x = state(t)
+    due = {i.id for i in children(t,g) if tier(i.id) == d}
+    if v is None:
+        if x not in active() or not same(q.basis,context(x)): return False
+        r = latest_review(x)
+        if k == "review":
+            return r is None
+        if k == "code":
+            return not fulfilled(x,k,d) if isinstance(d,str) else d in failures(x)
+        if k == "derive":
+            return bool(due)
+        if d == "reviewed alternative":
+            return unresolved(r,"dispute")
+        if k == "realization" and waiting(x,"gap"): return False
+        if isinstance(d,finding):
+            return d in findings_about(x)
+        return k == "repair" or (unresolved(r,"gap") and key(r) == d)
+    if k == "review":
+        return isinstance(v,review) and v.target == t
+    if k in ("code","evidence"):
+        if not ok: return False
+        b,i = overlay(a,v),revision_view(t)
+        if k == "evidence" and d.detail == "plan":
+            return plan_changed(v,a) and t.id in planned(g,b,[])
+        return (t in v.basis.items and (not is_ears(i) or covered(i,v.tests))
+                and (k != "code" or changed_paths(v,a) & (code_paths(a,t.id) | code_paths(b,t.id))))
     if not isinstance(v,generation) or v.outcome != "ok" or t not in v.roots:
         return False
-    if q.kind == "derive":
-        children_due = {i.id for i in children(revision_view(t),live_graph()) if tier(i.id) == q.detail}
-        return (v.task == "derive" and v.roots[0] == t and v.tier == q.detail
-                and bool(v.outputs) and children_due <= ids_of(v.outputs))
-    if q.kind == "repair":
-        task = "round" if q.detail == "reviewed alternative" else "repair"
-        return v.task == task and any(
-            o.id == t.id and not guards(state(o)) for o in v.outputs)
-    return v.task == "derive" and any(t.id in revision_view(o).derives_from
-        and (isinstance(q.detail,str) or revision_view(o).kind in q.detail.detail[1])
-        and not guards(state(o)) for o in v.outputs)
-
-def sync_rounds(x):
-    r = latest_review(x)
-    if not r or (r.agrees and not r.gap) or (
-            x.rounds and not same(review_at(x.round_start).basis,r.basis)):
-        x.rounds,x.round_start = 0,None
-    return r
-
-def count_round(c,x):
-    r = sync_rounds(x)
-    if not x.rounds:
-        x.round_start = key(r)
-    x.rounds += 1
-    c.rounds = max(c.rounds or 0,x.rounds)
+    clean = [revision_view(o) for o in v.outputs if not guards(state(o))]
+    if k == "repair":
+        return t.id in ids_of(clean) and v.task == ("round" if d == "reviewed alternative" else "repair")
+    if k == "derive":
+        return (v.task == "derive" and v.roots[0] == t and v.tier == d
+                and len(clean) == len(v.outputs) and due <= ids_of(clean))
+    return v.task == "derive" and any(t.id in i.derives_from and
+        (isinstance(d,str) or i.kind in d.detail[1]) for i in clean)
 
 def match_answers(c,ids,v):
-    qs = [q for q in outstanding() if q.id in ids]
+    qs = [q for q in outstanding() if q.id in ids] if ids else []
     if unique(ids) and len(qs) == len(ids) and all(matches(q,v) for q in qs):
+        if isinstance(v,review):
+            c.reviews.append(v)
         for q in qs:
             c.answers.append(answer(q.id,key(v)))
             if q.kind == "realization" and isinstance(q.detail,str):
@@ -1143,9 +1110,9 @@ def match_answers(c,ids,v):
     return False
 ```
 
-## I9. Decisions and reconciliation
+## I9. Reconciliation
 
-**Approval and promotion**
+**Authority**
 
 ```pseudo
 def direct(x):
@@ -1157,33 +1124,31 @@ def lineage(x):
     return (u is not None and u.outcome == "ok" and x.sources is not None
             and x.author == model_ref(u.model,u.family))
 
-def in_force(t):  # the ref is current, or only editorial revisions follow it
-    h = current(t.id)
-    return bool(h and equivalent(t,ref(h)))
+def in_force(keys):
+    return all(current(k.id) and equivalent(k,ref(current(k.id))) for k in keys)
 
 def import_ready(x):
-    u = generation_of(x)
     rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)
-    if any(state(k).lifecycle == "pending" and rank[tier(k.id)] < rank[tier(x.id)]
-           for k in u.outputs):
-        return False
-    intended = {k.id:k for k in x.sources.items + u.outputs}
-    return all(p in intended and in_force(intended[p]) for p in revision_view(x).derives_from)
+    batch = generation_of(x).outputs
+    intended = {k.id:k for k in x.sources.items + batch}
+    parents = revision_view(x).derives_from
+    return (all(rank[tier(k.id)] >= rank[tier(x.id)] or state(k).lifecycle != "pending" for k in batch)
+            and set(parents) <= intended.keys() and in_force([intended[p] for p in parents]))
 
 def cascade(x):
-    if x.origin != "downward" or (x.first_generation and human_owned(tier(x.id))):
-        return False
-    if not lineage(x) or len(pending(x.id)) != 1:
+    if (x.origin != "downward" or (x.first_generation and human_owned(tier(x.id)))
+            or not lineage(x) or len(pending(x.id)) != 1):
         return False
     u,i = generation_of(x),revision_view(x)
-    if not (i.removed or u.roots[0].id in i.derives_from):
+    source = state(u.roots[0])
+    if source.approved_by != x.approved_by or not (i.removed or source.id in i.derives_from):
         return False
-    if not all(in_force(k) for k in u.outputs if k.id in relatives(i)):
-        return False
-    roots,g,a = [ref(current(k.id)) for k in u.roots],live_graph(),accepted()
-    return (state(u.roots[0]).approved_by == x.approved_by
-            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a))
-            and same(x.sources,revision_basis(i,ids_of(u.outputs),roots,g,a)))
+    g,a = live_graph(),accepted()
+    roots = [ref(current(k.id)) for k in u.roots]
+    writes = list(map(revision_view,u.outputs))
+    return (in_force([k for k in u.outputs if k.id in relatives(i)])
+            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes),True)
+            and same(x.sources,revision_basis(i,ids_of(writes),g,a),True))
 
 def deferred(x):
     ds = [d for d in history("decisions") if ref(x) in d.targets]
@@ -1193,81 +1158,79 @@ def holds(x):
     reasons = [str(f) for f in guards(x)]
     if deferred(x):
         reasons.append("deferred")
-    if x.origin != "human":
-        if not known(x.author) or not lineage(x):
-            reasons.append("replace with attributed generation")
-        elif x.origin == "import" and not import_ready(x):
-            reasons.append("resolve earlier tiers or replace from current parents")
-        if tier(x.id) == "system":
-            r = latest_review(x)
-            if not r:
-                reasons.append("independent design review")
-            elif x.origin == "downward" and not (r.agrees and nonblank(r.note)):
-                reasons.append("reject or replace by human edit or reviewed alternative")
-            elif x.origin != "downward" and (not lineage(x) or not nonblank(generation_of(x).reason)):
-                reasons.append("replace with justified proposal")
+    if x.origin == "human":
+        return reasons
+    if not known(x.author) or not lineage(x):
+        return reasons + ["replace with attributed generation"]
+    if x.origin == "import" and not import_ready(x):
+        reasons.append("resolve earlier tiers or replace from current parents")
+    if tier(x.id) == "system":
+        r = latest_review(x)
+        if not r:
+            reasons.append("independent design review")
+        elif x.origin == "downward" and not r.agrees:
+            reasons.append("reject or replace by human edit or reviewed alternative")
+        elif x.origin != "downward" and not nonblank(generation_of(x).reason):
+            reasons.append("replace with justified proposal")
     return reasons
 
 def approved(x):
-    d = decision_for(x)
-    if x.lifecycle != "pending" or not d or d.action != "accept" or holds(x):
-        return False
-    if direct(x):
-        return True
-    r = latest_review(x)
-    return bool(cascade(x) and r and r.agrees and not current_failure(x))
+    if x.lifecycle != "pending" or holds(x): return False
+    if direct(x): return True
+    r,d = latest_review(x),decision_for(x)
+    return bool(d and d.action == "accept" and cascade(x) and r and r.agrees and not failures(x))
 
 def promote(x,c):
-    old = current(x.id)
+    old,r = current(x.id),latest_review(x)
     if old:
+        if r and r.agrees and r.same_meaning and fields(revision_view(old)) == fields(revision_view(x)):
+            c.checks.append(evaluation((ref(x),key(r)),r.basis.items,["review"],[]))
         set_lifecycle(old,"superseded")
     set_lifecycle(x,"current")
     c.promoted.append(ref(x))
     for p in pending(x.id):
         set_lifecycle(p,"retired")
     if tier(x.id) == "system" and x.origin != "human":
-        append_adr(x,latest_review(x).note if x.origin == "downward" else generation_of(x).reason)
+        append_adr(x,r.note if x.origin == "downward" else generation_of(x).reason)
+        c.records.append(records()[-1].id)
 
 def digest(since_change_id):
     return [k for c in lines() if not since_change_id or int(c.id[4:]) > int(since_change_id[4:])
             for k in c.promoted if not direct(state(k))]
 ```
 
-**Attention**
+**Rulings** bind one issue on one review. Replacement binds the revision.
 
 ```pseudo
-def rulings(ds,k):
-    return [d for d in ds if d.cites and entry(d.entry_id).type == k]
+def rulings(k):
+    return [d for d in history("decisions") if d.cites and entry(d.entry_id).type == k]
 
 def replacing(x):
     return any(d.action == "reject" and ref(x) in d.targets
-               for d in rulings(history("decisions"),"dispute"))
+               for d in rulings("dispute"))
 
 def unresolved(r,k):
-    return bool(r and (r.gap if k == "gap" else not r.agrees) and not any(
-        d.action == "accept" and d.cites == key(r) for d in rulings(history("decisions"),k)))
-
-def disputed(x):
-    return replacing(x) or unresolved(latest_review(x),"dispute")
+    if not r or not (r.gap if k == "gap" else not r.agrees): return False
+    if k == "dispute" and replacing(state(r.target)): return False
+    return not any(d.action == "accept" and d.cites == key(r) for d in rulings(k))
 
 def entry_open(q):
     if any(d.entry_id == q.id and d.action != "defer" for d in history("decisions")):
         return False
     if q.type == "report":
-        return True
+        return len(q.reasons) == 1 or any(
+            k in q.refs and ["unsubmitted"] + sorted(ps) == q.reasons for k,ps in unsubmitted())
     x = state(q.targets[0])
-    if x not in active():
-        return False
+    if x not in active(): return False
     if q.type in ("dispute","gap"):
         r = latest_review(x)
         return unresolved(r,q.type) and key(r) in q.reasons and not replacing(x)
     if q.type == "deferral":
         return deferred(x) and x.lifecycle == "pending"
-    if x.lifecycle != "pending" or deferred(x):
-        return False
+    if x.lifecycle != "pending" or deferred(x): return False
     if q.type == "held":
         return direct(x) and bool(holds(x))
-    return not direct(x) and (q.type == "proposal" or not cascade(x) or current_failure(x) or bool(guards(x)))
+    return not direct(x) and (q.type == "proposal" or not cascade(x) or failures(x) or bool(guards(x)))
 
 def raise_entry(c,k,x,reasons,refs=[]):
     ts = [ref(x)] if x else []
@@ -1276,32 +1239,39 @@ def raise_entry(c,k,x,reasons,refs=[]):
     if not q:
         options = ["reject","defer"] if k == "held" else ["accept","reject","defer"]
         q = attention_entry(new_id("ATT"),k,ts,refs,[],options)
-    q.reasons.extend(s for s in reasons if s not in q.reasons)
+    if k == "deferral":
+        q.refs = list(refs or [])
+    if k == "report":
+        q.reasons = list(reasons)
+    else:
+        q.reasons.extend(s for s in reasons if s not in q.reasons)
     put(c,q)
 
 def waiting(x,k=None):
     return any(ref(x) in q.targets and (not k or q.type == k) and entry_open(q) for q in entries())
 
 def valid(d):
-    if not nonblank(d.by) or not nonblank(d.reason) or d.targets is None:
-        return False
     q = entry(d.entry_id)
-    if d.entry_id and (not q or not entry_open(q) or d.action not in q.options):
+    if not nonblank(d.by) or not nonblank(d.reason) or d.action not in ("accept","reject","defer"):
         return False
+    given = []
+    for k in d.targets:
+        xs = [x for x in pending(k) if x.origin == "human"] if isinstance(k,str) else [lookup(k)]
+        if len(xs) != 1 or not xs[0]: return False
+        given.append(ref(xs[0]))
+    if d.entry_id and (not q or not entry_open(q) or d.action not in q.options or
+                       (given and given != q.targets)):
+        return False
+    d.targets,d.cites = list(q.targets) if q else given,None
     if not d.targets:
         return bool(q and q.type == "report" and not d.redirect)
-    if d.action == "reject" and not d.redirect:
+    if d.action == "reject" and not d.redirect: return False
+    if d.redirect and (not set(d.redirect) <= known_ids() or
+                       (d.action == "accept" and (not q or q.type != "dispute"))):
         return False
-    if d.redirect and (not set(d.redirect) <= known_ids()
-                       or (d.action == "accept" and (not q or q.type != "dispute"))):
-        return False
-    return d.action in ("accept","reject","defer") and all(
-        lookup(k) in pending(k.id) or (q and q.type in ("dispute","gap") and k in q.targets)
-        for k in d.targets)
+    return all(state(k).lifecycle == "pending" or (q and q.type in ("dispute","gap")) for k in d.targets)
 
 def decide(c,ds):
-    for d in ds:
-        d.targets,d.cites = resolve(d),None
     if (not all(valid(d) for d in ds)
             or not unique([k for d in ds for k in d.targets])
             or not unique([d.entry_id for d in ds if d.entry_id])
@@ -1318,10 +1288,9 @@ def decide(c,ds):
             x.rounds,x.round_start = 0,None
             if d.entry_id and entry(d.entry_id).type in ("dispute","gap"):
                 d.cites = key(latest_review(x))
-            if x.lifecycle == "current":
-                continue
+            if x.lifecycle == "current": continue
             if d.action == "defer":
-                raise_entry(c,"deferral",x,[d.reason])
+                raise_entry(c,"deferral",x,[d.reason],d.redirect)
             elif d.action == "reject":
                 set_lifecycle(x,"retired")
             else:
@@ -1330,34 +1299,26 @@ def decide(c,ds):
     return ids
 ```
 
-**Pass boundary.** One snapshot per decision batch. Intake fixes the population. Alternatives enter later passes as proposals.
+**Work due**
 
 ```pseudo
-def reconcile(ids,t,mode,replies,reports,ds):
-    c = open_change(entry_tier=t,mode=mode)
-    if mode is not None:
-        require(mode in MODES)
-        config.mode = mode
-        ids.update(x.id for x in active() if x.lifecycle == "pending")
-    for old,i in edits():
-        if old:
-            set_lifecycle(old,"retired")
-        if i:
-            create(i,"human",None,None,None)
-    for r,answers in replies:
-        x = lookup(r.target)
-        if x and valid_review(r,x) and match_answers(c,answers,r):
-            c.reviews.append(r)
-            ids.add(x.id)
-    for p in reports:
-        ids.update(p.refs)
-        raise_entry(c,"report",None,[p.reason],p.refs)
-    ids.update(decide(c,ds))
-    reconcile_pass(c,ids,True)
+def sync_rounds(x):
+    r = latest_review(x)
+    if not r or (r.agrees and not r.gap) or (
+            x.rounds and not same(review_at(x.round_start).basis,r.basis)):
+        x.rounds,x.round_start = 0,None
+    return r
+
+def count_round(c,x):
+    r = sync_rounds(x)
+    if not x.rounds:
+        x.round_start = key(r)
+    x.rounds += 1
+    c.rounds = max(c.rounds or 0,x.rounds)
 
 def settle(x,c):
     r = sync_rounds(x)
-    if (not unresolved(r,"dispute") or replacing(x) or waiting(x,"dispute")
+    if (not unresolved(r,"dispute") or waiting(x,"dispute")
             or (x.lifecycle == "pending" and deferred(x))):
         return r
     u = generation_of(x)
@@ -1381,13 +1342,13 @@ def continue_work(c,x,fs):
     if not r:
         need(c,x,"review","independent judgment")
     if x.lifecycle == "pending":
-        if deferred(x):
-            return
+        if deferred(x): return
         if direct(x) and holds(x):
             raise_entry(c,"held",x,holds(x))
-        elif not direct(x) and (not cascade(x) or current_failure(x) or fs):
+        elif not direct(x) and (not cascade(x) or failures(x) or fs):
             k = "proposal" if x.origin in ("import","upward","agent") else "approval"
-            raise_entry(c,k,x,[str(f) for f in fs] or ["direct decision"])
+            reasons = [generation_of(x).reason] if k == "proposal" else []
+            raise_entry(c,k,x,reasons + ([str(f) for f in fs] or ["direct decision"]))
         return
     if replacing(x):
         need(c,x,"repair","replacement")
@@ -1403,65 +1364,163 @@ def continue_work(c,x,fs):
             need(c,x,"evidence",f)
         elif not waiting(x,"gap"):
             need(c,x,"realization",f)
-    if x.lifecycle != "current" or revision_view(x).removed:
-        return
+    tiers = {tier(i.id) for i in children(x,live_graph())}
+    chain = [x]
+    while editorial(chain[-1]):
+        chain.append(state(item_rev(x.id,chain[-1].base)))
+    chain_targets = {subject("item",v.id,v.revision) for v in chain}
+    for t in tiers:
+        if ((ref(x) in c.promoted and not editorial(x)) or any(
+                q.kind == "derive" and q.detail == t and chain_targets.intersection(q.subjects)
+                for q in history("requests"))) and not any(fulfilled(v,"derive",t) for v in chain):
+            need(c,x,"derive",t)
+    if revision_view(x).removed: return
     if code_paths(accepted(),x.id):
-        for d in rulings(history("decisions"),"dispute"):
+        for d in rulings("dispute"):
             if (d.action == "accept" and ref(x) in d.targets and x.id in (d.redirect or [])
                     and not fulfilled(x,"code",d.cites)):
                 need(c,x,"code",d.cites)
-    for k in failing_runs(x):
+    for k in failures(x):
         need(c,x,"code",k)
+
+def status(x,fs):
+    r = latest_review(x)
+    if replacing(x) or unresolved(r,"dispute") or failures(x) or any(f.disposition == "block" for f in fs):
+        return "drift"
+    if x.lifecycle == "pending" or fs or not r or unresolved(r,"gap") or requests_for(x):
+        return "unverified"
+    return "ok"
+
+def recommend_next(states):
+    if any(approved(x) for x in states):
+        return "reconcile"
+    ids = {x.id for x in states}
+    if any(entry_open(q) and (not q.targets or ids & ids_of(q.targets)) for q in entries()):
+        return "query attention"
+    for x in states:
+        for q in requests_for(x):
+            return {"code":"check","evidence":"check","review":"reconcile"}.get(q.kind,"generate")
+    return "reconcile" if any(status(x,findings_about(x)) != "ok" for x in states) else None
+```
+
+**Pass**
+
+```pseudo
+def walk(ids):
+    out = set(ids)
+    for g in projections():
+        for i in g.values():
+            if basis({i.id},g) & ids:
+                out.update([i.id] + i.derives_from + i.separates)
+    return out
+
+def affected(ids):
+    seeds = set(ids)
+    for x in changed_states():
+        seeds.add(x.id)
+        if x.base and (x.lifecycle == "pending" or ref(x) in lines()[-1].promoted):
+            before = revision_view(item_rev(x.id,x.base))
+            after = revision_view(x)
+            for name in ("derives_from","depends_on","departs_from","separates"):
+                prior = set() if before.removed else set(getattr(before,name))
+                seeds.update(prior ^ (set() if after.removed else set(getattr(after,name))))
+    reached = walk(seeds)
+    tests = {k for s in work().values() if s.basis and ids_of(s.basis.items) & reached
+             for t in s.tests for k in tags(t,"ears")}
+    out = reached | tests
+    for s in work().values():
+        if s.basis and ids_of(s.basis.items) & reached and any(
+                o.outcome == "fail" for o in s.runner_outcomes):
+            out.update(ids_of(s.basis.items))
+    for x in active():
+        if x.lifecycle == "pending" and lineage(x):
+            u = generation_of(x)
+            if ids_of(u.outputs + u.inputs.items + x.sources.items) & reached:
+                out.add(x.id)
+    return out
+
+def reconcile(ids,t,mode,replies,reports,ds):
+    c = open_change(entry_tier=t,mode=mode)
+    if mode is not None:
+        require(mode in MODES)
+        config.mode = mode
+        ids.update(x.id for x in active() if x.lifecycle == "pending")
+    for k,i in sections().items():
+        old = next((p for p in pending(k) if p.origin == "human"),None)
+        live = live_graph().get(k)
+        shown = revision_view(old) if old else live
+        now = fields(live,True) if live else None
+        want = fields(i,True) if i else None
+        if want != (fields(shown,True) if shown and not shown.removed else None):
+            if old:
+                set_lifecycle(old,"retired")
+            if want != now:
+                create(i or item(**(now | {"removed":True})),"human",None,None,None)
+            c.continues = [c.id]
+    for r,answers in replies:
+        x = lookup(r.target)
+        if x and valid_review(r,x) and match_answers(c,answers,r):
+            ids.add(x.id)
+    for p in reports:
+        ids.update(p.refs)
+        raise_entry(c,"report",None,[p.reason],p.refs)
+    if reports or mode is not None:
+        c.continues = [c.id]
+    ids.update(decide(c,ds))
+    reconcile_pass(c,ids,True)
+
+def continued(c):
+    targets = {r.target for r in c.reviews} | {k for d in c.decisions for k in d.targets}
+    targets.update(u.roots[0] for u in c.generations if u.task == "derive")
+    entries = {d.entry_id for d in c.decisions}
+    answers = ids_of(c.answers)
+    out = set(c.continues)
+    for p in lines()[:-1]:
+        if (any(q.id in answers for q in p.requests) or any(q.id in entries for q in p.attention)
+                or any(u.work_id == c.work_id for u in p.generations if c.work_id)
+                or any(ref(x) in targets for x in p.items)):
+            out.update(p.continues)
+        targets -= {ref(x) for x in p.items}
+        entries -= ids_of(p.attention)
+    return sorted(out or {c.id})
 
 def reconcile_pass(c,ids,allow_promotion):
     for k,paths in unsubmitted():
-        raise_entry(c,"report",None,sorted(paths),[k])
-    ids.update(x.id for x in changed_states())
+        raise_entry(c,"report",None,["unsubmitted"] + sorted(paths),[k])
     for p in records():
         if p.id not in history("records"):
             ids.update(p.about)
             ids.update(k for old in records() if old.id in p.supersedes for k in old.about)
             c.records.append(p.id)
-    ids = walk(ids)
-    pool = [x for x in active() if x.id in ids and x.lifecycle == "pending"]
-    for x in pool:
-        if not direct(x) and x.origin in ("upward","agent","import"):
-            if not any(q.type == "proposal" and ref(x) in q.targets for q in entries()):
-                raise_entry(c,"proposal",x,[generation_of(x).reason])
-        if allow_promotion:
+            c.continues = [c.id]
+    scope = affected(ids)
+    while allow_promotion:
+        pool = [x for x in active() if x.id in scope and x.lifecycle == "pending"]
+        for x in pool:
             settle(x,c)
-    if allow_promotion:
-        for _ in pool:
-            ready = [x for x in pool if approved(x)]
-            if not ready:
-                break
-            promote(min(ready,key=lambda x: (x.id,-int(x.approved_by[4:]))),c)
-    c.records.extend(p.id for p in records() if p.id not in history("records"))
-    for k in c.promoted:
-        if not editorial(state(k)):
-            for t in TIERS.values():
-                if any(tier(i.id) == t and k.id in i.derives_from for i in live_graph().values()):
-                    need(c,state(k),"derive",t)
-    if c.promoted:
-        ids |= walk(ids_of(c.promoted))
-    affected = [x for x in active() if x.id in ids]
-    final = inspect_graph(ids)
+        ready = [x for x in pool if approved(x)]
+        if not ready: break
+        promote(min(ready,key=lambda x:(x.id,-int(x.approved_by[4:]))),c)
+        scope |= affected(ids)
+    final = inspect_graph(scope)
     c.checks.append(final)
     for f in final.findings:
         if f.disposition == "block" and not any(u.type == "item" for u in f.subjects):
             ask(c,"repair",f.subjects,snapshot([],[],[]),f)
-    for x in affected:
+    touched = [x for x in active() if x.id in scope]
+    for x in touched:
         if x.lifecycle == "pending":
-            c.checks.append(inspect_graph(ids,x))
+            c.checks.append(inspect_graph(scope,x))
         continue_work(c,x,findings_about(x,final))
     for q in entries():
-        if entry_open(q) and ids.intersection(ids_of(q.targets) | set(q.refs)):
+        redirects = {k for d in history("decisions") if d.entry_id == q.id
+                     and d.action == "defer" for k in d.redirect}
+        if entry_open(q) and scope.intersection(ids_of(q.targets) | set(q.refs) | redirects):
             put(c,q)
-    for x in affected:
+    for x in touched:
         x.status = status(x,findings_about(x,final))
-    c.items = affected + [x for x in changed_states() if x not in active()]
+        require(x.status == "ok" or waiting(x) or requests_for(x) or approved(x))
+    c.items = touched + [x for x in changed_states() if x not in active()]
     c.continues = continued(c)
-    require(all(x.status == "ok" or waiting(x) or requests_for(x)
-                or (not allow_promotion and approved(x)) for x in affected))
     commit(c)
 ```
