@@ -233,7 +233,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `commit(c)` | Freeze the states it touched, total the cost and publish atomically |
 | Trace | `lines()` | The change lines in order |
 |  | `history(field)` | The named array of every line, concatenated in order |
-|  | `key(v)` | The locator of a logged row, by occurrence |
+|  | `key(v)` | The locator of a row: `submissions/{change_id}` once the evaluating change is assigned, `handoffs/{work_id}`, and `{change_id}/{array}/{index}` by occurrence for a logged review or generation |
 |  | `review_at(k)` | The review at a locator |
 | Values | `new_id(p)` | The next I2 identity for a prefix |
 |  | `prefix(id)` | The part of an ID before its hyphen |
@@ -277,21 +277,21 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 | Code | `inside(p,paths)` | `p` equals a prefix in `paths` or descends from one, by path segment |
 |  | `plan(a)` | The entries of the sole valid plan in snapshot `a`, else `[]` |
 |  | `citations(e)` | The I3 citation tokens of entry `e` |
-|  | `tags(t,k)` | The IDs of the complete I4 tags of kind `k` on test `t` |
+|  | `tags(t,k)` | The set of IDs in the complete I4 tags of kind `k` on test `t` |
 | Evidence | `accepted()` | Accepted code: the accepted submissions folded in line order from empty code through I7 `overlay` |
-|  | `read_code(s,vs)` | The graph submission `s` was evaluated on, and the assertion links in its live rows `vs` |
+|  | `read_code(s,vs)` | The graph submission `s` was evaluated on, and the assertion links in the exact (ref, rev) bytes of its live rows `vs`. Missing or mismatched accepted bytes abort as missing history under I4 |
 |  | `links(a)` | The I3 test, signature and assertion links of snapshot `a`, missing targets included |
-|  | `fingerprints(a,paths)` | Hash, role, authorship, tests, assertions and declarations for `paths`, sorted by path |
+|  | `fingerprints(a,paths)` | One row per path of `paths` in path order: the path itself, hash, role, authorship, tests, assertion links and declarations |
 | Work | `work()` | The submissions by CHG ID, in line order |
 |  | `attempts(w)` | The submissions under a work ID, in line order |
 |  | `handoff_for(w)` | The handoff of a work ID, or None |
 |  | `fresh_work_id()` | An ID unused in both work files |
-|  | `append_work(w)` | Stage a handoff or a submission in its I4 file |
+|  | `append_work(w)` | Stage a handoff or a submission in its I4 file. An accepted submission keeps each of its live artifacts readable by (ref, rev) after replacement or deletion |
 | Binding | `bound_path(p,g)` | `p` is in the I7 binding on graph `g` |
 |  | `extract(a)` | The complete I7 extraction of snapshot `a`, or None |
 |  | `normalized(xs)` | Map from signature path to its artifact and normalized signature |
 | Task | `method_text(task,tiers)` | The I6 method content for a task and its tiers |
-|  | `draft(task,tier,roots,p,seed,paths,requests)` | One attempt on pack `p` and the requested outcomes, decoded to I3 types. Timeout, failure or a decoding error gives `ok` false. I8 judges admissibility |
+|  | `draft(task,tier,roots,p,seed,paths,requests)` | One attempt on pack `p` and the requested outcomes, decoded to I3 types. Timeout, failure or a decoding error gives `ok` false. I8 judges admissibility. The author receives only the requested outcomes, without the request snapshots |
 | Response | `round_reply(x,b)` | A review, “alternative” or timeout from one bounded exchange on the round and review packs, in fresh contexts on each call |
 |  | `send(q)` | Publish open requests on commit: a review request with its review pack, a gap request with the keyed review and its latest redirect |
 
@@ -407,8 +407,10 @@ def same(old,new,inherit=False):
         return False
     joins = {k for a,b in pairs for k in history("promoted")
              if k.id == a.id and a.revision < k.revision <= b.revision}
-    appended = {p.id for p in records() if p.justifies in joins and p.decision_id
-                and any(p.id in c.records and p.justifies in c.promoted for c in lines())}
+    def automatic(c):
+        refs = [k for k in c.promoted if tier(k.id) == "system" and state(k).origin != "human"]
+        return zip(refs,c.records[len(c.records)-len(refs):])
+    appended = {p for c in lines() for k,p in automatic(c) if k in joins}
     return old.records == [k for k in new.records if k not in appended]
 
 def latest_review(x):
@@ -729,7 +731,7 @@ def tagged(t,g):
 
 def inputs_digest(s):
     return hash_json([s.work_id, sorted(s.input_revisions),
-                      sorted((a.ref,a.rev) for a in s.artifacts)])
+                      sorted(((a.ref,a.rev) for a in s.artifacts),key=lambda pair: pair[0])])
 
 def runners(s,g,a):
     paths = changed_paths(s,a) | {p for t in s.tests for p in t.exercises + [t.artifact]}
@@ -951,6 +953,10 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
     p = pack_for(task,t,roots,b,g,a)
     seed = lines()[0].seed if t == "intent" or scan_task else None
     qs = [q for q in outstanding() if q.id in answer_ids] if answer_ids else []
+    def addressed(u):
+        h = handoff_for(u.ref)
+        return ids_of(h.governing) <= ids_of(roots) if h else item_rev(u.ref,u.revision) in roots
+    require(all(addressed(u) for q in qs for u in q.subjects))
     z = draft(task,t,roots,p,seed,paths,qs)
     u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)
     c.generations.append(u)
@@ -1233,7 +1239,12 @@ def raise_entry(c,k,x,reasons,refs=[]):
     if not q:
         options = ["reject","defer"] if k == "held" else ["accept","reject","defer"]
         q = attention_entry(new_id("ATT"),k,ts,refs,[],options)
-    q.reasons.extend(s for s in reasons if s not in q.reasons)
+    if k == "deferral":
+        q.refs = list(refs or [])
+    if k == "report":
+        q.reasons = list(reasons)
+    else:
+        q.reasons.extend(s for s in reasons if s not in q.reasons)
     put(c,q)
 
 def waiting(x,k=None):
@@ -1354,10 +1365,14 @@ def continue_work(c,x,fs):
         elif not waiting(x,"gap"):
             need(c,x,"realization",f)
     tiers = {tier(i.id) for i in children(x,live_graph())}
+    chain = [x]
+    while editorial(chain[-1]):
+        chain.append(state(item_rev(x.id,chain[-1].base)))
+    chain_targets = {subject("item",v.id,v.revision) for v in chain}
     for t in tiers:
         if ((ref(x) in c.promoted and not editorial(x)) or any(
-                q.kind == "derive" and q.detail == t and subject("item",x.id,x.revision) in q.subjects
-                for q in history("requests"))) and not fulfilled(x,"derive",t):
+                q.kind == "derive" and q.detail == t and chain_targets.intersection(q.subjects)
+                for q in history("requests"))) and not any(fulfilled(v,"derive",t) for v in chain):
             need(c,x,"derive",t)
     if revision_view(x).removed: return
     if code_paths(accepted(),x.id):
@@ -1413,6 +1428,10 @@ def affected(ids):
     tests = {k for s in work().values() if s.basis and ids_of(s.basis.items) & reached
              for t in s.tests for k in tags(t,"ears")}
     out = reached | tests
+    for s in work().values():
+        if s.basis and ids_of(s.basis.items) & reached and any(
+                o.outcome == "fail" for o in s.runner_outcomes):
+            out.update(ids_of(s.basis.items))
     for x in active():
         if x.lifecycle == "pending" and lineage(x):
             u = generation_of(x)

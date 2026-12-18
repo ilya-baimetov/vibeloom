@@ -222,213 +222,76 @@ pass  Codex 4, G19: a repair, an upward proposal and a round write no item of an
 pass  Codex 4, G20: an imported domain candidate waits until the story-map candidate is promoted, not merely accepted.
 pass  49, the other side: a meaning change of an item a derivation read, or a human record on it, ends the approval.
 pass  50. Accepted code is read on the graph of each submission: a later change of ownership returns no declaration.
-224 of 224 cases behave as stated
-STALE    import ID check removed: its text occurs 0 times
-STALE    every revision records the first one's relatives: its text occurs 0 times
-STALE    design closure over a revision's relatives: its text occurs 0 times
-STALE    design limited to one hop: its text occurs 0 times
-STALE    roots sorted in place: its text occurs 0 times
-STALE    pack near dropped from read set: its text occurs 0 times
-STALE    slice dropped from read set: its text occurs 0 times
-STALE    any existing parent allowed: its text occurs 0 times
-STALE    repair, round, upward exempt: its text occurs 0 times
-STALE    drafted for every task: its text occurs 0 times
-STALE    earlier instead of drafted: its text occurs 0 times
-STALE    any root as trigger in admissible: its text occurs 0 times
-STALE    any root as trigger in cascade: its text occurs 0 times
-STALE    removal returns early in cascade: its text occurs 0 times
-STALE    trigger-parent check removed from cascade: its text occurs 0 times
-STALE    a revision's own inputs not compared in cascade: its text occurs 0 times
-STALE    the generation's slice not compared in cascade: its text occurs 0 times
-STALE    revisions written together are inputs of one another: its text occurs 0 times
-STALE    a co-written relative need not be in force: its text occurs 0 times
-STALE    every co-written revision must be in force: its text occurs 0 times
-STALE    a handoff draft is taken unchecked: its text occurs 0 times
-STALE    roots not projected into a revision's inputs: its text occurs 0 times
-STALE    inherited approval waits only for the parents written with it: its text occurs 0 times
-STALE    only the generation's first revision is waited for: its text occurs 0 times
-STALE    sources leave out only the items written earlier: its text occurs 0 times
-STALE    one editorial revision at most: its text occurs 0 times
-STALE    in force by the latest revision's editorial flag: its text occurs 0 times
-STALE    import_ready checks the first parent only: its text occurs 0 times
-STALE    any current revision of a co-imported parent will do: its text occurs 0 times
-STALE    secondary roots left out of the generation's slice: its text occurs 0 times
-STALE    every root added to a revision's sources: its text occurs 0 times
-STALE    the current trigger's decision, not the generating one's: its text occurs 0 times
-STALE    the slice compared only for a removal: its text occurs 0 times
-STALE    the slice compared by its items alone: its text occurs 0 times
-STALE    design descendants left out of a derivation's slice: its text occurs 0 times
-STALE    a pending root projected only where no revision is live: its text occurs 0 times
-STALE    repair, upward and round revisions record the whole slice: its text occurs 0 times
-STALE    departures left out of a revision's sources: its text occurs 0 times
-STALE    a revision's sources recorded in reverse: its text occurs 0 times
-STALE    a human edit recorded with empty sources: its text occurs 0 times
-STALE    separates not checked at admission: its text occurs 0 times
-STALE    repair, round and upward may relate to any live item: its text occurs 0 times
-STALE    a handoff stores reasons and invariants swapped: its text occurs 0 times
-STALE    a handoff draft may leave its invariants empty: its text occurs 0 times
-STALE    a failed handoff draft is published: its text occurs 0 times
-STALE    import evidence dropped at creation: its text occurs 0 times
-STALE    a rootless import may reuse an ID: its text occurs 0 times
-STALE    inherited approval never compares the trigger's decision: its text occurs 0 times
-STALE    a handoff stores no signatures: its text occurs 0 times
-STALE    an import needs no reason: its text occurs 0 times
-STALE    only a derivation is held to its tier: its text occurs 0 times
-STALE    a rewritten child counts by its old parents alone: its text occurs 0 times
-STALE    a handoff sorts its governing items: its text occurs 0 times
-STALE    a draft need not name its model: its text occurs 0 times
-STALE    a revision does not wait for a default written with it (check 3, E44): its text occurs 0 times
-STALE    a ruling answers every review of its targets (V3.1): its text occurs 0 times
-STALE    a ruling answers the review at the same place of any line (V4.1): its text occurs 0 times
-STALE    only the last ruling counts (V4.2): its text occurs 0 times
-STALE    a review of any revision of the item is its latest (V5.1): its text occurs 0 times
-STALE    the latest review is sought on the last line that holds reviews (V6.1): its text occurs 0 times
-STALE    a review stands on identical inputs alone (V7.1): its text occurs 0 times
-STALE    a review stands whatever its records and code (V8.1): its text occurs 0 times
-STALE    a review's context leaves out children at other tiers (V9.1): its text occurs 0 times
-STALE    a review's context takes test links alone (V10.1): its text occurs 0 times
-STALE    a slice takes the design one hop down (V12.1): its text occurs 0 times
-STALE    a revision waits for the last co-written relative alone (V13.1): its text occurs 0 times
-STALE    any confirming review makes a revision editorial (V14.1): its text occurs 0 times
-STALE    equivalence walks revision numbers, not bases (V15.1): its text occurs 0 times
-STALE    a review pack names the revision before, not the base (V16.1): its text occurs 0 times
-STALE    records are compared by count (V17.1): its text occurs 0 times
-STALE    the design is agent-owned in every mode (V18.1): its text occurs 0 times
-STALE    two revisions of one item as roots (V19.1): its text occurs 0 times
-STALE    a root that never existed is skipped (V20.1): its text occurs 0 times
-STALE    drafted items are unique by content, not by ID (V21.1): its text occurs 0 times
-STALE    a blank reason counts as a reason (V22.1): its text occurs 0 times
-STALE    a round needs no reason (V22.2): its text occurs 0 times
-STALE    a rewritten item needs no tie to the trigger (V23.1): its text occurs 0 times
-STALE    only an import's first parent comes earlier (V25.1): its text occurs 0 times
-STALE    a scan may count fewer candidates than drafted (V26.1): its text occurs 0 times
-STALE    an empty import fails (V27.2): its text occurs 0 times
-STALE    an empty import needs no scan (V27.3): its text occurs 0 times
-STALE    import evidence is taken by position (V28.1): its text occurs 0 times
-STALE    a retired candidate holds later ones back (V30.1): its text occurs 0 times
-STALE    a handoff may omit its goal (V31.1): its text occurs 0 times
-STALE    a handoff lists the pack's signatures as its own (V32.1): its text occurs 0 times
-STALE    a handoff keeps one criterion (V33.1): its text occurs 0 times
-STALE    a pack shows the signatures of every common item (V34.1): its text occurs 0 times
-STALE    pack targets keep the roots' order (V35.1): its text occurs 0 times
-STALE    near items are taken at the root's own tier (V36.1): its text occurs 0 times
-STALE    a review pack takes the bases of current targets alone (V37.2): its text occurs 0 times
-STALE    rulings are read from the last line that holds decisions (G4.1): its text occurs 0 times
-STALE    a review's context leaves out the file that declares its item (G5.1): its text occurs 0 times
-STALE    a review skips a record that justified any revision of its item (G6.1): its text occurs 0 times
-STALE    a boundary is read with the first container it separates alone (G7.1): its text occurs 0 times
-STALE    an editorial revision is compared with the revision before, not its base (G8.1): its text occurs 0 times
-STALE    records are compared by count and first entry (G9.1): its text occurs 0 times
-STALE    a first generation waits wherever its tier is still empty (G10.1): its text occurs 0 times
-STALE    expert mode owns no design (G10.2): its text occurs 0 times
-STALE    dev mode holds every design revision back (G11.1): its text occurs 0 times
-STALE    a revision waits for the first and last outputs alone (G12.1): its text occurs 0 times
-STALE    a retired revision is a root (G13.1): its text occurs 0 times
-STALE    a retired revision with no current one beside it is a root (G13.2): its text occurs 0 times
-STALE    roots are distinct from their neighbours alone (G14.1): its text occurs 0 times
-STALE    drafted IDs are distinct from their neighbours alone (G15.1): its text occurs 0 times
-STALE    a repair or a proposal needs no reason (G16.1): its text occurs 0 times
-STALE    a derivation rewrites a child of any root (G17.1): its text occurs 0 times
-STALE    a round's pack names the task agent (G20.1): its text occurs 0 times
-STALE    an import's draft is given no paths (G21.1): its text occurs 0 times
-STALE    only an import's last parent comes earlier (G22.1): its text occurs 0 times
-STALE    an empty import may count candidates (G23.1): its text occurs 0 times
-STALE    an empty import owes a reason (G23.2): its text occurs 0 times
-STALE    import evidence is taken in sorted order (G24.1): its text occurs 0 times
-STALE    a candidate waits only for those drafted before it (G25.2): its text occurs 0 times
-STALE    a retired parent candidate counts as in force (G26.1): its text occurs 0 times
-STALE    a handoff may leave its model blank (G27.1): its text occurs 0 times
-STALE    a handoff's reasons and invariants pair up (G28.1): its text occurs 0 times
-STALE    a handoff says nothing twice (G28.2): its text occurs 0 times
-STALE    a handoff keeps product and design criteria alone (G29.1): its text occurs 0 times
-STALE    a handoff pack shows product criteria alone (G29.2): its text occurs 0 times
-STALE    a pack shows a declaration by its first target alone (G30.1): its text occurs 0 times
-STALE    a pack lists common and near items in reverse (G31.1): its text occurs 0 times
-STALE    a pack lists bases in the roots' order (G32.1): its text occurs 0 times
-STALE    siblings are shown only at the root's own tier (G33.1): its text occurs 0 times
-STALE    a pack names the tier of its first root (G33.2): its text occurs 0 times
-STALE    a slice skips external systems and trust boundaries (G34.1): its text occurs 0 times
-STALE    a slice skips trust boundaries (beside G34): its text occurs 0 times
-STALE    a review reads one linked file of its item (E45): its text occurs 0 times
-34 of 161 named edits fail a case
-SURVIVED same line 409: if k.id == a.id and a.revision < k.revision <= b.revision}  =>  if k.id == a.id or a.revision < k.revision <= b.revision}
-SURVIVED same line 409: if k.id == a.id and a.revision < k.revision <= b.revision}  =>  if k.id == a.id and a.revision < k.revision >= b.revision}
-SURVIVED same line 409: if k.id == a.id and a.revision < k.revision <= b.revision}  =>  if k.id == a.id and a.revision <= k.revision <= b.revision}
-SURVIVED same line 410: appended = {p.id for p in records() if p.justifies in joins and p.decision_id  =>  appended = {p.id for p in records() if p.justifies in joins or p.decision_id
-SURVIVED same line 411: and any(p.id in c.records and p.justifies in c.promoted for c in lines())}  =>  or any(p.id in c.records and p.justifies in c.promoted for c in lines())}
-SURVIVED same line 411: and any(p.id in c.records and p.justifies in c.promoted for c in lines())}  =>  and any(p.id in c.records or p.justifies in c.promoted for c in lines())}
-SURVIVED pack_for line 477: record_ids(common | targets | around),  =>  record_ids(common & targets | around),
-SURVIVED pack_for line 480: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
-SURVIVED generate line 957: if z.ok and task != "handoff":  =>  if z.ok or task != "handoff":
-SURVIVED generate line 957: if z.ok and task != "handoff":  =>  if True:
-SURVIVED generate line 979: u.inputs = b  =>  pass
-token sweep: 430 of 444 distinct edits fail a case, 2 are excused, 1 listed as unpinned, 11 survive
-SURVIVED binders line 331: without `not i or p.id not in i.departs_from`
-SURVIVED binders line 336: without `ears(p)`
-SURVIVED design line 348: `set(ids) & g.keys()` without its right side
-SURVIVED design line 350: without the filter `tier(k) == 'system'`
-SURVIVED design line 350: only the rest of `reached`
-SURVIVED capture line 355: only the first of `g[k].owns`
-SURVIVED capture line 360: only the first of `records()`
-SURVIVED capture line 364: only the first of `tests`
-SURVIVED generation_basis line 382: only the first of `writes`
-SURVIVED generation_basis line 381: `g | {i.id: i for i in writes}` without its right side
+pass  Inherited approval skips both new automatic records, keeping the old ones at and across the lower bound.
+pass  A system item can sort before every other member of its slice.
+pass  A human record with a DEC and an editorial ref arrives on a different line from that promotion.
+pass  An editorial human edit and its human justification without a DEC can enter the same pass.
+pass  Pack records include both a common-only term and a target-only screen. Its signature is visible.
+pass  Revising the parent leaves the child first in graph order. Derivation still targets it.
+pass  The departed default is a source of the proposal but does not bind the rootless generation.
+pass  A syntax hold on a pending design root still allows a repair pack.
+pass  Skip missing seeds. Traverse intervening tiers without selecting every intermediate descendant.
+pass  A container's component is two design edges below a requirement and has no direct link to it.
+pass  Review reads the second owned prefix and drops the target's justification after an unrelated record.
+pass  Tests of selected code pull in both outside test files and each additional exercised file.
+pass  The new subject binds the co-written container in either order. Capture uses its pre-write ref.
+pass  A co-imported binder has no input revision. A failed draft retains the opening scope.
+pass  A pending projection names the ref but gives no editorial confirmation.
+pass  Removing a dependency leaves its interface in the graph but outside the dependent's near items.
+pass  Only the second request is named. It alone reaches draft, and neither reaches a draft with no IDs.
+pass  The winner supersedes the old head and retires both competitors.
+pass  A downward promotion takes the agreeing reviewer's note even when the draft supplied a reason.
+pass  Replacement follows the second dispute only. It settles dissent but does not itself rule on the gap.
+pass  A human edit with an untyped constraint is held until the human replaces it.
+pass  Failed item drafts retain potential binders. A handoff ignores item drafts and keeps its own scope.
+pass  Codex 5, V1 to V3: the first line carries its origin, a generation runs the pass, and shared origins are kept.
+pass  Codex 5, V4, V5: an accepted submission runs the pass, which releases a held revision; the next step follows.
+pass  Codex 5, V6, V7: a review from the author's family is not taken; a mode change revisits every pending revision.
+pass  Codex 5, V8: one batch that accepts two rival revisions of an item is refused whole.
+pass  Codex 5, V9, V10: evidence is signed over the work, its inputs and its artifacts; an old run is not replayed.
+pass  Codex 5, V11: code that stays while its declaration is dropped is a signature mismatch.
+pass  Codex 5, V12: a decision record alone leaves a confirmed test failure decisive.
+pass  Codex 5, V13: a store loads with each revision once and aborts on a repeated one.
+pass  Codex 5, V14: a digest lists the automatic promotions after its cutoff line, not the cutoff's own or direct ones.
+pass  Codex 5, V15: a new handoff answers the request that a refused return left.
+pass  Codex 5, E1: a human record citing a decision that enters with an editorial promotion ends the inherited accept.
+pass  Codex 5, E1: a line promoting an agent's requirement and two reworded design items pairs each record with its own.
+pass  Codex 5, E2: an editorial revision of a changed item inherits the derivation its predecessor still owes.
+pass  Codex 5, E4: a return that lists one path twice, once without a hash, is refused as an inventory fault.
+pass  Codex 5, E5: when an input of a failed runner changes, the pass revisits every item of the failure's basis.
+pass  Codex 5, E6: a deferral redirected a second time is shown with the second redirect.
+pass  Codex 5, C3: a report of unsubmitted paths closes with its difference, also where a path has the marker's name.
+pass  Codex 5, C1: a generation that names a request about an item outside its roots is refused before any draft.
+pass  Codex 5, C1: a request about a refused return goes only to a handoff rooted at what its handoff governed.
+pass  Codex 5, E7, not taken: a requirement drops its unwanted condition under a live negative test; the tag ends next.
+pass  Codex 5, E3, awaits a ruling: a return is accepted after an unseen parent of a realized item changed its meaning.
+pass  Harness (Codex 4, G28): a finding about a submission names its work ID and the change line that judged it.
+pass  Harness (Codex 4, G29): `names` holds for the revision a finding is about, not for a later one of the item.
+pass  Harness (Codex 4, G30): a human's record about two items is about each; the second ends inherited approval.
+pass  Harness (Codex 4, G31): `promote` asks for a review where the earlier one no longer stands for the revision.
+pass  Harness (Codex 4, G32): `promote` supplies no accept of its own, so an import candidate is refused without one.
+pass  Harness (Codex 4, G33): `attend` hands a current revision the graph findings about it, not its neighbour's.
+pass  Harness (Codex 4, G34): items written together are promoted in the order I9 gives, whatever order they came in.
+pass  Harness (Codex 4, G35): a Rust file no component owns is outside the binding, so the helper reports no CI for it.
+pass  Harness (Codex 4, G36): a deletion is read on its own graph: the path's later owner keeps its declaration.
+pass  Harness (Codex 4, G37): I7 normalization folds runs of whitespace, so formatting alone is no mismatch.
+pass  Harness (Codex 4, G38): `submit` refuses a second content for bytes it has already described.
+pass  Harness (Codex 4, G39): the helper reports what the file holds, also where the declaration was withdrawn.
+279 of 279 cases behave as stated
+197 of 197 named edits fail a case
+SURVIVED pack_for line 482: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+SURVIVED generate line 963: if z.ok and task != "handoff":  =>  if z.ok or task != "handoff":
+SURVIVED generate line 963: if z.ok and task != "handoff":  =>  if True:
+token sweep: 447 of 451 distinct edits fail a case, 1 are excused, 0 listed as unpinned, 3 survive
 SURVIVED generation_basis line 383: `binders(tier(i.id), projected, i) & g.keys()` without its right side
-SURVIVED generation_basis line 381: only the first of `writes`
-SURVIVED generation_basis line 381: only the rest of `writes`
-SURVIVED editorial line 391: without `e.checks == ['review']`
 SURVIVED equivalent line 394: without `b.id == a.id`
-SURVIVED same line 408: only the rest of `pairs`
-SURVIVED same line 408: without the filter `k.id == a.id and a.revision < k.revision <= b.revision`
 SURVIVED same line 408: only the rest of `history('promoted')`
-SURVIVED same line 410: only the first of `records()`
-SURVIVED same line 409: without `k.id == a.id`
-SURVIVED same line 409: without `a.revision < k.revision <= b.revision`
-SURVIVED same line 410: without `p.justifies in joins`
-SURVIVED same line 410: without `p.decision_id`
-SURVIVED same line 410: without `any((p.id in c.records and p.justifies in c.promoted for c in lines()))`
-SURVIVED same line 411: without `p.id in c.records`
-SURVIVED same line 411: without `p.justifies in c.promoted`
-SURVIVED same line 411: only the rest of `lines()`
-SURVIVED near line 449: `ps.intersection(i.depends_on) & g.keys()` without its right side
-SURVIVED pack_for line 471: `targets | around` without its left side
-SURVIVED pack_for line 457: only the rest of `g.values()`
-SURVIVED pack_for line 477: `common | targets | around` without its left side
-SURVIVED pack_for line 477: `common | targets` without its right side
-SURVIVED pack_for line 477: `common | targets` without its left side
-SURVIVED generate line 953: always `[q for q in outstanding() if q.id in answer_ids]`
-SURVIVED generate line 957: without `z.ok`
-SURVIVED generate line 957: without `task != 'handoff'`
-SURVIVED generate line 953: without the filter `q.id in answer_ids`
-SURVIVED generate line 953: only the first of `outstanding()`
-SURVIVED generate line 957: another string for `handoff`
-SURVIVED import_ready line 1129: without `set(parents) <= intended.keys()`
-SURVIVED promote line 1185: only the first of `pending(x.id)`
-SURVIVED promote line 1182: another string for `superseded`
-SURVIVED promote line 1188: always `generation_of(x).reason`
-SURVIVED promote line 1188: another string for `downward`
-SURVIVED replacing line 1203: without `ref(x) in d.targets`
-SURVIVED replacing line 1204: only the first of `rulings('dispute')`
-SURVIVED unresolved line 1208: without `k == 'dispute'`
-node sweep: 475 edits, 383 fail a case's assertion, 43 raise an error in their first failing case, 2 are excused, 47 survive
-STALE    harness, paths_for takes every owned path: its text occurs 0 times
-STALE    harness, paths_for counts plan artifacts: its text occurs 0 times
-STALE    harness, paths_for skips links: its text occurs 0 times
-STALE    harness, paths_for skips the tests of a path: its text occurs 0 times
-STALE    harness, paths_for skips what a test exercises: its text occurs 0 times
-STALE    harness, every EARS statement is about the system: its text occurs 0 times
-STALE    harness, every text parses as EARS: its text occurs 0 times
-STALE    harness, every shape is valid (check 3, G56): its text occurs 0 times
-STALE    harness, a file is compared with the current content, not the open edit: its text occurs 0 times
-STALE    harness, a file that says what is current is a new edit: its text occurs 0 times
-STALE    harness, a deleted section is no edit: its text occurs 0 times
-STALE    harness, an agent's pending revision counts as the open edit: its text occurs 0 times
-STALE    harness, a bare ID means any pending revision: its text occurs 0 times
-STALE    harness, a decision on an entry may name other targets: its text occurs 0 times
-STALE    harness, a deleted file stays in the accepted code: its text occurs 0 times
-STALE    harness, the tests of a resubmitted file are kept beside the new: its text occurs 0 times
-STALE    harness, the assertions of a resubmitted file are kept: its text occurs 0 times
-STALE    harness, one file is taken in per pass (check 3, G49): its text occurs 0 times
-STALE    harness, a text that says shall parses (check 3, G53): its text occurs 0 times
-98 of 117 edits to the harness fail a case
-exit 1
+SURVIVED same line 413: only the rest of `lines()`
+SURVIVED generate line 955: always `[q for q in outstanding() if q.id in answer_ids]`
+SURVIVED generate line 963: without `z.ok`
+SURVIVED generate line 963: without `task != 'handoff'`
+SURVIVED generate line 963: another string for `handoff`
+SURVIVED generate line 959: only the first of `q.subjects`
+SURVIVED import_ready line 1135: without `set(parents) <= intended.keys()`
+node sweep: 483 edits, 426 fail a case's assertion, 45 raise an error in their first failing case, 2 are excused, 10 survive
+127 of 127 edits to the harness fail a case

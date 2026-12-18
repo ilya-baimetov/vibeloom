@@ -7,7 +7,10 @@ Usage: python3 v04/archive/2026-12-17-d50-merged-fixtures.py \
 This file is the harness of D48 and D49 (`2026-12-17-d48-fixtures.py`) as Codex
 adapted it to its rewrite of I5 to I9 (`2026-12-17-d50-codex-fixtures.py`), with
 the cases of the synthesis added: the guards of the fourth diff check, the
-sequence for build item 50, both sides of item 49 and the swept edits.
+sequence for build item 50, both sides of item 49, the swept edits, the
+harness rows of the fourth diff check and the cases of Codex's final review
+(`2026-12-17-d50-codex-final-review.md`: its ten proposed cases, one case
+for each fix taken from it and one for each finding not taken).
 It runs the merged text only. The earlier harnesses run the earlier texts.
 
 The script executes every ```pseudo block of the implementation file as it is
@@ -51,9 +54,10 @@ code finds only what a removal leaves behind.
 
 What the helpers leave out. Inside the helpers `reconcile_pass` is a stub: a
 case names the revision to promote or to attend to, where the pass would find
-it. Some cases call `full_pass`, which runs the text's own pass. Of the 96
-functions in the pseudo-code the cases call 93; the others are `digest`,
-`init` and `recommend_next`. `shape_fault` transcribes I5 `valid_shape` and
+it. Some cases call `full_pass`, which runs the text's own pass once, or
+`use_pass`, which puts it in place of the stub for the rest of the case. The
+cases call each of the 96 functions in the pseudo-code. `shape_fault`
+transcribes I5 `valid_shape` and
 leaves out the rules on files (one section for an ID, the file of a tier). The
 content of a code file is a function of its path and hash, so no case holds
 two contents under one hash. A helper that asserts ("fixture: ...") refuses a
@@ -78,14 +82,15 @@ reports every edit that leaves all cases passing. It makes four kinds of edit:
 
 A surviving edit is either equivalent or a boundary that no case pins:
 EXCUSED and EXCUSED_NODES list the first kind, each with its reason, and
-UNPINNED the edits that a case could tell apart and none here does. A reason
-is an argument, not a run: two of mine were false.
+UNPINNED the edits that a case could tell apart and none here does (none is
+listed now). A reason is an argument, not a run: two of mine were false.
 
 The D50 swept cases exercise the survivors of the archived mutation run.
 Edits follow the behaviour they test. Where the implementation now provides
 a former harness primitive, its edits moved to NAMED. The D50 final review
 maps the old labels and lists the remaining survivors and attempts. Neither
-table of excuses was extended.
+table of excuses was extended: the edits that still pass every case are
+reported by each run and listed in `2026-12-17-d50-merged-notes.md`.
 
 What this does not show. Each edit changes one place: an edit that needs two
 places changed together is not tried. The sweeps swap and remove. They do not
@@ -2200,6 +2205,13 @@ def case_parent_shapes(e):
     assert fault("INT-009", "capability", depends_on=["SYS-004"])
     assert ok(*unit, container_layer="infrastructure", depends_on=["SYS-004"]), "an infrastructure container may depend"
     assert fault(*unit, container_layer="application", depends_on=["SYS-004"])
+    # Codex 4, G21 to G23
+    assert ok("INT-1000", "capability") and fault("INT-\u0660\u0660\u0661", "capability"), "three or more ASCII digits"
+    assert ok("INT-009", "scenario", ["INT-001"]), "a scenario of one capability"
+    assert fault("INT-009", "scenario", ["INT-001"], departs_from=["XYZ-005"]), "every relation names item IDs"
+    twice = dict(owns=["src/c"], depends_on=["SYS-004", "SYS-004"])
+    assert fault("SYS-009", "component", ["SYS-001", "PRD-001"], **twice), "and each of them once"
+    assert all(ok("INT-009", "constraint", constraint_type=k) for k in ("limit", "default", "mandate"))
 
 
 def case_fixture_check(e):
@@ -2273,6 +2285,13 @@ def case_fixture_check(e):
     assert refuses("no change line promoted it", by_hand)
     assert refuses("no change line promoted it", lambda o: by_hand(bare(o, o.item("INT-001", "capability")))), \
         "in a further project of the case"
+    assert refuses("no change line promoted it", lambda o: (
+        bare(o, o.item("INT-001", "capability")),
+        by_hand(bare(o, o.item("INT-001", "capability"))))), "in its second further project (Codex 4, G24)"
+
+    def retired_by_hand(o):
+        o.ns["create"](o.item("INT-009", "capability"), "human", None, None, None).lifecycle = "superseded"
+    assert refuses("no change line promoted it", retired_by_hand), "a superseded revision was current once (G24)"
     assert refuses("the graph check finds record", lambda o: o.record("XDR-001", ["INT-001"], "no such prefix"))
     assert refuses("the graph check finds record", lambda o: (
         o.change("INT-002", "gone", removed=True),    # leaves its requirement without a parent, which may stand
@@ -2303,6 +2322,12 @@ def case_primitives_follow_i5(e):
     _, q = e.attend(t)
     e.ns["entry"](q["dispute"]).options.clear()
     assert e.ns["entry"](q["dispute"]).options == ["accept", "reject", "defer"]
+    e.ns["entries"]()[0].options.clear()                                                   # Codex 4, G27
+    assert e.ns["entry"](q["dispute"]).options == ["accept", "reject", "defer"], "`entries` hands out copies too"
+    c, x = e.line(), e.ns["entry"](q["dispute"])                                           # Codex 4, G26
+    e.ns["put"](c, x)
+    e.ns["put"](c, x)
+    assert c.attention == [x], "an entry put twice on a line is on it once"
     again = e.change("INT-002", "Capability INT-002.", editorial=True)
     assert e.ns["latest_review"](e.ns["state"](again)).same_meaning, "the review that confirmed the wording stands"
 
@@ -4021,41 +4046,50 @@ _TABLES = {"store", "log", "work", "content", "horizon", "issued", "counter", "r
 _FOUND = {}
 
 
-def hand_set(e):
-    """The functions of the case section that write a field of an I3 record or a table of the engine:
+def writers(e, section):
+    """The functions of `section` that write a field of an I3 record or a table of the engine:
     an assignment to it or into it, a deletion from it, or a call that changes it in place.
     What a case hands in from outside is none of these: `drafts`, `replies` and `files`."""
+    shapes = ("item_state", "change", "code_snapshot", "config", "submission", "handoff", "generation",
+              "decision", "attention_entry", "review", "request", "decision_record")
+    fields = _TABLES | {f for k in shapes for f, _ in e.ns[k]._spec}
+
+    def field(node):
+        while isinstance(node, ast.Subscript):
+            node = node.value
+        return isinstance(node, ast.Attribute) and node.attr in fields
+
+    def writes(node):
+        if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Delete)):
+            targets = node.targets if isinstance(node, (ast.Assign, ast.Delete)) else [node.target]
+            flat = [t for target in targets for t in (target.elts if isinstance(target, ast.Tuple) else [target])]
+            return any(field(t) for t in flat)
+        if isinstance(node, ast.Call):
+            f = node.func
+            if isinstance(f, ast.Name):
+                return f.id in ("setattr", "delattr")
+            return isinstance(f, ast.Attribute) and f.attr in _MUTATORS and field(f.value)
+        return False
+    return sorted(fn.name for fn in ast.parse(section).body if isinstance(fn, ast.FunctionDef)
+                  and any(writes(node) for node in ast.walk(fn)))
+
+
+def hand_set(e):
+    "The functions of this file's case section that `writers` finds."
     if "found" not in _FOUND:
-        shapes = ("item_state", "change", "code_snapshot", "config", "submission", "handoff", "generation",
-                  "decision", "attention_entry", "review", "request", "decision_record")
-        fields = _TABLES | {f for k in shapes for f, _ in e.ns[k]._spec}
         text = open(__file__, encoding="utf-8").read()
-        section = text[text.index("\ndef ids(refs):"):text.index("\n" + MARK)]
-
-        def field(node):
-            while isinstance(node, ast.Subscript):
-                node = node.value
-            return isinstance(node, ast.Attribute) and node.attr in fields
-
-        def writes(node):
-            if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Delete)):
-                targets = node.targets if isinstance(node, (ast.Assign, ast.Delete)) else [node.target]
-                flat = [t for target in targets for t in (target.elts if isinstance(target, ast.Tuple) else [target])]
-                return any(field(t) for t in flat)
-            if isinstance(node, ast.Call):
-                f = node.func
-                if isinstance(f, ast.Name):
-                    return f.id in ("setattr", "delattr")
-                return isinstance(f, ast.Attribute) and f.attr in _MUTATORS and field(f.value)
-            return False
-        _FOUND["found"] = sorted(fn.name for fn in ast.parse(section).body if isinstance(fn, ast.FunctionDef)
-                                 and any(writes(node) for node in ast.walk(fn)))
+        _FOUND["found"] = writers(e, text[text.index("\ndef ids(refs):"):text.index("\n" + MARK)])
     return _FOUND["found"]
 
 
 def case_no_state_is_written_by_hand(e):
     "Harness: no case writes a state, a log row or accepted code itself, apart from the places HAND_SET names."
     assert hand_set(e) == sorted(HAND_SET), sorted(set(hand_set(e)) ^ set(HAND_SET))
+    for write in ("c.promoted.append(t)", "del e.store[k]", "x.origin, y = a, b", "e.log.pop()",
+                  "setattr(x, name, v)", "e.store[k][1].lifecycle = v", "c.cost += 1"):       # Codex 4, G25
+        assert writers(e, f"def probe(e):\n    {write}\n") == ["probe"], write
+    for handed in ("e.drafts.append(d)", "e.replies[:] = rs", "e.files[k] = i", "found.append(x)"):
+        assert writers(e, f"def probe(e):\n    {handed}\n") == [], handed
 
 
 # ---------------------------------------------- the fourth Codex diff check
@@ -4515,6 +4549,456 @@ def case_failed_and_handoff_inputs(e):
     e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [i], {}, "unexpected", None, "g", ["r"], ["i"]))
     v = e.ns["generate"]("handoff", "system", [rev(e, "INT-002")])
     assert v.outcome == "failed" and v.inputs == handoff(e, "INT-002").inputs == e.work[-1].slice
+
+
+# ---------------------------------------- D50, Codex's final review of the merged text
+
+def use_pass(e):
+    "Run the real I9 pass on this project from here on."
+    n = dict(e.ns)
+    for block in _compiled(e.source):
+        exec(block, n)
+    for k in ("structural", "realization", "submission_findings"):
+        n[k] = e.ns[k]
+    e.ns["reconcile_pass"] = n["reconcile_pass"]
+
+
+def case_trace(e):
+    "Codex 5, V1 to V3: the first line carries its origin, a generation runs the pass, and shared origins are kept."
+    o = Engine(e.source)
+    e.others.append(o)
+    n = o.ns
+    seed = n["seed"]("start", ["spec"])
+    n["init"](n["config"], seed)
+    c, = o.log
+    assert c.continues == [c.id] and c.seed == seed and c.settings == n["config"] and c.mode == "pm"
+    o.files["INT-001"] = o.item("INT-001", "capability")
+    a = full_pass(o)
+    o.files["INT-002"] = o.item("INT-002", "capability")
+    b = full_pass(o)
+    c = full_pass(o, decisions=[o.decision("accept", ["INT-001", "INT-002"])])
+    q = next(q for q in c.requests if q.kind == "realization")
+    k = q.subjects[0].ref
+    use_pass(o)
+    i = o.item("PRD-001", "functional_requirement", [k], "The system shall store contacts.")
+    o.drafts.append(o.result([i]))
+    n["generate"]("derive", "prd", [rev(o, k)], [q.id])
+    z = o.log[-1]
+    assert [ans.id for ans in z.answers] == [q.id]
+    assert any(t.kind == "review" and t.subjects[0].ref == i.id for t in z.requests)
+    assert c.continues == z.continues == [a.id, b.id]
+
+
+def case_release(e):
+    "Codex 5, V4, V5: an accepted submission runs the pass, which releases a held revision; the next step follows."
+    e.change("PRD-001", "The system shall work.", untestable_reason="manual")
+    p = "src/a/lib.rs"
+    e.submit({p: "v"})
+    e.files["SYS-002"] = e.item("SYS-002", "component", ["SYS-001", "PRD-001"],
+                                owns=["other"], depends_on=["SYS-004"])
+    c = full_pass(e, decisions=[e.decision("accept", ["SYS-002"])])
+    t = e.edit("SYS-002")
+    x = e.ns["state"](t)
+    assert not e.ns["approved"](x) and any(q.type == "held" for q in c.attention)
+    assert e.ns["recommend_next"]([x]) == "query attention"
+    use_pass(e)
+    e.submit({p: None})
+    assert t.id in ids(e.log[-1].items) and e.ns["approved"](x)
+    assert e.ns["recommend_next"]([x]) == "reconcile"
+    assert full_pass(e, [t.id]).promoted == [t]
+
+
+def case_gate(e):
+    "Codex 5, V6, V7: a review from the author's family is not taken; a mode change revisits every pending revision."
+    o = Engine(e.source)
+    e.others.append(o)
+    n = o.ns
+    n["config"] = type(n["config"])("0.4.0", families=["gpt", "gemini"])
+    o.start()
+    o.add("INT-001", "capability")
+    i = o.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall read.")
+    u, _ = o.generate("derive", "prd", [rev(o, "INT-001")], [i])
+    t, = u.outputs
+    assert not full_pass(o, replies=[(o.reply(t, by=("other", "gpt")), [])]).reviews
+    r = o.reply(t, by=("other", "gemini"))
+    c = full_pass(o, replies=[(r, [])])
+    assert c.reviews == [r] and not c.promoted
+    use_pass(o)
+    assert o.reconcile(mode="vibe").promoted == [t]
+
+
+def case_competing(e):
+    "Codex 5, V8: one batch that accepts two rival revisions of an item is refused whole."
+    case_inherited_approval_needs_a_sole_pending_revision(e)
+    ds = [e.decision("accept", [e.ns["ref"](x)]) for x in e.ns["pending"]("INT-005")]
+    c = full_pass(e, decisions=ds)
+    assert e.refusals == [ds] and not c.decisions and not c.promoted
+
+
+def case_inputs(e):
+    "Codex 5, V9, V10: evidence is signed over the work, its inputs and its artifacts; an old run is not replayed."
+    p = "src/a/lib.rs"
+    s = e.submit({p: "v"}, tests=verifies(p, "PRD-001"))
+    expected = e.ns["hash_json"]([s.work_id, sorted(s.input_revisions), sorted((a.ref, a.rev) for a in s.artifacts)])
+    assert s.runs[0].inputs == s.runner_outcomes[0].inputs == expected
+    r = e.submit({p: "v2"}, runs=s.runs, expect="reject")
+    assert not r.valid_runs and [f.detail for f in e.log[-1].checks[0].findings] == ["invalid_evidence"]
+
+
+def case_surface(e):
+    "Codex 5, V11: code that stays while its declaration is dropped is a signature mismatch."
+    p = "src/a/lib.rs"
+    sig = e.ns["sig"]("a::run", p, "pub fn run()", ["SYS-003"])
+    e.submit({p: "1"}, declared=[sig], tests=verifies(p, "PRD-001"))
+    e.submit({p: "2"}, declared=[], expect="reject")
+    assert [f.detail for f in e.log[-1].checks[0].findings] == ["mismatch"]
+
+
+def case_failure(e):
+    "Codex 5, V12: a decision record alone leaves a confirmed test failure decisive."
+    p = "src/a/lib.rs"
+    e.submit({p: "v"}, tests=verifies(p, "PRD-001"))
+    f = e.submit({}, failing=["t1"], expect="reject")
+    x = e.ns["current"]("PRD-001")
+    assert e.ns["failures"](x) == [(f.change_id, "t1")]
+    e.record("PDR-001", [x.id], "why")
+    c = full_pass(e)
+    assert x.status == "drift" and any(q.kind == "code" and q.detail == (f.change_id, "t1") for q in c.requests)
+
+
+def case_inventory_pair(e):
+    "Codex 5, V13: a store loads with each revision once and aborts on a repeated one."
+    o = bare(e)
+    i = o.item("INT-001", "capability")
+    o.files[i.id] = i
+    c = full_pass(o)
+    v = o.ns["revision"](i, c.items[0])
+    o.ns["load"](o.ns["store"]("0.4.0", [v]))
+    try:
+        o.ns["load"](o.ns["store"]("0.4.0", [v, v]))
+    except Abort:
+        return
+    raise AssertionError("duplicate stored ref")
+
+
+def case_boundary(e):
+    "Codex 5, V14: a digest lists the automatic promotions after its cutoff line, not the cutoff's own or direct ones."
+    before = e.log[-1].id
+    t = e.promote(derived_scenario(e, ["INT-001"])[0].outputs[0])
+    at = e.log[-1].id
+    e.change("INT-002", "new capability")
+    assert e.ns["digest"](before) == [t] and e.ns["digest"](at) == []
+
+
+def case_replacement(e):
+    "Codex 5, V15: a new handoff answers the request that a refused return left."
+    case_plan_scope(e)
+    q, = e.ns["outstanding"]()
+    assert q.kind == "handoff"
+    e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [], {}, None, None, "replan", ["why"], ["inv"]))
+    u = e.ns["generate"]("handoff", "system", [rev(e, "SYS-004")], [q.id])
+    assert [(a.id, a.result) for a in e.log[-1].answers] == [(q.id, "handoffs/" + u.work_id)]
+    assert q not in e.ns["outstanding"]()
+
+
+def case_human_record_on_an_editorial_line_ends_the_inherited_accept(e):
+    "Codex 5, E1: a human record citing a decision that enters with an editorial promotion ends the inherited accept."
+    ns = e.ns
+    t = rev(e, "SYS-002")
+    u, _ = e.generate("derive", "system", [t],
+                      [e.item("SYS-005", "system_requirement", [t.id], "The importer shall log.")])
+    x = ns["state"](u.outputs[0])
+    e.files["SYS-004"] = e.item("SYS-004", "component", ["SYS-001", "UX-001"], "The exporter.",
+                                owns=["src/b"], depends_on=[])
+    e.reconcile()
+    y = e.edit("SYS-004")
+    p = e.record("ADR-001", ["SYS-004"], "Rationale", justifies=y,
+                 decision_id=ns["current"]("SYS-004").approved_by)
+    c = full_pass(e, decisions=[e.decision("accept", [y])], replies=[(e.reply(y), [])])
+    assert p.id in c.records and y in c.promoted and ns["editorial"](y)
+    e.review(u.outputs[0])
+    assert not ns["cascade"](x) and not ns["approved"](x)
+
+
+def case_automatic_records_pair_with_their_promotions(e):
+    "Codex 5, E1: a line promoting an agent's requirement and two reworded design items pairs each record with its own."
+    ns = e.ns
+    u, _ = e.generate("derive", "system", [rev(e, "SYS-002")],
+                      [e.item("SYS-005", "system_requirement", ["SYS-002"], "The importer shall log.")])
+    x = ns["state"](u.outputs[0])
+    assert {"SYS-003", "SYS-004"} <= set(ids(u.inputs.items)) and "PRD-002" not in ids(u.inputs.items)
+    def wording(k, text):
+        t = ns["ref"](ns["current"](k))
+        old = View(*e.store[(k, t.revision)])
+        kept = {f: getattr(old, f) for f, _ in ns["item"]._spec
+                if f not in ("id", "aliases", "kind", "title", "text", "derives_from")}
+        v, _ = e.generate("agent", ns["tier"](k), [t], [e.item(k, old.kind, old.derives_from, text, **kept)],
+                          reason="wording")
+        return v.outputs[0]
+    outs = [wording("PRD-002", "The system shall export data."), wording("SYS-003", "Importer API"),
+            wording("SYS-004", "Exporter")]
+    c = full_pass(e, decisions=[e.decision("accept", outs)], replies=[(e.reply(t), []) for t in outs])
+    assert c.promoted == outs and c.records == ["ADR-001", "ADR-002"] and ns["cascade"](x)
+
+
+def case_editorial_successor_keeps_the_derivation_due(e):
+    "Codex 5, E2: an editorial revision of a changed item inherits the derivation its predecessor still owes."
+    ns = e.ns
+    e.files["INT-001"] = e.item("INT-001", "capability", text="Store everything")
+    c = full_pass(e, decisions=[e.decision("accept", ["INT-001"])])
+    owed = {q.detail for q in c.requests if q.kind == "derive"}
+    assert owed
+    e.files["INT-001"] = e.item("INT-001", "capability", text="Store everything.")
+    full_pass(e)
+    t = e.edit("INT-001")
+    c = full_pass(e, decisions=[e.decision("accept", [t])], replies=[(e.reply(t), [])])
+    x = ns["state"](t)
+    assert t in c.promoted and ns["editorial"](x)
+    assert {q.detail for q in ns["requests_for"](x) if q.kind == "derive"} == owed and x.status == "unverified"
+
+
+def case_one_path_listed_twice_is_refused(e):
+    "Codex 5, E4: a return that lists one path twice, once without a hash, is refused as an inventory fault."
+    rows = [e.ns["artifact"]("src/a/lib.rs", r, "code", "a", "b") for r in (None, "2")]
+    e.submit({}, artifacts=rows, expect="reject")
+    assert ("graph", "inventory") in [(f.check, f.detail) for f in e.log[-1].checks[-1].findings]
+
+
+def case_expired_runner_failure_is_recomputed(e):
+    "Codex 5, E5: when an input of a failed runner changes, the pass revisits every item of the failure's basis."
+    case_runner_drift(e)
+    o = e.others[0]
+    ns = o.ns
+    path = "src/lib.rs"
+    sig = ns["sig"]("a::run", path, "pub fn run()", ["SYS-004"])
+    o.write(o.item("INT-002", "capability"))
+    o.submit({path: "b"}, declared=[sig])
+    o.drafts.append(ns["draft_result"](True, "astra", "gpt", [], {}, None, None, "goal", ["why"], ["inv"]))
+    ns["generate"]("handoff", "system", [rev(o, "SYS-002"), rev(o, "INT-002")])
+    h = o.work[-1]
+    w = ns["submission"]("0.4.0", h.work_id, False, input_revisions=h.slice.items, artifacts=o.code.artifacts)
+    outcomes = [ns["runner_outcome"](k, v, ns["inputs_digest"](w)) for k, v in (("lint", "fail"), ("unit", "pass"))]
+    o.submit({path: "b"}, declared=[sig], work=h.work_id, hotfix=False, input_revisions=h.slice.items,
+             runner_outcomes=outcomes, expect="reject")
+    full_pass(o, replies=[(o.reply(rev(o, "SYS-002")), [])])
+    x = ns["current"]("SYS-002")
+    assert x.status == "drift" and ns["failures"](x)
+    o.files["INT-002"] = o.item("INT-002", "capability", text="A changed capability")
+    c = full_pass(o, decisions=[o.decision("accept", ["INT-002"])])
+    assert not ns["failures"](x) and "SYS-002" in ids(c.items) and x.status == ns["status"](x, []) == "ok"
+
+
+def case_second_redirect_moves_the_deferral(e):
+    "Codex 5, E6: a deferral redirected a second time is shown with the second redirect."
+    e.files["INT-004"] = e.item("INT-004", "capability")
+    full_pass(e)
+    t = e.edit("INT-004")
+    full_pass(e, decisions=[e.decision("defer", [t], redirect=["INT-001"])])
+    full_pass(e, decisions=[e.decision("defer", [t], redirect=["INT-002"])])
+    c = full_pass(e, ["INT-002"])
+    assert [(q.type, q.refs) for q in c.attention] == [("deferral", ["INT-002"])]
+
+
+def case_report_closes_when_its_difference_is_gone(e):
+    "Codex 5, C3: a report of unsubmitted paths closes with its difference, also where a path has the marker's name."
+    e.change("SYS-002", "Component SYS-002.", owns=["src/a", "unsubmitted"])
+    e.differences = [("SYS-002", ["unsubmitted"])]
+    full_pass(e)
+    q, = [q for q in e.ns["entries"]() if q.type == "report"]
+    assert q.reasons == ["unsubmitted", "unsubmitted"] and e.ns["entry_open"](q)
+    e.differences = []
+    assert not e.ns["entry_open"](q)
+
+
+def case_request_outside_the_roots_is_refused_before_the_draft(e):
+    "Codex 5, C1: a generation that names a request about an item outside its roots is refused before any draft."
+    e.record("PDR-001", ["PRD-001", "PRD-002"], "about both requirements")
+    full_pass(e)
+    qs = e.ns["outstanding"]()
+    a = next(q for q in qs if q.subjects[0].ref == "PRD-001")
+    b = next(q for q in qs if q.subjects[0].ref == "PRD-002" and q.kind == "realization")
+    assert qs.index(a) < qs.index(b)
+    e.drafts.append(e.result([e.item("USM-001", "epic", ["PRD-001"], "Epic USM-001, again.")], reason="tidy"))
+    for named in ([b.id], [a.id, b.id]):
+        try:
+            e.ns["generate"]("derive", "usm", [rev(e, "PRD-001")], named)
+            raise AssertionError("the draft was shown a request about an item outside its roots")
+        except Abort:
+            assert len(e.drafts) == 1 and not hasattr(e, "goals")
+    e.drafts.pop()
+
+
+def case_handoff_request_follows_its_governing_items(e):
+    "Codex 5, C1: a request about a refused return goes only to a handoff rooted at what its handoff governed."
+    case_plan_scope(e)
+    q, = e.ns["outstanding"]()
+    def replan(*roots):
+        e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [], {}, None, None, "replan", ["why"], ["inv"]))
+        return e.ns["generate"]("handoff", "system", [rev(e, k) for k in roots], [q.id])
+    try:
+        replan("SYS-002")
+        raise AssertionError("a handoff rooted elsewhere was shown the request")
+    except Abort:
+        assert len(e.drafts) == 1 and e.drafts.pop() and q in e.ns["outstanding"]()
+    u = replan("SYS-002", "SYS-004")
+    assert [(a.id, a.result) for a in e.log[-1].answers] == [(q.id, "handoffs/" + u.work_id)]
+
+
+def case_contract_edit_leads_a_negative_tag(e):
+    "Codex 5, E7, not taken: a requirement drops its unwanted condition under a live negative test; the tag ends next."
+    ns = e.ns
+    e.change("PRD-001", "If busy, then the system shall retry.")
+    p = "src/a/lib.rs"
+    e.submit({p: "1"}, tests=verifies(p, "PRD-001", negative=["PRD-001"]))
+    old = View(*e.store[("PRD-001", ns["current"]("PRD-001").revision)])
+    e.files["PRD-001"] = e.item("PRD-001", old.kind, old.derives_from, "The system shall retry.")
+    c = full_pass(e, decisions=[e.decision("accept", ["PRD-001"])])
+    x = ns["current"]("PRD-001")
+    assert ns["ref"](x) in c.promoted and x.status == "unverified"
+    assert any(q.kind == "evidence" and q.detail.detail == "tests" for q in ns["requests_for"](x))
+    e.submit({p: "2"}, tests=verifies(p, "PRD-001", negative=["PRD-001"]), expect="reject")
+    assert [f.detail for f in e.log[-1].checks[0].findings] == ["tags"]
+    e.submit({p: "3"}, tests=verifies(p, "PRD-001"))
+
+
+def case_unseen_parent_of_a_realized_item(e):
+    "Codex 5, E3, awaits a ruling: a return is accepted after an unseen parent of a realized item changed its meaning."
+    ns = e.ns
+    e.add("USM-003", "story", ["USM-001"])
+    e.add("UX-002", "screen", ["USM-003"])
+    path = "src/b/lib.rs"
+    sig = ns["sig"]("b::draw", path, "pub fn draw()", ["UX-002"])
+    e.submit({path: "1"}, declared=[sig], tests=verifies(path, "PRD-001"))
+    handoff(e, "SYS-004")
+    h = e.work[-1]
+    assert "USM-003" not in ids(h.pack.near + h.pack.common + h.pack.targets + h.slice.items)
+    e.change("USM-003", "A changed story")
+    rows = [ns["artifact"](path, "2", "code", "astra", "gpt")] + [v for v in e.code.artifacts if v.role == "test"]
+    w = ns["submission"]("0.4.0", h.work_id, False, artifacts=rows, input_revisions=h.slice.items)
+    digest = ns["inputs_digest"](w)
+    s = e.submit({path: "2"}, declared=[sig], hotfix=False, work=h.work_id, input_revisions=h.slice.items,
+                 runner_outcomes=[ns["runner_outcome"]("unit", "pass", digest)],
+                 runs=[ns["run_outcome"]("t1", "pass", "unit", digest)])
+    assert [k.revision for k in s.basis.items if k.id == "USM-003"] == [2]
+
+
+# ------------------------------- the fourth Codex diff check, the harness rows
+
+def case_run_finding_names_the_submission_and_its_line(e):
+    "Harness (Codex 4, G28): a finding about a submission names its work ID and the change line that judged it."
+    lib = "src/a/lib.rs"
+    s = e.submit({lib: "h1"}, tests=verifies(lib, "PRD-001"), ci_evidence=False, expect="reject")
+    f = next(f for f in e.log[-1].checks[-1].findings if f.detail == "inactive assertions")
+    assert s.change_id and f.subjects == [e.ns["subject"]("submission", s.work_id, s.change_id)]
+
+
+def case_finding_names_one_revision(e):
+    "Harness (Codex 4, G29): `names` holds for the revision a finding is about, not for a later one of the item."
+    x = e.ns["state"](rev(e, "INT-001"))
+    f = e.ns["finding"]("graph", [e.ns["subject"]("item", x.id, 1)], "block", "test")
+    t = e.change("INT-001", "Capability INT-001, said anew.")
+    assert e.ns["names"](f, x) and not e.ns["names"](f, e.ns["state"](t))
+
+
+def case_record_about_two_items_reaches_both(e):
+    "Harness (Codex 4, G30): a human's record about two items is about each; the second ends inherited approval."
+    u, x = derived_scenario(e, ["INT-001", "INT-002"])
+    assert e.ns["cascade"](x)
+    e.record("PDR-001", ["PRD-001", "INT-002"], "both")
+    assert not e.ns["cascade"](x)
+
+
+def case_promotion_reviews_again_after_the_inputs_changed(e):
+    "Harness (Codex 4, G31): `promote` asks for a review where the earlier one no longer stands for the revision."
+    i = e.item("SYS-005", "system_requirement", ["PRD-001"], "The system shall export nightly.")
+    u, _ = e.generate("agent", "system", [rev(e, "PRD-001")], [i], reason="new")
+    t = u.outputs[0]
+    x = e.ns["state"](t)
+    e.review(t)
+    assert e.ns["latest_review"](x) is not None
+    e.change("PRD-001", "The system shall store contacts daily.")
+    assert e.ns["latest_review"](x) is None, "the review read the earlier requirement"
+    e.promote(t, accept=True)
+    assert e.ns["latest_review"](x) is not None and x.lifecycle == "current"
+
+
+def case_promotion_of_an_import_needs_its_accept(e):
+    "Harness (Codex 4, G32): `promote` supplies no accept of its own, so an import candidate is refused without one."
+    u, _ = e.generate("import", None, [], [e.item("INT-004", "capability")], reason="scan", summary=scan(e, 1),
+                      evidence=evidence(e, "INT-004"))
+    try:
+        e.promote(u.outputs[0])
+    except AssertionError as err:
+        assert "no accept covers it" in str(err)
+    else:
+        assert False, "the helper promoted an import that no human accepted"
+    assert e.ns["state"](u.outputs[0]).lifecycle == "pending"
+    e.promote(u.outputs[0], accept=True)
+
+
+def case_attending_reads_the_findings_about_its_revision(e):
+    "Harness (Codex 4, G33): `attend` hands a current revision the graph findings about it, not its neighbour's."
+    e.change("INT-001", "gone", removed=True)
+    c, _ = e.attend(rev(e, "INT-002"))
+    assert not [q for q in c.requests if q.kind == "repair"], "the missing relative is another item's finding"
+
+
+def case_one_write_promotes_in_id_order(e):
+    "Harness (Codex 4, G34): items written together are promoted in the order I9 gives, whatever order they came in."
+    e.write(e.item("INT-005", "capability"), e.item("INT-004", "capability"))
+    c = e.log[-1]
+    assert c.promoted == [rev(e, "INT-004"), rev(e, "INT-005")] and len(c.decisions) == 1
+
+
+def case_code_outside_every_component_is_unbound(e):
+    "Harness (Codex 4, G35): a Rust file no component owns is outside the binding, so the helper reports no CI for it."
+    g = e.ns["live_graph"]()
+    assert e.ns["bound_path"]("src/a/lib.rs", g) and not e.ns["bound_path"]("lib/z.rs", g)
+    assert not e.ns["bound_path"]("src/a/notes.txt", g), "nor a file that is not Rust"
+    s = e.submit({"lib/z.rs": "h1"}, expect="reject")
+    assert not s.ci_evidence
+
+
+def case_reassigned_path_keeps_the_new_owners_declaration(e):
+    "Harness (Codex 4, G36): a deletion is read on its own graph: the path's later owner keeps its declaration."
+    old, lib, b = "src/a/old.rs", "src/a/lib.rs", "src/b/b.rs"
+    sig = e.ns["sig"]("a::run", old, "pub fn run()", ["SYS-003"])
+    peer = e.ns["sig"]("b::run", b, "pub fn run()", ["UX-001"])
+    e.submit({old: "h1", lib: "h1", b: "h1"}, tests=verifies(lib, "PRD-001"), declared=[sig, peer])
+    e.submit({old: None}, declared=[])
+    assert e.code.declared == [peer]
+    e.change("SYS-002", "narrower", owns=[lib, "src/a/tests"])
+    e.change("SYS-004", "wider", owns=["src/b", old])
+    e.submit({lib: "h2"})
+    assert e.code.declared == [peer]
+
+
+def case_signatures_compare_without_their_spacing(e):
+    "Harness (Codex 4, G37): I7 normalization folds runs of whitespace, so formatting alone is no mismatch."
+    a, b = (e.ns["extracted_sig"]("a::f", "src/a/lib.rs", s) for s in ("pub fn f()", "pub   fn f()"))
+    assert e.ns["normalized"]([a]) == e.ns["normalized"]([b])
+    assert e.ns["normalized"]([a]) != e.ns["normalized"]([e.ns["extracted_sig"]("a::f", "src/a/lib.rs", "pub fn g()")])
+
+
+def case_one_hash_holds_one_content(e):
+    "Harness (Codex 4, G38): `submit` refuses a second content for bytes it has already described."
+    lib = "src/a/lib.rs"
+    e.submit({lib: "h1"}, tests=verifies(lib, "PRD-001"), asserts={lib: [(1, "PRD-001")]})
+    try:
+        e.submit({lib: "h1"}, asserts={lib: [(2, "PRD-001")]})
+    except AssertionError as err:
+        assert "two contents" in str(err)
+    else:
+        assert False, "the helper took two contents under one hash"
+
+
+def case_extraction_reads_the_file_not_the_declaration(e):
+    "Harness (Codex 4, G39): the helper reports what the file holds, also where the declaration was withdrawn."
+    lib = "src/a/lib.rs"
+    sig = e.ns["sig"]("a::run", lib, "pub fn run()", ["SYS-003"])
+    e.submit({lib: "h1"}, tests=verifies(lib, "PRD-001"), declared=[sig])
+    s = e.submit({lib: "h2"}, declared=[], expect="reject")
+    assert [z.path for z in s.extracted] == ["a::run"]
 
 
 def run(source, stop=False):
@@ -5101,6 +5585,100 @@ NAMED = {
     'the assertions of a resubmitted file are kept': (
         '[z for z in a.links if z.path not in given]+zs',
         'list(a.links)+zs'),
+    'Codex 5, E1 taken back: an automatic record is told by sharing a line with its promotion': (
+        '    def automatic(c):\n'
+        '        refs = [k for k in c.promoted if tier(k.id) == "system" and state(k).origin != "human"]\n'
+        '        return zip(refs,c.records[len(c.records)-len(refs):])\n'
+        '    appended = {p for c in lines() for k,p in automatic(c) if k in joins}\n',
+        '    appended = {p.id for p in records() if p.justifies in joins and p.decision_id\n'
+        '                and any(p.id in c.records and p.justifies in c.promoted for c in lines())}\n'),
+    'Codex 5, E2 taken back: a derivation is owed only by the revision that was asked': (
+        '    chain = [x]\n'
+        '    while editorial(chain[-1]):\n'
+        '        chain.append(state(item_rev(x.id,chain[-1].base)))\n'
+        '    chain_targets = {subject("item",v.id,v.revision) for v in chain}\n'
+        '    for t in tiers:\n'
+        '        if ((ref(x) in c.promoted and not editorial(x)) or any(\n'
+        '                q.kind == "derive" and q.detail == t and chain_targets.intersection(q.subjects)\n'
+        '                for q in history("requests"))) and not any(fulfilled(v,"derive",t) for v in chain):\n',
+        '    for t in tiers:\n'
+        '        if ((ref(x) in c.promoted and not editorial(x)) or any(\n'
+        '                q.kind == "derive" and q.detail == t and subject("item",x.id,x.revision) in q.subjects\n'
+        '                for q in history("requests"))) and not fulfilled(x,"derive",t):\n'),
+    'Codex 5, E4 taken back: artifacts are sorted by path and hash': (
+        '                      sorted(((a.ref,a.rev) for a in s.artifacts),key=lambda pair: pair[0])])\n',
+        '                      sorted((a.ref,a.rev) for a in s.artifacts)])\n'),
+    "Codex 5, E5 taken back: a failed runner's basis is not revisited": (
+        '    out = reached | tests\n'
+        '    for s in work().values():\n'
+        '        if s.basis and ids_of(s.basis.items) & reached and any(\n'
+        '                o.outcome == "fail" for o in s.runner_outcomes):\n'
+        '            out.update(ids_of(s.basis.items))\n',
+        '    out = reached | tests\n'),
+    'Codex 5, E6 taken back: a deferral keeps its first redirect': (
+        '    if k == "deferral":\n'
+        '        q.refs = list(refs or [])\n',
+        ''),
+    "Codex 5, C3 taken back: a report's reasons accumulate": (
+        '    if k == "report":\n'
+        '        q.reasons = list(reasons)\n'
+        '    else:\n'
+        '        q.reasons.extend(s for s in reasons if s not in q.reasons)\n'
+        '    put(c,q)\n',
+        '    q.reasons.extend(s for s in reasons if s not in q.reasons)\n'
+        '    put(c,q)\n'),
+    'Codex 5, C1 taken back: any outstanding request may be named to a draft': (
+        '    def addressed(u):\n'
+        '        h = handoff_for(u.ref)\n'
+        '        return ids_of(h.governing) <= ids_of(roots) if h else item_rev(u.ref,u.revision) in roots\n'
+        '    require(all(addressed(u) for q in qs for u in q.subjects))\n'
+        '    z = draft(task,t,roots,p,seed,paths,qs)\n',
+        '    z = draft(task,t,roots,p,seed,paths,qs)\n'),
+    'Codex 5, V1: init leaves no origin': (
+        '    c.continues = [c.id]\n'
+        '    commit(c)\n'
+        '```',
+        '    commit(c)\n'
+        '```'),
+    'Codex 5, V3: a continued line names the earlier line, not its origins': (
+        '            out.update(p.continues)\n',
+        '            out.add(p.id)\n'),
+    'Codex 5, V4: an accepted submission runs no pass': (
+        '    reconcile_pass(c,ids,False)\n',
+        '    pass\n'),
+    'Codex 5, V5: reconcile is recommended while an entry is open': (
+        '        return "query attention"\n',
+        '        return "reconcile"\n'),
+    "Codex 5, V6: a review may come from the author's family": (
+        '(r.family != a.family or set(config.families) <= {a.family})',
+        '(True)'),
+    'Codex 5, V7: a mode change revisits no pending revision': (
+        '        ids.update(x.id for x in active() if x.lifecycle == "pending")\n',
+        '        pass\n'),
+    'Codex 5, V8: one batch may accept two revisions of an item': (
+        '            or not unique([k.id for d in ds if d.action == "accept" for k in d.targets])):',
+        '            ):'),
+    'Codex 5, V9: evidence is signed without the input revisions': (
+        'sorted(s.input_revisions),',
+        '[],'),
+    'Codex 5, V10: a run is sound whatever inputs it names': (
+        '        return r.inputs == digest and r.outcome in ("pass","fail")\n',
+        '        return r.outcome in ("pass","fail")\n'),
+    'Codex 5, V11: extraction is not compared with the declaration': (
+        'or (not missing and normalized(actual) != normalized(b.declared))',
+        'or False'),
+    'Codex 5, V12: a decision record clears a confirmed failure': (
+        '        b.records = s.basis.records\n',
+        '        pass\n'),
+    'Codex 5, V13: a store may hold a revision twice': (
+        'require(unique(keys) and set(keys)',
+        'require(set(keys)'),
+    'Codex 5, V14: a digest repeats its cutoff line': (
+        'int(c.id[4:]) > int(since_change_id[4:])',
+        'int(c.id[4:]) >= int(since_change_id[4:])'),
+    'Codex 5, V14: a digest lists direct promotions': (
+        'for k in c.promoted if not direct(state(k))]',
+        'for k in c.promoted]'),
 }
 # (line, changed line) -> why no case here can tell them apart
 EXCUSED = {
@@ -5112,8 +5690,6 @@ EXCUSED = {
     ('require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
      'require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))'):
         "a round has one root",
-    ("reconcile_pass(c,ids_of(u.outputs),False)", "pass"):
-        "the pass is a stub here",
     ('if i.kind == "component":', "if True:"):
         "only a component owns paths",
 }
@@ -5145,8 +5721,6 @@ EXCUSED_NODES = {
 
 # (line, changed line) -> what a case would need to tell them apart, and none here has
 UNPINNED = {
-    ("match_answers(c,answer_ids,h)", "pass"):
-        "a replacement handoff that answers a request about a rejected submission",
 }
 
 # label -> (text of this harness above the mutations section, replacement): each must make a case fail
@@ -5287,6 +5861,81 @@ HARNESS = {
     "accepted code is folded once and kept": (
         'assert _freeze(fold()) == e.folded[2], (',
         'assert True, ('),
+    'an item ID has exactly three digits (Codex 4, G21)': (
+        're.compile(r"([A-Z]+)-[0-9]{3,}")',
+        're.compile(r"([A-Z]+)-[0-9]{3}")'),
+    'an item ID takes any decimal digit (Codex 4, G21)': (
+        're.compile(r"([A-Z]+)-[0-9]{3,}")',
+        're.compile(r"([A-Z]+)-\\d{3,}")'),
+    'only the first two relations are held to item IDs (Codex 4, G22)': (
+        '    for field in RELATIONS:\n        ks = getattr(i, field)',
+        '    for field in RELATIONS[:2]:\n        ks = getattr(i, field)'),
+    'only parents are held to be distinct (Codex 4, G22)': (
+        'or len(set(ks)) != len(ks):',
+        'or (field == "derives_from" and len(set(ks)) != len(ks)):'),
+    'an intent constraint is no mandate (Codex 4, G23)': (
+        'not in ("limit", "default", "mandate")',
+        'not in ("limit", "default")'),
+    'a superseded revision needs no promotion (Codex 4, G24)': (
+        'assert s.lifecycle not in ("current", "superseded") or t in promoted',
+        'assert s.lifecycle not in ("current",) or t in promoted'),
+    'only the first further project is checked (Codex 4, G24)': (
+        '    for other in e.others:\n        lawful(other)',
+        '    for other in e.others[:1]:\n        lawful(other)'),
+    'the scanner does not know the fields of a change line (Codex 4, G25)': (
+        'shapes = ("item_state", "change", "code_snapshot"',
+        'shapes = ("item_state", "code_snapshot"'),
+    'the scanner passes a deletion (Codex 4, G25)': (
+        'targets = node.targets if isinstance(node, (ast.Assign, ast.Delete)) else [node.target]',
+        "targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, 'target', None)]"),
+    'the scanner passes an assignment to a tuple (Codex 4, G25)': (
+        '(target.elts if isinstance(target, ast.Tuple) else [target])]',
+        '[target]]'),
+    'the scanner knows three mutating calls (Codex 4, G25)': (
+        'f.attr in _MUTATORS and field(f.value)',
+        'f.attr in ("append", "clear", "update") and field(f.value)'),
+    'an entry put twice is on its line twice (Codex 4, G26)': (
+        'c.attention[:] = [v for v in c.attention if v.id != q.id] + [q]',
+        'c.attention.append(q)'),
+    '`entries` hands out the stored entries (Codex 4, G27)': (
+        'entries=lambda: [copy.deepcopy(q) for q in rows().values()],',
+        'entries=lambda: [q for q in rows().values()],'),
+    'a submission subject has no change line (Codex 4, G28)': (
+        '"submission": lambda: subject("submission", x.work_id, x.change_id),',
+        '"submission": lambda: subject("submission", x.work_id, None),'),
+    'a finding names every revision of its item (Codex 4, G29)': (
+        'return ns["subject"]("item", x.id, x.revision) in f.subjects',
+        'return any(u.ref == x.id for u in f.subjects)'),
+    'a record is about its first item alone (Codex 4, G30)': (
+        'self.ns["decision_record"](id, list(about), list(supersedes)',
+        'self.ns["decision_record"](id, list(about[:1]), list(supersedes)'),
+    '`promote` takes any earlier review of the revision (Codex 4, G31)': (
+        'if x.origin != "human" and ns["latest_review"](x) is None else []',
+        'if x.origin != "human" and not any(r.target == t for r in ns["history"]("reviews")) else []'),
+    '`promote` accepts an import by itself (Codex 4, G32)': (
+        'ds = [self.decision("accept", [ns["ref"](x)])] if accept else []',
+        'ds = [self.decision("accept", [ns["ref"](x)])] if accept or x.origin == "import" else []'),
+    '`attend` hands on every graph finding (Codex 4, G33)': (
+        'f for f in ns["structural"](ns["live_graph"](), ns["accepted"]()) if ns["names"](f, x)]',
+        'f for f in ns["structural"](ns["live_graph"](), ns["accepted"]())]'),
+    '`write` promotes in the order given (Codex 4, G34)': (
+        'order = sorted(pool, key=lambda x: (x.id, -int(x.approved_by[4:])))',
+        'order = list(pool)'),
+    'every Rust file is bound (Codex 4, G35)': (
+        'return p.endswith(".rs") and bool(ns["owners"](p, g))',
+        'return p.endswith(".rs")'),
+    'accepted code is read on the graph of today (Codex 4, G36)': (
+        'return e.horizon.get(id(s), live_graph()), links',
+        'return live_graph(), links'),
+    'signatures compare with their spacing (Codex 4, G37)': (
+        '(x.artifact, " ".join(x.sig.split()))',
+        '(x.artifact, x.sig)'),
+    'one hash may hold two contents (Codex 4, G38)': (
+        'assert held == mine or not given, f',
+        'assert True, f'),
+    'extraction repeats the declaration (Codex 4, G39)': (
+        's.extracted = ns["extract"](b) or []',
+        's.extracted = [ns["extracted_sig"](d.path, d.artifact, d.sig) for d in b.declared]'),
     "a refused review is no fault of the fixture": (
         'assert all(any(r is v for v in c.reviews) for r in reviews), "fixture: I6 `valid_review` refuses a review"',
         'pass'),
