@@ -409,7 +409,7 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 | Decision record property | Invariant |
 |---|---|
 | Scope | Product for any contract tier, architecture for system design. A record about no item is a process decision, kept as a product decision record. |
-| Content | Context, decision and consequences, as free prose that stays unchecked like all provenance. Human decisions link to their rationale. Every justified design promotion links its exact revision to an architecture record. |
+| Content | Context, decision and consequences, as free prose that stays unchecked like all provenance. Human decisions link to their rationale. Every justified design promotion links its exact revision to an architecture record. The record written with such a promotion is provenance of that promotion: packs show it, and no slice or evidence input holds it. |
 | Currency | Records accumulate. A later record may supersede one. All others remain accepted. |
 
 **Import.** A scan retains its scope even with zero candidates. Each candidate shows confidence, evidence and uncertainty. Promotion requires direct acceptance, resolution of earlier tiers of the import and the exact parent revisions used, allowing editorial changes. A changed parent calls for a fresh candidate.

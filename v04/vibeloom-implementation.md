@@ -77,7 +77,7 @@ item_rev(id, revision)
 item_state(id, revision, digest, lifecycle, base?, origin, sources?: snapshot,
            first_generation, status, rounds=0, round_start?, author?: model_ref(model,family), approved_by?,
            imported?: import_evidence(confidence,evidence_refs[],uncertainty[]))
-decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, text)
+decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, automatic?, text)
 ```
 
 | Fields | Invariant |
@@ -90,12 +90,12 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, t
 | Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` is the snapshot of the basis of the items the revision relates to, apart from those its generation also writes (I8 `revision_basis`), absent for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
 | Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). A supplied `untestable_reason` is nonblank and specific to EARS |
 | Kind fields | Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates`. `departs_from` names defaults |
-| Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision |
+| Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision. `automatic` is true on the justification the engine appends for a promotion (I9 `promote`) and absent on every other record |
 
 ```text
 change(id, schema, at, continues[], entry_tier?, settings?: config, mode?, seed?: seed(text,paths[]),
        work_id?, items[]: item_state, promoted[]: item_rev, records[], generations[]: generation,
-       checks[]: evaluation(scope, inputs[]: item_rev, checks[], findings[]: finding),
+       checks[]: evaluation(kind, target?: item_rev, scope[], inputs[]: item_rev, checks[], findings[]: finding),
        reviews[]: review(target: item_rev, basis: snapshot, model,family,agrees,same_meaning?,note?,gap?),
        decisions[]: decision(id,by,action,targets[]: item_rev,entry_id?,redirect[]?,reason,cites?),
        attention[]: attention_entry(id,type,targets[]: item_rev,refs[],reasons[]: str,options[]),
@@ -117,7 +117,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `change` | One line per M2 pass. `continues` holds the CHG IDs of the lines that began the M2 changes it continues, from `continued` |
 | `entry_tier`, `work_id` | I2 tier (`code` only for submissions), omitted for handoffs and multi-tier imports. Work IDs identify tasks |
 | `items`, `promoted`, `records` | Final states of touched refs, ordered promotions and new record IDs including appended ADRs. New refs start pending even if retired this pass |
-| `checks` | Graph or projection with realization IDs, or submission. Exact inputs, checks and findings. The line fixes code and record horizons |
+| `checks` | One evaluation per check run. `kind` is `graph`, `submission`, `import` or `review`. `target` is the pending revision a graph check projects or the revision an editorial review confirms, absent otherwise. `scope` holds a graph check's realization IDs, an import's paths or the key of the confirming review. Exact inputs, checks and findings. The line fixes code and record horizons |
 | `reviews` | Independent M4 judgment. `gap` is a nonblank string naming unmet obligations, separate from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
 | `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. A decision on a report names no target and redirects nothing. On revisions a reject always redirects, a deferral may, and an accept redirects only through a dispute entry, where redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
@@ -194,7 +194,7 @@ def verify_store(store):
 
 **Item files.** Each item opens with `## {id}` and an optional ` — {title}`, followed by a fenced `yaml` block that holds `kind`, `derives_from` (ID list, default `[]`), `aliases` (default `[]`) and the optional fields of `item`. The next paragraph supplies `item.text`. Item state lives only in `items.json`. The engine writes a section with the `yaml` keys in I3 field order, fields at their defaults omitted unless the item's kind requires them, one blank line between blocks, and reads any key order.
 
-**Decision records.** Humans append directly and agents through `generate`. Each record opens with `## {id}` (`PDR` for contract tiers and for a record about no item, `ADR` for design). Fenced `yaml` holds `about` (item IDs), optional `supersedes` (earlier record IDs, default `[]`), and optional `decision_id` and `justifies` (`{id}@{revision}`). Free prose gives context, decision and consequences. A human reason may seed a PDR. Corrections append superseding records.
+**Decision records.** Humans append directly and agents through `generate`. Each record opens with `## {id}` (`PDR` for contract tiers and for a record about no item, `ADR` for design). Fenced `yaml` holds `about` (item IDs), optional `supersedes` (earlier record IDs, default `[]`), and optional `decision_id`, `justifies` (`{id}@{revision}`) and `automatic` (`true`). Free prose gives context, decision and consequences. A human reason may seed a PDR. Corrections append superseding records.
 
 **EARS grammar** (Mavin et al. 2009). `ears-form` matches the entire paragraph. Keywords match case-insensitively at word boundaries. `SP` represents one or more ASCII spaces. Each lexical field contains at least one character after trimming.
 
@@ -260,7 +260,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `set_lifecycle(x,L)` | Update the state. On promotion write the head. On retiring a human edit that is still shown, restore the head |
 | Provenance | `records()` | The decision records in file order |
 |  | `record_ids(ids)` | The IDs of accepted records about any of `ids`, in file order |
-|  | `append_adr(x,text)` | Stage a fresh justification about `x`, with its exact ref and the approving DEC |
+|  | `append_adr(x,text)` | Stage a fresh justification about `x`, marked `automatic`, with its exact ref and the approving DEC |
 | Attention | `entries()` | Copies of the latest row of each ATT |
 |  | `entry(id)` | A copy of the latest row of one ATT, or None |
 |  | `put(c,q)` | Upsert entry `q` on line `c` |
@@ -355,7 +355,8 @@ def capture(ids,g,a,target=None):
     owned = [p for k in focus for p in g[k].owns]
     paths = {v.ref for v in a.artifacts if v.role != "plan" and inside(v.ref,owned)}
     paths.update(z.path for z in links(a) if z.target in focus)
-    why = record_ids(members)
+    written = {p.id for p in records() if p.automatic}
+    why = [k for k in record_ids(members) if k not in written]
     if target:
         own = next((p.id for p in records() if p.justifies == ref(target)),None)
         why = [k for k in why if k != own]
@@ -380,38 +381,24 @@ def generation_basis(task,t,roots,g,a,writes=None):
     elif writes:
         projected = g | {i.id:i for i in writes}
         for i in writes:
-            ids |= binders(tier(i.id),projected,i) & g.keys()
+            ids |= binders(tier(i.id),projected,i)
     return capture(ids,g,a)
 ```
 
-Promotion records editorial confirmation as a review evaluation. M6 treats its automatic justification as part of that editorial change.
+Promotion records editorial confirmation as a review evaluation. The justification it appends is provenance of that promotion, and no snapshot holds it (M8).
 
 ```pseudo
 def editorial(x):
-    return any(e.checks == ["review"] and e.scope[0] == ref(x) for e in history("checks"))
+    return any(e.kind == "review" and e.target == ref(x) for e in history("checks"))
 
 def equivalent(a,b):
     while b.id == a.id and b.revision > a.revision and editorial(b):
         b = item_rev(b.id,state(b).base)
     return b == a
 
-def same(old,new,inherit=False):
-    if old.code != new.code or len(old.items) != len(new.items):
-        return False
-    pairs = list(zip(old.items,new.items))
-    if not all(equivalent(a,b) for a,b in pairs):
-        return False
-    if old.records == new.records:
-        return True
-    if not inherit:
-        return False
-    joins = {k for a,b in pairs for k in history("promoted")
-             if k.id == a.id and a.revision < k.revision <= b.revision}
-    def automatic(c):
-        refs = [k for k in c.promoted if tier(k.id) == "system" and state(k).origin != "human"]
-        return zip(refs,c.records[len(c.records)-len(refs):])
-    appended = {p for c in lines() for k,p in automatic(c) if k in joins}
-    return old.records == [k for k in new.records if k not in appended]
+def same(old,new):
+    return (old.code == new.code and len(old.items) == len(new.items)
+            and all(equivalent(a,b) for a,b in zip(old.items,new.items)) and old.records == new.records)
 
 def latest_review(x):
     for r in reversed(history("reviews")):
@@ -552,7 +539,8 @@ def structural(g,a):
                 or not set(p.about) <= known_ids() or not set(p.supersedes) <= earlier
                 or (p.decision_id and not any(d.id == p.decision_id for d in history("decisions")))
                 or (p.justifies and (p.justifies.id not in p.about or prefix(p.id) != "ADR"
-                    or tier(p.justifies.id) != "system" or p.justifies not in history("promoted")))):
+                    or tier(p.justifies.id) != "system" or p.justifies not in history("promoted")))
+                or (p.automatic and (not p.justifies or state(p.justifies).origin == "human"))):
             emit("graph","block","record",p)
         earlier.add(p.id)
     for e in plan(a):
@@ -599,7 +587,7 @@ def realization(g,a,blocks,ids):
 def inspect_graph(ids,x=None):
     g,a = live_graph(x),accepted()
     fs = structural(g,a)
-    return evaluation((ref(x) if x else "current",sorted(ids)),sorted(ref(i) for i in g.values()),
+    return evaluation("graph",ref(x) if x else None,sorted(ids),sorted(ref(i) for i in g.values()),
                       ["graph","ears-form","coverage","signatures"],fs + realization(g,a,fs,ids))
 
 def guards(x):  # structural delta
@@ -662,7 +650,7 @@ def plan_changed(s,a):
 def impact(s,a,b,g):
     paths = {v.ref for v in s.artifacts if v.role != "plan" and v not in a.artifacts}
     paths.update(d.artifact for d in a.declared + b.declared if d not in a.declared or d not in b.declared)
-    paths.update(t.artifact for t in s.tests)
+    paths.update(t.artifact for t in s.tests + [t for t in a.tests if t not in b.tests])
     ids = {c.id for p in paths for c in owners(p,g)}
     for code in (a,b):
         ids.update(z.target for z in links(code) if z.path in paths)
@@ -853,7 +841,7 @@ def submission_findings(s):
         ids.update(ids_of(s.basis.items))
     if replan and not fs:
         ids |= planned(g,a,before) ^ planned(g,b,after)
-    return evaluation("submission",sorted(ref(i) for i in g.values()),
+    return evaluation("submission",None,[],sorted(ref(i) for i in g.values()),
                       ["graph","ears-form","coverage","run","signatures"],fs),ids
 
 ```
@@ -952,7 +940,7 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
     b = generation_basis(task,t,roots,g,a)
     p = pack_for(task,t,roots,b,g,a)
     seed = lines()[0].seed if t == "intent" or scan_task else None
-    qs = [q for q in outstanding() if q.id in answer_ids] if answer_ids else []
+    qs = [q for q in outstanding() if q.id in answer_ids]
     def addressed(u):
         h = handoff_for(u.ref)
         return ids_of(h.governing) <= ids_of(roots) if h else item_rev(u.ref,u.revision) in roots
@@ -984,7 +972,7 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
     else:
         u.inputs = b
     if scan_task:
-        c.checks.append(evaluation(("import",paths),u.inputs.items,[],[]))
+        c.checks.append(evaluation("import",None,paths,u.inputs.items,[],[]))
     reconcile_pass(c,ids_of(u.outputs),False)
     return u
 
@@ -1133,7 +1121,7 @@ def import_ready(x):
     intended = {k.id:k for k in x.sources.items + batch}
     parents = revision_view(x).derives_from
     return (all(rank[tier(k.id)] >= rank[tier(x.id)] or state(k).lifecycle != "pending" for k in batch)
-            and set(parents) <= intended.keys() and in_force([intended[p] for p in parents]))
+            and in_force([intended[p] for p in parents]))
 
 def cascade(x):
     if (x.origin != "downward" or (x.first_generation and human_owned(tier(x.id)))
@@ -1147,8 +1135,8 @@ def cascade(x):
     roots = [ref(current(k.id)) for k in u.roots]
     writes = list(map(revision_view,u.outputs))
     return (in_force([k for k in u.outputs if k.id in relatives(i)])
-            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes),True)
-            and same(x.sources,revision_basis(i,ids_of(writes),g,a),True))
+            and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes))
+            and same(x.sources,revision_basis(i,ids_of(writes),g,a)))
 
 def deferred(x):
     ds = [d for d in history("decisions") if ref(x) in d.targets]
@@ -1184,7 +1172,7 @@ def promote(x,c):
     old,r = current(x.id),latest_review(x)
     if old:
         if r and r.agrees and r.same_meaning and fields(revision_view(old)) == fields(revision_view(x)):
-            c.checks.append(evaluation((ref(x),key(r)),r.basis.items,["review"],[]))
+            c.checks.append(evaluation("review",ref(x),[key(r)],r.basis.items,["review"],[]))
         set_lifecycle(old,"superseded")
     set_lifecycle(x,"current")
     c.promoted.append(ref(x))

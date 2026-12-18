@@ -4,6 +4,8 @@
 
 Status, 2026-12-18 03:41Z: Ilya chose to put the merged text in place of the canon file before his hand review. `v04/vibeloom-implementation.md` is now this text. Below, "today's canon" and "today's text" mean the implementation before that swap (the file as of commit dee957c, unchanged since 03a0382). The methodology and codæ are untouched.
 
+Status, 2026-12-18 07:39Z: Ilya ruled on R1, R2 and R4 to R9 of §9, each as recommended (D51, `2026-12-18-d51-rulings.md`). The canon file has moved on from the merged text by those rulings. This note and the files of §1 describe the merged text as it was handed over.
+
 ## 1. Files
 
 | File | Content |
