@@ -1,0 +1,297 @@
+pass  Closed 1: a declaration that realizes an item the pack read and then held in `common` stays in the pack.
+pass  Closed 2: at the intent tier a parent is in `common`, and `near` is empty.
+pass  Closed 3: a handoff's targets are its roots and their system-design descendants.
+pass  Closed 4: a handoff reads the items that the declarations in its write scope realize.
+pass  Regression 1: a parent read only from the pack is among the recorded sources.
+pass  Regression 1: when that parent changes meaning, the upstream accept stops covering the draft.
+pass  Regression 1: an editorial revision of that parent keeps the upstream accept.
+pass  Regression 1: the basis of a pack-only relative counts too.
+pass  Regression 2: a rewrite that drops the trigger as a parent does not inherit its approval.
+pass  Regression 3: no task may relate a revision to an item it did not read.
+pass  Regression 4: an import may derive a candidate from a live item in its pack.
+pass  Regression 4: an import's earlier candidates are eligible parents, later ones are not.
+pass  Regression 4: an import may not relate a candidate to a live item outside its pack.
+pass  A derived revision still names the trigger and stays at the task's tier.
+pass  A draft that relates only to its slice behaves as before.
+pass  Defect 1: a revision that relates to one written with it inherits approval once that one is in force.
+pass  Edge: a sibling the generation left alone is an input like any other relative.
+pass  Edge: removing an item a pending revision relates to ends the upstream accept.
+pass  Edge: once the accepted source is removed, nothing written from it inherits.
+pass  Edge: a derivation may retire an existing child, and the upstream accept covers the removal.
+pass  Edge: a refused draft leaves a generation with the slice as inputs and no revisions.
+pass  Edge: an agent task may revise a pending item, relating it to what the pack shows.
+pass  Edge: an import candidate is ready only while the parent it read is unchanged.
+pass  Edge: an import candidate may not take the ID of an item its task read, in the slice or the pack.
+pass  Edge: a draft gives distinct IDs and, unless it derives, a reason for its items.
+pass  Edge: a product constraint scoped to a container layer is an input of design in that layer.
+pass  Format: a pack carries its task's roots in their order, trigger first.
+pass  Format: the pack of a round names the review that its author answers.
+pass  Regression 1: every revision of a generation counts, not only the first.
+pass  Regression 1: a container that a drafted trust boundary separates counts as a relative.
+pass  Regression 1: an accepted decision record about a pack-only relative is a recorded input.
+pass  Regression 1: the accepted code of a pack-only relative is a recorded input, by content.
+pass  Closed 3: a handoff reaches every system-design descendant, and its slice keeps it current.
+pass  Format: the engine keeps the caller's order of roots, so the first stays the trigger.
+pass  Regression 2: among several roots only the first is the trigger.
+pass  Regression 3: a revision may take a parent that the pack shows only as a near item.
+pass  Regression 3: a live parent that the task did not read is refused, for a derivation and an import.
+pass  Regression 3: a repair, a round and an upward proposal are held to the same relation test.
+pass  Regression 4: an import candidate may depend on a later candidate. A derived revision may not.
+pass  Regression 4: a candidate records what it relates to and is ready once its earlier parent is current.
+pass  Edge: an import gives evidence for each candidate, and a refused batch leaves no revision.
+pass  Edge: one inadmissible revision refuses the batch, with the starting slice as its inputs.
+pass  Edge: a task that revises a pending revision reads it as the target and its live base as the base.
+pass  Format: among several reviews the round's pack names the latest one of its root.
+pass  Edge: a system requirement about the system binds every component, whatever EARS clauses open it.
+pass  Edge: a candidate may derive from a pending root, records that revision and waits for it.
+pass  Edge: an import candidate waits for the same import's candidates at earlier tiers.
+pass  Edge: a revision is editorial when its fields are unchanged and the review before its promotion says so.
+pass  Closed 3: a derivation's targets add the root's children at its tier. Other tasks keep to their roots.
+pass  Closed 4: a review reads the basis of the revision, and its base once it has one.
+pass  Closed 1: a pack holds the accepted decision records about its targets, common items and near items.
+pass  Closed 2: below intent a generation's slice adds the intent constraints, and design work adds what binds design.
+pass  Codex E26: what binds a component binds it directly, so it stays bound once its container is removed.
+pass  30. Only the first justification is set aside.
+pass  40. An unscoped constraint is absent from design inputs.
+pass  Edge: an operation refuses repeated, stale or missing roots before it drafts.
+pass  Format: the project's seed goes to intent-tier work and to an import, and to no other task.
+pass  Edge: a derivation that rewrites every child due answers the request it names.
+pass  Edge: lineage needs the revision's generation, its recorded inputs and the generation's author.
+pass  Edge: two pending revisions of one item both take a direct accept.
+pass  Edge: a proposal never inherits, and neither does the first generation of a tier the human owns.
+pass  Closed 4: near a target are its relatives, its children, its siblings and its dependencies' interfaces.
+pass  Edge: a review's inputs are the revision with its children and boundaries, their basis, records and code.
+known Known, listed for the build (22): a revision may take a parent from the slice that its pack never showed.
+pass  Defect 2: a parent that one revision names is no input of the revisions written with it.
+pass  Defects 3 and 4: a round has one root, and that root has a current dissenting review.
+pass  Check 1: a dissent asks for no further round once a human has accepted the revision through its dispute.
+pass  Check 4, of this harness's parser: one statement per requirement, by the I4 lexical exclusions.
+pass  Harness: I5 `valid_shape`, as transcribed from I2, I3 and M3, takes each lawful item and refuses its neighbour.
+pass  Harness: a helper refuses the fixture the canon refuses, and the closing check finds a state written past them.
+pass  Harness: a work ID is used once, an attention entry is read as a copy, a confirming review judges real inputs.
+pass  Harness: an operation that aborts leaves neither a change line nor a used change ID (I8).
+pass  Harness: I3 reads an omitted optional array as empty unless the engine tests it against None.
+pass  Defect 11: a handoff draft gives a goal, reasons and invariants, and no items.
+known Known, listed for the build (21): at the system tier a promoted sibling changes the slice and the sources.
+pass  Codex V1: inherited approval waits for every relative written with the revision, not only a parent.
+pass  Codex E12 and V2: a revision waits for each relative written with it, before or after it in the draft.
+pass  Codex E12: the story is drafted before the flow it sits in, and still waits for it.
+pass  Codex V3: any number of editorial revisions keep a revision in force, and a rewrite ends it for good.
+pass  Codex E15 and V4: a candidate is ready while each parent, live or imported with it, is in force as read.
+pass  Codex E13 and V5: every root is in the generation's slice, and a revision's sources hold only its relatives.
+pass  Codex V6: a draft inherits the decision that approved the trigger it was written from.
+pass  Codex E13 and V7: a derivation's slice holds design descendants, and their items, records and code all count.
+pass  Codex E14 and V8: a revision under a pending root records that revision, not the live one beneath it.
+pass  Codex V9: a repair, an upward proposal and a round record what the rewrite relates to, not the task's slice.
+pass  Codex E17 and V10: the default a revision departs from is among its sources.
+pass  Codex V12: a human edit enters as a pending revision with no author and no recorded sources.
+pass  Codex V13: an import's trust boundary may separate only a container the import read.
+pass  Codex V14: a repair, an upward proposal and a round may not add a live parent the task did not read.
+pass  Codex V15: two revisions with open dissent take two rounds, never one.
+pass  Codex E20 and V16: once a later review on the same inputs agrees, the earlier dissent asks for no round.
+pass  Codex E19 and V17: a round answers dissent, on a current revision too, whether or not the review names a gap.
+pass  Codex E16: each imported revision keeps the evidence given for it.
+pass  Codex V30: an import without roots may not take the ID of an item it read either.
+pass  A generation keeps the draft's reason and scan, and its revisions take their origin from the task.
+pass  A derivation may rewrite an existing item into a child of its trigger, and the rewrite inherits.
+pass  A revision waits for what it departs from or separates, written with it, as it does for a parent written with it.
+pass  Codex V32: a draft whose model or family is missing or blank is refused whole.
+pass  Codex V24, of this harness's `paths_for`: owned and linked paths, their tests and what those tests exercise.
+pass  Codex V25, of this harness's `fingerprints`: hash, role, authorship, tests, declarations and links all count.
+pass  Codex V31, of this harness's `add`: a human change beside a pending revision takes the next unused number.
+pass  A rule that scans the live graph gives the same answer wherever an item stands in it.
+pass  An item's basis holds its interface and system-requirement children, and skips a relative that is not live.
+pass  A handoff reads the criteria of its slice, and is stale once its governing item is removed.
+pass  A task's later roots count as its first does: a pending one shows its own revision and its base.
+pass  Closed 1: common are the intent tier for intent work, constraints and terms below it, and the design for design.
+pass  A review of another revision is not this one's, even where the two are judged on the same inputs.
+pass  43. Rejection through the dispute ends rounds.
+pass  49. An editorial promotion carries its automatic justification.
+pass  Codex 2, V1: a human who accepts only the gap of a dissent has not answered the dissent: a round follows.
+pass  Codex 2, V2: a revision a human accepted directly still takes a round when a later review dissents.
+pass  Codex 2, V3: a ruling answers the review it cites: a fresh dissent on the same revision opens a round again.
+pass  Codex 2, V4: a ruling is matched by the whole review key, and an earlier ruling stands after a later one.
+pass  Codex 2, V5: a dissent on the revision before is not a review of its editorial successor.
+pass  Codex 2, V6: a review of another item on a later line leaves the revision's own dissent its latest review.
+pass  Codex 2, V7: a dissent still stands after a parent of the revision was reworded.
+pass  Codex 2, V8: a new decision record about the item ends the standing of its review.
+pass  Codex 2, V9: a review of a capability reads its children at every tier: a changed requirement ends it.
+pass  Codex 2, V10: a review reads the code that asserts the requirement: a change to that file ends it.
+pass  Codex 2, V11 and Codex 3, G20: a round's generation and its pack name the task, its change line the tier.
+pass  Codex 2, V12: a slice follows the design down by descent: a component is read with no dependency leading to it.
+pass  Codex 2, V13: a revision waits for every relative written with it, whichever is promoted first.
+pass  Codex 2, V14: of two reviews before promotion, the last decides whether the revision is editorial.
+pass  Codex 2, V15 and V16: an editorial revision is compared with its base, across a retired revision between them.
+pass  Codex 2, V17: one decision record in place of another is a change of the recorded inputs.
+pass  Codex 2, V18 and Codex 3, G10: a first design revision inherits approval only where an agent owns the design.
+pass  Codex 2, V19 and V20, Codex 3, G14: no item is a root twice, and a root that never existed is refused.
+pass  Codex 2, V21 and Codex 3, G15: drafted items that share an ID are refused whole, wherever the two stand.
+pass  Codex 2, V22: a round's rewrite with a blank reason is refused.
+pass  Codex 2, V23: a derivation that rewrites an item which is no child of its trigger is refused.
+pass  Codex 2, V24 and Codex 3, G18: a failed draft is recorded on its change line with its author, reason and scan.
+pass  Codex 2, V25 and Codex 3, G22: an import candidate is refused when any one of its parents is drafted after it.
+pass  Codex 2, V26: an import whose scan reports fewer candidates than the draft holds is refused.
+pass  Codex 2, V27 and Codex 3, G23: an empty import keeps its scan and owes no reason; a wrong or absent scan fails.
+pass  Codex 2, V28: each import candidate records the evidence filed under its ID, whatever the order of the map.
+pass  Codex 2, V29: domain and UX candidates are ready together, and a design candidate after both.
+pass  Codex 2, V30: an earlier import candidate that was turned down holds no later candidate back.
+pass  Codex 2, V31: a handoff draft that omits its goal is refused and appends no handoff.
+pass  Codex 2, V32: a handoff lists the signatures in its write scope; one the pack shows from elsewhere is read only.
+pass  Codex 2, V33: a handoff carries every EARS requirement of its slice as a criterion.
+pass  Codex 2, V34: a pack shows no signature of an interface it holds only as common design.
+pass  Codex 2, V35: a pack keeps the roots in the order the task named them and lists its targets sorted.
+pass  Codex 2, V36: a derivation into another tier is not shown the root's siblings at the root's own tier.
+pass  Codex 2, V37: the pack for reviewing a pending rewrite names its tier and the live revision it replaces.
+pass  Codex 3, G5: a review of an interface reads the file that declares it: a change to that file ends it.
+pass  Codex 3, E45: a review of a requirement reads every test file that verifies it.
+pass  Codex 3, G6: a review leaves out the record that justifies its revision, not one that justified a revision before.
+pass  Codex 3, G7: a review of a container reads the trust boundary that separates it, the second one as the first.
+pass  Codex 3, G8: an editorial revision keeps its base's fields, whatever a retired revision between them held.
+pass  Codex 3, G9: of two decision records among the inputs, a change of the second alone ends inherited approval.
+pass  Codex 3, G11: in dev mode a design revision after the tier's first promotion inherits approval as before.
+pass  Codex 3, G12: a revision waits for a co-written relative wherever that one stands among the outputs.
+pass  Codex 3, G13: a retired revision is no root, whether a current revision stands beside it or none ever did.
+pass  Codex 3, G16: a repair and an upward proposal with a blank reason are refused.
+pass  Codex 3, G17: a derivation rewrites children of its trigger: a child of a later root alone is refused.
+pass  Codex 3, G21: the paths an import was given reach the draft that scans them.
+pass  Codex 3, G24: evidence goes by ID when candidates are drafted out of ID order, and a confidence of zero counts.
+pass  Codex 3, G25: a story-map candidate waits for a product candidate of its import, whichever was drafted first.
+pass  Codex 3, G26: an import candidate whose parent candidate was turned down is not ready: no parent is in force.
+pass  Codex 3, G28: a handoff's reasons and invariants need not pair up, and either may say a thing twice.
+pass  Codex 3, G29: a handoff's criteria are the EARS requirements of its slice at every tier, and its pack shows each.
+pass  Codex 3, G30: a review pack shows a declaration that realizes its item, wherever the item stands in its targets.
+pass  Codex 3, G31: a pack lists its common items and its near items in ID order.
+pass  Codex 3, G32: a pack lists the bases of its pending roots in ID order, whatever order the roots came in.
+pass  Codex 3, G33: a derivation into another tier names that tier in its pack and is shown the root's siblings there.
+pass  Codex 3, G34: a slice follows a requirement down to an external system and to a trust boundary.
+pass  Harness: a finding is an I3 record on subjects, an evaluation holds its own findings, a result holds each once.
+pass  Harness, of `edits`: a file is taken in once, a newer text replaces the open edit, a removal is the item marked.
+pass  Harness, of `overlay`: a deletion takes the file out of the accepted code, with the assertions it held.
+pass  A dispute is raised when the rounds end without agreement, and a reviewer's alternative asks for a repair.
+pass  Harness: an attention entry is read as the pass last put it, with every reason it has gathered.
+pass  A ruling counts wherever it stands among the decisions, the first of a project included.
+pass  1. A meaning change invalidates the other test in the same accepted submission.
+pass  2. A derivation cannot adopt an unseen live ID, and import cannot reuse a reserved one.
+pass  4. Handoffs reach components through product, story map and UX.
+pass  5. Both old and new dependency targets are evaluated.
+pass  7. A stale derivation request is renewed while its children are due.
+pass  8. A declaration already in write scope can realize a live item beyond the slice.
+pass  9. A delegated plan must stay within its governing scope.
+pass  3, 10, 36. A component runner binds at first use, including a declaration-only edit. A failure persists.
+pass  12. A negative tag needs the clause it names.
+pass  13. A retry preserves the declared realization even when extraction is identical.
+pass  14, 29. A draft receives its exact obligation. A blocked child leaves that obligation open.
+pass  15. Deletion of the linked code answers the repair named by a ruling.
+pass  16. Both record prefixes are checked against their subjects.
+pass  17. Load detects a missing revision that never became current.
+pass  19. An upward proposal needs a source.
+pass  20. Restoring a path closes its report on loss of cause.
+pass  23, 27, 40. Import retains scope and records just the applicable design binders.
+pass  28. Only imports attach import evidence.
+pass  32. A later agreement ends an alternative request.
+pass  33. A review responds to a live request with its own staged locator.
+pass  34. The redirect alone brings the deferred entry into a pass.
+pass  35. Changing authorship alone changes the path and its impact.
+pass  37. A manifest edit with retained bound code requires build observations.
+pass  38. Resolving an unrelated earlier tier releases the held import in this pass.
+pass  39. An obsolete review cannot establish a permanent editorial join.
+pass  42. A changed system descendant brings an otherwise unrelated pending epic back into scope.
+pass  47. A departure needs a record about its item before promotion.
+pass  52. A follow-up can complete unknown attribution on otherwise identical work.
+pass  49. The inherited exception is narrow. A handoff still reads the new ADR.
+pass  53. A possible design binder cannot authorize a parent outside the actual slice and pack.
+pass  Harness: no case writes a state, a log row or accepted code itself, apart from the places HAND_SET names.
+pass  Codex 4, G1: a ruling resolves the dissent it cites and leaves another dissent on the same change line open.
+pass  Codex 4, G2: an intent constraint binds at the story-map tier itself: a story whose epic is gone still reads it.
+pass  Codex 4, G3: a product constraint scoped to a layer binds a component through the layer of its container.
+pass  Codex 4, G4: a boundary's review reads both containers it separates; each container's review reads the boundary.
+pass  Codex 4, G5: a review reads the record that justifies a dependency, also where both stand at one revision number.
+pass  Codex 4, G6: the items of a review's snapshot are in ID order.
+pass  Codex 4, G7: a handoff that reaches a domain invariant through a dependency lists it as a criterion and shows it.
+pass  Codex 4, G8: a review pack shows a declaration that realizes its item as the middle one of three targets.
+pass  Codex 4, G9: a round on a revision after the first names the review it answers, and an intent round gets the seed.
+pass  Codex 4, G10: a handoff with a blank reason between two others is not published.
+pass  Codex 4, G11: a generation refuses a superseded root also where it stands between two live ones.
+pass  Codex 4, G12: one live root does not carry a handoff whose other root is a removal.
+pass  Codex 4, G13: an import hands its draft every path it was given, the evidence path beside the code path.
+pass  Codex 4, G15: a repair that names two requests answers both.
+pass  Codex 4, G16: an import does not rewrite an existing item that its pack shows only in the near part.
+pass  Codex 4, G17: an import is refused where the middle one of a candidate's three parents is drafted after it.
+pass  Codex 4, G18: import evidence of zero confidence with no stated uncertainty is evidence.
+pass  Codex 4, G19: a repair, an upward proposal and a round write no item of another tier.
+pass  Codex 4, G20: an imported domain candidate waits until the story-map candidate is promoted, not merely accepted.
+pass  49, the other side: a meaning change of an item a derivation read, or a human record on it, ends the approval.
+pass  50. Accepted code is read on the graph of each submission: a later change of ownership returns no declaration.
+pass  Inherited approval skips both new automatic records, keeping the old ones at and across the lower bound.
+pass  A system item can sort before every other member of its slice.
+pass  A human record with a DEC and an editorial ref arrives on a different line from that promotion.
+pass  An editorial human edit and its human justification without a DEC can enter the same pass.
+pass  Pack records include both a common-only term and a target-only screen. Its signature is visible.
+pass  Revising the parent leaves the child first in graph order. Derivation still targets it.
+pass  The departed default is a source of the proposal but does not bind the rootless generation.
+pass  A syntax hold on a pending design root still allows a repair pack.
+pass  Skip missing seeds. Traverse intervening tiers without selecting every intermediate descendant.
+pass  A container's component is two design edges below a requirement and has no direct link to it.
+pass  Review reads the second owned prefix and drops the target's justification after an unrelated record.
+pass  Tests of selected code pull in both outside test files and each additional exercised file.
+pass  The new subject binds the co-written container in either order. Capture uses its pre-write ref.
+pass  A co-imported binder has no input revision. A failed draft retains the opening scope.
+pass  A pending projection names the ref but gives no editorial confirmation.
+pass  Removing a dependency leaves its interface in the graph but outside the dependent's near items.
+pass  Only the second request is named. It alone reaches draft, and neither reaches a draft with no IDs.
+pass  The winner supersedes the old head and retires both competitors.
+pass  A downward promotion takes the agreeing reviewer's note even when the draft supplied a reason.
+pass  Replacement follows the second dispute only. It settles dissent but does not itself rule on the gap.
+pass  A human edit with an untyped constraint is held until the human replaces it.
+pass  Failed item drafts retain potential binders. A handoff ignores item drafts and keeps its own scope.
+pass  Codex 5, V1 to V3: the first line carries its origin, a generation runs the pass, and shared origins are kept.
+pass  Codex 5, V4, V5: an accepted submission runs the pass, which releases a held revision; the next step follows.
+pass  Codex 5, V6, V7: a review from the author's family is not taken; a mode change revisits every pending revision.
+pass  Codex 5, V8: one batch that accepts two rival revisions of an item is refused whole.
+pass  Codex 5, V9, V10: evidence is signed over the work, its inputs and its artifacts; an old run is not replayed.
+pass  Codex 5, V11: code that stays while its declaration is dropped is a signature mismatch.
+pass  Codex 5, V12: a decision record alone leaves a confirmed test failure decisive.
+pass  Codex 5, V13: a store loads with each revision once and aborts on a repeated one.
+pass  Codex 5, V14: a digest lists the automatic promotions after its cutoff line, not the cutoff's own or direct ones.
+pass  Codex 5, V15: a new handoff answers the request that a refused return left.
+pass  Codex 5, E1: a human record citing a decision that enters with an editorial promotion ends the inherited accept.
+pass  Codex 5, E1: a line promoting an agent's requirement and two reworded design items pairs each record with its own.
+pass  Codex 5, E2: an editorial revision of a changed item inherits the derivation its predecessor still owes.
+pass  Codex 5, E4: a return that lists one path twice, once without a hash, is refused as an inventory fault.
+pass  Codex 5, E5: when an input of a failed runner changes, the pass revisits every item of the failure's basis.
+pass  Codex 5, E6: a deferral redirected a second time is shown with the second redirect.
+pass  Codex 5, C3: a report of unsubmitted paths closes with its difference, also where a path has the marker's name.
+pass  Codex 5, C1: a generation that names a request about an item outside its roots is refused before any draft.
+pass  Codex 5, C1: a request about a refused return goes only to a handoff rooted at what its handoff governed.
+pass  Codex 5, E7, not taken: a requirement drops its unwanted condition under a live negative test; the tag ends next.
+pass  Codex 5, E3, awaits a ruling: a return is accepted after an unseen parent of a realized item changed its meaning.
+pass  Harness (Codex 4, G28): a finding about a submission names its work ID and the change line that judged it.
+pass  Harness (Codex 4, G29): `names` holds for the revision a finding is about, not for a later one of the item.
+pass  Harness (Codex 4, G30): a human's record about two items is about each; the second ends inherited approval.
+pass  Harness (Codex 4, G31): `promote` asks for a review where the earlier one no longer stands for the revision.
+pass  Harness (Codex 4, G32): `promote` supplies no accept of its own, so an import candidate is refused without one.
+pass  Harness (Codex 4, G33): `attend` hands a current revision the graph findings about it, not its neighbour's.
+pass  Harness (Codex 4, G34): items written together are promoted in the order I9 gives, whatever order they came in.
+pass  Harness (Codex 4, G35): a Rust file no component owns is outside the binding, so the helper reports no CI for it.
+pass  Harness (Codex 4, G36): a deletion is read on its own graph: the path's later owner keeps its declaration.
+pass  Harness (Codex 4, G37): I7 normalization folds runs of whitespace, so formatting alone is no mismatch.
+pass  Harness (Codex 4, G38): `submit` refuses a second content for bytes it has already described.
+pass  Harness (Codex 4, G39): the helper reports what the file holds, also where the declaration was withdrawn.
+279 of 279 cases behave as stated
+197 of 197 named edits fail a case
+SURVIVED pack_for line 482: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+SURVIVED generate line 963: if z.ok and task != "handoff":  =>  if z.ok or task != "handoff":
+SURVIVED generate line 963: if z.ok and task != "handoff":  =>  if True:
+token sweep: 447 of 451 distinct edits fail a case, 1 are excused, 0 listed as unpinned, 3 survive
+SURVIVED generation_basis line 383: `binders(tier(i.id), projected, i) & g.keys()` without its right side
+SURVIVED equivalent line 394: without `b.id == a.id`
+SURVIVED same line 408: only the rest of `history('promoted')`
+SURVIVED same line 413: only the rest of `lines()`
+SURVIVED generate line 955: always `[q for q in outstanding() if q.id in answer_ids]`
+SURVIVED generate line 963: without `z.ok`
+SURVIVED generate line 963: without `task != 'handoff'`
+SURVIVED generate line 963: another string for `handoff`
+SURVIVED generate line 959: only the first of `q.subjects`
+SURVIVED import_ready line 1135: without `set(parents) <= intended.keys()`
+node sweep: 483 edits, 426 fail a case's assertion, 45 raise an error in their first failing case, 2 are excused, 10 survive
+127 of 127 edits to the harness fail a case
