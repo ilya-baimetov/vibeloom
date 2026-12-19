@@ -1,4 +1,4 @@
-"""Probes for build items 54 and 55 (2026-12-19). They state what the canon does today; none is a case.
+"""Probes for build items 54 and 55 (2026-12-19). They state what the canon does; none is a case.
 
 Run from the repository root:
     python3 -B v04/archive/2026-12-19-d52-probes.py
@@ -9,6 +9,9 @@ Run from the repository root:
 2. A human removes a requirement that has accepted code and an accepted test. A submission deletes the
    test file and leaves the code.
 3. A test carries a negative tag for a requirement that has no `If` clause.
+4. Probe 2 again in a project that configures a mutation runner for the component (family `mutation`,
+   in I3 since D52). The probe plays the runner: it reports a failure while code stays that no test
+   exercises. What it shows is the engine's answer to that report, not the tool.
 """
 import importlib.util
 import os
@@ -106,7 +109,45 @@ def probe_negative_tag():
           [(f.check, f.disposition, f.detail) for f in e.log[-1].checks[0].findings])
 
 
+def probe_mutation_runner():
+    o = h.Engine(SRC)
+    ns = o.ns
+    ns["config"] = type(ns["config"])("0.4.0", runners=[ns["runner"]("unit", "tests", "workspace"),
+                                                       ns["runner"]("mutants", "mutation", "SYS-002")])
+    o.start()
+    o.write(o.item("INT-001", "capability"),
+            o.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts."),
+            o.item("PRD-002", "functional_requirement", ["INT-001"], "The system shall export contacts."),
+            o.item("SYS-001", "container", ["PRD-001"], container_layer="application"),
+            o.item("SYS-002", "component", ["SYS-001", "PRD-001"], owns=["src"]))
+    store, export, t_export = "src/store.rs", "src/export.rs", "src/tests/export.rs"
+    report, unpinned = ns["runner_outcome"], []
+
+    def played(runner, outcome, digest):
+        return report(runner, "fail" if runner == "mutants" and unpinned else outcome, digest)
+    ns["runner_outcome"] = played
+
+    def line(name, s):
+        x = ns["current"]("SYS-002")
+        found = [(f.check, f.disposition, f.detail) for f in o.log[-1].checks[0].findings]
+        print(f"   {name}: verdict {s.verdict}; findings {found}; runners "
+              f"{[(r.runner, r.outcome) for r in s.runner_outcomes]}; component "
+              f"{ns['status'](x, ns['findings_about'](x))}; code-repair requests "
+              f"{[q.kind for q in ns['outstanding']() if q.kind == 'code' and q.subjects[0].ref == 'SYS-002']}")
+
+    s = o.submit({store: "h1", export: "h1"},
+                 tests={**h.verifies(store, "PRD-001"), **h.verifies(export, "PRD-002", id="two")})
+    print("4. a mutation runner is configured for the component")
+    line("code and tests for both requirements", s)
+    o.change("PRD-002", "gone", removed=True)
+    unpinned.append(export)
+    line("delete the test file, leave the code", o.submit({t_export: None}, expect="reject"))
+    unpinned.clear()
+    line("delete the test file and the code", o.submit({t_export: None, export: None}))
+
+
 if __name__ == "__main__":
     probe_meaning()
     probe_removal()
     probe_negative_tag()
+    probe_mutation_runner()

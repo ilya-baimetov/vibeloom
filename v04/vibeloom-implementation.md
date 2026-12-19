@@ -83,7 +83,7 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, a
 | Fields | Invariant |
 |---|---|
 | `schema` | Semantic version on config, store and each JSONL line. Minor additions are optional. Readers ignore unknown fields within the current major and refuse other majors with file and version |
-| Settings | `mode` in `MODES`, positive integer `max_rounds`, distinct model families and unique runner IDs. Model and family names compare as exact strings. Runner family is `tests`, `typecheck`, `lint`, `static_analysis`, `security` or `smoke`, scope `workspace` or a component ID. Init settings stay fixed except logged mode changes |
+| Settings | `mode` in `MODES`, positive integer `max_rounds`, distinct model families and unique runner IDs. Model and family names compare as exact strings. Runner family is `tests`, `typecheck`, `lint`, `static_analysis`, `security`, `smoke` or `mutation`, scope `workspace` or a component ID. Init settings stay fixed except logged mode changes |
 | Identity | Immutable item version per change, aliases included. `item_rev` pairs ID with next unused positive revision. `digest` covers the whole item. `base` is the current number at creation or null |
 | Lifecycle | `pending`, `current`, `superseded`, `retired` (M2). Held is derived. Initial status `unverified`. `removed` marks a removal |
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
