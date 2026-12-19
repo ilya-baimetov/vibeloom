@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D51)
+## 1. Decision ledger (D1–D52)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -26,6 +26,7 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D49 replaces D48's recorded inputs. A generation records the task's slice again, each revision records the basis of what it relates to as its `sources`, and an upstream accept compares both. A round has one root, whose current review dissents.
 - D50 is a one-iteration exception to "codex for final review only" (D48): Codex writes an alternative to the engine sections, Claude reviews it. It changed no canon file until Ilya chose on 2026-12-18 to put the merged text in place of the implementation before his hand review.
 - D51 rules on the questions D50 left open. It narrows what counts as a relevant decision record (M2, M4): the record a promotion writes is provenance alone. It makes 14 of Codex's 21 concept cuts binding for the build and changes no canon text for them.
+- D52 changes no canon text. It records two gaps as build items and settles that the first gets no rule of its own.
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -175,6 +176,10 @@ Trim (Ilya, 2026-12-15)
   - R9. A human's edit of a requirement is not held by a test below it. The requirement is unverified until the tests follow. Codex's E7 stays out.
   - Not ruled: R10 (the eight choices of the D47 analysis §5 and the rows of §9 below). It stood in the list without a recommendation. The report's §7 gives one for each, and none is applied.
   - Run on `v04/vibeloom-implementation.md` with `v04/archive/2026-12-18-d51-fixtures.py`: 282 of 282 cases; 205 of 205 named edits fail a case, each ruling taken back among them; token sweep 415 of 419 with 1 excused and 3 surviving; node sweep 463 edits with 2 excused and 5 surviving; 128 of 128 harness edits; the same under a second seed. Eight swept edits pass every case (13 before): seven of the twelve that Codex's runs could not tell apart, and the one in the request check of fix C1. Side by side with the canon before the rulings, 12 of 260 generated sequences part, each right after the promotion of a design revision that an agent wrote and a review confirmed as editorial: the standing review of another design revision now survives it. From I5 on the text is 60,035 bytes (60,426 before). The harness of the merged text is unchanged and runs the merged text in the archive. The methodology changes for the first time since `ada9d88`.
+- D52 (Ilya, 2026-12-19; message at 06:36:02Z passing two points of an outside research brief to this work; decision card at 06:47:04Z, chosen option "Log both for build week" over "Add the runner kind now", "Also add a rule for old tests now" and "Drop both"). No canon text changes. Probes: `v04/archive/2026-12-19-d52-probes.py`, run on the canon at `8441f8d`.
+  - Item 54. After a requirement changes its meaning or is removed, no check asks for the code of the earlier behaviour to go. Run: the old code with the old test run again is accepted with no finding, and the test counts for the new revision; after a removal the test must go and the code may stay. The independent review is the only gate. The item gets no rule of its own. The brief's fix, a negative test for the dropped behaviour, is refused by I7 `tagged` on a requirement with no `If` clause (run). A rule that a displaced test must fail on the new code was weighed and left out: it needs a new field in I3, about ten engine lines and a new kind of reported evidence, and the runner of item 55 fails on the same code.
+  - Item 55. No check shows that tests pin the code they exercise. The build adds a mutation runner to the Rust binding, scoped by component. I3 closes the runner families at six, so the build adds a seventh. Open for a ruling on real runs: a surviving mutant as `runner failed`, which rejects the code and shows the component as `drift`, or as an `incomplete` finding that asks the tester for evidence.
+  - Not run: the mutation runner itself. That it fails on code no test pins rests on the tool's documentation. An old test kept beside the old path passes both the runner and the checks and stays with the review.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -231,6 +236,7 @@ Trim (Ilya, 2026-12-15)
 | D49 | M2, M4–M6; I3–I6, I8, I9 |
 | D50 | Implementation I5 to I9 (the merged text, since 2026-12-18) |
 | D51 | M8; I3 to I9 |
+| D52 | No canon text. Build items 54 and 55 |
 
 ## 2. Proposed items (P1–P34)
 
