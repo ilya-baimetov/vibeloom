@@ -72,7 +72,7 @@ Shapes are validated before dispatch. `?` marks optional fields (default None), 
 config(schema, mode="pm", max_rounds=3, families[]=[], runners[]: runner(id,family,scope)=[])
 store(schema, revisions[]: revision(item, state: item_state))
 item(id, aliases[], kind, title?, text, derives_from[], provenance[]?, container_layer?, owns[]?,
-     depends_on[]?, constraint_type?, departs_from[]?, separates[]?, untestable_reason?, removed?)
+     depends_on[]?, constraint_type?, departs_from{}?, separates[]?, untestable_reason?, removed?)
 item_rev(id, revision)
 item_state(id, revision, digest, lifecycle, base?, origin, sources?: snapshot,
            status, rounds=0, round_start?, author?: model_ref(model,family), approved_by?,
@@ -88,8 +88,8 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, a
 | Lifecycle | `pending`, `current`, `superseded`, `retired` (M2). Held is derived. Initial status `unverified`. `removed` marks a removal |
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
 | Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` is the snapshot of the basis of the items the revision relates to, apart from those its generation also writes (I8 `revision_basis`), absent for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
-| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). A supplied `untestable_reason` is nonblank and specific to EARS |
-| Kind fields | Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates`. `departs_from` names defaults |
+| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). `departs_from` maps the ID of each default to the ID of the decision record that explains the departure. A supplied `untestable_reason` is nonblank and specific to EARS |
+| Kind fields | Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates` |
 | Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision. `automatic` is true on the justification the engine appends for a promotion (I9 `promote`) and absent on every other record |
 
 ```text
@@ -321,7 +321,7 @@ def children(i,g):
     return [j for j in g.values() if i.id in j.derives_from]
 
 def relatives(i):
-    return i.derives_from + i.depends_on + i.departs_from + i.separates
+    return i.derives_from + i.depends_on + list(i.departs_from) + i.separates
 
 def binders(t,g,i=None):
     layer = container_layer(i,g) if i else None
@@ -506,11 +506,11 @@ def structural(g,a):
         for k in set(i.depends_on) & g.keys():
             if g[k].kind != "external_system" and not i.kind == g[k].kind == "component":
                 emit("graph","block",("dependency",k),i)
-        for k in set(i.departs_from) & g.keys():
-            if g[k].kind != "constraint" or g[k].constraint_type != "default":
+        for k,p in i.departs_from.items():
+            if k in g and (g[k].kind != "constraint" or g[k].constraint_type != "default"):
                 emit("graph","block",("departure",k),i)
-        if i.departs_from and not record_ids([i.id]):
-            emit("graph","block","departure record",i)
+            if p not in record_ids([i.id]):
+                emit("graph","block",("departure record",k),i)
         for k in set(i.separates) & g.keys():
             if g[k].kind != "container":
                 emit("graph","block",("separates",k),i)

@@ -195,9 +195,9 @@ def _split(body):
 
 
 def _shapes(text, out, absent=frozenset()):
-    """Parse `name(field, field[]?, field?: type(...), field=default)` shapes.
+    """Parse `name(field, field[]?, field{}?, field?: type(...), field=default)` shapes.
 
-    I3: an optional array defaults to empty unless the engine tests it against None.
+    I3: an optional array or map defaults to empty unless the engine tests it against None.
     `absent` holds the fields it tests so."""
     i = 0
     while True:
@@ -211,10 +211,10 @@ def _shapes(text, out, absent=frozenset()):
         name, body = m.group(1), text[m.end():j - 1]
         spec = []
         for arg in _split(body):
-            fm = re.match(r"(\w+)(\[\])?(\?)?", arg)
+            fm = re.match(r"(\w+)(\[\]|\{\})?(\?)?", arg)
             field, is_list, optional = fm.group(1), fm.group(2), fm.group(3)
             rest = arg[fm.end():].strip()
-            default = (lambda: []) if is_list and not (optional and field in absent) else None
+            default = (dict if is_list == "{}" else list) if is_list and not (optional and field in absent) else None
             eq = re.search(r"=\s*([^()]+)$", rest)
             if eq:
                 value = eval(eq.group(1))
@@ -352,7 +352,7 @@ KIND_TIER = {kind: tier for tier, kinds in {
     "system": "external_system trust_boundary container component interface system_requirement",
 }.items() for kind in kinds.split()}
 LAYERS = ("presentation", "application", "domain", "infrastructure")     # M3 container layers
-RELATIONS = ("derives_from", "depends_on", "departs_from", "separates")  # I3: each a list of distinct item IDs
+RELATIONS = ("derives_from", "depends_on", "departs_from", "separates")  # I3: distinct item IDs, as a list or as the keys of a map
 _ITEM_ID = re.compile(r"([A-Z]+)-[0-9]{3,}")
 
 
@@ -1642,7 +1642,7 @@ def case_repair_round_and_proposal_relate_within_their_read_set(e):
     "Regression 3: a repair, a round and an upward proposal are held to the same relation test."
     def attempt(task, tier, root, id, kind, parents, text, **kw):
         good = e.item(id, kind, parents, text)
-        bad = e.item(id, kind, parents, text, departs_from=["INT-099"])
+        bad = e.item(id, kind, parents, text, departs_from={"INT-099": "PDR-001"})
         u, p = e.generate(task, tier, [root], [bad], reason="tidy", **kw)
         assert u.outcome == "failed" and u.outputs == [], task
         u, p = e.generate(task, tier, [root], [good], reason="tidy", **kw)
@@ -2220,7 +2220,7 @@ def case_parent_shapes(e):
     # Codex 4, G21 to G23
     assert ok("INT-1000", "capability") and fault("INT-\u0660\u0660\u0661", "capability"), "three or more ASCII digits"
     assert ok("INT-009", "scenario", ["INT-001"]), "a scenario of one capability"
-    assert fault("INT-009", "scenario", ["INT-001"], departs_from=["XYZ-005"]), "every relation names item IDs"
+    assert fault("INT-009", "scenario", ["INT-001"], departs_from={"XYZ-005": "PDR-001"}), "every relation names item IDs"
     twice = dict(owns=["src/c"], depends_on=["SYS-004", "SYS-004"])
     assert fault("SYS-009", "component", ["SYS-001", "PRD-001"], **twice), "and each of them once"
     assert all(ok("INT-009", "constraint", constraint_type=k) for k in ("limit", "default", "mandate"))
@@ -2566,7 +2566,7 @@ def case_departure_is_a_recorded_source(e):
     "Codex E17 and V10: the default a revision departs from is among its sources."
     e.add("INT-004", "constraint", constraint_type="default")
     req = e.item("PRD-003", "functional_requirement", ["INT-001"], "The system shall merge contacts.",
-                 departs_from=["INT-004"])
+                 departs_from={"INT-004": "PDR-001"})
     u, p = e.generate("derive", "prd", [rev(e, "INT-001")], [req])
     x = e.ns["state"](u.outputs[0])
     assert u.outcome == "ok" and x.sources.items == [rev(e, "INT-001"), rev(e, "INT-004")]
@@ -2701,7 +2701,7 @@ def case_every_relation_to_a_cowritten_revision_is_waited_for(e):
     "A revision waits for what it departs from or separates, written with it, as it does for a parent written with it."
     e.add("INT-004", "scenario", ["INT-001"])
     default = e.item("INT-004", "constraint", [], "a default in place of the scenario", constraint_type="default")
-    scenario = e.item("INT-005", "scenario", ["INT-001"], departs_from=["INT-004"])
+    scenario = e.item("INT-005", "scenario", ["INT-001"], departs_from={"INT-004": "PDR-001"})
     u, p = e.generate("derive", "intent", [rev(e, "INT-001")], [default, scenario])
     x = e.ns["state"](u.outputs[1])
     assert u.outcome == "ok" and not e.ns["cascade"](x), "the default it departs from is still pending"
@@ -4128,14 +4128,26 @@ def case_slice_consumer(e):
 
 
 def case_departure_reason(e):
-    "47. A departure needs a record about its item before promotion."
+    "47 and D53, cut 17. A departure names the accepted record about its item that explains it."
     e.add("INT-004","constraint",constraint_type="default")
-    i = e.item("PRD-003","functional_requirement",["INT-001"],"The system shall work.",departs_from=["INT-004"])
+    i = e.item("PRD-003","functional_requirement",["INT-001"],"The system shall work.",departs_from={"INT-004": "PDR-002"})
     u,_ = e.generate("derive","prd",[rev(e,"INT-001")],[i])
     x = e.ns["state"](u.outputs[0])
-    assert [f.detail for f in e.ns["guards"](x)] == ["departure record"]
-    e.record("PDR-001",[x.id],"the reason for the departure")
+    waits = lambda: [f.detail for f in e.ns["guards"](x)] == [("departure record", "INT-004")]
+    assert waits(), "no record yet"
+    e.record("PDR-001",[x.id],"a reason about the item, and not the record the departure names")
+    assert waits(), "another record about the item explains nothing"
+    e.record("PDR-002",[x.id],"the reason for the departure")
     assert not e.ns["guards"](x)
+    e.record("PDR-004",["PRD-001"],"a reason about another requirement")
+    j = e.item("PRD-004","functional_requirement",["INT-001"],"The system shall rest.",
+               departs_from={"INT-004": "PDR-004", "INT-003": "PDR-004"})
+    u,_ = e.generate("derive","prd",[rev(e,"INT-001")],[j])
+    found = [f.detail for f in e.ns["guards"](e.ns["state"](u.outputs[0]))]
+    assert found == [("departure record", "INT-004"), ("departure", "INT-003"), ("departure record", "INT-003")], \
+        "a record about another item explains nothing, and a limit is no default"
+    e.record("PDR-003",[x.id],"a reason in its place",supersedes=["PDR-002"])
+    assert waits(), "a superseded record explains nothing until the item names its successor"
 
 
 
@@ -4536,7 +4548,7 @@ def case_default_departure_in_slice(e):
     "The departed default is a source of the proposal but does not bind the rootless generation."
     k = e.add("INT-004", "constraint", constraint_type="default")
     i = e.item("PRD-003", "non_functional_requirement", ["INT-003"], "The system shall log.",
-               departs_from=[k.id])
+               departs_from={k.id: "PDR-001"})
     u, _ = e.generate("agent", "prd", [], [i], reason="exception")
     assert ids(u.inputs.items) == ["INT-003"] and k in e.ns["state"](u.outputs[0]).sources.items
 
@@ -5241,8 +5253,8 @@ NAMED = {
         'revision_basis(i,ids_of(z.items),view,a)',
         'revision_basis(z.items[0],ids_of(z.items),view,a)'),
     "separates dropped from relatives": (
-        "    return i.derives_from + i.depends_on + i.departs_from + i.separates",
-        "    return i.derives_from + i.depends_on + i.departs_from"),
+        "    return i.derives_from + i.depends_on + list(i.departs_from) + i.separates",
+        "    return i.derives_from + i.depends_on + list(i.departs_from)"),
     "design closure over a revision's relatives": (
         'return capture(set(relatives(i)) - own,g,a)',
         'return capture(design(set(relatives(i)) - own,g),g,a)'),
@@ -5629,6 +5641,18 @@ NAMED = {
     'records are compared by count and first entry (G9.1)': (
         'and old.records == new.records)',
         'and len(old.records) == len(new.records) and old.records[:1] == new.records[:1])'),
+    "a departure needs no record (D53, cut 17)": (
+        '            if p not in record_ids([i.id]):',
+        '            if False:'),
+    "any record about the item explains a departure (D53, cut 17)": (
+        '            if p not in record_ids([i.id]):',
+        '            if not record_ids([i.id]):'),
+    "a record about any item explains a departure (D53, cut 17)": (
+        '            if p not in record_ids([i.id]):',
+        '            if p not in record_ids(g.keys()):'),
+    "a departure may name what is no default (D53, cut 17)": (
+        'if k in g and (g[k].kind != "constraint" or g[k].constraint_type != "default"):',
+        'if False:'),
     "a failed runner counts against every item of the basis (D53, cut 18)": (
         'r.id == f.subjects[-1].ref and covers(r,revision_view(x).owns)',
         'r.id == f.subjects[-1].ref'),
@@ -6014,8 +6038,11 @@ HARNESS = {
     "known takes a blank family": (
         "for v in (a.model, a.family)),", "for v in (a.model,)),"),
     "an omitted optional array is None": (
-        "default = (lambda: []) if is_list and not (optional and field in absent) else None",
-        "default = (lambda: []) if is_list and not optional else None"),
+        'default = (dict if is_list == "{}" else list) if is_list and not (optional and field in absent) else None',
+        'default = (dict if is_list == "{}" else list) if is_list and not optional else None'),
+    "a map defaults to a list (D53)": (
+        'default = (dict if is_list == "{}" else list) if is_list and not (optional and field in absent) else None',
+        'default = list if is_list and not (optional and field in absent) else None'),
     "EARS takes any whitespace": (
         'spaced = any(c.isspace() and c != " " for c in v)', "spaced = False"),
     "record_ids keeps superseded records": (

@@ -216,7 +216,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | binds | system requirement with subject "the system" → container and component | Applies throughout the system. |
 | owns | component → code | Every code and test artifact has exactly one owning component, which makes it governed code. |
 | depends on | component → component or external system and infrastructure container → external system | Every target is live. |
-| departs from | item → default constraint | Every target is a live default. A decision record about the item keeps the reason. |
+| departs from | item → default constraint | Every target is a live default. Each departure names the accepted decision record about the item that gives the reason. |
 | separates | trust boundary → container | Every target is a live container. |
 | realizes | signature → aggregate, entity, value object, invariant, screen or interface | Every governed public signature in a bound language realizes at least one live item. |
 | verifies | test → EARS item | Every test names at least one live EARS item. A negative test also marks the items whose unwanted condition it triggers. |
