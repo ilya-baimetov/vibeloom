@@ -58,8 +58,9 @@ code finds only what a removal leaves behind.
 What the helpers leave out. Inside the helpers `reconcile_pass` is a stub that
 records the states the line changed: a case names the revision to promote or
 to attend to, where the pass would find it. Some cases call `full_pass`, which runs the text's own pass once, or
-`use_pass`, which puts it in place of the stub for the rest of the case. The
-cases call each of the 96 functions in the pseudo-code. `shape_fault`
+`use_pass`, which puts it in place of the stub for the rest of the case. At D50 the
+cases called each of the 96 functions of the pseudo-code; the two that D53
+adds, `first_generation` and `eligibility`, are called and swept. `shape_fault`
 transcribes I5 `valid_shape` and
 leaves out the rules on files (one section for an ID, the file of a tier). The
 content of a code file is a function of its path and hash, so no case holds
@@ -3154,6 +3155,80 @@ def case_a_generation_is_read_in_its_own_line(e):
     assert [(q.type, q.targets) for q in o.log[-1].attention] == [("approval", u.outputs)], "a first one waits"
 
 
+def case_one_evaluation_approves_and_asks(e):
+    "D53, cut 20: one evaluation says whether a pending revision may become current, which entry is due and why."
+    ns = e.ns
+    approved, judged = ns["approved"], ns["eligibility"]
+    assert not approved(ns["current"]("INT-001")), "only a pending revision is approved"
+    u, x = derived_scenario(e, ["INT-001"])
+    assert ns["cascade"](x) and judged(x) == (False, None, ["direct decision"]), "it waits for its review alone"
+    dissent(e, u.outputs[0])
+    assert ns["cascade"](x) and not approved(x), "a dissent approves nothing"
+    e.review(u.outputs[0])
+    assert approved(x) and judged(x)[1] is None, "the upstream accept covers an agreed revision"
+    bad = e.item("PRD-003", "functional_requirement", ["INT-001"], "Contacts are nice.")
+    u, _ = e.generate("derive", "prd", [rev(e, "INT-001")], [bad])
+    y = ns["state"](u.outputs[0])
+    e.review(u.outputs[0])
+    ok, due, why = judged(y)
+    assert ns["cascade"](y) and (ok, due, len(why)) == (False, "approval", 1), "a finding holds it and asks the human"
+    _, q = e.attend(u.outputs[0])
+    assert sorted(q) == ["approval"] and ns["entry"](q["approval"]).reasons == why
+    _, _, w = wording_alone(e)
+    up = e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store every contact.")
+    u, _ = e.generate("upward", "prd", [rev(e, "PRD-001")], [up], reason="tidy")
+    assert [judged(v)[1] for v in (w, ns["state"](u.outputs[0]))] == ["proposal", "proposal"]
+
+
+def case_a_direct_accept_is_held_or_free(e):
+    "D53, cut 20: a direct accept with nothing in its way asks nothing, a held one says why, a deferred one waits."
+    ns = e.ns
+    judged = ns["eligibility"]
+    e.files["INT-006"] = e.item("INT-006", "capability")
+    e.files["PRD-004"] = e.item("PRD-004", "functional_requirement", ["INT-009"], "Contacts are nice.")
+    e.reconcile()
+    free, held = ns["state"](e.edit("INT-006")), ns["state"](e.edit("PRD-004"))
+    ok, due, why = judged(held)
+    assert (ok, due, len(why)) == (False, "approval", 2), "before the accept, each finding is a reason to decide"
+    e.decide(e.decision("accept", ["INT-006", "PRD-004"]))
+    assert judged(free) == (True, None, []) and not e.attend(e.edit("INT-006"))[1]
+    ok, due, why = judged(held)
+    assert (ok, due, len(why)) == (False, "held", 2), "each finding of the graph check is a reason"
+    _, q = e.attend(e.edit("PRD-004"))
+    entry = ns["entry"](q["held"])
+    assert sorted(q) == ["held"] and (entry.reasons, entry.options) == (why, ["reject", "defer"])
+    e.decide(e.decision("defer", entry=q["held"], reason="later"))
+    assert judged(held)[:2] == (False, None) and "held" not in e.attend(e.edit("PRD-004"))[1]
+
+
+def case_a_deferred_revision_asks_nothing(e):
+    "D53, cut 20: a deferral silences the approval entry of a revision that nothing approves."
+    t = _stale(e)
+    x = e.ns["state"](t)
+    _, q = e.attend(t)
+    assert sorted(q) == ["approval"] and e.ns["eligibility"](x)[1] == "approval"
+    e.decide(e.decision("defer", entry=q["approval"], reason="later"))
+    assert e.ns["eligibility"](x)[1] is None and "approval" not in e.attend(t)[1]
+
+
+def case_a_revision_is_dated_inside_its_line(e):
+    "D53, cut 19: two first revisions of a tier, accepted together, are both of its first generation while the pass promotes them."
+    o = bare(e, e.item("INT-001", "capability"),
+             e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts."),
+             e.item("USM-001", "epic", ["PRD-001"]), e.item("USM-002", "story", ["USM-001"]))
+    use_pass(o)
+    g, seen = o.ns["reconcile_pass"].__globals__, []
+    promote = g["promote"]
+
+    def spy(x, c):
+        promote(x, c)
+        seen.append([g["first_generation"](s) for s in g["active"]() if g["tier"](s.id) == "domain"])
+    g["promote"] = spy
+    o.files["DOM-001"], o.files["DOM-002"] = o.item("DOM-001", "term", ["USM-002"]), o.item("DOM-002", "term", ["USM-002"])
+    o.reconcile(decisions=[o.decision("accept", ["DOM-001", "DOM-002"])])
+    assert seen == [[True, True], [True, True]], "the promotion of the first leaves the second a first generation"
+
+
 def case_dev_mode_owns_the_design(e):
     "Codex 2, V18 and Codex 3, G10: a first design revision inherits approval only where an agent owns the design."
     o = bare(e, e.item("INT-002", "capability"),
@@ -5860,6 +5935,10 @@ EXCUSED_NODES = {
         "a review's basis is drawn from the graph its pack reads",
     ("generate", "c = open_change(", "another string for `import`"):
         "I1 starts an import without a tier, so its line names none either way",
+    ("first_generation", "held = [n for n,c in enumerate(lines())", "only the rest of `enumerate(lines())`"):
+        "the first line of a log is its init line, which holds no items",
+    ("first_generation", "return not any(tier(k.id)", "only the rest of `lines()[:born]`"):
+        "the first line of a log is its init line, which promotes nothing",
     ("lineage", "return (u is not None", "without `u.outcome == 'ok'`"):
         "a failed generation has no outputs, so no revision finds it",
     ("import_ready", "return all(", "without `p in intended`"):
@@ -6250,7 +6329,7 @@ HARNESS = {
 SWEPT = ("editorial", "equivalent", "same", "children", "binders", "relatives", "inputs", "basis",
          "capture", "design", "slice", "context", "near", "pack_for", "review_pack", "latest_review",
          "generation_basis", "revision_basis", "generate", "admissible", "lineage", "in_force", "import_ready",
-         "cascade", "rulings", "unresolved", "promote", "replacing")
+         "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),

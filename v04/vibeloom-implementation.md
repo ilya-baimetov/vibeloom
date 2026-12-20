@@ -1166,11 +1166,17 @@ def holds(x):
             reasons.append("replace with justified proposal")
     return reasons
 
+def eligibility(x):
+    unmet = holds(x)
+    if direct(x):
+        return not unmet,"held" if unmet and not deferred(x) else None,unmet
+    fs,r = [str(f) for f in guards(x)],latest_review(x)
+    k = "proposal" if x.origin in ("import","upward","agent") else "approval"
+    return (bool(cascade(x) and not unmet and r and r.agrees),
+            None if deferred(x) or (cascade(x) and not fs) else k,fs or ["direct decision"])
+
 def approved(x):
-    if x.lifecycle != "pending" or holds(x): return False
-    if direct(x): return True
-    r,d = latest_review(x),decision_for(x)
-    return bool(d and d.action == "accept" and cascade(x) and r and r.agrees and not failures(x))
+    return x.lifecycle == "pending" and eligibility(x)[0]
 
 def promote(x,c):
     old,r = current(x.id),latest_review(x)
@@ -1219,10 +1225,7 @@ def entry_open(q):
         return unresolved(r,q.type) and key(r) in q.reasons and not replacing(x)
     if q.type == "deferral":
         return deferred(x) and x.lifecycle == "pending"
-    if x.lifecycle != "pending" or deferred(x): return False
-    if q.type == "held":
-        return direct(x) and bool(holds(x))
-    return not direct(x) and (q.type == "proposal" or not cascade(x) or failures(x) or bool(guards(x)))
+    return x.lifecycle == "pending" and eligibility(x)[1] == q.type
 
 def raise_entry(c,k,x,reasons,refs=[]):
     ts = [ref(x)] if x else []
@@ -1334,13 +1337,9 @@ def continue_work(c,x,fs):
     if not r:
         need(c,x,"review","independent judgment")
     if x.lifecycle == "pending":
-        if deferred(x): return
-        if direct(x) and holds(x):
-            raise_entry(c,"held",x,holds(x))
-        elif not direct(x) and (not cascade(x) or failures(x) or fs):
-            k = "proposal" if x.origin in ("import","upward","agent") else "approval"
-            reasons = [generation_of(x).reason] if k == "proposal" else []
-            raise_entry(c,k,x,reasons + ([str(f) for f in fs] or ["direct decision"]))
+        _,k,reasons = eligibility(x)
+        if k:
+            raise_entry(c,k,x,([generation_of(x).reason] if k == "proposal" else []) + reasons)
         return
     if replacing(x):
         need(c,x,"repair","replacement")
