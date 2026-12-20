@@ -779,6 +779,14 @@ class Engine:
                 e.horizon[id(w)] = live_graph()
             e.work.append(w)
 
+        def renamed(i, names):
+            j = copy.deepcopy(i)
+            j.id = names.get(i.id, i.id)
+            for f in ("derives_from", "depends_on", "separates"):
+                setattr(j, f, [names.get(k, k) for k in getattr(i, f)])
+            j.departs_from = {names.get(k, k): v for k, v in i.departs_from.items()}
+            return j
+
         def fresh_work_id():
             used = {w.work_id for w in e.work}
             return next(f"W-{n}" for n in range(1, len(used) + 2) if f"W-{n}" not in used)
@@ -856,6 +864,7 @@ class Engine:
             tags=tags, links=links, emit=emit, result=result, names=names,
             ears=lambda i: _ears(i.text),
             known_ids=lambda: {k for k, _ in e.store},
+            renamed=renamed,
             valid_shape=lambda i: shape_fault(i, {}, ns["TIERS"], ns["EARS_KINDS"]) is None,
             parts=lambda i, parents=False: PARENTS[i.kind] if parents else realizations(i),
             _part=_part,
@@ -1766,7 +1775,7 @@ def case_import_candidate_under_a_pending_root(e):
     "Edge: a candidate may derive from a pending root, records that revision and waits for it."
     draft, _ = derived_scenario(e, ["INT-001"])
     root = draft.outputs[0]
-    req = e.item("PRD-003", "functional_requirement", ["INT-005"], "The system shall import contacts.")
+    req = e.item("PRD-003", "functional_requirement", [root.id], "The system shall import contacts.")
     u, p = e.generate("import", None, [root], [req], reason="scan", evidence=evidence(e, "PRD-003"),
                       summary=scan(e, 1))
     x = e.ns["state"](u.outputs[0])
@@ -1989,8 +1998,9 @@ def case_inherited_approval_needs_a_sole_pending_revision(e):
     "Edge: two pending revisions of one item both take a direct accept."
     u, x = derived_scenario(e, ["INT-001"])
     assert e.ns["cascade"](x)
-    v, p = e.generate("derive", "intent", [rev(e, "INT-001")], [e.item("INT-005", "scenario", ["INT-001"], "again")])
+    v, p = e.generate("agent", "intent", [u.outputs[0]], [e.item(x.id, "scenario", ["INT-001"], "again")], reason="again")
     assert v.outcome == "ok" and not e.ns["cascade"](x) and not e.ns["cascade"](e.ns["state"](v.outputs[0]))
+    return x.id
 
 
 def case_only_a_downward_revision_inherits(e):
@@ -2102,6 +2112,40 @@ def case_each_revision_has_its_own_inputs(e):
     assert e.ns["cascade"](x) and not e.ns["cascade"](y)
 
 
+def case_a_draft_names_new_items_by_labels(e):
+    """2 and D53, cut 4. An ID that is not known is the label of a new item. The engine gives the new items
+    of an admitted draft the next unused numbers in the draft's order and writes them into the relations.
+    A known ID is an exact reference: it stands in the pack or the draft is refused."""
+    ns = e.ns
+    req = e.item("PRD-import", "functional_requirement", ["INT-new"], "The system shall import contacts.")
+    cap = e.item("INT-new", "capability")
+    term = e.item("DOM-word", "term", ["PRD-import", "PRD-001"])
+    ev = {k: ns["import_evidence"](c, ["src/a.rs"], []) for k, c in (("INT-new", 0.9), ("PRD-import", 0.8), ("DOM-word", 0.7))}
+    u, p = e.generate("import", None, [rev(e, "PRD-001")], [cap, req, term], reason="scan", evidence=ev, summary=scan(e, 3))
+    assert u.outcome == "ok" and ids(u.outputs) == ["DOM-002", "INT-004", "PRD-003"]
+    views = {k.id: ns["revision_view"](k) for k in u.outputs}
+    assert views["PRD-003"].derives_from == ["INT-004"] and views["DOM-002"].derives_from == ["PRD-003", "PRD-001"]
+    assert [ns["state"](k).imported.confidence for k in u.outputs] == [0.9, 0.8, 0.7], "each candidate keeps its evidence"
+    assert not {"INT-new", "PRD-import", "DOM-word"} & ns["known_ids"](), "a label is no ID"
+    v, _ = e.generate("import", None, [], [e.item("INT-new", "capability")], reason="scan",
+                      evidence=evidence(e, "INT-new"), summary=scan(e, 1))
+    assert ids(v.outputs) == ["INT-005"], "the same label in another draft names another item"
+    e.decide(e.decision("reject", [v.outputs[0]], redirect=["INT-001"], reason="not ours"))
+    gone = e.item("INT-005", "scenario", ["INT-001"])
+    w, p = e.generate("derive", "intent", [rev(e, "INT-001")], [gone])
+    assert w.outcome == "failed" and "INT-005" not in ids(p.targets + p.common + p.near), "a known ID the pack does not show"
+    n = len(ns["known_ids"]())
+    w, _ = e.generate("derive", "intent", [rev(e, "INT-001")], [e.item("INT-x", "scenario", ["INT-missing"])])
+    assert w.outcome == "failed" and len(ns["known_ids"]()) == n, "a refused draft is given no ID"
+    w, _ = e.generate("derive", "intent", [rev(e, "INT-001")], [e.item("INT-x", "scenario", ["INT-001"])])
+    assert ids(w.outputs) == ["INT-006"]
+    i = e.item("SYS-a", "component", ["SYS-b", "PRD-001"], depends_on=["SYS-c"], separates=["SYS-b"], departs_from={"INT-d": "PDR-001"})
+    j = ns["renamed"](i, {"SYS-a": "SYS-010", "SYS-b": "SYS-011", "SYS-c": "SYS-012", "INT-d": "INT-009"})
+    assert (j.id, j.derives_from, j.depends_on, j.separates, j.departs_from) == (
+        "SYS-010", ["SYS-011", "PRD-001"], ["SYS-012"], ["SYS-011"], {"INT-009": "PDR-001"}), "of this harness's `renamed`"
+    assert (i.id, i.derives_from, i.departs_from) == ("SYS-a", ["SYS-b", "PRD-001"], {"INT-d": "PDR-001"}) and j.text == i.text
+
+
 def refused(e, task, tier, roots, result=None):
     "The operation aborts before it drafts, and leaves the project as it found it."
     e.drafts.append(result or e.result([], reason="none"))
@@ -2126,7 +2170,7 @@ def case_round_answers_one_dissent(e):
     assert refused(e, "round", "intent", [u.outputs[0], u.outputs[1]]), "two roots"
     assert refused(e, "round", "intent", [u.outputs[1]]), "an agreeing review asks for no answer"
     assert refused(e, "round", "intent", []), "no root"
-    again = e.item("INT-005", "scenario", ["INT-001"], "a narrower A")
+    again = e.item(u.outputs[0].id, "scenario", ["INT-001"], "a narrower A")
     v, p = e.generate("round", "intent", [u.outputs[0]], [again], reason="narrowed A")
     assert v.outcome == "ok" and p.review == f"{c.id}/reviews/0"
     e.change("INT-001", "a different capability")     # the dissent no longer stands on current inputs
@@ -3561,8 +3605,8 @@ def case_retired_revision_is_no_root(e):
     assert e.ns["state"](u.outputs[0]).lifecycle == "retired" and e.ns["current"]("INT-002").revision == 3
     assert refused(e, "agent", "intent", [u.outputs[0]])
     v, x = derived_scenario(e, ["INT-001"])
-    e.decide(e.decision("reject", [v.outputs[0]], redirect=["INT-005"], reason="not ours"))
-    assert x.lifecycle == "retired" and e.ns["current"]("INT-005") is None
+    e.decide(e.decision("reject", [v.outputs[0]], redirect=[x.id], reason="not ours"))
+    assert x.lifecycle == "retired" and e.ns["current"](x.id) is None
     assert refused(e, "agent", "intent", [v.outputs[0]])
 
 
@@ -4828,7 +4872,7 @@ def case_projected_requirement_in_both_orders(e):
     "The new subject binds the co-written container in either order. Capture uses its pre-write ref."
     k = e.add("SYS-005", "system_requirement", ["PRD-002"], "The exporter shall log.")
     requirement = e.item(k.id, "system_requirement", ["PRD-002"], "The system shall log.")
-    container = e.item("SYS-006", "container", ["PRD-002"], container_layer="application")
+    container = e.item("SYS-logs", "container", ["PRD-002"], container_layer="application")
     for writes in ([requirement, container], [container, requirement]):
         u, _ = e.generate("agent", "system", [rev(e, "INT-002")], writes, reason="system logging")
         assert u.outcome == "ok" and k in u.inputs.items
@@ -5006,8 +5050,9 @@ def case_gate(e):
 
 def case_competing(e):
     "Codex 5, V8: one batch that accepts two rival revisions of an item is refused whole."
-    case_inherited_approval_needs_a_sole_pending_revision(e)
-    ds = [e.decision("accept", [e.ns["ref"](x)]) for x in e.ns["pending"]("INT-005")]
+    rivals = e.ns["pending"](case_inherited_approval_needs_a_sole_pending_revision(e))
+    assert len(rivals) == 2
+    ds = [e.decision("accept", [e.ns["ref"](x)]) for x in rivals]
     c = full_pass(e, decisions=ds)
     assert e.refusals == [ds] and not c.decisions and not c.promoted
 
@@ -5463,8 +5508,8 @@ NAMED = {
         'or own & known_ids()',
         ''),
     "every revision records the first one's relatives": (
-        'revision_basis(i,ids_of(z.items),view,a)',
-        'revision_basis(z.items[0],ids_of(z.items),view,a)'),
+        'revision_basis(i,ids_of(items),view,a)',
+        'revision_basis(items[0],ids_of(items),view,a)'),
     "separates dropped from relatives": (
         "    return i.derives_from + i.depends_on + list(i.departs_from) + i.separates",
         "    return i.derives_from + i.depends_on + list(i.departs_from)"),
@@ -5549,8 +5594,8 @@ NAMED = {
         'in_force([k for k in u.outputs if k.id in relatives(i)])',
         'in_force([k for k in u.outputs[:1] if k.id in relatives(i)])'),
     'sources leave out only the items written earlier': (
-        'revision_basis(i,ids_of(z.items),view,a)',
-        'revision_basis(i,ids_of(z.items[:len(u.outputs)+1]),view,a)'),
+        'revision_basis(i,ids_of(items),view,a)',
+        'revision_basis(i,ids_of(items[:len(u.outputs)+1]),view,a)'),
     'one editorial revision at most': (
         'while b.id == a.id',
         'if b.id == a.id'),
@@ -5567,8 +5612,8 @@ NAMED = {
         'design(ids_of(roots),g,task',
         'design(ids_of(roots[:1]),g,task'),
     "every root added to a revision's sources": (
-        'revision_basis(i,ids_of(z.items),view,a)',
-        'capture((set(relatives(i)) | ids_of(roots)) - ids_of(z.items),view,a)'),
+        'revision_basis(i,ids_of(items),view,a)',
+        'capture((set(relatives(i)) | ids_of(roots)) - ids_of(items),view,a)'),
     "the current trigger's decision, not the generating one's": (
         'source.approved_by != x.approved_by',
         'current(source.id).approved_by != x.approved_by'),
@@ -5586,8 +5631,8 @@ NAMED = {
         'view = g | {k.id:revision_view(k) for k in roots}',
         'view = {k.id:revision_view(k) for k in roots} | g'),
     'repair, upward and round revisions record the whole slice': (
-        'revision_basis(i,ids_of(z.items),view,a)',
-        'u.inputs if task in ("repair","upward","round") else revision_basis(i,ids_of(z.items),view,a)'),
+        'revision_basis(i,ids_of(items),view,a)',
+        'u.inputs if task in ("repair","upward","round") else revision_basis(i,ids_of(items),view,a)'),
     "departures left out of a revision's sources": (
         'return capture(set(relatives(i)) - own,g,a)',
         'return capture(set(relatives(i)) - set(i.departs_from) - own,g,a)'),
@@ -5634,7 +5679,7 @@ NAMED = {
         'if not z.ok or not known(z):',
         'if (not z.ok and u.task != "handoff") or not known(z):'),
     'import evidence dropped at creation': (
-        'z.evidence[i.id] if scan_task else None',
+        'z.evidence[drafted.id] if scan_task else None',
         'None'),
     "lineage compares the author's model alone": (
         '            and x.author == model_ref(u.model,u.family))',
@@ -5787,7 +5832,7 @@ NAMED = {
         'if scan and (not z.summary',
         'if scan and own and (not z.summary'),
     'import evidence is taken by position (V28.1)': (
-        'z.evidence[i.id] if scan_task else None',
+        'z.evidence[drafted.id] if scan_task else None',
         'list(z.evidence.values())[len(u.outputs)] if scan_task else None'),
     'design candidates come with UX ones (V29.1)': (
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
@@ -5950,7 +5995,7 @@ NAMED = {
         'own and u.task != "derive" and not nonblank(z.reason)',
         '(own or u.task == "import") and u.task != "derive" and not nonblank(z.reason)'),
     'import evidence is taken in sorted order (G24.1)': (
-        'z.evidence[i.id] if scan_task else None',
+        'z.evidence[drafted.id] if scan_task else None',
         'z.evidence[sorted(z.evidence)[len(u.outputs)]] if scan_task else None'),
     'evidence of zero confidence is none (G24.2)': (
         '            if not z.evidence.get(i.id):',
@@ -6080,6 +6125,15 @@ NAMED = {
     'R8 taken back: a test file listed again at its accepted bytes may drop its tests': (
         'return {p for p in paths if fingerprints(a,[p]) != fingerprints(b,[p])}',
         'return {p for p in paths if [v for v in a.artifacts if v.ref == p] != [v for v in b.artifacts if v.ref == p]}'),
+    'a new item keeps the label its draft gave it (D53, cut 4)': (
+        'names = {i.id:new_id(prefix(i.id)) for i in z.items if i.id not in known_ids()}', 'names = {}'),
+    'the relations of a draft keep its labels (D53, cut 4)': (
+        'items = [renamed(i,names) for i in z.items]', 'items = [renamed(i,{i.id:names.get(i.id,i.id)}) for i in z.items]'),
+    'a new item takes the number of its prefix in the pack (D53, cut 4)': (
+        'names = {i.id:new_id(prefix(i.id)) for i in z.items if i.id not in known_ids()}',
+        'names = {i.id:new_id(prefix(p.targets[0].id) if p.targets else prefix(i.id)) for i in z.items if i.id not in known_ids()}'),
+    'a known ID that no live item holds may be drafted again (D53, cut 4)': (
+        '(i.id in known_ids() and i.id not in read)', '(i.id in g and i.id not in read)'),
     'a relation may name an item that stands in the slice alone (D53, cut 3)': (
         'read = ids_of(p.targets + p.common + p.near)', 'read = ids_of(p.targets + p.common + p.near + u.inputs.items)'),
     'a submission says itself which attempt it follows (D53, cut 10)': (
@@ -6290,6 +6344,13 @@ HARNESS = {
         "sorted((d.path, d.sig, tuple(d.realizes)) for d in a.declared if d.artifact == p),", "[],"),
     "fingerprints leave out links": (
         "sorted((z.source, z.position, z.target) for z in a.links if z.path == p))", "[])"),
+    "renamed keeps the label of the item": ('j.id = names.get(i.id, i.id)', 'j.id = i.id'),
+    "renamed leaves the parents": ('for f in ("derives_from", "depends_on", "separates"):', 'for f in ("depends_on", "separates"):'),
+    "renamed leaves the dependencies": ('for f in ("derives_from", "depends_on", "separates"):', 'for f in ("derives_from", "separates"):'),
+    "renamed leaves what an item separates": ('for f in ("derives_from", "depends_on", "separates"):', 'for f in ("derives_from", "depends_on"):'),
+    "renamed leaves the defaults an item departs from": (
+        'j.departs_from = {names.get(k, k): v for k, v in i.departs_from.items()}', 'j.departs_from = dict(i.departs_from)'),
+    "renamed writes into the draft": ('j = copy.deepcopy(i)\n            j.id = names', 'j = i\n            j.id = names'),
     "a generated revision has no base": (
         "base = current(i.id).revision if current(i.id) else None", "base = None"),
     "known takes a blank model": (

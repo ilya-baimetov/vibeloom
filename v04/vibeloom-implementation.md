@@ -27,7 +27,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 
 ## I2. Identifiers, tiers and kinds
 
-Permanent IDs use a prefix, a hyphen and the next unused number for that prefix in at least three ASCII digits.
+Permanent IDs use a prefix, a hyphen and the next unused number for that prefix in at least three ASCII digits. A draft names each new item by a label: its prefix, a hyphen and a word that is no number. The engine gives the new items of an admitted draft their permanent IDs in the draft's order and writes them into its relations.
 
 | Prefix | Identifies | Tier identifier |
 |---|---|---|
@@ -124,7 +124,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `kind` is `review`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
 | `pack` | The M2 pack, by the fields in the table below. Refs in ID order, except `roots`, which keep the task's order. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
-| `draft_result` | The result of a generation: whole I3 items with distinct IDs, at the task's tier or at any tier for an import, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
+| `draft_result` | The result of a generation: whole I3 items with distinct IDs, each the exact ID of an item of the pack or the I2 label of a new item, at the task's tier or at any tier for an import, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
 | `problem_report` | A nonblank reason and the IDs of the items it concerns, possibly none |
 | `snapshot` | Item refs in ID order, the IDs of the accepted decision records about them and the I5 `fingerprints` of their code |
 
@@ -250,6 +250,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `generation_of(x)` | The sole generation with `ref(x)` among its outputs, or None |
 |  | `decision_for(x)` | The decision that approved `x`, or None |
 | Inventory | `known_ids()` | Every item ID allocated so far |
+|  | `renamed(i,names)` | Item `i` with its ID and each related ID replaced where `names` holds it |
 |  | `active()` | The pending and current states |
 |  | `pending(id)` | The pending states of one ID |
 |  | `current(id)` | The head state of one ID, a removal included, or None |
@@ -905,7 +906,7 @@ def admissible(u,z,g,p):
         if scan:
             if not z.evidence.get(i.id): return False
             read.add(i.id)
-        elif tier(i.id) != u.tier or (i.id in g and i.id not in read):
+        elif tier(i.id) != u.tier or (i.id in known_ids() and i.id not in read):
             return False
         if u.task == "derive" and u.roots[0].id not in (
                 i.derives_from + (g[i.id].derives_from if i.id in g else [])):
@@ -936,8 +937,6 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
     z = draft(task,t,roots,p,seed,paths,qs)
     u = generation(task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)
     c.generations.append(u)
-    if z.ok and task != "handoff":
-        u.inputs = generation_basis(task,t,roots,g,a,z.items)
     if admissible(u,z,g,p):
         u.outcome = "ok"
         if task == "handoff":
@@ -948,17 +947,18 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
             append_work(h)
             match_answers(c,answer_ids,h)
         else:
+            names = {i.id:new_id(prefix(i.id)) for i in z.items if i.id not in known_ids()}
+            items = [renamed(i,names) for i in z.items]
+            u.inputs = generation_basis(task,t,roots,g,a,items)
             origin = {"derive":"downward","repair":"agent","round":"agent"}.get(task,task)
             view = g | {k.id:revision_view(k) for k in roots}
-            for i in z.items:
-                x = create(i,origin,model_ref(z.model,z.family),revision_basis(i,ids_of(z.items),view,a),
-                           z.evidence[i.id] if scan_task else None)
+            for i,drafted in zip(items,z.items):
+                x = create(i,origin,model_ref(z.model,z.family),revision_basis(i,ids_of(items),view,a),
+                           z.evidence[drafted.id] if scan_task else None)
                 if origin == "downward":
                     x.approved_by = state(roots[0]).approved_by
                 u.outputs.append(ref(x))
             match_answers(c,answer_ids,u)
-    else:
-        u.inputs = b
     if scan_task:
         c.checks.append(evaluation("import",None,paths,u.inputs.items,[],[]))
     reconcile_pass(c,ids_of(u.outputs),False)
