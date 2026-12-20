@@ -123,7 +123,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Run | An execution of tests with its outcomes. A confirmed failure is a failing outcome in valid run evidence. |
 | Runner | A named means of evaluating an executable obligation, such as tests, type checks, linting, static analysis, security, smoke or mutation checks. It produces run evidence. A project configures its runners at initialization, each for the whole workspace or for the artifacts under one path. |
 | Problem report | A report, by an agent or a human, of a problem the reporter cannot resolve in place. It becomes an attention entry. |
-| Request | An outstanding obligation for an exact subject, as of a snapshot of its inputs. A matching validated response fulfils it. A change of the subject, those inputs or the obligation ends it. A response starts another pass. |
+| Request | The receipt of an obligation issued for an exact subject, as of a snapshot of its inputs. What a subject owes follows from the current checks, reviews, rulings and unanswered requests. A request is outstanding while its obligation still holds on those inputs, and a matching validated response fulfils it. A response starts another pass. |
 
 | Pack part | Holds |
 |---|---|

@@ -2007,11 +2007,15 @@ def case_generation_answers_the_request_it_names(e):
     x = e.ns["state"](rev(e, "INT-001"))
     e.ns["need"](e.line("intent"), x, "derive", "prd")  # as a pass asks once a revision is promoted
     assert [q.id for q in e.ns["outstanding"]()] == ["REQ-001"]
+    owes, other = e.ns["owes"], e.ns["state"](rev(e, "INT-002"))
+    assert ("derive", "prd") in owes(x, []) and ("derive", "prd") not in owes(other, []), (
+        "D53, cut 9: a request is the receipt of its own subject's obligation, whatever another revision was asked")
     child = e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts and notes.")
     e.drafts.append(e.result([child]))
     u = e.ns["generate"]("derive", "prd", [rev(e, "INT-001")], answer_ids=["REQ-001"])
     line = e.log[-1]
     assert u.outcome == "ok" and [(a.id, a.result) for a in line.answers] == [("REQ-001", f"{line.id}/generations/0")]
+    assert ("derive", "prd") not in owes(x, []) and not e.ns["outstanding"](), "answered, it is owed no more"
 
 
 def case_lineage(e):
@@ -2211,6 +2215,157 @@ def case_round_answers_one_dissent(e):
     assert v.outcome == "ok" and p.review == f"{c.id}/reviews/0"
     e.change("INT-001", "a different capability")     # the dissent no longer stands on current inputs
     assert refused(e, "round", "intent", [u.outputs[0]])
+
+
+def case_a_gap_comes_to_a_human_at_the_round_limit(e):
+    """D53, cut 9: below the round limit an unresolved gap is owed a realization and raises no entry. At the
+    limit it comes to a human, once. A dissent that names no gap raises a dispute alone."""
+    ns, gap = e.ns, "no scenario for export"
+    t = rev(e, "INT-002")
+    x = ns["state"](t)
+    r = e.review(t, True, gap=gap)
+    c, q = e.attend(t)
+    assert q == {} and x.rounds == 0 and ns["unresolved"](r, "gap")
+    assert [(k.kind, k.detail) for k in c.requests] == [("realization", ns["key"](r))]
+    u, _ = derived_scenario(e, ["INT-001"])
+    e.review(u.outputs[0], True, gap=gap)
+    c, q = e.attend(u.outputs[0])
+    assert not c.requests, "a pending revision owes no realization: it waits for its approval"
+    t = rev(e, "INT-001")
+    e.review(t, False, note="too broad")
+    c, q = e.attend(t, *(e.reply(t, False, note="still too broad") for _ in range(3)))
+    assert sorted(q) == ["dispute"] and ns["state"](t).rounds == 3, "three rounds, and no gap was named"
+    assert not c.requests, "no reviewer offered an alternative, so none is owed"
+    t = rev(e, "PRD-001")
+    e.review(t, False, note="too broad", gap=gap)
+    c, q = e.attend(t, *(e.reply(t, False, note="still too broad", gap=gap) for _ in range(3)))
+    assert sorted(q) == ["dispute", "gap"] and not [k for k in c.requests if k.kind == "realization"]
+    c, q = e.attend(t)
+    assert q == {} and not c.requests, "an open entry is raised once"
+
+
+def case_what_a_revision_owes_for_findings(e):
+    """D53, cut 9: I9 `owes` on findings as a check gives them. A current revision owes a repair for each blocking
+    finding, evidence for a test or plan finding and a realization for any other, in the order found. While its
+    gap entry is open it owes no realization, and a pending revision owes none of these."""
+    ns = e.ns
+    t = rev(e, "PRD-001")
+    x, at = ns["state"](t), [ns["subject"]("item", "PRD-001", 1)]
+    fs = [ns["finding"]("graph", at, "block", "shape"), ns["finding"]("coverage", at, "incomplete", "tests"),
+          ns["finding"]("coverage", at, "incomplete", "plan"), ns["finding"]("signatures", at, "incomplete", "unbound")]
+    e.review(t)
+    assert ns["owes"](x, fs) == [("repair", fs[0]), ("evidence", fs[1]), ("evidence", fs[2]), ("realization", fs[3])]
+    assert ns["owes"](x, fs[1:2] + fs[:1]) == [("evidence", fs[1]), ("repair", fs[0])]
+    e.review(t, False, note="too broad", gap="no export")
+    _, q = e.attend(t, *(e.reply(t, False, note="still too broad", gap="no export") for _ in range(3)))
+    assert sorted(q) == ["dispute", "gap"]
+    assert ns["owes"](x, fs) == [("repair", fs[0]), ("evidence", fs[1]), ("evidence", fs[2])]
+    e.decide(e.decision("defer", entry=q["gap"], reason="later"))
+    assert x.rounds == 0 and ns["owes"](x, []) == [], "deferred, the gap still waits for its human"
+    u, _ = e.generate("agent", "intent", [rev(e, "INT-002")], [e.item("INT-002", "capability", text="sharper")],
+                      reason="sharper")
+    assert ns["owes"](ns["state"](u.outputs[0]), fs) == [("review", "independent judgment")]
+
+
+def case_a_derivation_is_owed_tier_by_tier(e):
+    "D53, cut 9: a revision asked to derive at two tiers owes both, in the order of the tier names."
+    x = e.ns["current"]("PRD-001")
+    c = e.line()
+    for t in ("usm", "system"):
+        e.ns["need"](c, x, "derive", t)  # as a pass asks once a revision is promoted
+    assert e.ns["owes"](x, [])[-2:] == [("derive", "system"), ("derive", "usm")]
+
+
+def case_a_ruling_asks_for_repair_of_code_that_stands(e):
+    """D53, cut 9: an accept through a dispute that redirects to its own target asks for a code repair of a live
+    item that has code. No other ruling does, and no other revision owes it."""
+    ns = e.ns
+    a, b = "src/a/lib.rs", "src/b/lib.rs"
+    e.submit({a: "1", b: "1"}, tests={**verifies(a, "PRD-001"), **verifies(b, "PRD-002", id="two")})
+    code = lambda k: [d for kind, d in ns["owes"](ns["current"](k), []) if kind == "code"]
+    has = lambda k: bool(ns["code_paths"](ns["accepted"](), k))
+    t = rev(e, "INT-002")
+    dissent(e, t)
+    _, q = e.attend(t)
+    e.decide(e.decision("accept", entry=q["dispute"], redirect=[t.id, "PRD-001"]))
+    c, _ = e.attend(t)
+    assert not has(t.id) and not [k for k in c.requests if k.kind == "code"], "no code realizes the item"
+    assert has("PRD-001") and not code("PRD-001"), "the ruling was on another revision: this one is only revisited"
+    t = rev(e, "PRD-001")
+    key = dissent(e, t)
+    _, q = e.attend(t)
+    e.decide(e.decision("accept", entry=q["dispute"], reason="overruled"))
+    assert not code("PRD-001"), "an accept that redirects nowhere overrules the dissent"
+    t = rev(e, "PRD-002")
+    key = dissent(e, t)
+    _, q = e.attend(t)
+    e.decide(e.decision("reject", entry=q["dispute"], redirect=[t.id], reason="replace it"))
+    assert has(t.id) and ns["owes"](ns["state"](t), []) == [("repair", "replacement")], "a reject asks for the item anew"
+    gone = e.change("PRD-002", "gone", removed=True)
+    dissent(e, gone)
+    _, q = e.attend(gone)
+    e.decide(e.decision("accept", entry=q["dispute"], redirect=["PRD-002"]))
+    c, _ = e.attend(gone)
+    assert ns["revision_view"](gone).removed and has("PRD-002")
+    assert not [k for k in c.requests if k.kind == "code"], "a removed item asks for no repair of its code"
+
+
+def case_the_first_ruling_asks_for_its_repair(e):
+    "D53, cut 9: the first dispute ruling of a project asks for the code repair it names, and for nothing else."
+    lib = "src/a/lib.rs"
+    e.submit({lib: "1"}, tests=verifies(lib, "PRD-001"))
+    t = rev(e, "PRD-001")
+    key = dissent(e, t)
+    _, q = e.attend(t)
+    e.decide(e.decision("accept", entry=q["dispute"], redirect=[t.id]))
+    assert e.ns["owes"](e.ns["state"](t), []) == [("code", key)]
+
+
+def case_an_editorial_revision_asks_for_no_derivation(e):
+    "D53, cut 9: a revision promoted as editorial owes no derivation where none was owed before it."
+    ns = e.ns
+    e.files["INT-001"] = e.item("INT-001", "capability", text="Store contacts, please")
+    full_pass(e)
+    t = e.edit("INT-001")
+    c = full_pass(e, decisions=[e.decision("accept", [t])], replies=[(e.reply(t), [])])
+    x = ns["state"](t)
+    assert t in c.promoted and ns["editorial"](x) and ns["children"](x, ns["live_graph"]())
+    assert not [q for q in c.requests if q.kind == "derive"]
+
+
+def case_an_answered_derivation_stays_answered_for_an_editorial_successor(e):
+    """D53, cut 9: a derivation answered for a revision is owed by no editorial successor, whatever older request
+    of the predecessor stays unanswered."""
+    ns = e.ns
+    x = ns["current"]("INT-001")
+    ns["need"](e.line(), x, "derive", "prd")  # as a pass asks once a revision is promoted
+    e.change("PRD-001", "The system shall store addresses.")
+    c, _ = e.attend(rev(e, x.id))
+    q, = [q for q in c.requests if q.kind == "derive"]
+    child = e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts and notes.")
+    e.drafts.append(e.result([child]))
+    ns["generate"]("derive", "prd", [rev(e, "INT-001")], answer_ids=[q.id])
+    assert [k.id for k in e.log[-1].answers] == [q.id] and q.id != "REQ-001"
+    assert ns["asked"](x, "derive", "prd") and ns["fulfilled"](x, "derive", "prd"), "one request lapsed, one was answered"
+    e.files["INT-001"] = e.item("INT-001", "capability", text="Store contacts, please")
+    full_pass(e)
+    t = e.edit("INT-001")
+    c = full_pass(e, decisions=[e.decision("accept", [t])], replies=[(e.reply(t), [])])
+    assert t in c.promoted and ns["editorial"](ns["state"](t))
+    assert not [k for k in c.requests if k.kind == "derive"]
+
+
+def case_a_proposal_opens_with_its_reason(e):
+    "D53, cut 9: a proposal entry opens with the reason its generation gave, an approval entry with none."
+    u, _ = e.generate("agent", "intent", [rev(e, "INT-002")], [e.item("INT-002", "capability", text="sharper")],
+                      reason="sharper")
+    _, q = e.attend(u.outputs[0])
+    assert e.ns["entry"](q["proposal"]).reasons[0] == "sharper"
+    child = e.item("PRD-001", "functional_requirement", ["INT-001"], "No EARS here.")
+    v, _ = e.generate("derive", "prd", [rev(e, "INT-001")], [child], reason="rewritten")
+    _, q = e.attend(v.outputs[0])
+    held = e.ns["entry"](q["approval"]).reasons
+    assert v.outcome == "ok" and held and "rewritten" not in held, "a derivation that a guard holds back"
 
 
 def case_round_stops_once_a_human_has_ruled(e):
@@ -4248,6 +4403,10 @@ def case_repaired_by_deletion(e):
     "15. Deletion of the linked code answers the repair named by a ruling."
     lib, bad = "src/a/lib.rs", "src/a/bad.rs"
     e.submit({lib: "1", bad: "1"}, tests=verifies(lib, "PRD-001"), asserts={bad: [(3, "PRD-001")]})
+    first = rev(e, "INT-002")
+    dissent(e, first)
+    _, entries = e.attend(first)
+    e.decide(e.decision("accept", entry=entries["dispute"], reason="D53, cut 9: a ruling on another dissent comes first"))
     t = rev(e, "PRD-001")
     dissent(e, t)
     _, entries = e.attend(t)
@@ -4258,6 +4417,8 @@ def case_repaired_by_deletion(e):
     assert e.log[-1].answers == [] and q in e.ns["outstanding"](), "work on another path leaves the repair owed"
     e.submit({bad: None}, answers=[q.id])
     assert [a.id for a in e.log[-1].answers] == [q.id]
+    c, _ = e.attend(t)
+    assert not [k for k in c.requests if k.kind == "code"], "D53, cut 9: the ruling stands, and its answered repair is owed no more"
 
 
 def case_an_invalid_record_waits_for_a_human(e):
@@ -4366,6 +4527,12 @@ def case_alternative_expires(e):
     assert c.requests[0] in e.ns["outstanding"]()
     e.review(t)
     assert c.requests[0] not in e.ns["outstanding"]()
+    t = rev(e, "INT-002")
+    dissent(e, t)
+    c, q = e.attend(t, "alternative")
+    assert c.requests[0] in e.ns["outstanding"]()
+    e.decide(e.decision("accept", entry=q["dispute"], reason="the scope is right"))
+    assert c.requests[0] not in e.ns["outstanding"](), "D53, cut 9: nor does it outlive a human's ruling on the dissent"
 
 
 def case_staged_review(e):
@@ -4678,8 +4845,12 @@ def case_import_scans_every_path_given(e):
 
 def case_generation_answers_each_request_named(e):
     "Codex 4, G15: a repair that names two requests answers both."
-    c = e.line("intent")
     for k in ("INT-001", "INT-002"):
+        dissent(e, rev(e, k))
+        _, q = e.attend(rev(e, k))
+        e.decide(e.decision("reject", entry=q["dispute"], redirect=[k], reason="replace it"))
+    c = e.line("intent")
+    for k in ("INT-001", "INT-002"):  # as a pass asks of a current revision that a human turned down
         e.ns["need"](c, e.ns["state"](rev(e, k)), "repair", "replacement")
     qs = [q.id for q in e.ns["outstanding"]()]
     assert len(qs) == 2
@@ -5137,13 +5308,15 @@ def case_surface(e):
 def case_failure(e):
     "Codex 5, V12: a decision record alone leaves a confirmed test failure decisive."
     p = "src/a/lib.rs"
-    e.submit({p: "v"}, tests=verifies(p, "PRD-001"))
-    f = e.submit({}, failing=["t1"], expect="reject")
+    e.submit({p: "v"}, tests={k: v + [("t2", [p], ["ears:PRD-001"])] for k, v in verifies(p, "PRD-001").items()})
+    f = e.submit({}, failing=["t1", "t2"], expect="reject")
     x = e.ns["current"]("PRD-001")
-    assert e.ns["failures"](x) == [(f.change_id, "t1")]
+    assert e.ns["failures"](x) == [(f.change_id, "t1"), (f.change_id, "t2")]
     e.record("PDR-001", [x.id], "why")
     c = full_pass(e)
-    assert x.status == "drift" and any(q.kind == "code" and q.detail == (f.change_id, "t1") for q in c.requests)
+    assert x.status == "drift"
+    assert [q.detail for q in c.requests if q.kind == "code"] == [(f.change_id, "t1"), (f.change_id, "t2")], (
+        "D53, cut 9: each failing run is owed its own repair")
 
 
 def case_inventory_pair(e):
@@ -5296,13 +5469,24 @@ def case_editorial_successor_keeps_the_derivation_due(e):
     c = full_pass(e, decisions=[e.decision("accept", ["INT-001"])])
     owed = {q.detail for q in c.requests if q.kind == "derive"}
     assert owed
-    e.files["INT-001"] = e.item("INT-001", "capability", text="Store everything.")
-    full_pass(e)
-    t = e.edit("INT-001")
-    c = full_pass(e, decisions=[e.decision("accept", [t])], replies=[(e.reply(t), [])])
-    x = ns["state"](t)
-    assert t in c.promoted and ns["editorial"](x)
-    assert {q.detail for q in ns["requests_for"](x) if q.kind == "derive"} == owed and x.status == "unverified"
+    for text in ("Store everything.", "Store everything!"):  # D53, cut 9: also through a second editorial revision
+        e.files["INT-001"] = e.item("INT-001", "capability", text=text)
+        full_pass(e)
+        t = e.edit("INT-001")
+        c = full_pass(e, decisions=[e.decision("accept", [t])], replies=[(e.reply(t), [])])
+        x = ns["state"](t)
+        assert t in c.promoted and ns["editorial"](x)
+        assert {q.detail for q in ns["requests_for"](x) if q.kind == "derive"} == owed and x.status == "unverified"
+        assert {u.revision for q in ns["outstanding"]() for u in q.subjects if u.ref == "INT-001"} == {x.revision}, (
+            "D53, cut 9: the requests of the superseded revision are outstanding no more")
+    assert x.revision == 4
+    q, = [q for q in ns["requests_for"](x) if (q.kind, q.detail) == ("derive", "prd")]
+    child = e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts and notes.")
+    e.drafts.append(e.result([child]))
+    u = ns["generate"]("derive", "prd", [t], answer_ids=[q.id])
+    assert u.outcome == "ok" and [a.id for a in e.log[-1].answers] == [q.id]
+    assert ns["asked"](ns["state"](rev(e, "INT-001", 2)), "derive", "prd") and ("derive", "prd") not in ns["owes"](x, []), (
+        "D53, cut 9: the predecessor's request stays unanswered, and the chain owes the derivation no more")
 
 
 def case_one_path_listed_twice_is_refused(e):
@@ -6236,16 +6420,20 @@ NAMED = {
     'Codex 5, E2 taken back: a derivation is owed only by the revision that was asked': (
         '    chain = [x]\n'
         '    while editorial(chain[-1]):\n'
-        '        chain.append(state(item_rev(x.id,chain[-1].base)))\n'
-        '    chain_targets = {subject("item",v.id,v.revision) for v in chain}\n'
-        '    for t in tiers:\n'
-        '        if ((ref(x) in c.promoted and not editorial(x)) or any(\n'
-        '                q.kind == "derive" and q.detail == t and chain_targets.intersection(q.subjects)\n'
-        '                for q in history("requests"))) and not any(fulfilled(v,"derive",t) for v in chain):\n',
-        '    for t in tiers:\n'
-        '        if ((ref(x) in c.promoted and not editorial(x)) or any(\n'
-        '                q.kind == "derive" and q.detail == t and subject("item",x.id,x.revision) in q.subjects\n'
-        '                for q in history("requests"))) and not fulfilled(x,"derive",t):\n'),
+        '        chain.append(state(item_rev(x.id,chain[-1].base)))\n',
+        '    chain = [x]\n'),
+    'a request outlives its subject (D53, cut 9)': (
+        'return x in active() and same(q.basis,context(x)) and (k,d) in owes(x,findings_about(x))',
+        'return same(q.basis,context(x)) and (k,d) in owes(x,findings_about(x))'),
+    'a request outlives a change of its inputs (D53, cut 9)': (
+        'return x in active() and same(q.basis,context(x)) and (k,d) in owes(x,findings_about(x))',
+        'return x in active() and (k,d) in owes(x,findings_about(x))'),
+    'a request stays outstanding whatever its subject owes now (D53, cut 9)': (
+        'return x in active() and same(q.basis,context(x)) and (k,d) in owes(x,findings_about(x))',
+        'return x in active() and same(q.basis,context(x))'),
+    'the pass asks for what the revision owed before it ran (D53, cut 9)': (
+        '    for k,d in owes(x,fs,c):\n        need(c,x,k,d)\n',
+        '    for k,d in owes(x,fs):\n        need(c,x,k,d)\n'),
     'Codex 5, E4 taken back: artifacts are sorted by path and hash': (
         '                      sorted(((a.ref,a.rev) for a in s.artifacts),key=lambda pair: pair[0])])\n',
         '                      sorted((a.ref,a.rev) for a in s.artifacts)])\n'),
@@ -6362,6 +6550,8 @@ EXCUSED_NODES = {
         "the first line of a log is its init line, which holds no items",
     ("first_generation", "return not any(tier(k.id)", "only the rest of `lines()[:born]`"):
         "the first line of a log is its init line, which promotes nothing",
+    ("owes", "and x.id in (d.redirect or [])", "without `[]`"):
+        "an I3 decision that redirects nowhere holds an empty list",
     ("lineage", "return (u is not None", "without `u.outcome == 'ok'`"):
         "a failed generation has no outputs, so no revision finds it",
 }
@@ -6772,7 +6962,7 @@ SWEPT = ("editorial", "equivalent", "same", "children", "binders", "relatives", 
          "generation_basis", "revision_basis", "generate", "admissible", "lineage", "in_force", "import_ready",
          "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing",
          "covers", "runners", "deferral", "changed", "impact",
-         "supplements", "check_supplement")
+         "supplements", "check_supplement", "asked", "fulfilled", "owes", "continue_work")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),

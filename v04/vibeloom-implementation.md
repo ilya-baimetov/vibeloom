@@ -121,7 +121,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `reviews` | Independent M4 judgment. `gap` is a nonblank string naming unmet obligations, separate from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
 | `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. A decision on a report names no target and redirects nothing. On revisions a reject always redirects, a deferral may, and an accept redirects only through a dispute entry, where redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
 | `attention` | `proposal`, `approval`, `held`, `dispute`, `gap` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
-| `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `kind` is `review`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
+| `requests`, `answers` | A request is the receipt of an issued obligation, written once. Its REQ ID links subjects, basis and required result to a validated answer (row or submission locator), and I8 `outstanding` derives which requests are still owed. `kind` is `review`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
 | `pack` | The M2 pack, by the fields in the table below. Refs in ID order, except `roots`, which keep the task's order. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 | `draft_result` | The result of a generation: whole I3 items with distinct IDs, each the exact ID of an item of the pack or the I2 label of a new item, at the task's tier, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
@@ -1006,10 +1006,13 @@ def outstanding():
 def requests_for(x):
     return [q for q in outstanding() if subject("item",x.id,x.revision) in q.subjects]
 
-def fulfilled(x,k,detail):
+def asked(x,k,detail,answered=False):
     done = ids_of(history("answers"))
-    return any(q.id in done and (q.kind,q.detail) == (k,detail)
+    return any((q.id in done) == answered and (q.kind,q.detail) == (k,detail)
                and subject("item",x.id,x.revision) in q.subjects for q in history("requests"))
+
+def fulfilled(x,k,detail):
+    return asked(x,k,detail,True)
 
 def ask(c,k,subjects,b,detail):
     for q in outstanding():
@@ -1051,20 +1054,7 @@ def matches(q,v=None):
     x = state(t)
     due = {i.id for i in children(t,g) if tier(i.id) == d}
     if v is None:
-        if x not in active() or not same(q.basis,context(x)): return False
-        r = latest_review(x)
-        if k == "review":
-            return r is None
-        if k == "code":
-            return not fulfilled(x,k,d) if isinstance(d,str) else d in failures(x)
-        if k == "derive":
-            return bool(due)
-        if d == "reviewed alternative":
-            return unresolved(r,"dispute")
-        if k == "realization" and waiting(x,"gap"): return False
-        if isinstance(d,finding):
-            return d in findings_about(x)
-        return k == "repair" or (unresolved(r,"gap") and key(r) == d)
+        return x in active() and same(q.basis,context(x)) and (k,d) in owes(x,findings_about(x))
     if k == "review":
         return isinstance(v,review) and v.target == t
     if k in ("code","evidence"):
@@ -1322,47 +1312,49 @@ def settle(x,c):
     raise_entry(c,"dispute",x,[key(r)])
     return r
 
+def owes(x,fs,c=None):
+    r,out = latest_review(x),[]
+    if not r:
+        out.append(("review","independent judgment"))
+    if asked(x,"repair","reviewed alternative") and unresolved(r,"dispute"):
+        out.append(("repair","reviewed alternative"))
+    if x.lifecycle == "pending":
+        return out
+    if replacing(x):
+        out.append(("repair","replacement"))
+    elif unresolved(r,"gap") and not waiting(x,"gap"):
+        out.append(("realization",key(r)))
+    for f in fs:
+        if f.disposition == "block":
+            out.append(("repair",f))
+        elif f.detail in ("tests","plan"):
+            out.append(("evidence",f))
+        elif not waiting(x,"gap"):
+            out.append(("realization",f))
+    chain = [x]
+    while editorial(chain[-1]):
+        chain.append(state(item_rev(x.id,chain[-1].base)))
+    for t in sorted({tier(i.id) for i in children(x,live_graph())}):
+        if ((c and ref(x) in c.promoted and not editorial(x)) or any(asked(v,"derive",t) for v in chain)
+                ) and not any(fulfilled(v,"derive",t) for v in chain):
+            out.append(("derive",t))
+    if revision_view(x).removed:
+        return out
+    if code_paths(accepted(),x.id):
+        out += [("code",d.cites) for d in rulings("dispute") if d.action == "accept" and ref(x) in d.targets
+                and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+    return out + [("code",k) for k in failures(x)]
+
 def continue_work(c,x,fs):
     r = settle(x,c)
-    if not r:
-        need(c,x,"review","independent judgment")
     if x.lifecycle == "pending":
         _,k,reasons = eligibility(x)
         if k:
             raise_entry(c,k,x,([generation_of(x).reason] if k == "proposal" else []) + reasons)
-        return
-    if replacing(x):
-        need(c,x,"repair","replacement")
-    elif unresolved(r,"gap") and not waiting(x,"gap"):
-        if x.rounds >= config.max_rounds:
-            raise_entry(c,"gap",x,[key(r)])
-        else:
-            need(c,x,"realization",key(r))
-    for f in fs:
-        if f.disposition == "block":
-            need(c,x,"repair",f)
-        elif f.detail in ("tests","plan"):
-            need(c,x,"evidence",f)
-        elif not waiting(x,"gap"):
-            need(c,x,"realization",f)
-    tiers = {tier(i.id) for i in children(x,live_graph())}
-    chain = [x]
-    while editorial(chain[-1]):
-        chain.append(state(item_rev(x.id,chain[-1].base)))
-    chain_targets = {subject("item",v.id,v.revision) for v in chain}
-    for t in tiers:
-        if ((ref(x) in c.promoted and not editorial(x)) or any(
-                q.kind == "derive" and q.detail == t and chain_targets.intersection(q.subjects)
-                for q in history("requests"))) and not any(fulfilled(v,"derive",t) for v in chain):
-            need(c,x,"derive",t)
-    if revision_view(x).removed: return
-    if code_paths(accepted(),x.id):
-        for d in rulings("dispute"):
-            if (d.action == "accept" and ref(x) in d.targets and x.id in (d.redirect or [])
-                    and not fulfilled(x,"code",d.cites)):
-                need(c,x,"code",d.cites)
-    for k in failures(x):
-        need(c,x,"code",k)
+    elif unresolved(r,"gap") and not waiting(x,"gap") and x.rounds >= config.max_rounds:
+        raise_entry(c,"gap",x,[key(r)])
+    for k,d in owes(x,fs,c):
+        need(c,x,k,d)
 
 def status(x,fs):
     r = latest_review(x)
