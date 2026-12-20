@@ -179,7 +179,6 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Story map | flow | A user journey through an epic | structured | exactly 1 epic | story |
 | Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product kinds | acceptance criterion + plan citation (M4) |
 | Story map | acceptance criterion | A condition a story's delivery shall meet | EARS | exactly 1 story | tests |
-| Story map | milestone | A delivery grouping of stories | structured | ≥1 story | — |
 | Domain | term | A word of the ubiquitous language | structured | ≥1 story or product requirement | — |
 | Domain | bounded context | A part of the domain with one consistent model | structured | ≥1 story or product requirement | aggregate + a hosting component |
 | Domain | aggregate | A cluster of domain objects changed as one unit | structured | exactly 1 bounded context, may add stories | entity |
@@ -198,7 +197,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table.
 
-**Container layers.** Every container has one container layer, and its components share it. The architect records the stack choice for each container layer left open by stack mandates in an architecture decision record.
+**Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. Only a structurally valid component supplies this realization. The architect records the stack choice for each container layer left open by stack mandates in an architecture decision record.
 
 | Container layer | Holds | Bounded contexts |
 |---|---|---|
@@ -212,7 +211,6 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
-| hosts | component in the domain container layer → bounded context | Among components, exactly those in the domain container layer derive from a bounded context, each from one. Each context permits at most one such component. Only a structurally valid component supplies this realization. |
 | binds | intent constraint → every item below intent | Limits and mandates always apply. A default applies except at an explicit departure. |
 | binds | product constraint scoped to a container layer → container and component | Applies throughout that container layer. |
 | binds | system requirement with subject "the system" → container and component | Applies throughout the system. |
@@ -259,7 +257,6 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Platform | The revision fits the constraints and stack mandates that bind it. |
 | Design alignment | System design satisfies the items it serves, and those items support its claims. |
 | Binding decisions | A decision record that binds future work is restated as an item. |
-| Plan | Each entry orders work and refers to requirements by citation alone. |
 | Purpose | A root serves the product. A refinement serves a live parent. A removal addresses lost purpose. Purpose is judged independently of missing children. |
 | Measurable | A key result or metric states how it is measured. |
 | Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the reviewer's pack sufficed to judge them. |

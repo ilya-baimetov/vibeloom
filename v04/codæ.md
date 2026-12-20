@@ -21,7 +21,7 @@ codæ is the discipline of building and maintaining software through coding agen
 | Graph | The structure. Typed relations between items, and from items to the work that realizes and verifies them. |
 | Obligation | The force. What governed work must satisfy to count as a faithful realization of its items. |
 | Check | The enforcement. An evaluation of one obligation that detects a violation. |
-| Tier | One level of abstraction, at which items state one aspect of the system. Each tier derives from the tiers above it. Tiers run from intent down to the boundary where governed work begins. |
+| Tier | One level of abstraction, at which items state one aspect of the system. Each tier derives from the tiers above it. Contract tiers run from intent down to where governed work begins. |
 | Governed work | Everything generated to satisfy the contract, such as design, code, tests and configuration. It is replaced when it fails to. |
 | Drift | A disagreement between two tiers, or between the contract and the work it governs. |
 | Mend | A human change to the contract. |

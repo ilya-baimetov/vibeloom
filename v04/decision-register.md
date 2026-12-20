@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D52)
+## 1. Decision ledger (D1–D53)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -27,6 +27,7 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D50 is a one-iteration exception to "codex for final review only" (D48): Codex writes an alternative to the engine sections, Claude reviews it. It changed no canon file until Ilya chose on 2026-12-18 to put the merged text in place of the implementation before his hand review.
 - D51 rules on the questions D50 left open. It narrows what counts as a relevant decision record (M2, M4): the record a promotion writes is provenance alone. It makes 14 of Codex's 21 concept cuts binding for the build and changes no canon text for them.
 - D52 adds a seventh runner family, `mutation` (M2, I3), and no engine logic. It records two gaps as build items and settles that the first gets no rule of its own.
+- D53 rules on R10 and puts into the canon text the cuts that D51 made binding for the build. Where an earlier entry says a cut is "binding for the build" with no change of text, read D53 for whether the text now has it.
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -182,6 +183,12 @@ Trim (Ilya, 2026-12-15)
   - Item 55. No check shows that tests pin the code they exercise. The build adds a mutation runner to the Rust binding, scoped by component. Run with the probe playing the runner: where it reports a failure for code that no test exercises, the submission that deletes the test of a removed requirement and leaves the code is rejected, and the one that deletes both is accepted.
   - Not run: the mutation tool itself. That it fails on code no test pins rests on its documentation. An old test kept beside the old path passes the runner and the checks and stays with the review.
   - Run on `v04/vibeloom-implementation.md` with `v04/archive/2026-12-18-d51-fixtures.py`: 282 of 282 cases. No case and no sweep reads the Settings row, so none bears on the new family; the four probes ran on the changed text.
+- D53 (Ilya, 2026-12-20; "show me R10 and R8" at 01:03:03Z and "what's your recommendation?" at 01:45:56Z; message at 01:47:46Z, verbatim: "go", in answer to the recommendation to apply the accepted cuts to the text now, the small ones first; decision card at 01:47:52Z, chosen option "Keep R8, take all of R10" over "Keep R8, rule R10 by row" and "Revert R8, take all of R10"). Applied by Claude alone, cut by cut. Cases from here on: `v04/archive/2026-12-20-d53-fixtures.py`, a copy of the D51 harness that changes with each cut.
+  - R8 stands as applied in D51. R10 rows 7 to 9 change nothing: "product requirement" stays an alias, a review stays valid when a common item changes, and the rows of §9 stand.
+  - R10 row 1. `codæ.md`, Tier row: "Contract tiers run from intent down to where governed work begins." M2 may therefore call system design and code tiers (§9 row 4).
+  - R10 row 5. The Plan review criterion is removed (M4). No review targets a plan. The decidable checks on a plan stay (M2 Plan, M3 cites, M4 `graph`). No engine text named the criterion.
+  - R10 row 2. The kind `milestone` is removed (M3). No engine text and no case named it.
+  - R10 row 3. The relation row `hosts` is removed (M3). Its rule stands word for word in the Container layers paragraph, and I7 `structural` checks it as before.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -239,6 +246,7 @@ Trim (Ilya, 2026-12-15)
 | D50 | Implementation I5 to I9 (the merged text, since 2026-12-18) |
 | D51 | M8; I3 to I9 |
 | D52 | M2 (Runner); I3 (Settings) |
+| D53 | `codæ.md` §2; M3, M4 |
 
 ## 2. Proposed items (P1–P34)
 
@@ -731,7 +739,7 @@ Dispositions: **retained** (same guarantee, v04 home given); **changed** (the gu
 | 1 | "Industry-promised 10×–100× productivity gain"; the contract is "~24% of code"; "small enough for humans to mend" | D40: size is an unverified assumption with no effect on the canon. The 24% source (Vasilopoulos, Feb 2026) fails the citation rule | No size or productivity claim. The control surface is "bounded enough for a human to mend". Say so if the assumption should appear, labelled as one |
 | 2 | The atoms are "specs" | v04 calls them items | "Item" |
 | 3 | Tiers are intent, product, UX, system, runtime | Intent, product, story map, domain, UX; system design is its own layer; no runtime tier | Tiers are not named: they "run from intent down to the boundary where generated work begins". Naming them is the method's job |
-| 4 | The contract includes the system tier | System design is agent-declared, human-editable and approved under an upstream accept | "An item takes effect only under a human decision". Which layers count as contract is left to the method. D47: design stays an example of governed work, and M2 Layer reads system design as governed work that is held as items |
+| 4 | The contract includes the system tier | System design is agent-declared, human-editable and approved under an upstream accept | "An item takes effect only under a human decision". Which layers count as contract is left to the method. D47: design stays an example of governed work, and M2 Layer reads system design as governed work that is held as items. D53: codæ's Tier row speaks of contract tiers, so M2 may call system design and code tiers |
 | 5 | "Drift returns to the contract — never to the factory floor"; humans stay out of generated code | Changes enter at any tier, hot-fixes included, and propagate both ways. Humans keep access to the code | Principle "Two-way reconciliation"; "Humans keep access to everything generated" |
 | 6 | "Humans mend. Agents compile." | M1 Fit: deterministic compilation lies outside the method | "Agents derive, generate, verify and repair". The compiler stays as a precedent, with checks standing in for its determinism |
 | 7 | Ladder numbered from semantic eval (rung 1) up to structural checks (rung 3) | Rungs are decidable, mechanical and heuristic | The three rungs by those names. The ranking of code evidence stays in M4 |
