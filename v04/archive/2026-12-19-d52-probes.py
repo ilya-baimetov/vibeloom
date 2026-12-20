@@ -9,8 +9,8 @@ Run from the repository root:
 2. A human removes a requirement that has accepted code and an accepted test. A submission deletes the
    test file and leaves the code.
 3. A test carries a negative tag for a requirement that has no `If` clause.
-4. Probe 2 again in a project that configures a mutation runner for the component (family `mutation`,
-   in I3 since D52). The probe plays the runner: it reports a failure while code stays that no test
+4. Probe 2 again in a project that configures a mutation runner for the component's path (family
+   `mutation`, in I3 since D52; since D53, cut 18, a runner is scoped by a path). The probe plays the runner: it reports a failure while code stays that no test
    exercises. What it shows is the engine's answer to that report, not the tool.
 """
 import importlib.util
@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANON = os.path.join(HERE, "..", "vibeloom-implementation.md")
-HARNESS = os.path.join(HERE, "2026-12-18-d51-fixtures.py")
+HARNESS = os.path.join(HERE, "2026-12-20-d53-fixtures.py")
 
 
 def load():
@@ -113,7 +113,7 @@ def probe_mutation_runner():
     o = h.Engine(SRC)
     ns = o.ns
     ns["config"] = type(ns["config"])("0.4.0", runners=[ns["runner"]("unit", "tests", "workspace"),
-                                                       ns["runner"]("mutants", "mutation", "SYS-002")])
+                                                       ns["runner"]("mutants", "mutation", "src")])
     o.start()
     o.write(o.item("INT-001", "capability"),
             o.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts."),
@@ -137,7 +137,7 @@ def probe_mutation_runner():
 
     s = o.submit({store: "h1", export: "h1"},
                  tests={**h.verifies(store, "PRD-001"), **h.verifies(export, "PRD-002", id="two")})
-    print("4. a mutation runner is configured for the component")
+    print("4. a mutation runner is configured for the component's path")
     line("code and tests for both requirements", s)
     o.change("PRD-002", "gone", removed=True)
     unpinned.append(export)

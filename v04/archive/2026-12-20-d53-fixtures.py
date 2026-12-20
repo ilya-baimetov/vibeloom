@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Runnable cases for the v04 engine pseudo-code: the implementation canon after the rulings of D51.
+"""Runnable cases for the v04 engine pseudo-code: the implementation canon after D53.
 
-Usage: python3 v04/archive/2026-12-18-d51-fixtures.py v04/vibeloom-implementation.md [--mutate]
+Usage: python3 v04/archive/2026-12-20-d53-fixtures.py v04/vibeloom-implementation.md [--mutate]
 
-This file is the harness of the merged text of D50 (`2026-12-17-d50-merged-fixtures.py`) with the rulings
+This file is the harness of D51 (`2026-12-18-d51-fixtures.py`), changed with each concept cut that D53 put
+into the canon text (`2026-12-20-d53-cuts.md`). The D51 harness runs the canon only as it stood before D53.
+
+The D51 harness was the harness of the merged text of D50 (`2026-12-17-d50-merged-fixtures.py`) with the rulings
 of 2026-12-18 applied (`2026-12-18-d51-rulings.md`): the record a promotion writes is provenance and no
 snapshot holds it (R1), a decision record carries an `automatic` mark and an evaluation a kind, a target
 and a scope (R7), and accepted tests that a submission removes count as its impact (R8). It runs the
@@ -4675,6 +4678,12 @@ def case_admission_uses_recorded_scope(e):
     assert u.outcome == "failed" and not u.outputs and not e.ns["pending"](item.id)
     v, _ = e.generate("agent", "system", [rev(e, "PRD-002")], [item], reason="measure")
     assert v.outcome == "ok" and "PRD-002" in ids(v.inputs.items)
+    w, _ = e.generate("agent", "system", [rev(e, "PRD-001")], [e.item("SYS-010", "external_system", ["PRD-001"])],
+                      reason="measure")
+    context = lambda k: ids(e.ns["context"](e.ns["state"](k)).items)
+    assert w.outcome == "ok" and "SYS-008" in ids(w.inputs.items) and "SYS-008" not in context(w.outputs[0]), (
+        "D53 sweep: a system-wide requirement binds components and containers, not an external system")
+    assert "SYS-008" in context(rev(e, "SYS-002"))
 
 
 # The places where a case writes a state, a log row or accepted code itself: function -> why.
