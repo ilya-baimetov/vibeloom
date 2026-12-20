@@ -504,7 +504,7 @@ class Engine:
         ns["reconcile_pass"] = lambda c, ids, allow_promotion: self.seal(c)  # the pass itself is out of scope here
         for name in ("structural", "realization", "submission_findings"):
             ns[name] = self.evaluation(ns[name])
-        for name in ("generate", "check_submission"):
+        for name in ("generate", "check_submission", "check_supplement"):
             ns[name] = self.operation(ns[name])
 
     def evaluation(self, fn):
@@ -1086,6 +1086,18 @@ class Engine:
         assert verdict == expect, (f"fixture: I8 `check_submission` gives {verdict}, not {expect}: "
                                    f"{[(f.check, f.detail) for f in self.log[-1].checks[-1].findings]}")
         return s
+
+
+    def supply(self, work, expect="accept", answers=None, **observed):
+        """A developer's supplement to the waiting attempt under the work ID, judged by I8 `check_supplement`.
+        Unless the case gives `answers`, it names the evidence request of that attempt."""
+        ns = self.ns
+        if answers is None:
+            answers = [q.id for q in ns["outstanding"]() if q.kind == "evidence" and q.subjects[0].ref == work]
+        verdict = ns["check_supplement"](ns["supplement"](work, answers, **observed))
+        assert verdict == expect, (f"fixture: I8 `check_supplement` gives {verdict}, not {expect}: "
+                                   f"{[(f.check, f.detail) for f in self.log[-1].checks[-1].findings]}")
+        return self.work[-1]
 
 
 # ------------------------------------------------------------------ cases
@@ -4042,15 +4054,74 @@ def case_negative_condition(e):
 
 
 def case_retry_surface(e):
-    "13. A retry preserves the declared realization even when extraction is identical."
+    """13 and D53, cut 10. A waiting attempt is completed by a supplement, which carries observations and no
+    work: the new attempt is the same work, evaluated again. A second submission under the work ID is refused."""
+    ns, path = e.ns, "src/a/lib.rs"
+    sig = ns["sig"]("a::run", path, "pub fn run()", ["SYS-003"])
+    first = e.submit({path: "1"}, declared=[sig], tests=verifies(path, "PRD-001"), work="w1", ci_evidence=None, expect=None)
+    q, = e.log[-1].requests
+    assert (q.kind, [f.detail for f in q.detail]) == ("evidence", ["build"])
+    s = e.supply("w1", ci_evidence=True)
+    assert s is not first and s.follows == first.change_id and first.follows is None
+    assert (s.declared, s.tests, s.artifacts, s.input_revisions, s.hotfix) == (
+        first.declared, first.tests, first.artifacts, first.input_revisions, first.hotfix), "the work, as it was"
+    assert (s.runs, s.runner_outcomes) == (first.runs, first.runner_outcomes), "observations it does not give stay"
+    assert [a.id for a in e.log[-1].answers] == [q.id] and e.code.declared == [sig]
+    for attempt, state in (("accept", "accepted"), ("reject", "refused")):
+        try:
+            e.supply("w1", ci_evidence=True, answers=[q.id])
+            raise AssertionError(f"an attempt that is {state} takes a supplement")
+        except Abort:
+            pass
+        if attempt == "accept":
+            e.submit({path: "2"}, declared=[sig], work="w1", expect="reject")
+            assert [f.detail for f in e.log[-1].checks[0].findings] == ["work identity"], "a work ID is used once"
+    try:
+        e.supply("w9", ci_evidence=True)
+        raise AssertionError("a supplement to no attempt is taken")
+    except Abort:
+        pass
+
+
+def case_a_submission_cannot_pose_as_a_supplement(e):
+    "D53, cut 10: the engine alone says which attempt a submission follows."
     path = "src/a/lib.rs"
-    def attempt(target, **opts):
-        sig = e.ns["sig"]("a::run", path, "pub fn run()", [target])
-        return e.submit({path: "1"}, declared=[sig], tests=verifies(path, "PRD-001"), work="retry", **opts)
-    attempt("SYS-003", ci_evidence=None, expect=None)
-    q = e.log[-1].requests[0]
-    attempt("UX-001", answers=[q.id], expect="reject")
-    assert any(f.detail == "work identity" for f in e.log[-1].checks[0].findings)
+    first = e.submit({path: "1"}, tests=verifies(path, "PRD-001"), work="w1", ci_evidence=None, expect=None)
+    q, = e.log[-1].requests
+    s = e.submit({path: "2"}, tests=verifies(path, "PRD-001"), work="w1", answers=[q.id], follows=first.change_id,
+                 expect="reject")
+    assert [f.detail for f in e.log[-1].checks[0].findings] == ["work identity"]
+    assert s.follows is None and not e.log[-1].answers
+
+
+def case_a_supplement_names_its_request(e):
+    "D53, cut 10: a supplement that leaves out the evidence request of its attempt is refused as another work."
+    path = "src/a/lib.rs"
+    e.submit({path: "1"}, tests=verifies(path, "PRD-001"), work="w1", ci_evidence=None, expect=None)
+    q, = e.log[-1].requests
+    more = "src/a/more.rs"
+    e.submit({more: "1"}, tests=verifies(more, "PRD-001", id="t2"), work="w2", ci_evidence=None, expect=None)
+    other, = e.log[-1].requests
+    e.supply("w1", "reject", answers=[other.id], ci_evidence=True)
+    assert [f.detail for f in e.log[-1].checks[0].findings] == ["work identity"] and not e.log[-1].answers
+    assert q not in e.ns["outstanding"]() and other in e.ns["outstanding"](), "the refused attempt is now the latest"
+    e.supply("w2", ci_evidence=True)
+
+
+def case_a_supplement_replaces_what_it_gives(e):
+    "D53, cut 10: runs, runner outcomes and the build observation of a supplement each replace the attempt's."
+    ns, path = e.ns, "src/a/lib.rs"
+    first = e.submit({path: "1"}, tests=verifies(path, "PRD-001"), work="w1", runs=None, runner_outcomes=[],
+                     ci_evidence=None, expect=None)
+    digest = ns["inputs_digest"](first)
+    assert sorted(str(f.detail) for f in e.log[-1].checks[0].findings) == ["build", "runner", "runs"]
+    s = e.supply("w1", None, runs=[ns["run_outcome"]("t1", "pass", "unit", digest)])
+    assert sorted(str(f.detail) for f in e.log[-1].checks[0].findings) == ["build", "runner"] and s.ci_evidence is None
+    s = e.supply("w1", None, runner_outcomes=[ns["runner_outcome"]("unit", "pass", digest)])
+    assert [str(f.detail) for f in e.log[-1].checks[0].findings] == ["build"] and len(s.runs) == 1
+    s = e.supply("w1", "reject", runs=[], ci_evidence=True)
+    assert [str(f.detail) for f in e.log[-1].checks[0].findings] == ["invalid_evidence"], "a test is left without its run"
+    assert s.runs == [] and s.ci_evidence is True and len(s.runner_outcomes) == 1, "an empty array is given, an absent one is not"
 
 
 def case_response_validation(e):
@@ -4294,13 +4365,19 @@ def case_departure_reason(e):
 
 
 def case_missing_attribution(e):
-    "52. A follow-up can complete unknown attribution on otherwise identical work."
-    path = "src/a/lib.rs"
+    "52 and D53, cut 10. A supplement gives the unknown author names of the same work and leaves the known ones."
+    ns, path = e.ns, "src/a/lib.rs"
     tests = verifies(path, "PRD-001")
-    e.submit({path: "1"}, tests=tests, by=(None,"gpt"), work="missing", expect=None)
+    at, = tests
+    e.submit({path: "1"}, tests=tests, by=(None, "gpt"), tester=("opus", None), work="missing", expect=None)
     q, = e.log[-1].requests
-    e.submit({path: "1"}, tests=tests, work="missing", answers=[q.id])
-    assert [a.id for a in e.log[-1].answers] == [q.id]
+    art = ns["artifact"]
+    s = e.supply("missing", None, authors=[art(path, "2", "code", "astra", "gemini"), art(at, e.work[-1].artifacts[-1].rev, "code", "x", "y")])
+    assert [(v.model, v.family) for v in s.artifacts] == [(None, "gpt"), ("opus", None)], "another hash or role names nothing"
+    rev_at = s.artifacts[-1].rev
+    s = e.supply("missing", authors=[art(at, rev_at, "test", "neon", "claude"), art(path, "1", "code", "astra", "gemini")])
+    assert [(v.ref, v.model, v.family) for v in s.artifacts] == [(path, "astra", "gpt"), (at, "opus", "claude")]
+    assert e.log[-1].answers and e.code.artifacts == s.artifacts
 
 
 def case_justification_is_local(e):
@@ -6003,6 +6080,9 @@ NAMED = {
     'R8 taken back: a test file listed again at its accepted bytes may drop its tests': (
         'return {p for p in paths if fingerprints(a,[p]) != fingerprints(b,[p])}',
         'return {p for p in paths if [v for v in a.artifacts if v.ref == p] != [v for v in b.artifacts if v.ref == p]}'),
+    'a submission says itself which attempt it follows (D53, cut 10)': (
+        's.change_id,s.follows = c.id,p.change_id if p else None',
+        's.change_id,s.follows = c.id,p.change_id if p else s.follows'),
     'the write scope is held against the paths inside it (D53, cut 11)': (
         'if h and not inside(p,h.write_scope):', 'if h and inside(p,h.write_scope):'),
     'no path is held to a write scope (D53, cut 11)': (
@@ -6566,7 +6646,8 @@ SWEPT = ("editorial", "equivalent", "same", "children", "binders", "relatives", 
          "capture", "design", "slice", "context", "near", "pack_for", "review_pack", "latest_review",
          "generation_basis", "revision_basis", "generate", "admissible", "lineage", "in_force", "import_ready",
          "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing",
-         "covers", "runners", "deferral", "changed", "impact")
+         "covers", "runners", "deferral", "changed", "impact",
+         "supplements", "check_supplement")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),

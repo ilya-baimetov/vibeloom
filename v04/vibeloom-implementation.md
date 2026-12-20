@@ -15,7 +15,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 | `init` | Unconfigured project, optional I3 settings and `seed` | Empty tiers and stores, config, first change with settings and seed |
 | `import` | Code and evidence paths | Scan summary and attributed pending candidates via I8 |
 | `generate` | Task, target tier, exact root refs, optional request ID | Generation line including failures, revisions or a handoff |
-| `check` | Item IDs or submission | Read-only findings and status per revision, or recorded evaluation and verdict (I8) |
+| `check` | Item IDs, a submission or a supplement | Read-only findings and status per revision, or recorded evaluation and verdict (I8) |
 | `reconcile` | Changed IDs, entry tier, optional mode, reviews, reports and decisions | One pass including item-file edits, with any refusals (I9) |
 | `query` | `attention` with optional `{since_change_id}`, `status` by IDs, tier or component, or `import` by change ID | Read-only projections below |
 
@@ -154,14 +154,16 @@ submission(schema,work_id,hotfix,change_id?,answers[],input_revisions[]: item_re
            tests[]: test(id,artifact,exercises[],tags[]),
            runs[]?: run_outcome(test_id,outcome,runner,inputs),
            runner_outcomes[]?: runner_outcome(runner,outcome,inputs),ci_evidence?,
-           basis?: snapshot, valid_runs[]?, verdict?)
+           basis?: snapshot, valid_runs[]?, verdict?, follows?)
+supplement(work_id,answers[],runs[]?,runner_outcomes[]?,ci_evidence?,authors[]: artifact)
 extracted_sig(path,artifact,sig)
 ```
 
 | Fields | Invariant |
 |---|---|
 | Handoff | Immutable snapshot under a fresh task ID. `slice` decides currency, `pack` is what the developer reads. Criteria are item IDs, signatures the touched declaration, scope the permitted prefixes, invariants the M4 obligations |
-| Submission | `answers` lists claimed REQ IDs. Engine sets `change_id`, `basis`, `valid_runs` and `verdict` (null awaits evidence). Raw declarations and outcomes remain intact |
+| Submission | `answers` lists claimed REQ IDs. Engine sets `change_id`, `basis`, `valid_runs`, `verdict` (null awaits evidence) and `follows`, the CHG ID of the attempt it supplements. Raw declarations and outcomes remain intact |
+| Supplement | Observations for the latest attempt under a work ID while it awaits evidence. `answers` names its evidence request. `runs`, `runner_outcomes` and `ci_evidence` each replace the attempt's when given. `authors` gives the unknown model or family of the artifact at the same path, hash and role, and a known name stays |
 | Artifacts | One row per changed or relied-on path. Role `code`, `test` or `plan`. `rev` is content hash or null for deletion. A move includes both paths. Paths are canonical project-relative paths resolved through symlinks within the root. Prefix comparisons use whole path segments |
 | Plan | Nonempty Markdown ordered list of work entries. Whole-word item IDs are citations |
 | Tests | Unique ID per submission. `artifact` names the containing test path, `exercises` the code paths, `tags` all attempted I4 tokens. Identity across runs is path and test ID |
@@ -661,16 +663,7 @@ def impact(s,a,b,g):
     return ids
 
 def supplements(q,s):
-    u = q.subjects[0]
-    if q.kind != "evidence" or u.type != "submission" or u.ref != s.work_id: return False
-    p = attempts(u.ref)[-1]
-    return (p.change_id == u.revision and p.verdict is None and p.hotfix == s.hotfix
-            and p.input_revisions == s.input_revisions and p.tests == s.tests
-            and p.declared == s.declared and len(p.artifacts) == len(s.artifacts)
-            and all((a.ref,a.rev,a.role) == (b.ref,b.rev,b.role)
-                    and (not nonblank(a.model) or a.model == b.model)
-                    and (not nonblank(a.family) or a.family == b.family)
-                    for a,b in zip(p.artifacts,s.artifacts)))
+    return subject("submission",s.work_id,s.follows) in q.subjects
 
 def scope(s,h,a,b,g,replan):
     ids = impact(s,a,b,g)
@@ -971,9 +964,21 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
     reconcile_pass(c,ids_of(u.outputs),False)
     return u
 
-def check_submission(s):
+def check_supplement(n):
+    p = (attempts(n.work_id) or [None])[-1]
+    require(p and p.verdict is None)
+    def named(v):
+        u = next((u for u in n.authors if (u.ref,u.rev,u.role) == (v.ref,v.rev,v.role)),v)
+        return artifact(v.ref,v.rev,v.role,v.model if nonblank(v.model) else u.model,
+                        v.family if nonblank(v.family) else u.family)
+    return check_submission(submission(
+        p.schema,p.work_id,p.hotfix,None,n.answers,p.input_revisions,[named(v) for v in p.artifacts],
+        p.declared,p.tests,p.runs if n.runs is None else n.runs,n.runner_outcomes or p.runner_outcomes,
+        p.ci_evidence if n.ci_evidence is None else n.ci_evidence),p)
+
+def check_submission(s,p=None):
     c = open_change(entry_tier="code",work_id=s.work_id)
-    s.change_id = c.id
+    s.change_id,s.follows = c.id,p.change_id if p else None
     e,ids = submission_findings(s)
     c.checks.append(e)
     s.verdict = ("reject" if any(f.disposition == "block" for f in e.findings)

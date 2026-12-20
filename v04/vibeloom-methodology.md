@@ -397,7 +397,7 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 
 **Code.** Early signature declarations enable parallel test writing by an independent family.
 
-**Submissions.** Runs name their runner, revisions and artifacts. Submissions carry plan changes. While the latest attempt awaits evidence, the same work may be resubmitted unchanged with revised evidence. Each attempt gets a full evaluation. Rejected work is replaced under a fresh handoff or as a new hot-fix. Delegated work isolates rejected output.
+**Submissions.** Runs name their runner, revisions and artifacts. Submissions carry plan changes. While the latest attempt awaits evidence, a supplement adds observations and unknown author names to it, and the same work gets a full evaluation again. Rejected work is replaced under a fresh handoff or as a new hot-fix. Delegated work isolates rejected output.
 
 ## M8. Records
 
