@@ -13,8 +13,8 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 | Operation | Input | Result |
 |---|---|---|
 | `init` | Unconfigured project, optional I3 settings and `seed` | Empty tiers and stores, config, first change with settings and seed |
-| `import` | Code and evidence paths | Scan summary and attributed pending candidates via I8 |
-| `generate` | Task, target tier, exact root refs, optional request ID | Generation line including failures, revisions or a handoff |
+| `import` | Code and evidence paths, optional exact root refs | Scan summary and attributed pending candidates via I8 |
+| `generate` | An item task or `handoff`, target tier, exact root refs, optional request ID | Generation line including failures, revisions or a handoff |
 | `check` | Item IDs, a submission or a supplement | Read-only findings and status per revision, or recorded evaluation and verdict (I8) |
 | `reconcile` | Changed IDs, entry tier, optional mode, reviews, reports and decisions | One pass including item-file edits, with any refusals (I9) |
 | `query` | `attention` with optional `{since_change_id}`, `status` by IDs, tier or component, or `import` by change ID | Read-only projections below |
@@ -882,7 +882,7 @@ def failures(x):
 
 ## I8. Work and responses
 
-Import calls `generate("import",None,[],paths=paths)`. Generate also accepts rooted imports. The draft receives request outcomes with its pack.
+Import calls `generate("import",None,roots,paths=paths)` with the roots it was given, possibly none, and the `generate` operation takes every other task. Both pass the same admission. The draft receives request outcomes with its pack.
 
 ```pseudo
 def revision_basis(i,own,g,a):
