@@ -55,9 +55,9 @@ promoted on a change line, each pending revision at the end has a shape that I5
 `valid_shape` takes, and I7 `structural` on the live graph and the accepted
 code finds only what a removal leaves behind.
 
-What the helpers leave out. Inside the helpers `reconcile_pass` is a stub: a
-case names the revision to promote or to attend to, where the pass would find
-it. Some cases call `full_pass`, which runs the text's own pass once, or
+What the helpers leave out. Inside the helpers `reconcile_pass` is a stub that
+records the states the line changed: a case names the revision to promote or
+to attend to, where the pass would find it. Some cases call `full_pass`, which runs the text's own pass once, or
 `use_pass`, which puts it in place of the stub for the rest of the case. The
 cases call each of the 96 functions in the pseudo-code. `shape_fault`
 transcribes I5 `valid_shape` and
@@ -421,6 +421,7 @@ def lawful(e):
     attention entry through I9 `settle` and `continue_work`. This check looks for what went round them.
 
     - A revision that is or was current was promoted on a change line.
+    - Every revision stands in the items of a change line, last as it now is (I4 `verify_store`).
     - The graph check on the live graph and the accepted code finds only what a removal leaves behind: a
       relative gone missing, a component without its container, a code reference without its target. Any
       other finding would have stopped the promotion or the submission that caused it.
@@ -434,6 +435,8 @@ def lawful(e):
         t = ns["item_rev"](id, n)
         assert s.lifecycle not in ("current", "superseded") or t in promoted, \
             f"fixture: {id} revision {n} is {s.lifecycle} and no change line promoted it"
+        rows = [y for y in ns["history"]("items") if ns["ref"](y) == t]
+        assert rows and rows[-1] == s, f"fixture: no change line holds {id} revision {n} as it now stands"
         if s.lifecycle == "pending":
             g = ns["live_graph"](s)
             fault = id in g and shape_fault(g[id], g, ns["TIERS"], ns["EARS_KINDS"])
@@ -497,7 +500,7 @@ class Engine:
         ns["config"] = ns["config"]("0.4.0", runners=[ns["runner"]("unit", "tests", "workspace")])
         for block in _compiled(source):
             exec(block, ns)
-        ns["reconcile_pass"] = lambda c, ids, allow_promotion: None  # out of scope here
+        ns["reconcile_pass"] = lambda c, ids, allow_promotion: self.seal(c)  # the pass itself is out of scope here
         for name in ("structural", "realization", "submission_findings"):
             ns[name] = self.evaluation(ns[name])
         for name in ("generate", "check_submission"):
@@ -602,9 +605,8 @@ class Engine:
         def create(i, origin, author, sources, imported):
             revision = 1 + max([r for (k, r) in e.store if k == i.id], default=0)
             base = current(i.id).revision if current(i.id) else None
-            first = not any(ns["tier"](t.id) == ns["tier"](i.id) for t in history("promoted"))
             s = ns["item_state"](i.id, revision, hash_json(i), "pending", base, origin, sources,
-                                 first, "unverified", 0, None, author, None, imported)
+                                 "unverified", 0, None, author, None, imported)
             e.store[(i.id, revision)] = (i, s)
             return s
 
@@ -906,6 +908,10 @@ class Engine:
             same_meaning = None if x.base is None else agrees
         return ns["review"](ns["ref"](x), ns["context"](x), *by, agrees, same_meaning, note, gap)
 
+    def seal(self, c):
+        "The line holds the states it changed, as I9 `reconcile_pass` leaves them in `items`."
+        c.items = copy.deepcopy(self.ns["changed_states"]())
+
     def reconcile(self, tier=None, mode=None, reviews=(), decisions=()):
         """One pass, as far as this harness runs one: I9 `reconcile` as written. It takes in what the
         human's files now say, then the reviews, then the decisions as one batch. `reconcile_pass` is a
@@ -958,6 +964,7 @@ class Engine:
         assert ns["approved"](x), (f"fixture: I9 `approved` refuses {x.id} revision {x.revision}: "
                                    f"{ns['holds'](x) or 'no accept covers it'}")
         ns["promote"](x, c)
+        self.seal(c)
         return ns["ref"](x)
 
     def attend(self, t, *replies):
@@ -973,6 +980,7 @@ class Engine:
         fs = ns["guards"](x) if x.lifecycle == "pending" else [
             f for f in ns["structural"](ns["live_graph"](), ns["accepted"]()) if ns["names"](f, x)]
         ns["continue_work"](c, x, fs)
+        self.seal(c)
         assert not self.replies, "fixture: the pass asked for fewer rounds than the case scripts"
         return c, {q.type: q.id for q in c.attention}
 
@@ -1000,6 +1008,7 @@ class Engine:
                                    f"{order[0].revision}: {ns['holds'](order[0])}")
             ns["promote"](x, c)
             pool.remove(x)
+        self.seal(c)
         return refs[0] if len(refs) == 1 else refs
 
     def add(self, id, kind, parents=(), text="", **kw):
@@ -1988,17 +1997,17 @@ def case_only_a_downward_revision_inherits(e):
                  e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts."),
                  e.item("PRD-002", "functional_requirement", ["INT-002"], "The system shall export contacts."),
                  e.item("USM-001", "epic", ["PRD-001"]), e.item("USM-002", "story", ["USM-001"]))
-    state, cascade = small.ns["state"], small.ns["cascade"]
+    state, cascade, first = small.ns["state"], small.ns["cascade"], small.ns["first_generation"]
     u, p = small.generate("derive", "domain", [rev(small, "USM-002")], [small.item("DOM-002", "term", ["USM-002"])])
     y = state(u.outputs[0])
-    assert y.first_generation and not cascade(y)
+    assert first(y) and not cascade(y)
     small.promote(u.outputs[0], accept=True)
     u, p = small.generate("derive", "domain", [rev(small, "USM-002")], [small.item("DOM-003", "term", ["USM-002"])])
-    assert not state(u.outputs[0]).first_generation and cascade(state(u.outputs[0]))
+    assert not first(state(u.outputs[0])) and cascade(state(u.outputs[0]))
     rule = small.item("SYS-005", "system_requirement", ["PRD-002"], "The system shall export nightly.")
     u, p = small.generate("derive", "system", [rev(small, "PRD-002")], [rule])
     z = state(u.outputs[0])
-    assert z.first_generation and cascade(z), "the first generation of a tier no human owns inherits"
+    assert first(z) and cascade(z), "the first generation of a tier no human owns inherits"
 
 
 def case_near_items(e):
@@ -3122,6 +3131,29 @@ def case_superseding_record_ends_inherited_approval(e):
     assert not e.ns["cascade"](x)
 
 
+def case_first_generation_is_read_from_the_trace(e):
+    "D53, cut 19: a revision belongs to its tier's first generation iff it was created before the tier's first promotion."
+    first, state = e.ns["first_generation"], e.ns["state"]
+    assert first(state(rev(e, "INT-001"))) and first(state(rev(e, "PRD-001"))), "created in the line that first promoted"
+    later = e.change("INT-002", "a second capability")
+    assert not first(state(later)), "a revision created after the tier's first promotion"
+    assert first(state(rev(e, "INT-002"))), "and a later line that holds the older revision changes nothing"
+
+
+def case_a_generation_is_read_in_its_own_line(e):
+    "D53, cut 19: the pass that creates a revision reads its generation before any line holds it."
+    o = bare(e, e.item("INT-001", "capability"),
+             e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts."),
+             e.item("USM-001", "epic", ["PRD-001"]), e.item("USM-002", "story", ["USM-001"]))
+    u, _ = o.generate("derive", "domain", [rev(o, "USM-002")], [o.item("DOM-002", "term", ["USM-002"])])
+    o.promote(u.outputs[0], accept=True)
+    use_pass(o)
+    u, _ = o.generate("derive", "domain", [rev(o, "USM-002")], [o.item("DOM-003", "term", ["USM-002"])])
+    assert u.outcome == "ok" and not o.log[-1].attention, "a later generation inherits and asks for no approval"
+    u, _ = o.generate("derive", "ux", [rev(o, "USM-002")], [o.item("UX-001", "screen", ["USM-002"])])
+    assert [(q.type, q.targets) for q in o.log[-1].attention] == [("approval", u.outputs)], "a first one waits"
+
+
 def case_dev_mode_owns_the_design(e):
     "Codex 2, V18 and Codex 3, G10: a first design revision inherits approval only where an agent owns the design."
     o = bare(e, e.item("INT-002", "capability"),
@@ -3129,7 +3161,7 @@ def case_dev_mode_owns_the_design(e):
     draft = o.item("SYS-005", "system_requirement", ["PRD-002"], "The system shall export nightly.")
     u, _ = o.generate("derive", "system", [rev(o, "PRD-002")], [draft])
     z = o.ns["state"](u.outputs[0])
-    assert z.first_generation and o.ns["cascade"](z)
+    assert o.ns["first_generation"](z) and o.ns["cascade"](z)
     for mode, inherits in (("dev", False), ("ux", True), ("expert", False), ("vibe", True)):
         o.reconcile(mode=mode)                        # the human switches the mode, and a pass logs it
         assert o.ns["config"].mode == mode and o.ns["cascade"](z) is inherits, mode
@@ -3392,7 +3424,7 @@ def case_dev_mode_waits_for_the_first_design_alone(e):
     draft = e.item("SYS-005", "system_requirement", ["PRD-002"], "The system shall export nightly.")
     u, _ = e.generate("derive", "system", [rev(e, "PRD-002")], [draft])
     z = e.ns["state"](u.outputs[0])
-    assert e.ns["config"].mode == "dev" and not z.first_generation and e.ns["cascade"](z)
+    assert e.ns["config"].mode == "dev" and not e.ns["first_generation"](z) and e.ns["cascade"](z)
 
 
 def case_revision_waits_for_a_relative_drafted_between(e):
@@ -3976,6 +4008,7 @@ def case_stale_confirmation(e):
     e.decide(e.decision("accept", [two]))
     assert e.ns["approved"](x) and e.ns["latest_review"](x) is None
     e.ns["promote"](x, e.line())
+    e.seal(e.log[-1])
     assert not e.ns["equivalent"](one,two)
 
 
@@ -5387,8 +5420,8 @@ NAMED = {
         'and old.records == new.records)',
         'and len(old.records) == len(new.records))'),
     'the design is agent-owned in every mode (V18.1)': (
-        'x.first_generation and human_owned(tier(x.id))',
-        'x.first_generation and tier(x.id) != "system"'),
+        'first_generation(x) and human_owned(tier(x.id))',
+        'first_generation(x) and tier(x.id) != "system"'),
     'two revisions of one item as roots (V19.1)': (
         'len(ids_of(roots)) == len(roots)',
         'unique(roots)'),
@@ -5492,15 +5525,33 @@ NAMED = {
     'records are compared by count and first entry (G9.1)': (
         'and old.records == new.records)',
         'and len(old.records) == len(new.records) and old.records[:1] == new.records[:1])'),
+    "no generation is a tier's first (D53, cut 19)": (
+        'return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)',
+        'return False'),
+    "every generation is a tier's first (D53, cut 19)": (
+        'return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)',
+        'return True'),
+    "the line that created a revision counts as earlier (D53, cut 19)": (
+        'for c in lines()[:born] for k in c.promoted',
+        'for c in lines()[:born + 1] for k in c.promoted'),
+    "the last line that holds a revision dates it (D53, cut 19)": (
+        'born = held[0] if held else',
+        'born = held[-1] if held else'),
+    "a first generation is told by the item, not the tier (D53, cut 19)": (
+        'tier(k.id) == tier(x.id) for c in lines()[:born]',
+        'k.id == x.id for c in lines()[:born]'),
+    "a revision no line holds yet is first (D53, cut 19)": (
+        'born = held[0] if held else len(lines()) - 1',
+        'born = held[0] if held else 0'),
     'a first generation waits wherever its tier is still empty (G10.1)': (
-        'x.first_generation and human_owned(tier(x.id))',
-        'x.first_generation and (human_owned(tier(x.id)) or not any(tier(k) == tier(x.id) for k in live_graph()))'),
+        'first_generation(x) and human_owned(tier(x.id))',
+        'first_generation(x) and (human_owned(tier(x.id)) or not any(tier(k) == tier(x.id) for k in live_graph()))'),
     'expert mode owns no design (G10.2)': (
-        'x.first_generation and human_owned(tier(x.id))',
-        'x.first_generation and config.mode in ("pm","dev") and human_owned(tier(x.id))'),
+        'first_generation(x) and human_owned(tier(x.id))',
+        'first_generation(x) and config.mode in ("pm","dev") and human_owned(tier(x.id))'),
     'dev mode holds every design revision back (G11.1)': (
-        'x.first_generation and human_owned(tier(x.id))',
-        'human_owned(tier(x.id)) and (x.first_generation or config.mode == "dev")'),
+        'first_generation(x) and human_owned(tier(x.id))',
+        'human_owned(tier(x.id)) and (first_generation(x) or config.mode == "dev")'),
     'a revision waits for the first and last outputs alone (G12.1)': (
         'in_force([k for k in u.outputs if k.id in relatives(i)])',
         'in_force([k for k in u.outputs[:1] + u.outputs[-1:] if k.id in relatives(i)])'),
@@ -6032,6 +6083,18 @@ HARNESS = {
     'extraction repeats the declaration (Codex 4, G39)': (
         'found += [ns["extracted_sig"](path, v.ref, sig) for path, sig in held(v)["signatures"]]',
         'found += [ns["extracted_sig"](d.path, v.ref, d.sig) for d in a.declared if d.artifact == v.ref]'),
+    "the stub pass leaves its line without items (D53)": (
+        'lambda c, ids, allow_promotion: self.seal(c)',
+        'lambda c, ids, allow_promotion: None'),
+    "a line keeps the states of before the helper's promotions (D53)": (
+        '            pool.remove(x)\n        self.seal(c)\n',
+        '            pool.remove(x)\n'),
+    "a line keeps the state of before the helper's promotion (D53)": (
+        '        ns["promote"](x, c)\n        self.seal(c)\n        return ns["ref"](x)',
+        '        ns["promote"](x, c)\n        return ns["ref"](x)'),
+    "a line keeps the states of before the helper attends (D53)": (
+        '        ns["continue_work"](c, x, fs)\n        self.seal(c)\n',
+        '        ns["continue_work"](c, x, fs)\n'),
     "a refused review is no fault of the fixture": (
         'assert all(any(r is v for v in c.reviews) for r in reviews), "fixture: I6 `valid_review` refuses a review"',
         'pass'),
@@ -6083,12 +6146,6 @@ HARNESS = {
         'subject("plan_entry", f"{x.path}#{x.position}")',
         'subject("plan_entry", x.path)'),
     "an ID handed out is handed out again": ('n = 1 + max([e.issued.get(p, 0)] +', 'n = 1 + max([0] +'),
-    "no generation is a tier's first": (
-        'first = not any(ns["tier"](t.id) == ns["tier"](i.id) for t in history("promoted"))',
-        'first = False'),
-    "every generation is a tier's first": (
-        'first = not any(ns["tier"](t.id) == ns["tier"](i.id) for t in history("promoted"))',
-        'first = True'),
     "a new revision reuses a number": (
         'revision = 1 + max([r for (k, r) in e.store if k == i.id], default=0)',
         "revision = 1 + len([r for (k, r) in e.store if k == i.id and e.store[(k, r)][1].lifecycle != 'retired'])"),

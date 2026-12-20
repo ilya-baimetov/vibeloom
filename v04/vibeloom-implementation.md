@@ -75,7 +75,7 @@ item(id, aliases[], kind, title?, text, derives_from[], provenance[]?, container
      depends_on[]?, constraint_type?, departs_from[]?, separates[]?, untestable_reason?, removed?)
 item_rev(id, revision)
 item_state(id, revision, digest, lifecycle, base?, origin, sources?: snapshot,
-           first_generation, status, rounds=0, round_start?, author?: model_ref(model,family), approved_by?,
+           status, rounds=0, round_start?, author?: model_ref(model,family), approved_by?,
            imported?: import_evidence(confidence,evidence_refs[],uncertainty[]))
 decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, automatic?, text)
 ```
@@ -256,7 +256,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `changed_states()` | The states that differ from entry, new and terminal ones included |
 | Files | `sections()` | Map of item IDs to I4 items, None for an absent section |
 |  | `fields(i,whole=False)` | The item as a dictionary, without title, aliases and text unless `whole` |
-| Mutation | `create(i,origin,author,sources,imported)` | Store and return a pending I3 state on the current base. `first_generation` holds iff the tier has had no promotion |
+| Mutation | `create(i,origin,author,sources,imported)` | Store and return a pending I3 state on the current base |
 |  | `set_lifecycle(x,L)` | Update the state. On promotion write the head. On retiring a human edit that is still shown, restore the head |
 | Provenance | `records()` | The decision records in file order |
 |  | `record_ids(ids)` | The IDs of accepted records about any of `ids`, in file order |
@@ -1122,8 +1122,13 @@ def import_ready(x):
     return (all(rank[tier(k.id)] >= rank[tier(x.id)] or state(k).lifecycle != "pending" for k in batch)
             and in_force([intended[p] for p in parents]))
 
+def first_generation(x):
+    held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+    born = held[0] if held else len(lines()) - 1
+    return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+
 def cascade(x):
-    if (x.origin != "downward" or (x.first_generation and human_owned(tier(x.id)))
+    if (x.origin != "downward" or (first_generation(x) and human_owned(tier(x.id)))
             or not lineage(x) or len(pending(x.id)) != 1):
         return False
     u,i = generation_of(x),revision_view(x)
