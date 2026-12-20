@@ -1057,9 +1057,8 @@ class Engine:
             if v.rev is not None:
                 held = self.content.setdefault((v.ref, v.rev), mine)
                 assert held == mine or not given, f"fixture: {v.ref} at {v.rev} cannot hold two contents"
-        s = ns["submission"]("0.4.0", work or ns["fresh_work_id"](), True, None, [], [], rows, declared, [], suite)
+        s = ns["submission"]("0.4.0", work or ns["fresh_work_id"](), True, None, [], [], rows, declared, suite)
         b = ns["overlay"](a, s)
-        s.extracted = ns["extract"](b) or []
         cited = {k for entry in ns["plan"](b) for k in ns["citations"](entry)} if ns["plan_changed"](s, a) else set()
         s.input_revisions = ns["slice"](ns["impact"](s, a, b, g) | cited, g, a).items
         digest, scoped = ns["inputs_digest"](s), ns["runners"](s, g, a)
@@ -5073,7 +5072,8 @@ def case_extraction_reads_the_file_not_the_declaration(e):
     sig = e.ns["sig"]("a::run", lib, "pub fn run()", ["SYS-003"])
     e.submit({lib: "h1"}, tests=verifies(lib, "PRD-001"), declared=[sig])
     s = e.submit({lib: "h2"}, declared=[], expect="reject")
-    assert [z.path for z in s.extracted] == ["a::run"]
+    assert [f.detail for f in e.log[-1].checks[0].findings] == ["mismatch"]
+    assert [z.path for z in e.ns["extract"](e.ns["overlay"](e.ns["accepted"](), s))] == ["a::run"]
 
 
 def run(source, stop=False):
@@ -5761,8 +5761,8 @@ NAMED = {
         '        return r.inputs == digest and r.outcome in ("pass","fail")\n',
         '        return r.outcome in ("pass","fail")\n'),
     'Codex 5, V11: extraction is not compared with the declaration': (
-        'or (not missing and normalized(actual) != normalized(b.declared))',
-        'or False'),
+        '    elif not missing and normalized(actual) != normalized(b.declared):',
+        '    elif False:'),
     'Codex 5, V12: a decision record clears a confirmed failure': (
         '        b.records = s.basis.records\n',
         '        pass\n'),
@@ -6030,8 +6030,8 @@ HARNESS = {
         'assert held == mine or not given, f',
         'assert True, f'),
     'extraction repeats the declaration (Codex 4, G39)': (
-        's.extracted = ns["extract"](b) or []',
-        's.extracted = [ns["extracted_sig"](d.path, d.artifact, d.sig) for d in b.declared]'),
+        'found += [ns["extracted_sig"](path, v.ref, sig) for path, sig in held(v)["signatures"]]',
+        'found += [ns["extracted_sig"](d.path, v.ref, d.sig) for d in a.declared if d.artifact == v.ref]'),
     "a refused review is no fault of the fixture": (
         'assert all(any(r is v for v in c.reviews) for r in reviews), "fixture: I6 `valid_review` refuses a review"',
         'pass'),

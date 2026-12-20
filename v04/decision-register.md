@@ -189,6 +189,7 @@ Trim (Ilya, 2026-12-15)
   - R10 row 5. The Plan review criterion is removed (M4). No review targets a plan. The decidable checks on a plan stay (M2 Plan, M3 cites, M4 `graph`). No engine text named the criterion.
   - R10 row 2. The kind `milestone` is removed (M3). No engine text and no case named it.
   - R10 row 3. The relation row `hosts` is removed (M3). Its rule stands word for word in the Container layers paragraph, and I7 `structural` checks it as before.
+  - R10 row 6. `submission.extracted` is removed (I3). A submission no longer reports an extraction. I7 `signatures` compares the engine's own extraction (I5 `extract`) with the declarations and looks for duplicate paths in it, and I7 `supplements` no longer compares the field. Lost on purpose: a submission whose reported extraction differs from the engine's was a mismatch for that reason alone.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 

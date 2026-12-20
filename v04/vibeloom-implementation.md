@@ -151,11 +151,11 @@ handoff(schema, work_id, governing[]: item_rev, slice: snapshot, pack: pack, sig
 submission(schema,work_id,hotfix,change_id?,answers[],input_revisions[]: item_rev,
            artifacts[]: artifact(ref,rev,role,model?,family?),
            declared[]?: sig(path,artifact,sig,realizes[]),
-           extracted[]: extracted_sig(path,artifact,sig),
            tests[]: test(id,artifact,exercises[],tags[]),
            runs[]?: run_outcome(test_id,outcome,runner,inputs),
            runner_outcomes[]?: runner_outcome(runner,outcome,inputs),ci_evidence?,
            basis?: snapshot, valid_runs[]?, verdict?)
+extracted_sig(path,artifact,sig)
 ```
 
 | Fields | Invariant |
@@ -166,7 +166,7 @@ submission(schema,work_id,hotfix,change_id?,answers[],input_revisions[]: item_re
 | Plan | Nonempty Markdown ordered list of work entries. Whole-word item IDs are citations |
 | Tests | Unique ID per submission. `artifact` names the containing test path, `exercises` the code paths, `tags` all attempted I4 tokens. Identity across runs is path and test ID |
 | Runs | `runs` is the complete test result array, possibly empty. `runner_outcomes` covers scoped runners including test runners. Outcomes are `pass`, `fail` or `skipped`. `inputs` is the runner's input digest (I7) |
-| Signatures | `declared` replaces whole changed component surfaces, including an explicit empty list. `artifact` names the defining path. Extraction covers the entire resulting bound surface |
+| Signatures | `declared` replaces whole changed component surfaces, including an explicit empty list. `artifact` names the defining path. Extraction is the engine's own (I5 `extract`), one `extracted_sig` per signature, and covers the entire resulting bound surface |
 
 ## I4. Files and formats
 
@@ -665,7 +665,7 @@ def supplements(q,s):
     if q.kind != "evidence" or u.type != "submission" or u.ref != s.work_id: return False
     p = attempts(u.ref)[-1]
     return (p.change_id == u.revision and p.verdict is None and p.hotfix == s.hotfix
-            and p.input_revisions == s.input_revisions and p.tests == s.tests and p.extracted == s.extracted
+            and p.input_revisions == s.input_revisions and p.tests == s.tests
             and p.declared == s.declared and len(p.artifacts) == len(s.artifacts)
             and all((a.ref,a.rev,a.role) == (b.ref,b.rev,b.role)
                     and (not nonblank(a.model) or a.model == b.model)
@@ -808,13 +808,12 @@ def signatures(s,h,a,b,g):
     for d in b.declared:
         if not d.realizes:
             emit("signatures","block","realization",d)
-    if not unique([d.path for d in b.declared]) or not unique([d.path for d in s.extracted]):
-        emit("signatures","block","duplicate",s)
     actual = extract(b)
+    if not unique([d.path for d in b.declared]) or not unique([d.path for d in actual or []]):
+        emit("signatures","block","duplicate",s)
     if actual is None:
         emit("signatures","incomplete","extraction",s)
-    elif (normalized(actual) != normalized(s.extracted)
-          or (not missing and normalized(actual) != normalized(b.declared))):
+    elif not missing and normalized(actual) != normalized(b.declared):
         emit("signatures","block","mismatch",s)
 
 def submission_findings(s):
