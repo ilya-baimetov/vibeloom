@@ -280,7 +280,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | A human edit of an item, including its deletion | A pending revision |
 | Agent work on items | A generation |
 | A hot-fix, a code change made without a handoff | A submission |
-| An unsubmitted change relative to accepted code | A problem report |
+| An unsubmitted change relative to accepted code | A line of the attention query, until the change is submitted or undone |
 | A decision record appended by a human | A pass over the items it is about |
 | A human mode change | A pass over every pending revision |
 | Initialization | The first change, holding the settings and any seed |
@@ -372,7 +372,7 @@ A held direct accept stays visible with its reason and correction options. Appro
 
 Each revision rejection names the items to revisit, and a deferral may. An accept through a dispute names what to repair: the item itself for its code, other items to revisit, or nothing, which overrules the dissent. Deferrals resurface in passes affecting their targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. The held conditions apply again after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
 
-**Attention.** A query for attention returns the review cut of every open attention entry, every pending and held revision, and the digest. Unattended agents report unresolved problems.
+**Attention.** A query for attention returns the review cut of every open attention entry, every pending and held revision, every unsubmitted change, and the digest. Unattended agents report unresolved problems.
 
 **Review walk.** An agent presents one cut at a time by descending impact, with a recommendation and, for genuine ambiguity, up to two alternative revisions. Promotion retires competing revisions. Each answer includes the human's reason. The walk resumes after reconciliation and ends with a recommendation once all covered entries close.
 

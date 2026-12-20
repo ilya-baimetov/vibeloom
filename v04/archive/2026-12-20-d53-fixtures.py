@@ -4035,13 +4035,33 @@ def case_upward_source(e):
 
 
 def case_restoration(e):
-    "20. Restoring a path closes its report on loss of cause."
+    "20 and D53, cut 13. An unsubmitted change is read from the files: no entry is stored, and restoring the path ends it."
     e.differences = [("SYS-002", ["src/a/x"])]
     c = full_pass(e)
-    q, = c.attention
-    assert e.ns["entry_open"](q)
+    assert not c.attention and not e.ns["entries"](), "the pass stores no entry for it"
+    assert e.ns["recommend_next"]([]) == "query attention", "and the next step is to look"
     e.differences = []
-    assert not e.ns["entry_open"](q)
+    assert e.ns["recommend_next"]([]) is None
+
+
+def case_a_problem_report_waits_for_its_decision(e):
+    "D53, cut 13: a problem report is the one kind of report entry. It stays open until a human decides it."
+    ns = e.ns
+    stuck = ns["problem_report"]("cannot parse the export format", ["SYS-002"])
+
+    def file(*reports):
+        ns["reconcile"](set(), None, None, [], list(reports), [])
+        return [(q.id, q.type, q.targets, q.refs, q.reasons) for q in e.log[-1].attention]
+    first = file(stuck)
+    assert [row[1:] for row in first] == [("report", [], ["SYS-002"], ["cannot parse the export format"])]
+    assert file(stuck) == first, "the same report again is the same entry"
+    assert len(file(ns["problem_report"]("another problem", ["SYS-002"]))) == 1 and len(ns["entries"]()) == 2
+    q = ns["entry"](first[0][0])
+    assert ns["entry_open"](q) and ns["recommend_next"]([]) == "query attention"
+    e.decide(e.decision("defer", entry=q.id, reason="later"))
+    assert ns["entry_open"](q), "a deferral keeps it open"
+    e.decide(e.decision("accept", entry=q.id, reason="read"))
+    assert not ns["entry_open"](q) and file(stuck)[0][0] != q.id, "decided, it is closed, and a new report is a new entry"
 
 
 def case_import_bindings(e):
@@ -5047,17 +5067,6 @@ def case_second_redirect_moves_the_deferral(e):
     assert not full_pass(e, ["INT-001"]).attention, "the first redirect brings it back no longer"
 
 
-def case_report_closes_when_its_difference_is_gone(e):
-    "Codex 5, C3: a report of unsubmitted paths closes with its difference, also where a path has the marker's name."
-    e.change("SYS-002", "Component SYS-002.", owns=["src/a", "unsubmitted"])
-    e.differences = [("SYS-002", ["unsubmitted"])]
-    full_pass(e)
-    q, = [q for q in e.ns["entries"]() if q.type == "report"]
-    assert q.reasons == ["unsubmitted", "unsubmitted"] and e.ns["entry_open"](q)
-    e.differences = []
-    assert not e.ns["entry_open"](q)
-
-
 def case_request_outside_the_roots_is_refused_before_the_draft(e):
     "Codex 5, C1: a generation that names a request about an item outside its roots is refused before any draft."
     e.record("PDR-001", ["PRD-001", "PRD-002"], "about both requirements")
@@ -5934,14 +5943,15 @@ NAMED = {
     "a deferral approves (D53, cut 14)": (
         '            elif d.action == "accept":\n                x.approved_by = d.id',
         '            else:\n                x.approved_by = d.id'),
-    "Codex 5, C3 taken back: a report's reasons accumulate": (
-        '    if k == "report":\n'
-        '        q.reasons = list(reasons)\n'
-        '    else:\n'
-        '        q.reasons.extend(s for s in reasons if s not in q.reasons)\n'
-        '    put(c,q)\n',
-        '    q.reasons.extend(s for s in reasons if s not in q.reasons)\n'
-        '    put(c,q)\n'),
+    "a report closes by itself (D53, cut 13)": (
+        '    if q.type == "report": return True\n',
+        '    if q.type == "report": return False\n'),
+    "an unsubmitted change asks for no look (D53, cut 13)": (
+        'if unsubmitted() or any(entry_open(q)',
+        'if any(entry_open(q)'),
+    "every report is one entry (D53, cut 13)": (
+        'and (ts or (refs == e.refs and reasons == e.reasons))),None)',
+        'and (ts or refs == e.refs)),None)'),
     'Codex 5, C1 taken back: any outstanding request may be named to a draft': (
         '    def addressed(u):\n'
         '        h = handoff_for(u.ref)\n'

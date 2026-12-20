@@ -21,7 +21,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 
 | Projection | Content |
 |---|---|
-| `attention` | Open entries with the latest decision on each target and review cuts for targets and refs (basis, findings, reviews, runs, import evidence and impact). Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
+| `attention` | Open entries with the latest decision on each target, the paths of `unsubmitted` by component, and review cuts for targets and refs (basis, findings, reviews, runs, import evidence and impact). Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
 | `status` | Mode, counts of components, distinct deciders and disputes, status and findings per revision, record findings, unsubmitted paths and `recommend_next`. Component scope uses its slice |
 | `import` | Scan summary, outcome, outputs with evidence and counts by confidence |
 
@@ -1217,9 +1217,7 @@ def unresolved(r,k):
 def entry_open(q):
     if any(d.entry_id == q.id and d.action != "defer" for d in history("decisions")):
         return False
-    if q.type == "report":
-        return len(q.reasons) == 1 or any(
-            k in q.refs and ["unsubmitted"] + sorted(ps) == q.reasons for k,ps in unsubmitted())
+    if q.type == "report": return True
     x = state(q.targets[0])
     if x not in active(): return False
     if q.type in ("dispute","gap"):
@@ -1234,10 +1232,7 @@ def raise_entry(c,k,x,reasons,refs=[]):
     if not q:
         options = ["reject","defer"] if k == "held" else ["accept","reject","defer"]
         q = attention_entry(new_id("ATT"),k,ts,refs,[],options)
-    if k == "report":
-        q.reasons = list(reasons)
-    else:
-        q.reasons.extend(s for s in reasons if s not in q.reasons)
+    q.reasons.extend(s for s in reasons if s not in q.reasons)
     put(c,q)
 
 def waiting(x,k=None):
@@ -1382,7 +1377,7 @@ def recommend_next(states):
     if any(approved(x) for x in states):
         return "reconcile"
     ids = {x.id for x in states}
-    if any(entry_open(q) and (not q.targets or ids & ids_of(q.targets)) for q in entries()):
+    if unsubmitted() or any(entry_open(q) and (not q.targets or ids & ids_of(q.targets)) for q in entries()):
         return "query attention"
     for x in states:
         for q in requests_for(x):
@@ -1472,8 +1467,6 @@ def continued(c):
     return sorted(out or {c.id})
 
 def reconcile_pass(c,ids,allow_promotion):
-    for k,paths in unsubmitted():
-        raise_entry(c,"report",None,["unsubmitted"] + sorted(paths),[k])
     for p in records():
         if p.id not in history("records"):
             ids.update(p.about)
