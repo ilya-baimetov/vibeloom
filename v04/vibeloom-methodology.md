@@ -127,7 +127,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 | Pack part | Holds |
 |---|---|
-| Method | What the method requires of the task at its tiers. |
+| Method | What the method requires of the task at its tier. |
 | Common items | The items every task of the tier reads: intent constraints and domain terms, or the whole intent tier for intent work. System-design work also reads the system design, the non-functional requirements, the product constraints and the bounded contexts. |
 | Targets | The task's governing items in their order, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design items that descend from them. A round adds the review it answers. |
 | Near items | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces, the defaults it departs from, the containers it separates and the items that bind it. A review adds the revision's basis. A handoff adds its completion criteria and the items that the signatures in its write scope realize. |
@@ -144,7 +144,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Operation | Purpose | Result |
 |---|---|---|
 | Initialize | Start governance | Configuration, empty tiers and any supplied intent provenance |
-| Import | Propose a contract and system design from existing code | Import candidates (M8) |
+| Import | Propose one tier of a contract and system design from existing code | Import candidates (M8) |
 | Generate | Write pending revisions or delegate work | Revisions or a handoff, with the generation outcome in the trace |
 | Check operation | Evaluate items or submitted work | Findings and statuses for items, or a verdict for work |
 | Reconcile | Run one pass over a change with any human decisions | The pass recorded in the trace |
@@ -409,4 +409,4 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 | Authorship | Humans append and supersede records. An agent gives its rationale with its proposal, and the justification of a design promotion is recorded with that promotion. |
 | Currency | Records accumulate. A later record may supersede one. All others remain accepted. A record that breaks an invariant is shown to a human until a later record supersedes it. |
 
-**Import.** A scan retains its scope even with zero candidates. Each candidate shows confidence, evidence and uncertainty. Promotion requires direct acceptance, resolution of earlier tiers of the import and the exact parent revisions used, allowing editorial changes. A changed parent calls for a fresh candidate.
+**Import.** An import drafts one tier at a time on that tier's pack, with the earlier candidates it builds on among its governing items. A scan retains its scope even with zero candidates. Each candidate shows confidence, evidence and uncertainty. Promotion requires direct acceptance, resolution of the import candidates at earlier tiers and the exact parent revisions used, allowing editorial changes. A changed parent calls for a fresh candidate.

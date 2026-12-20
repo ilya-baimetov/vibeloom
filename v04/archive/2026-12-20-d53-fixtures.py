@@ -906,6 +906,8 @@ class Engine:
 
     def generate(self, task, tier, roots, items, **kw):
         self.drafts.append(self.result(items, **kw))
+        if task == "import" and tier is None:      # the caller scans for the tier of the candidates it expects
+            tier = self.ns["tier"](items[0].id) if items else "intent"
         u = self.ns["generate"](task, tier, roots, paths=["src"] if task == "import" else [])
         return u, self.packs[-1]
 
@@ -1293,34 +1295,64 @@ def scan(e, n):
     return e.ns["scan"](["src/a.rs"], ["rust"], [], n)
 
 
+def imported(e, roots, items, evidence=None):
+    """A caller imports tier by tier, top-down: one draft for each tier among `items`, each with the candidates
+    of the drafts before it among its roots and with their permanent IDs in place of the labels. Returns the
+    generations and, in the order of `items`, the refs of the candidates."""
+    ns = e.ns
+    order = ["intent", "prd", "usm", "domain", "ux", "system"]
+    names, made, runs = {}, {}, []
+    for t in order:
+        group = [ns["renamed"](i, names) for i in items if ns["tier"](i.id) == t]
+        if not group:
+            continue
+        ev = {i.id: (evidence or {}).get(i.id) or ns["import_evidence"](0.8, ["src/a.rs"], []) for i in group}
+        u, _ = e.generate("import", t, list(roots) + [made[k] for k in made], group, reason="scan", evidence=ev,
+                          summary=scan(e, len(group)))
+        runs.append(u)
+        for i, k in zip(group, u.outputs):
+            names[i.id] = k.id
+            made[i.id] = k
+        if u.outcome != "ok":
+            break
+    return runs, [made[i.id] for i in items if i.id in made]
+
+
 def case_import_may_use_a_parent_it_reads(e):
-    "Regression 4: an import may derive a candidate from a live item in its pack."
+    "Regression 4 and D53, cut 7: an import may derive a candidate from a live item in the pack of its tier."
     cand = e.item("DOM-002", "bounded_context", ["PRD-001"])
     ev = {"DOM-002": e.ns["import_evidence"](0.8, ["src/a.rs"], [])}
-    u, p = e.generate("import", None, [e.ns["item_rev"]("PRD-001", 1)], [cand],
+    u, p = e.generate("import", "domain", [e.ns["item_rev"]("PRD-001", 1)], [cand],
                       reason="scan", evidence=ev, summary=scan(e, 1))
-    assert u.outcome == "ok"
+    assert u.outcome == "ok" and p.tier == "domain" and not any(k.startswith("SYS") for k in ids(p.common))
     unit = e.item("SYS-005", "container", ["DOM-001"], container_layer="application")
-    u, p = e.generate("import", None, [], [unit], reason="scan", evidence=evidence(e, "SYS-005"),
+    u, p = e.generate("import", "system", [], [unit], reason="scan", evidence=evidence(e, "SYS-005"),
                       summary=scan(e, 1))
-    assert "DOM-001" in ids(p.common) and p.tiers == sorted(set(e.ns["TIERS"].values()))
+    assert "DOM-001" in ids(p.common) and p.tier == "system", "an import reads the pack of one tier"
+    assert "SYS-001" in ids(p.common), "item 18: a system-tier import reads the system design"
     assert u.outcome == "ok", "a parent held in `common` is eligible"
     assert "DOM-001" in ids(e.ns["state"](u.outputs[0]).sources.items)
+    wrong = e.item("PRD-003", "functional_requirement", ["INT-001"], "The system shall import contacts.")
+    u, p = e.generate("import", "system", [rev(e, "INT-001")], [wrong], reason="scan", evidence=evidence(e, "PRD-003"),
+                      summary=scan(e, 1))
+    assert u.outcome == "failed", "a candidate of another tier takes another draft"
 
 
 def case_import_orders_parents_first(e):
-    "Regression 4: an import's earlier candidates are eligible parents, later ones are not."
-    cap = e.item("INT-006", "capability")
-    req = e.item("PRD-003", "functional_requirement", ["INT-006"], "The system shall import contacts.")
-    ev = {k: e.ns["import_evidence"](0.8, ["src/a.rs"], []) for k in ("INT-006", "PRD-003")}
-    u, p = e.generate("import", None, [], [cap, req], reason="scan", evidence=ev, summary=scan(e, 2))
+    "Regression 4 and D53, cut 7: the earlier candidates of an import draft are eligible parents, later ones are not."
+    cap = e.item("INT-cap", "capability")
+    use = e.item("INT-use", "scenario", ["INT-cap"])
+    ev = {k: e.ns["import_evidence"](0.8, ["src/a.rs"], []) for k in ("INT-cap", "INT-use")}
+    u, p = e.generate("import", "intent", [], [cap, use], reason="scan", evidence=ev, summary=scan(e, 2))
     assert u.outcome == "ok"
     assert e.ns["lineage"](e.ns["state"](u.outputs[1]))
-    cap = e.item("INT-007", "capability")
-    req = e.item("PRD-004", "functional_requirement", ["INT-007"], "The system shall merge contacts.")
-    ev = {k: e.ns["import_evidence"](0.8, ["src/a.rs"], []) for k in ("INT-007", "PRD-004")}
-    u, p = e.generate("import", None, [], [req, cap], reason="scan", evidence=ev, summary=scan(e, 2))
+    u, p = e.generate("import", "intent", [], [use, cap], reason="scan", evidence=ev, summary=scan(e, 2))
     assert u.outcome == "failed"
+    runs, (a, b) = imported(e, [], [e.item("INT-more", "capability"),
+                                    e.item("PRD-more", "functional_requirement", ["INT-more"], "The system shall merge contacts.")])
+    assert [v.outcome for v in runs] == ["ok", "ok"] and e.ns["revision_view"](b).derives_from == [a.id], \
+        "a candidate of a later draft takes the earlier draft's candidate as a root"
+    assert e.ns["lineage"](e.ns["state"](b)) and a in e.ns["state"](b).sources.items
 
 
 def case_import_relates_within_its_read_set(e):
@@ -1524,7 +1556,7 @@ def case_pack_names_its_task(e):
     "Format: a pack carries its task's roots in their order, trigger first."
     roots = [e.ns["item_rev"]("PRD-002", 1), e.ns["item_rev"]("PRD-001", 1)]
     u, p = e.generate("agent", "prd", list(roots), [], reason="none")
-    assert (p.task, p.tiers, p.roots, p.review) == ("agent", ["prd"], roots, None)
+    assert (p.task, p.tier, p.roots, p.review) == ("agent", "prd", roots, None)
     assert u.roots == roots
 
 
@@ -1678,15 +1710,16 @@ def case_repair_round_and_proposal_relate_within_their_read_set(e):
 
 
 def case_import_candidates_relate_to_one_another(e):
-    "Regression 4: an import candidate may depend on a later candidate. A derived revision may not."
+    """Regression 4: an import candidate may depend on a candidate of its draft, also a later one. A derived
+    revision may not."""
     part = e.item("SYS-005", "component", ["SYS-001", "PRD-001"], owns=["src/c"], depends_on=["SYS-006"])
     peer = e.item("SYS-006", "external_system", ["PRD-001"])
     root = rev(e, "PRD-001")
     u, p = e.generate("derive", "system", [root], [part, peer])
     assert u.outcome == "failed", "a derivation relates only to what it read"
-    u, p = e.generate("import", None, [root], [part, peer], reason="scan",
+    u, p = e.generate("import", "system", [root], [part, peer], reason="scan",
                       evidence=evidence(e, "SYS-005", "SYS-006"), summary=scan(e, 2))
-    assert u.outcome == "ok"
+    assert u.outcome == "ok" and e.ns["revision_view"](u.outputs[0]).depends_on == [u.outputs[1].id]
 
 
 def case_import_candidate_waits_for_its_earlier_parent(e):
@@ -1785,26 +1818,29 @@ def case_import_candidate_under_a_pending_root(e):
 
 
 def case_import_resolves_earlier_tiers_first(e):
-    "Edge: an import candidate waits for the same import's candidates at earlier tiers."
+    "Edge and D53, cut 7: an import candidate waits for the import candidates at earlier tiers."
     cap = e.item("INT-006", "capability")
     more = e.item("INT-007", "capability")
     req = e.item("PRD-003", "functional_requirement", ["INT-001"], "The system shall import contacts.")
-    u, p = e.generate("import", None, [rev(e, "INT-001")], [cap, more, req], reason="scan",
-                      evidence=evidence(e, "INT-006", "INT-007", "PRD-003"), summary=scan(e, 3))
-    a, b, c = (e.ns["state"](k) for k in u.outputs)
-    assert u.outcome == "ok" and e.ns["import_ready"](a) and e.ns["import_ready"](b) and not e.ns["import_ready"](c)
-    e.promote(u.outputs[0], accept=True)
+    runs, outs = imported(e, [rev(e, "INT-001")], [cap, more, req])
+    a, b, c = (e.ns["state"](k) for k in outs)
+    assert len(runs) == 2 and e.ns["import_ready"](a) and e.ns["import_ready"](b) and not e.ns["import_ready"](c)
+    e.promote(outs[0], accept=True)
     assert not e.ns["import_ready"](c), "another candidate of an earlier tier is still pending"
-    e.promote(u.outputs[1], accept=True)
+    e.promote(outs[1], accept=True)
     assert e.ns["import_ready"](c)
     cap, more = e.item("INT-008", "capability"), e.item("INT-009", "capability")
     req = e.item("PRD-004", "functional_requirement", ["INT-001"], "The system shall merge contacts.")
-    u, p = e.generate("import", None, [rev(e, "INT-001")], [cap, more, req], reason="scan",
-                      evidence=evidence(e, "INT-008", "INT-009", "PRD-004"), summary=scan(e, 3))
-    c = e.ns["state"](u.outputs[2])
-    e.promote(u.outputs[1], accept=True)
-    assert u.outcome == "ok" and not e.ns["import_ready"](c), "whichever of them it is"
-    e.promote(u.outputs[0], accept=True)
+    u, _ = e.generate("import", "prd", [rev(e, "INT-001")], [req], reason="scan", evidence=evidence(e, "PRD-004"),
+                      summary=scan(e, 1))
+    c = e.ns["state"](u.outputs[0])
+    assert e.ns["import_ready"](c)
+    v, _ = e.generate("import", "intent", [], [cap, more], reason="scan", evidence=evidence(e, "INT-008", "INT-009"),
+                      summary=scan(e, 2))
+    assert not e.ns["import_ready"](c), "whichever draft came first"
+    e.promote(v.outputs[1], accept=True)
+    assert not e.ns["import_ready"](c), "whichever of them it is"
+    e.promote(v.outputs[0], accept=True)
     assert e.ns["import_ready"](c)
 
 
@@ -1955,15 +1991,15 @@ def case_generate_refuses_unusable_roots(e):
 
 
 def case_seed_reaches_intent_work_and_imports(e):
-    "Format: the project's seed goes to intent-tier work and to an import, and to no other task."
+    "Format: the project's seed goes to intent-tier work and to an import of any tier, and to no other task."
     e.generate("agent", "intent", [rev(e, "INT-001")], [], reason="none")
-    e.generate("import", None, [], [], reason="scan", summary=scan(e, 0))
+    e.generate("import", "prd", [], [], reason="scan", summary=scan(e, 0))
     e.generate("agent", "prd", [rev(e, "PRD-001")], [], reason="none")
     e.generate("derive", "intent", [rev(e, "INT-001")], [])
     e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [], {}, None, None, "goal", ["why"], ["inv"]))
     e.ns["generate"]("handoff", "system", [rev(e, "SYS-002")])
     assert [s.text if s else None for s in e.seeds] == ["a CRM", "a CRM", None, "a CRM", None]
-    assert [c.entry_tier for c in e.log[2:]] == ["intent", None, "prd", "intent", None], "a line names its tier"
+    assert [c.entry_tier for c in e.log[2:]] == ["intent", "prd", "prd", "intent", None], "a line names its tier"
 
 
 def case_generation_answers_the_request_it_names(e):
@@ -2117,28 +2153,28 @@ def case_a_draft_names_new_items_by_labels(e):
     of an admitted draft the next unused numbers in the draft's order and writes them into the relations.
     A known ID is an exact reference: it stands in the pack or the draft is refused."""
     ns = e.ns
-    req = e.item("PRD-import", "functional_requirement", ["INT-new"], "The system shall import contacts.")
     cap = e.item("INT-new", "capability")
-    term = e.item("DOM-word", "term", ["PRD-import", "PRD-001"])
-    ev = {k: ns["import_evidence"](c, ["src/a.rs"], []) for k, c in (("INT-new", 0.9), ("PRD-import", 0.8), ("DOM-word", 0.7))}
-    u, p = e.generate("import", None, [rev(e, "PRD-001")], [cap, req, term], reason="scan", evidence=ev, summary=scan(e, 3))
-    assert u.outcome == "ok" and ids(u.outputs) == ["DOM-002", "INT-004", "PRD-003"]
+    use = e.item("INT-use", "scenario", ["INT-new", "INT-001"])
+    two = e.item("INT-b", "scenario", ["INT-new"])
+    ev = {k: ns["import_evidence"](c, ["src/a.rs"], []) for k, c in (("INT-new", 0.9), ("INT-use", 0.8), ("INT-b", 0.7))}
+    u, p = e.generate("import", "intent", [], [cap, use, two], reason="scan", evidence=ev, summary=scan(e, 3))
+    assert u.outcome == "ok" and [k.id for k in u.outputs] == ["INT-004", "INT-005", "INT-006"], "in the draft's order"
     views = {k.id: ns["revision_view"](k) for k in u.outputs}
-    assert views["PRD-003"].derives_from == ["INT-004"] and views["DOM-002"].derives_from == ["PRD-003", "PRD-001"]
+    assert views["INT-005"].derives_from == ["INT-004", "INT-001"] and views["INT-006"].derives_from == ["INT-004"]
     assert [ns["state"](k).imported.confidence for k in u.outputs] == [0.9, 0.8, 0.7], "each candidate keeps its evidence"
-    assert not {"INT-new", "PRD-import", "DOM-word"} & ns["known_ids"](), "a label is no ID"
-    v, _ = e.generate("import", None, [], [e.item("INT-new", "capability")], reason="scan",
+    assert not {"INT-new", "INT-use", "INT-b"} & ns["known_ids"](), "a label is no ID"
+    v, _ = e.generate("import", "intent", [], [e.item("INT-new", "capability")], reason="scan",
                       evidence=evidence(e, "INT-new"), summary=scan(e, 1))
-    assert ids(v.outputs) == ["INT-005"], "the same label in another draft names another item"
+    assert ids(v.outputs) == ["INT-007"], "the same label in another draft names another item"
     e.decide(e.decision("reject", [v.outputs[0]], redirect=["INT-001"], reason="not ours"))
-    gone = e.item("INT-005", "scenario", ["INT-001"])
+    gone = e.item("INT-007", "scenario", ["INT-001"])
     w, p = e.generate("derive", "intent", [rev(e, "INT-001")], [gone])
-    assert w.outcome == "failed" and "INT-005" not in ids(p.targets + p.common + p.near), "a known ID the pack does not show"
+    assert w.outcome == "failed" and "INT-007" not in ids(p.targets + p.common + p.near), "a known ID the pack does not show"
     n = len(ns["known_ids"]())
     w, _ = e.generate("derive", "intent", [rev(e, "INT-001")], [e.item("INT-x", "scenario", ["INT-missing"])])
     assert w.outcome == "failed" and len(ns["known_ids"]()) == n, "a refused draft is given no ID"
     w, _ = e.generate("derive", "intent", [rev(e, "INT-001")], [e.item("INT-x", "scenario", ["INT-001"])])
-    assert ids(w.outputs) == ["INT-006"]
+    assert ids(w.outputs) == ["INT-008"]
     i = e.item("SYS-a", "component", ["SYS-b", "PRD-001"], depends_on=["SYS-c"], separates=["SYS-b"], departs_from={"INT-d": "PDR-001"})
     j = ns["renamed"](i, {"SYS-a": "SYS-010", "SYS-b": "SYS-011", "SYS-c": "SYS-012", "INT-d": "INT-009"})
     assert (j.id, j.derives_from, j.depends_on, j.separates, j.departs_from) == (
@@ -2643,15 +2679,19 @@ def case_human_edit_has_no_sources(e):
 
 
 def case_import_boundary_separates_only_what_it_read(e):
-    "Codex V13: an import's trust boundary may separate only a container the import read."
+    """Codex V13, 18 and D53, cut 7: an import reads the common items of its tier, so a trust boundary may
+    separate a container of the system design, and only one that exists."""
     nfr = e.item("PRD-007", "non_functional_requirement", ["INT-003"], "The system shall encrypt contacts at rest.")
-    line = e.item("SYS-007", "trust_boundary", ["PRD-007"], separates=["SYS-001"])
-    ev = evidence(e, "PRD-007", "SYS-007")
-    u, p = e.generate("import", None, [], [nfr, line], reason="scan", evidence=ev, summary=scan(e, 2))
-    assert unread(e, u, p, "SYS-001") and u.outcome == "failed" and u.outputs == []
-    u, p = e.generate("import", None, [rev(e, "SYS-001")], [nfr, line], reason="scan", evidence=ev,
-                      summary=scan(e, 2))
-    assert u.outcome == "ok", "the same draft once the container is a root"
+    u, p = e.generate("import", "prd", [], [nfr], reason="scan", evidence=evidence(e, "PRD-007"), summary=scan(e, 1))
+    assert u.outcome == "ok" and "SYS-001" not in ids(p.common + p.near + p.targets)
+    line = e.item("SYS-line", "trust_boundary", [u.outputs[0].id], separates=["SYS-404"])
+    v, p = e.generate("import", "system", [u.outputs[0]], [line], reason="scan", evidence=evidence(e, "SYS-line"),
+                      summary=scan(e, 1))
+    assert v.outcome == "failed" and v.outputs == []
+    line = e.item("SYS-line", "trust_boundary", [u.outputs[0].id], separates=["SYS-001"])
+    v, p = e.generate("import", "system", [u.outputs[0]], [line], reason="scan", evidence=evidence(e, "SYS-line"),
+                      summary=scan(e, 1))
+    assert v.outcome == "ok" and "SYS-001" in ids(p.common), "the system design is common to system work"
 
 
 def case_rewrite_takes_no_unread_live_parent(e):
@@ -3417,18 +3457,17 @@ def case_import_tiers_in_order(e):
              e.item("DOM-002", "term", ["PRD-003"]),
              e.item("UX-002", "ux_constraint", ["PRD-003"], "The user interface shall show progress."),
              e.item("SYS-005", "container", ["DOM-001"], container_layer="application")]
-    u, _ = e.generate("import", None, [], items, reason="scan", evidence=evidence(e, *[i.id for i in items]),
-                      summary=scan(e, 4))
-    assert u.outcome == "ok"
+    runs, outs = imported(e, [], items)
+    assert [u.outcome for u in runs] == ["ok"] * 4
 
     def ready():
-        return [e.ns["import_ready"](e.ns["state"](k)) for k in u.outputs[1:]]
+        return [e.ns["import_ready"](e.ns["state"](k)) for k in outs[1:]]
     assert ready() == [False, False, False]
-    e.promote(u.outputs[0], accept=True)
+    e.promote(outs[0], accept=True)
     assert ready() == [True, True, False]
-    e.promote(u.outputs[1], accept=True)
+    e.promote(outs[1], accept=True)
     assert ready()[2] is False, "the UX candidate is still pending"
-    e.promote(u.outputs[2], accept=True)
+    e.promote(outs[2], accept=True)
     assert ready()[2] is True
 
 
@@ -3436,12 +3475,30 @@ def case_rejected_candidate_holds_nothing_back(e):
     "Codex 2, V30: an earlier import candidate that was turned down holds no later candidate back."
     items = [e.item("INT-004", "capability"),
              e.item("SYS-005", "container", ["DOM-001"], container_layer="application")]
-    u, _ = e.generate("import", None, [], items, reason="scan", evidence=evidence(e, "INT-004", "SYS-005"),
-                      summary=scan(e, 2))
-    later = e.ns["state"](u.outputs[1])
-    assert u.outcome == "ok" and not e.ns["import_ready"](later)
-    e.decide(e.decision("reject", [u.outputs[0]], redirect=["INT-004"], reason="not ours"))
+    runs, outs = imported(e, [], items)
+    later = e.ns["state"](outs[1])
+    assert [u.outcome for u in runs] == ["ok", "ok"] and not e.ns["import_ready"](later)
+    e.decide(e.decision("reject", [outs[0]], redirect=["INT-004"], reason="not ours"))
     assert e.ns["import_ready"](later)
+    draft, _ = derived_scenario(e, ["INT-001"])
+    assert e.ns["state"](draft.outputs[0]).lifecycle == "pending" and e.ns["import_ready"](later), (
+        "D53, cut 7: pending work of another origin at an earlier tier holds no candidate back")
+
+
+def case_an_import_starts_a_project(e):
+    """D53, cut 7: a project that holds nothing yet is imported tier by tier, and its first candidate holds the
+    later tiers back like any other."""
+    o = bare(e)
+    cap, more = o.item("INT-001", "capability"), o.item("INT-002", "capability")
+    req = o.item("PRD-001", "functional_requirement", ["INT-002"], "The system shall import contacts.")
+    runs, outs = imported(o, [], [cap, more, req])
+    assert [(u.outcome, u.tier, u.roots) for u in runs] == [("ok", "intent", []), ("ok", "prd", outs[:2])]
+    a, m, b = (o.ns["state"](k) for k in outs)
+    assert o.ns["active"]() == [a, m, b] and o.ns["import_ready"](a) and not o.ns["import_ready"](b)
+    o.promote(outs[1], accept=True)
+    assert o.ns["active"]()[0] == a and not o.ns["import_ready"](b), "its parent is current, the first candidate is not"
+    o.promote(outs[0], accept=True)
+    assert o.ns["import_ready"](b)
 
 
 def handoff(e, root, goal="goal"):
@@ -3504,7 +3561,7 @@ def case_review_pack_names_tier_and_base(e):
     a = rev(e, "INT-001")
     u, _ = e.generate("agent", "intent", [a], [e.item(a.id, "capability", text="new")], reason="rewrite")
     p = e.ns["review_pack"](e.ns["state"](u.outputs[0]))
-    assert p.tiers == ["intent"] and p.bases == [a]
+    assert p.tier == "intent" and p.bases == [a]
 
 
 # ---------------------------------------------- the third Codex diff check
@@ -3636,24 +3693,26 @@ def case_import_scans_the_paths_it_was_given(e):
 
 def case_import_evidence_in_draft_order_and_of_any_confidence(e):
     "Codex 3, G24: evidence goes by ID when candidates are drafted out of ID order, and a confidence of zero counts."
-    items = [e.item("PRD-003", "non_functional_requirement", ["INT-003"], "The system shall answer within a second."),
-             e.item("DOM-002", "term", ["PRD-003"])]
-    proof = {"PRD-003": e.ns["import_evidence"](0.8, ["src/a.rs"], []),
-             "DOM-002": e.ns["import_evidence"](0.0, ["src/b.rs"], ["a guess from one name"])}
-    u, _ = e.generate("import", None, [], items, reason="scan", evidence=proof, summary=scan(e, 2))
+    items = [e.item("PRD-zz", "non_functional_requirement", ["INT-003"], "The system shall answer within a second."),
+             e.item("PRD-aa", "functional_requirement", ["INT-001"], "The system shall merge contacts.")]
+    proof = {"PRD-aa": e.ns["import_evidence"](0.0, ["src/b.rs"], ["a guess from one name"]),
+             "PRD-zz": e.ns["import_evidence"](0.8, ["src/a.rs"], [])}
+    u, _ = e.generate("import", "prd", [rev(e, "INT-001")], items, reason="scan", evidence=proof, summary=scan(e, 2))
     assert u.outcome == "ok"
-    assert [e.ns["state"](k).imported for k in u.outputs] == [proof["PRD-003"], proof["DOM-002"]]
+    assert [e.ns["state"](k).imported for k in u.outputs] == [proof["PRD-zz"], proof["PRD-aa"]]
 
 
 def case_story_map_candidate_waits_for_a_product_one(e):
-    "Codex 3, G25: a story-map candidate waits for a product candidate of its import, whichever was drafted first."
+    "Codex 3, G25: a story-map candidate waits for a product candidate, whichever was drafted first."
     for product, epic, flip in (("PRD-003", "USM-003", False), ("PRD-004", "USM-004", True)):
-        items = [e.item(product, "non_functional_requirement", ["INT-003"], "The system shall answer within a second."),
-                 e.item(epic, "epic", ["PRD-001"])]
-        u, _ = e.generate("import", None, [rev(e, "PRD-001")], items[::-1] if flip else items, reason="scan",
-                          evidence=evidence(e, product, epic), summary=scan(e, 2))
-        assert u.outcome == "ok"
-        by = {k.id: k for k in u.outputs}
+        drafts = [("prd", e.item(product, "non_functional_requirement", ["INT-003"], "The system shall answer within a second.")),
+                  ("usm", e.item(epic, "epic", ["PRD-001"]))]
+        by = {}
+        for t, i in drafts[::-1] if flip else drafts:
+            u, _ = e.generate("import", t, [rev(e, "PRD-001")], [i], reason="scan", evidence=evidence(e, i.id),
+                              summary=scan(e, 1))
+            assert u.outcome == "ok"
+            by[i.id] = u.outputs[0]
         waiting = e.ns["state"](by[epic])
         assert not e.ns["import_ready"](waiting), epic
         e.promote(by[product], accept=True)
@@ -3718,7 +3777,7 @@ def case_derivation_into_another_tier(e):
     "Codex 3, G33: a derivation into another tier names that tier in its pack and is shown the root's siblings there."
     e.add("INT-004", "scenario", ["INT-001"])
     _, p = e.generate("derive", "prd", [rev(e, "INT-004")], [])
-    assert p.tiers == ["prd"] and "PRD-001" in ids(p.near)
+    assert p.tier == "prd" and "PRD-001" in ids(p.near)
 
 
 def case_design_descent_takes_every_kind(e):
@@ -4355,8 +4414,7 @@ def case_import_reconsidered(e):
     "38. Resolving an unrelated earlier tier releases the held import in this pass."
     i = e.item("INT-004", "capability")
     j = e.item("SYS-005", "container", ["DOM-001"], container_layer="application")
-    u, _ = e.generate("import", None, [], [i,j], reason="scan", summary=scan(e,2), evidence=evidence(e,i.id,j.id))
-    a,b = u.outputs
+    _, (a, b) = imported(e, [], [i, j])
     e.review(b)
     e.decide(e.decision("accept",[b]))
     assert not e.ns["approved"](e.ns["state"](b))
@@ -4671,9 +4729,8 @@ def case_domain_candidate_waits_for_the_story_map_one(e):
     items = [e.item("INT-004", "capability"),
              e.item("PRD-003", "functional_requirement", ["INT-004"], "The system shall import contacts."),
              e.item("USM-003", "epic", ["PRD-003"]), e.item("DOM-002", "term", ["PRD-003"])]
-    u, _ = e.generate("import", None, [], items, reason="scan", summary=scan(e, 4),
-                      evidence=evidence(e, *[i.id for i in items]))
-    a, b, c, d = u.outputs
+    runs, (a, b, c, d) = imported(e, [], items)
+    assert [u.outcome for u in runs] == ["ok"] * 4
     e.promote(a, accept=True)
     e.promote(b, accept=True)
     ready = lambda: e.ns["import_ready"](e.ns["state"](d))
@@ -4880,14 +4937,15 @@ def case_projected_requirement_in_both_orders(e):
 
 def case_projection_of_new_binder(e):
     "A co-imported binder has no input revision. A failed draft retains the opening scope."
-    items = [e.item("INT-004", "constraint", constraint_type="limit"),
-             e.item("PRD-003", "product_constraint", ["INT-004"], "The system shall log.")]
-    u, _ = e.generate("import", None, [], items, reason="scan", summary=scan(e, 2),
+    items = [e.item("SYS-log", "system_requirement", ["PRD-002"], "The system shall log."),
+             e.item("SYS-box", "container", ["PRD-002"], container_layer="application")]
+    u, _ = e.generate("import", "system", [rev(e, "PRD-002")], items, reason="scan", summary=scan(e, 2),
                       evidence=evidence(e, *[i.id for i in items]))
-    assert u.outcome == "ok" and ids(u.inputs.items) == ["INT-003"]
-    e.add("SYS-005", "system_requirement", ["PRD-002"], "The system shall log.")
-    v, _ = e.generate("agent", "system", [], [e.item("SYS-006", "interface", ["SYS-002"])])
-    assert v.outcome == "failed" and "SYS-005" in ids(v.inputs.items)
+    assert u.outcome == "ok" and ids(u.outputs) == ["SYS-005", "SYS-006"]
+    assert ids(u.inputs.items) == ["INT-002", "INT-003", "PRD-002"], "the requirement binds the container and is no input"
+    e.add("SYS-009", "system_requirement", ["PRD-002"], "The system shall log.")
+    v, _ = e.generate("agent", "system", [], [e.item("SYS-new", "interface", ["SYS-002"])])
+    assert v.outcome == "failed" and "SYS-009" in ids(v.inputs.items)
 
 
 def case_graph_check_does_not_confirm_meaning(e):
@@ -5528,12 +5586,12 @@ NAMED = {
         'read = ids_of(p.targets + p.common + p.near)',
         'read = ids_of(p.targets + p.common)'),
     'any existing parent allowed': (
-        'if not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:',
-        'if not set(i.derives_from) <= read | g.keys() or not set(relatives(i)) - set(i.derives_from) <= eligible:'),
+        'not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:',
+        'not set(i.derives_from) <= read | g.keys() or not set(relatives(i)) - set(i.derives_from) <= eligible:'),
     'repair, round, upward exempt': (
-        'if not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:',
-        'if u.task not in ("repair","round","upward") and (not set(i.derives_from) <= read or not'
-        ' set(relatives(i)) <= eligible):'),
+        'if tier(i.id) != u.tier or not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:',
+        'if tier(i.id) != u.tier or u.task not in ("repair","round","upward") and (not set(i.derives_from) <= read'
+        ' or not set(relatives(i)) <= eligible):'),
     'drafted for every task': (
         'eligible = read | own if scan else read',
         'eligible = read | own'),
@@ -5603,11 +5661,12 @@ NAMED = {
         'equivalent(k,ref(current(k.id)))',
         '(k == ref(current(k.id)) or (current(k.id).revision > k.revision and editorial(current(k.id))))'),
     'import_ready checks the first parent only': (
-        'parents = revision_view(x).derives_from',
-        'parents = revision_view(x).derives_from[:1]'),
+        'for p in revision_view(x).derives_from]))',
+        'for p in revision_view(x).derives_from[:1]]))'),
     'any current revision of a co-imported parent will do': (
-        'in_force([intended[p] for p in parents])',
-        'all(in_force([intended[p]]) or (intended[p] in batch and current(p)) for p in parents)'),
+        'and in_force([intended[p] for p in revision_view(x).derives_from]))',
+        'and all(in_force([intended[p]]) or (intended[p] in generation_of(x).outputs and current(p))'
+        ' for p in revision_view(x).derives_from))'),
     "secondary roots left out of the generation's slice": (
         'design(ids_of(roots),g,task',
         'design(ids_of(roots[:1]),g,task'),
@@ -5710,8 +5769,8 @@ NAMED = {
         'own and u.task != "derive" and not nonblank(z.reason)',
         'own and u.task not in ("derive","import") and not nonblank(z.reason)'),
     'only a derivation is held to its tier': (
-        'elif tier(i.id) != u.tier or',
-        'elif (u.task == "derive" and tier(i.id) != u.tier) or'),
+        'if tier(i.id) != u.tier or not set(i.derives_from)',
+        'if (u.task == "derive" and tier(i.id) != u.tier) or not set(i.derives_from)'),
     'a rewritten child counts by its old parents alone': (
         'i.derives_from + (g[i.id].derives_from if i.id in g else [])',
         'g[i.id].derives_from if i.id in g else i.derives_from'),
@@ -5840,9 +5899,9 @@ NAMED = {
     'UX candidates wait for domain ones (V29.2)': (
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=4,system=4)'),
-    'a retired candidate holds later ones back (V30.1)': (
-        'state(k).lifecycle != "pending" for k in batch',
-        'state(k).lifecycle == "current" for k in batch'),
+    'a promoted candidate still holds later ones back (V30.1, re-aimed by D53, cut 7)': (
+        'y.origin == "import" and y.lifecycle == "pending" and rank',
+        'y.origin == "import" and rank'),
     'a handoff may omit its goal (V31.1)': (
         'not z.items and nonblank(z.goal)',
         'not z.items and (z.goal is None or nonblank(z.goal))'),
@@ -5977,11 +6036,11 @@ NAMED = {
         '    u = generation("agent" if task == "repair" else '
         'task,t,roots,b,[],z.model,z.family,"failed",z.reason,None,z.summary)'),
     "a round's pack names the task agent (G20.1)": (
-        'return pack(task,sorted',
-        'return pack("agent" if task == "round" else task,sorted'),
+        'return pack(task,t,roots,',
+        'return pack("agent" if task == "round" else task,t,roots,'),
     "a round's change line names no tier (G20.2)": (
-        '    c = open_change(entry_tier=None if task in ("handoff","import") else t)',
-        '    c = open_change(entry_tier=None if task in ("handoff","import","round") else t)'),
+        '    c = open_change(entry_tier=None if task == "handoff" else t)',
+        '    c = open_change(entry_tier=None if task in ("handoff","round") else t)'),
     "an import's draft is given no paths (G21.1)": (
         'draft(task,t,roots,p,seed,paths,qs)',
         'draft(task,t,roots,p,seed,[],qs)'),
@@ -6003,12 +6062,13 @@ NAMED = {
     'story-map candidates come with product ones (G25.1)': (
         '    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)',
         '    rank = dict(intent=0,prd=1,usm=1,domain=3,ux=3,system=4)'),
-    'a candidate waits only for those drafted before it (G25.2)': (
-        'state(k).lifecycle != "pending" for k in batch',
-        'state(k).lifecycle != "pending" or batch.index(k) >= batch.index(ref(x)) for k in batch'),
+    'a candidate waits only for the earlier tiers of its own draft (G25.2, re-aimed by D53, cut 7)': (
+        '                    for y in active())',
+        '                    for y in map(state,generation_of(x).outputs))'),
     'a retired parent candidate counts as in force (G26.1)': (
-        'in_force([intended[p] for p in parents])',
-        'all(state(intended[p]).lifecycle == "retired" or in_force([intended[p]]) for p in parents)'),
+        'and in_force([intended[p] for p in revision_view(x).derives_from]))',
+        'and all(state(intended[p]).lifecycle == "retired" or in_force([intended[p]])'
+        ' for p in revision_view(x).derives_from))'),
     'a handoff may leave its model blank (G27.1)': (
         'if not z.ok or not known(z):',
         'if not z.ok or not (nonblank(z.family) if u.task == "handoff" else known(z)):'),
@@ -6040,8 +6100,8 @@ NAMED = {
         'tier(j.id) == t and ps.intersection',
         'tier(i.id) == t and tier(j.id) == t and ps.intersection'),
     'a pack names the tier of its first root (G33.2)': (
-        'if task == "import" else [t],roots',
-        'if task == "import" else [tier(roots[0].id) if roots else t],roots'),
+        'return pack(task,t,roots,',
+        'return pack(task,tier(roots[0].id) if roots else t,roots,'),
     'a slice skips external systems and trust boundaries (G34.1)': (
         'if through or tier(j.id) == "system"',
         'if through or (tier(j.id) == "system" and j.kind not in ("external_system","trust_boundary"))'),
@@ -6133,7 +6193,19 @@ NAMED = {
         'names = {i.id:new_id(prefix(i.id)) for i in z.items if i.id not in known_ids()}',
         'names = {i.id:new_id(prefix(p.targets[0].id) if p.targets else prefix(i.id)) for i in z.items if i.id not in known_ids()}'),
     'a known ID that no live item holds may be drafted again (D53, cut 4)': (
-        '(i.id in known_ids() and i.id not in read)', '(i.id in g and i.id not in read)'),
+        'elif i.id in known_ids() and i.id not in read:', 'elif i.id in g and i.id not in read:'),
+    'an import candidate may sit at any tier (D53, cut 7)': (
+        'if tier(i.id) != u.tier or not set(i.derives_from) <= read',
+        'if (not scan and tier(i.id) != u.tier) or not set(i.derives_from) <= read'),
+    'an import reads a pack of no tier (D53, cut 7)': (
+        'return pack(task,t,roots,', 'return pack(task,None if task == "import" else t,roots,'),
+    "an import's change line names no tier (D53, cut 7)": (
+        '    c = open_change(entry_tier=None if task == "handoff" else t)',
+        '    c = open_change(entry_tier=None if task in ("handoff","import") else t)'),
+    'a candidate waits for pending work of any origin at an earlier tier (D53, cut 7)': (
+        'not any(y.origin == "import" and y.lifecycle == "pending"', 'not any(y.lifecycle == "pending"'),
+    'a candidate waits for the candidates of its own tier (D53, cut 7)': (
+        'rank[tier(y.id)] < rank[tier(x.id)]', 'rank[tier(y.id)] <= rank[tier(x.id)] and y is not x'),
     'a relation may name an item that stands in the slice alone (D53, cut 3)': (
         'read = ids_of(p.targets + p.common + p.near)', 'read = ids_of(p.targets + p.common + p.near + u.inputs.items)'),
     'a submission says itself which attempt it follows (D53, cut 10)': (
@@ -6273,10 +6345,8 @@ NAMED = {
 }
 # (line, changed line) -> why no case here can tell them apart
 EXCUSED = {
-    ('t = None if task == "import" else t', "pass"):
-        "I1 starts an import without a tier, so the line never changes `t`",
-    ('r = latest_review(state(roots[0])) if task == "round" else None',
-     'r = latest_review(state(roots[-1])) if task == "round" else None'):
+    ('key(latest_review(state(roots[0]))) if task == "round" else None)',
+     'key(latest_review(state(roots[-1]))) if task == "round" else None)'):
         "a round has one root",
     ('require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))',
      'require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))'):
@@ -6288,30 +6358,12 @@ EXCUSED = {
 # (function, node edit) -> why no case here can tell them apart
 # (function, start of the edited line, label) -> why no case can tell the edit from the original
 EXCUSED_NODES = {
-    ("editorial", "for c in lines():", "only the rest of `lines()`"):
-        "the first line of a log is its init line, which holds no review",
-    ("equivalent", "while a.id == b.id", "without `a.id == b.id`"):
-        "refs of different items are never equal, so the walk ends in the same answer",
-    ("binds", "return tier(i.id)", "without `p.id not in i.departs_from`"):
-        "a default that an item departs from is among its relatives, so it stays in the basis",
-    ("pack_for", "t = None if", "always `t`"):
-        "I1 starts an import without a tier, so the line never changes `t`",
-    ("pack_for", "t = None if", "another string for `import`"):
-        "I1 starts an import without a tier, so the line never changes `t`",
-    ("pack_for", "ids = ids_of(roots)", "`ids_of(roots) & g.keys()` without its right side"):
-        "every root has just been projected into the graph",
-    ("pack_for", "read |= ids_of(b.items)", "`ids_of(b.items) & g.keys()` without its right side"):
-        "a review's basis is drawn from the graph its pack reads",
-    ("generate", "c = open_change(", "another string for `import`"):
-        "I1 starts an import without a tier, so its line names none either way",
     ("first_generation", "held = [n for n,c in enumerate(lines())", "only the rest of `enumerate(lines())`"):
         "the first line of a log is its init line, which holds no items",
     ("first_generation", "return not any(tier(k.id)", "only the rest of `lines()[:born]`"):
         "the first line of a log is its init line, which promotes nothing",
     ("lineage", "return (u is not None", "without `u.outcome == 'ok'`"):
         "a failed generation has no outputs, so no revision finds it",
-    ("import_ready", "return all(", "without `p in intended`"):
-        "admission puts every parent among the sources or the outputs",
 }
 
 # (line, changed line) -> what a case would need to tell them apart, and none here has
@@ -6320,6 +6372,16 @@ UNPINNED = {
 
 # label -> (text of this harness above the mutations section, replacement): each must make a case fail
 HARNESS = {
+    "the helper imports at the intent tier whatever it drafts (D53, cut 7)": (
+        '            tier = self.ns["tier"](items[0].id) if items else "intent"\n',
+        '            tier = "intent"\n'),
+    "the import helper keeps the earlier candidates from the next draft (D53, cut 7)": (
+        'list(roots) + [made[k] for k in made], group,', 'list(roots), group,'),
+    "the import helper drafts the later tiers first (D53, cut 7)": (
+        '    for t in order:\n', '    for t in reversed(order):\n'),
+    "the import helper leaves the labels of earlier candidates in place (D53, cut 7)": (
+        'group = [ns["renamed"](i, names) for i in items if ns["tier"](i.id) == t]',
+        'group = [i for i in items if ns["tier"](i.id) == t]'),
     "links leaves out test tags": (
         '            found = [link("test", t.artifact, n, k, sorted(ns["EARS_KINDS"]))\n'
         '                     for n, t in enumerate(a.tests) for k in sorted(tags(t, "ears"))]\n',

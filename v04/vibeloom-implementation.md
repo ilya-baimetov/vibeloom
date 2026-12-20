@@ -13,7 +13,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 | Operation | Input | Result |
 |---|---|---|
 | `init` | Unconfigured project, optional I3 settings and `seed` | Empty tiers and stores, config, first change with settings and seed |
-| `import` | Code and evidence paths, optional exact root refs | Scan summary and attributed pending candidates via I8 |
+| `import` | Code and evidence paths, one tier, optional exact root refs | Scan summary and attributed pending candidates at that tier via I8 |
 | `generate` | An item task or `handoff`, target tier, exact root refs, optional request ID | Generation line including failures, revisions or a handoff |
 | `check` | Item IDs, a submission or a supplement | Read-only findings and status per revision, or recorded evaluation and verdict (I8) |
 | `reconcile` | Changed IDs, entry tier, optional mode, reviews, reports and decisions | One pass including item-file edits, with any refusals (I9) |
@@ -102,7 +102,7 @@ change(id, schema, at, continues[], entry_tier?, settings?: config, mode?, seed?
        requests[]: request(id,kind,subjects[]: subject,basis: snapshot,detail),
        answers[]: answer(id,result), rounds?, cost?: cost(tokens_in,tokens_out,wall_ms))
 snapshot(items[]: item_rev, records[], code[])
-pack(task, tiers[], roots[]: item_rev, common[]: item_rev, near[]: item_rev, records[],
+pack(task, tier, roots[]: item_rev, common[]: item_rev, near[]: item_rev, records[],
      signatures[]: sig, bases[]: item_rev, targets[]: item_rev, review?)
 generation(task,tier,roots[]: item_rev,inputs: snapshot,outputs[]: item_rev,model,family,
            outcome,reason?,work_id?,summary?: scan(files[],languages[],tests[],candidates))
@@ -115,7 +115,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | Fields | Invariant |
 |---|---|
 | `change` | One line per M2 pass. `continues` holds the CHG IDs of the lines that began the M2 changes it continues, from `continued` |
-| `entry_tier`, `work_id` | I2 tier (`code` only for submissions), omitted for handoffs and multi-tier imports. Work IDs identify tasks |
+| `entry_tier`, `work_id` | I2 tier (`code` only for submissions), omitted for handoffs. Work IDs identify tasks |
 | `items`, `promoted`, `records` | Final states of touched refs, ordered promotions and new record IDs including appended ADRs. New refs start pending even if retired this pass |
 | `checks` | One evaluation per check run. `kind` is `graph`, `submission`, `import` or `review`. `target` is the pending revision a graph check projects or the revision an editorial review confirms, absent otherwise. `scope` holds a graph check's realization IDs, an import's paths or the key of the confirming review. Exact inputs, checks and findings. The line fixes code and record horizons |
 | `reviews` | Independent M4 judgment. `gap` is a nonblank string naming unmet obligations, separate from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
@@ -124,13 +124,13 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `kind` is `review`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
 | `pack` | The M2 pack, by the fields in the table below. Refs in ID order, except `roots`, which keep the task's order. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
-| `draft_result` | The result of a generation: whole I3 items with distinct IDs, each the exact ID of an item of the pack or the I2 label of a new item, at the task's tier or at any tier for an import, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
+| `draft_result` | The result of a generation: whole I3 items with distinct IDs, each the exact ID of an item of the pack or the I2 label of a new item, at the task's tier, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
 | `problem_report` | A nonblank reason and the IDs of the items it concerns, possibly none |
 | `snapshot` | Item refs in ID order, the IDs of the accepted decision records about them and the I5 `fingerprints` of their code |
 
 | `pack` field | Holds |
 |---|---|
-| `task`, `tiers` | The task and its tier, or every tier for an import |
+| `task`, `tier` | The task and its tier |
 | `common` | M2 common items, as live revisions |
 | `roots`, `targets`, `bases`, `review` | M2 targets: the governing items in their order, every target item, the bases that part names and, for a `round`, the key of the review it answers |
 | `near` | M2 near items that are in neither `common` nor `targets` |
@@ -218,7 +218,7 @@ subject       = [ "the" SP ] entity ;
    The optional article takes precedence whenever present. *)
 ```
 
-**Packs.** A pack renders as one Markdown document with the top-level sections `# Method`, `# Common`, `# Task`, `# Near`, `# Decisions`, `# Signatures`, `# Bases` and `# Targets`, in that order, each present even when empty. `# Method` holds `method_text(task,tiers)`. `# Task` is a fenced `yaml` block holding `task`, `tiers` and `roots`, the roots as `{id}@{revision}` in their order, and for a `round` also `review` (the key of the review it answers), `note` and, when that review names a gap, `gap`. Items appear as item-file sections in ID order, each with its `revision` added to the `yaml` block, decision records in file order and signatures as declarations in path order. `# Method` is byte-identical for every pack with the same task and tiers, and `# Common` for every pack of one tier while its items stay unchanged.
+**Packs.** A pack renders as one Markdown document with the top-level sections `# Method`, `# Common`, `# Task`, `# Near`, `# Decisions`, `# Signatures`, `# Bases` and `# Targets`, in that order, each present even when empty. `# Method` holds `method_text(task,tier)`. `# Task` is a fenced `yaml` block holding `task`, `tier` and `roots`, the roots as `{id}@{revision}` in their order, and for a `round` also `review` (the key of the review it answers), `note` and, when that review names a gap, `gap`. Items appear as item-file sections in ID order, each with its `revision` added to the `yaml` block, decision records in file order and signatures as declarations in path order. `# Method` is byte-identical for every pack with the same task and tier, and `# Common` for every pack of one tier while its items stay unchanged.
 
 **Test tags.** `test.tags[]` includes every whole `ears:{id}` (verifies) and `negative:{id}` (triggers the unwanted condition and checks the response) token in attributes, runner tags and immediately preceding comments. A token is whole when no letter, digit, `_` or `-` adjoins it. IDs are case-sensitive.
 
@@ -293,7 +293,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 | Binding | `bound_path(p,g)` | `p` is in the I7 binding on graph `g` |
 |  | `extract(a)` | The complete I7 extraction of snapshot `a`, or None |
 |  | `normalized(xs)` | Map from signature path to its artifact and normalized signature |
-| Task | `method_text(task,tiers)` | The I6 method content for a task and its tiers |
+| Task | `method_text(task,tier)` | The I6 method content for a task and its tier |
 |  | `draft(task,tier,roots,p,seed,paths,requests)` | One attempt on pack `p` and the requested outcomes, decoded to I3 types. Timeout, failure or a decoding error gives `ok` false. I8 judges admissibility. The author receives only the requested outcomes, without the request snapshots |
 | Response | `round_reply(x,b)` | A review, “alternative” or timeout from one bounded exchange on the round and review packs, in fresh contexts on each call |
 |  | `send(q)` | Publish open requests on commit: a review request with its review pack, a gap request with the keyed review and its latest redirect |
@@ -463,7 +463,7 @@ def pack_for(task,t,roots,b,live,a):
     linked = targets if task == "review" else targets | around
     bases = [item_rev(x.id,x.base) for x in map(state,roots) if x.base is not None
              and (task == "review" or x.lifecycle == "pending")]
-    return pack(task,sorted(TIERS.values()) if task == "import" else [t],roots,
+    return pack(task,t,roots,
                 sorted(ref(live[k]) for k in common),
                 sorted(ref(g[k]) for k in around - targets - common),
                 record_ids(common | targets | around),
@@ -882,7 +882,7 @@ def failures(x):
 
 ## I8. Work and responses
 
-Import calls `generate("import",None,roots,paths=paths)` with the roots it was given, possibly none, and the `generate` operation takes every other task. Both pass the same admission. The draft receives request outcomes with its pack.
+Import calls `generate("import",t,roots,paths=paths)` for its tier with the roots it was given, possibly none, and the `generate` operation takes every other task. Both pass the same admission. The draft receives request outcomes with its pack.
 
 ```pseudo
 def revision_basis(i,own,g,a):
@@ -902,11 +902,12 @@ def admissible(u,z,g,p):
         return False
     eligible = read | own if scan else read
     for i in z.items:
-        if not set(i.derives_from) <= read or not set(relatives(i)) <= eligible: return False
+        if tier(i.id) != u.tier or not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:
+            return False
         if scan:
             if not z.evidence.get(i.id): return False
             read.add(i.id)
-        elif tier(i.id) != u.tier or (i.id in known_ids() and i.id not in read):
+        elif i.id in known_ids() and i.id not in read:
             return False
         if u.task == "derive" and u.roots[0].id not in (
                 i.derives_from + (g[i.id].derives_from if i.id in g else [])):
@@ -915,7 +916,7 @@ def admissible(u,z,g,p):
 
 def generate(task,t,roots,answer_ids=[],paths=[]):
     scan_task = task == "import"
-    c = open_change(entry_tier=None if task in ("handoff","import") else t)
+    c = open_change(entry_tier=None if task == "handoff" else t)
     g,a = live_graph(),accepted()
     require(len(ids_of(roots)) == len(roots) and all(lookup(k) in active() for k in roots))
     if task in ("derive","handoff"):
@@ -1117,11 +1118,10 @@ def in_force(keys):
 
 def import_ready(x):
     rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)
-    batch = generation_of(x).outputs
-    intended = {k.id:k for k in x.sources.items + batch}
-    parents = revision_view(x).derives_from
-    return (all(rank[tier(k.id)] >= rank[tier(x.id)] or state(k).lifecycle != "pending" for k in batch)
-            and in_force([intended[p] for p in parents]))
+    intended = {k.id:k for k in x.sources.items + generation_of(x).outputs}
+    return (not any(y.origin == "import" and y.lifecycle == "pending" and rank[tier(y.id)] < rank[tier(x.id)]
+                    for y in active())
+            and in_force([intended[p] for p in revision_view(x).derives_from]))
 
 def first_generation(x):
     held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
