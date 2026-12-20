@@ -3181,7 +3181,7 @@ def case_one_evaluation_approves_and_asks(e):
 
 
 def case_a_direct_accept_is_held_or_free(e):
-    "D53, cut 20: a direct accept with nothing in its way asks nothing, a held one says why, a deferred one waits."
+    "D53, cuts 20 and 14: a direct accept with nothing in its way asks nothing, a held one says why, also while deferred."
     ns = e.ns
     judged = ns["eligibility"]
     e.files["INT-006"] = e.item("INT-006", "capability")
@@ -3198,17 +3198,39 @@ def case_a_direct_accept_is_held_or_free(e):
     entry = ns["entry"](q["held"])
     assert sorted(q) == ["held"] and (entry.reasons, entry.options) == (why, ["reject", "defer"])
     e.decide(e.decision("defer", entry=q["held"], reason="later"))
-    assert judged(held)[:2] == (False, None) and "held" not in e.attend(e.edit("PRD-004"))[1]
+    assert judged(held) == (False, "held", why + ["deferred"]), "a deferral is one more reason on the same entry"
+    assert e.attend(e.edit("PRD-004"))[1] == q, "and the entry stays the one it was"
+    e.decide(e.decision("defer", [e.edit("INT-006")]))
+    assert judged(free) == (False, "held", ["deferred"]), "a deferred accept is held"
+    e.decide(e.decision("accept", [e.edit("INT-006")]))
+    assert judged(free) == (True, None, []), "until a new decision on the revision"
 
 
-def case_a_deferred_revision_asks_nothing(e):
-    "D53, cut 20: a deferral silences the approval entry of a revision that nothing approves."
+def case_a_deferral_keeps_the_entry(e):
+    "D53, cut 14: a deferral is no entry of its own. The revision's entry stays open, and a deferred revision has one."
+    ns = e.ns
+    req = e.item("PRD-003", "functional_requirement", ["INT-002"], "The system shall merge contacts.")
+    u, _ = e.generate("derive", "prd", [rev(e, "INT-002")], [req])
+    y, upstream = ns["state"](u.outputs[0]), ns["state"](rev(e, "INT-002")).approved_by
+    e.review(u.outputs[0])
+    assert ns["eligibility"](y) == (True, None, ["direct decision"]), "it inherits and asks nothing"
+    e.decide(e.decision("defer", [u.outputs[0]], redirect=["INT-003"]))
+    assert ns["eligibility"](y) == (False, "approval", ["direct decision"]) and y.approved_by == upstream
+    _, mine = e.attend(u.outputs[0])
+    assert sorted(mine) == ["approval"] and ns["deferral"](y).redirect == ["INT-003"]
+    e.decide(e.decision("accept", entry=mine["approval"]))
+    assert ns["approved"](y) and ns["deferral"](y) is None and not ns["entry_open"](ns["entry"](mine["approval"]))
     t = _stale(e)
-    x = e.ns["state"](t)
+    x = ns["state"](t)
     _, q = e.attend(t)
-    assert sorted(q) == ["approval"] and e.ns["eligibility"](x)[1] == "approval"
+    assert sorted(q) == ["approval"] and ns["eligibility"](x)[1] == "approval"
     e.decide(e.decision("defer", entry=q["approval"], reason="later"))
-    assert e.ns["eligibility"](x)[1] is None and "approval" not in e.attend(t)[1]
+    assert ns["eligibility"](x)[1] == "approval" and e.attend(t)[1] == q, "the same entry, still open"
+    assert ns["deferral"](x) and ns["deferral"](y) is None, "the latest decision on the revision itself counts"
+    o = bare(e)
+    o.files["INT-001"] = o.item("INT-001", "capability")
+    o.reconcile(decisions=[o.decision("defer", ["INT-001"])])
+    assert o.ns["deferral"](o.ns["state"](o.edit("INT-001"))), "also where it is the first decision of the project"
 
 
 def case_a_revision_is_dated_inside_its_line(e):
@@ -4065,10 +4087,11 @@ def case_staged_review(e):
 def case_redirect_resurfaces(e):
     "34. The redirect alone brings the deferred entry into a pass."
     t = derived_scenario(e, ["INT-001"])[0].outputs[0]
-    e.decide(e.decision("defer", [t], redirect=["INT-002"]))
+    c = full_pass(e, decisions=[e.decision("defer", [t], redirect=["INT-002"])])
+    assert [(q.type, q.targets) for q in c.attention] == [("approval", [t])], "the pass that defers opens its entry"
     c = full_pass(e, ["INT-002"])
     assert t.id not in ids(c.items)
-    assert any(q.type == "deferral" and q.targets == [t] for q in c.attention)
+    assert [(q.type, q.targets) for q in c.attention] == [("approval", [t])]
 
 
 def case_author_is_impact(e):
@@ -5019,7 +5042,9 @@ def case_second_redirect_moves_the_deferral(e):
     full_pass(e, decisions=[e.decision("defer", [t], redirect=["INT-001"])])
     full_pass(e, decisions=[e.decision("defer", [t], redirect=["INT-002"])])
     c = full_pass(e, ["INT-002"])
-    assert [(q.type, q.refs) for q in c.attention] == [("deferral", ["INT-002"])]
+    assert [(q.type, q.targets) for q in c.attention] == [("approval", [t])]
+    assert e.ns["deferral"](e.ns["state"](t)).redirect == ["INT-002"]
+    assert not full_pass(e, ["INT-001"]).attention, "the first redirect brings it back no longer"
 
 
 def case_report_closes_when_its_difference_is_gone(e):
@@ -5893,10 +5918,22 @@ NAMED = {
         '                o.outcome == "fail" for o in s.runner_outcomes):\n'
         '            out.update(ids_of(s.basis.items))\n',
         '    out = reached | tests\n'),
-    'Codex 5, E6 taken back: a deferral keeps its first redirect': (
-        '    if k == "deferral":\n'
-        '        q.refs = list(refs or [])\n',
-        ''),
+    'Codex 5, E6 taken back: every redirect of a deferral brings its entry back': (
+        '        redirects = set(d.redirect or []) if d else set()\n',
+        '        redirects = {k for z in history("decisions") if z.action == "defer"\n'
+        '                     and set(z.targets) & set(q.targets) for k in z.redirect}\n'),
+    "the redirect of a deferral brings nothing back (D53, cut 14)": (
+        '        redirects = set(d.redirect or []) if d else set()\n',
+        '        redirects = set()\n'),
+    "a deferred revision that inherits asks nothing (D53, cut 14)": (
+        'None if cascade(x) and not fs and not deferral(x) else k',
+        'None if cascade(x) and not fs else k'),
+    "a deferral is no hold (D53, cut 14)": (
+        '    if deferral(x):\n        reasons.append("deferred")',
+        '    if False:\n        reasons.append("deferred")'),
+    "a deferral approves (D53, cut 14)": (
+        '            elif d.action == "accept":\n                x.approved_by = d.id',
+        '            else:\n                x.approved_by = d.id'),
     "Codex 5, C3 taken back: a report's reasons accumulate": (
         '    if k == "report":\n'
         '        q.reasons = list(reasons)\n'
@@ -6389,7 +6426,7 @@ SWEPT = ("editorial", "equivalent", "same", "children", "binders", "relatives", 
          "capture", "design", "slice", "context", "near", "pack_for", "review_pack", "latest_review",
          "generation_basis", "revision_basis", "generate", "admissible", "lineage", "in_force", "import_ready",
          "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing",
-         "covers", "runners")
+         "covers", "runners", "deferral")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),

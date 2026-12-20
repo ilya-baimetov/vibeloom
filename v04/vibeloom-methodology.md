@@ -100,7 +100,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Role | A responsibility held by an analyst, product manager, designer, product owner, architect, developer or independent reviewer. |
 | Mode | A project setting that names the tiers a human owns (M6). |
 | Decision | A human's reasoned `accept`, `reject` or `defer` on pending revisions or an attention entry (M6). A direct accept names the revision. An upstream accept is the accept that made a derivation's source current. |
-| Attention entry | A dispute, gap, proposal, pending approval, held accept, deferral or problem report awaiting a human, with targets, reasons and options. Closes on resolution or loss of cause. |
+| Attention entry | A dispute, gap, proposal, pending approval, held accept or problem report awaiting a human, with targets, reasons and options. Closes on resolution or loss of cause. |
 | Review cut | An attention entry shown with the basis, evidence, impact and options for its targets and cited items. |
 | Digest | The revisions made current under an upstream accept since a given change. |
 | Review walk | The presentation of review cuts to a human, one at a time (M6). |

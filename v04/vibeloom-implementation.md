@@ -21,7 +21,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 
 | Projection | Content |
 |---|---|
-| `attention` | Open entries with deferrals and review cuts for targets and refs (basis, findings, reviews, runs, import evidence and impact). Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
+| `attention` | Open entries with the latest decision on each target and review cuts for targets and refs (basis, findings, reviews, runs, import evidence and impact). Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
 | `status` | Mode, counts of components, distinct deciders and disputes, status and findings per revision, record findings, unsubmitted paths and `recommend_next`. Component scope uses its slice |
 | `import` | Scan summary, outcome, outputs with evidence and counts by confidence |
 
@@ -120,7 +120,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `checks` | One evaluation per check run. `kind` is `graph`, `submission`, `import` or `review`. `target` is the pending revision a graph check projects or the revision an editorial review confirms, absent otherwise. `scope` holds a graph check's realization IDs, an import's paths or the key of the confirming review. Exact inputs, checks and findings. The line fixes code and record horizons |
 | `reviews` | Independent M4 judgment. `gap` is a nonblank string naming unmet obligations, separate from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
 | `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect item IDs and reason. Redirected items are revisited. A decision on a report names no target and redirects nothing. On revisions a reject always redirects, a deferral may, and an accept redirects only through a dispute entry, where redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
-| `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `deferral` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
+| `attention` | `proposal`, `approval`, `held`, `dispute`, `gap` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
 | `requests`, `answers` | REQ IDs link subjects, basis and required result to validated answers (row or submission locator). `kind` is `review`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
 | `pack` | The M2 pack, by the fields in the table below. Refs in ID order, except `roots`, which keep the task's order. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
@@ -1144,13 +1144,13 @@ def cascade(x):
             and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes))
             and same(x.sources,revision_basis(i,ids_of(writes),g,a)))
 
-def deferred(x):
+def deferral(x):
     ds = [d for d in history("decisions") if ref(x) in d.targets]
-    return bool(ds and ds[-1].action == "defer")
+    return ds[-1] if ds and ds[-1].action == "defer" else None
 
 def holds(x):
     reasons = [str(f) for f in guards(x)]
-    if deferred(x):
+    if deferral(x):
         reasons.append("deferred")
     if x.origin == "human":
         return reasons
@@ -1171,11 +1171,11 @@ def holds(x):
 def eligibility(x):
     unmet = holds(x)
     if direct(x):
-        return not unmet,"held" if unmet and not deferred(x) else None,unmet
+        return not unmet,"held" if unmet else None,unmet
     fs,r = [str(f) for f in guards(x)],latest_review(x)
     k = "proposal" if x.origin in ("import","upward","agent") else "approval"
     return (bool(cascade(x) and not unmet and r and r.agrees),
-            None if deferred(x) or (cascade(x) and not fs) else k,fs or ["direct decision"])
+            None if cascade(x) and not fs and not deferral(x) else k,fs or ["direct decision"])
 
 def approved(x):
     return x.lifecycle == "pending" and eligibility(x)[0]
@@ -1225,8 +1225,6 @@ def entry_open(q):
     if q.type in ("dispute","gap"):
         r = latest_review(x)
         return unresolved(r,q.type) and key(r) in q.reasons and not replacing(x)
-    if q.type == "deferral":
-        return deferred(x) and x.lifecycle == "pending"
     return x.lifecycle == "pending" and eligibility(x)[1] == q.type
 
 def raise_entry(c,k,x,reasons,refs=[]):
@@ -1236,8 +1234,6 @@ def raise_entry(c,k,x,reasons,refs=[]):
     if not q:
         options = ["reject","defer"] if k == "held" else ["accept","reject","defer"]
         q = attention_entry(new_id("ATT"),k,ts,refs,[],options)
-    if k == "deferral":
-        q.refs = list(refs or [])
     if k == "report":
         q.reasons = list(reasons)
     else:
@@ -1286,11 +1282,9 @@ def decide(c,ds):
             if d.entry_id and entry(d.entry_id).type in ("dispute","gap"):
                 d.cites = key(latest_review(x))
             if x.lifecycle == "current": continue
-            if d.action == "defer":
-                raise_entry(c,"deferral",x,[d.reason],d.redirect)
-            elif d.action == "reject":
+            if d.action == "reject":
                 set_lifecycle(x,"retired")
-            else:
+            elif d.action == "accept":
                 x.approved_by = d.id
     c.decisions.extend(ds)
     return ids
@@ -1316,7 +1310,7 @@ def count_round(c,x):
 def settle(x,c):
     r = sync_rounds(x)
     if (not unresolved(r,"dispute") or waiting(x,"dispute")
-            or (x.lifecycle == "pending" and deferred(x))):
+            or (x.lifecycle == "pending" and deferral(x))):
         return r
     u = generation_of(x)
     alternative = x.lifecycle == "pending" and u and u.task == "round"
@@ -1506,8 +1500,8 @@ def reconcile_pass(c,ids,allow_promotion):
             c.checks.append(inspect_graph(scope,x))
         continue_work(c,x,findings_about(x,final))
     for q in entries():
-        redirects = {k for d in history("decisions") if d.entry_id == q.id
-                     and d.action == "defer" for k in d.redirect}
+        d = deferral(state(q.targets[0])) if q.targets else None
+        redirects = set(d.redirect or []) if d else set()
         if entry_open(q) and scope.intersection(ids_of(q.targets) | set(q.refs) | redirects):
             put(c,q)
     for x in touched:
