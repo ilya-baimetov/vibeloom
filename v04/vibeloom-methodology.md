@@ -388,7 +388,7 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 | Slice | The task's slice (M2), which keeps the handoff current. |
 | Pack | The task's pack (M2). |
 | Goal | The outcome, with the reasons behind it. |
-| Write scope | The code and tests owned by components in the slice, including their signature declarations. |
+| Write scope | The code and tests owned by components in the slice, including their signature declarations. The work changes files, authorship, declarations and tests on these paths alone. |
 | Completion criteria | Every EARS item in the slice. Verification also covers requirements affected by the actual changes, including removed links. |
 | Invariants | M4 obligations including signature equality, independent test authorship and explicit test and code contract links. |
 | Result | A submission. |

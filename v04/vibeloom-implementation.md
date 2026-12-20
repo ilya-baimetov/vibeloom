@@ -165,7 +165,7 @@ extracted_sig(path,artifact,sig)
 | Artifacts | One row per changed or relied-on path. Role `code`, `test` or `plan`. `rev` is content hash or null for deletion. A move includes both paths. Paths are canonical project-relative paths resolved through symlinks within the root. Prefix comparisons use whole path segments |
 | Plan | Nonempty Markdown ordered list of work entries. Whole-word item IDs are citations |
 | Tests | Unique ID per submission. `artifact` names the containing test path, `exercises` the code paths, `tags` all attempted I4 tokens. Identity across runs is path and test ID |
-| Runs | `runs` is the complete test result array, possibly empty. `runner_outcomes` covers scoped runners including test runners. Outcomes are `pass`, `fail` or `skipped`. `inputs` is the runner's input digest (I7) |
+| Runs | `runs` is the complete test result array, possibly empty. `runner_outcomes` holds one outcome for each runner whose scope covers a listed path, test runners included. Outcomes are `pass`, `fail` or `skipped`. `inputs` is the runner's input digest (I7) |
 | Signatures | `declared` replaces whole changed component surfaces, including an explicit empty list. `artifact` names the defining path. Extraction is the engine's own (I5 `extract`), one `extracted_sig` per signature, and covers the entire resulting bound surface |
 
 ## I4. Files and formats
@@ -642,16 +642,15 @@ def slice_current(h,g,a):
             and scope_paths(b) == set(h.write_scope)
             and [d for d in a.declared if inside(d.artifact,h.write_scope)] == h.signatures)
 
-def changed_paths(s,a):
-    return {v.ref for v in s.artifacts if v not in a.artifacts}
+def changed(a,b):
+    paths = {v.ref for v in a.artifacts + b.artifacts if v.role != "plan"}
+    return {p for p in paths if fingerprints(a,[p]) != fingerprints(b,[p])}
 
 def plan_changed(s,a):
     return any(v.role == "plan" and v not in a.artifacts for v in s.artifacts)
 
 def impact(s,a,b,g):
-    paths = {v.ref for v in s.artifacts if v.role != "plan" and v not in a.artifacts}
-    paths.update(d.artifact for d in a.declared + b.declared if d not in a.declared or d not in b.declared)
-    paths.update(t.artifact for t in s.tests + [t for t in a.tests if t not in b.tests])
+    paths = changed(a,b) | {t.artifact for t in s.tests}
     ids = {c.id for p in paths for c in owners(p,g)}
     for code in (a,b):
         ids.update(z.target for z in links(code) if z.path in paths)
@@ -686,9 +685,9 @@ def scope(s,h,a,b,g,replan):
     for v in s.artifacts:
         if any(u.ref == v.ref and u.role != v.role for u in a.artifacts):
             emit("graph","block","changed role",v)
-        if v.role != "plan" and v not in a.artifacts:
-            if len(owners(v.ref,g)) != 1 or (h and not inside(v.ref,h.write_scope)):
-                emit("graph","block","write scope",v)
+    for p in sorted(changed(a,b)):
+        if h and not inside(p,h.write_scope):
+            emit("graph","block",("write scope",p),s)
     if (s.hotfix != (h is None) or not nonblank(s.work_id) or
             (attempts(s.work_id) and not any(q.id in s.answers and supplements(q,s)
                                              for q in outstanding()))):
@@ -725,14 +724,12 @@ def inputs_digest(s):
 def covers(r,paths):
     return r.scope == "workspace" or any(inside(p,[r.scope]) or inside(r.scope,[p]) for p in paths)
 
-def runners(s,a):
-    paths = changed_paths(s,a) | {p for t in s.tests for p in t.exercises + [t.artifact]}
-    paths.update(d.artifact for d in s.declared or [])
-    return [r for r in config.runners if covers(r,paths)]
+def runners(s):
+    return [r for r in config.runners if covers(r,{v.ref for v in s.artifacts})]
 
-def run(s,g,a):
+def run(s,g,a,b):
     valid,good = [],set()
-    scoped = {p.id:p for p in runners(s,a)}
+    scoped = {p.id:p for p in runners(s)}
     digest,rows = inputs_digest(s),s.runs or []
     def sound(r):
         return r.inputs == digest and r.outcome in ("pass","fail")
@@ -777,7 +774,7 @@ def run(s,g,a):
                 emit("run","block","test failed",t)
     build = {"Cargo.toml","Cargo.lock","config.toml","build.rs"}
     if (any(v.role == "code" and bound_path(v.ref,g) and v.rev for v in s.artifacts)
-            or (any(p.split("/")[-1] in build for p in changed_paths(s,a))
+            or (any(p.split("/")[-1] in build for p in changed(a,b))
                 and any(v.role == "code" and bound_path(v.ref,g) for v in a.artifacts))):
         if s.ci_evidence is False:
             emit("run","block","inactive assertions",s)
@@ -790,20 +787,16 @@ def invalid(*xs):
 
 def replacements(s,a,g):
     paths = {v.ref for v in s.artifacts if v.role == "code" and bound_path(v.ref,g)
-             and v.ref in changed_paths(s,a)}
+             and v not in a.artifacts}
     paths |= {d.artifact for d in s.declared or []}
     return {c.id for p in paths for c in owners(p,g)}
 
-def signatures(s,h,a,b,g):
+def signatures(s,a,b,g):
     ids = replacements(s,a,g)
     for d in s.declared or []:
         v = live_artifact(s,d.artifact)
-        if (not v or v.role != "code" or not bound_path(d.artifact,g)
-                or len(owners(d.artifact,g)) != 1 or (h and not inside(d.artifact,h.write_scope))):
+        if not v or v.role != "code" or not bound_path(d.artifact,g):
             emit("signatures","block","declaration scope",d)
-    for d in a.declared:
-        if d not in b.declared and h and not inside(d.artifact,h.write_scope):
-            emit("signatures","block","removed declaration",d)
     missing = bool(ids) and s.declared is None and not a.declared and not any(
         w.verdict == "accept" and w.declared is not None for w in work().values())
     if missing:
@@ -830,8 +823,8 @@ def submission_findings(s):
     for k in need:
         if not covered(g[k],s.tests + linked(g[k],g,b),b):
             emit("coverage","block","tests",g[k])
-    s.valid_runs = run(s,g,a)
-    signatures(s,h,a,b,g)
+    s.valid_runs = run(s,g,a,b)
+    signatures(s,a,b,g)
     fs = result()
     before,after = structural(g,a),structural(g,b)
     relevant = basis(ids | ids_of(s.input_revisions) | need,g)
@@ -1074,7 +1067,7 @@ def matches(q,v=None):
         if k == "evidence" and d.detail == "plan":
             return plan_changed(v,a) and t.id in planned(g,b,[])
         return (t in v.basis.items and (not is_ears(i) or covered(i,v.tests))
-                and (k != "code" or changed_paths(v,a) & (code_paths(a,t.id) | code_paths(b,t.id))))
+                and (k != "code" or changed(a,b) & (code_paths(a,t.id) | code_paths(b,t.id))))
     if not isinstance(v,generation) or v.outcome != "ok" or t not in v.roots:
         return False
     clean = [revision_view(o) for o in v.outputs if not guards(state(o))]

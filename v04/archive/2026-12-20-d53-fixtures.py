@@ -1028,8 +1028,8 @@ class Engine:
         return self.write(self.item(id, old.kind, parents, text, **merged), review=(True, True) if editorial else None)
 
     def submit(self, files, tests=None, declared=None, asserts=None, plan=None, expect="accept",
-               by=("astra", "gpt"), tester=("opus", "claude"), failing=(), work=None, **over):
-        """A developer's hot-fix submission, judged by I8 `check_submission` as written.
+               by=("astra", "gpt"), tester=("opus", "claude"), failing=(), work=None, under=None, **over):
+        """A developer's submission, a hot-fix or the work `under` a handoff, judged by I8 `check_submission`.
 
         `files` maps a path to its content hash, or to None to delete it. A path under `tests/` is a test
         file, a `.md` file a plan, anything else code. `tests` maps a test file to its tests, each (ID,
@@ -1067,11 +1067,12 @@ class Engine:
             if v.rev is not None:
                 held = self.content.setdefault((v.ref, v.rev), mine)
                 assert held == mine or not given, f"fixture: {v.ref} at {v.rev} cannot hold two contents"
-        s = ns["submission"]("0.4.0", work or ns["fresh_work_id"](), True, None, [], [], rows, declared, suite)
+        s = ns["submission"]("0.4.0", under.work_id if under else work or ns["fresh_work_id"](), under is None,
+                             None, [], [], rows, declared, suite)
         b = ns["overlay"](a, s)
         cited = {k for entry in ns["plan"](b) for k in ns["citations"](entry)} if ns["plan_changed"](s, a) else set()
-        s.input_revisions = ns["slice"](ns["impact"](s, a, b, g) | cited, g, a).items
-        digest, scoped = ns["inputs_digest"](s), ns["runners"](s, a)
+        s.input_revisions = under.slice.items if under else ns["slice"](ns["impact"](s, a, b, g) | cited, g, a).items
+        digest, scoped = ns["inputs_digest"](s), ns["runners"](s)
         unit = next((r.id for r in scoped if r.family == "tests"), None)
         s.runs = [ns["run_outcome"](t.id, "fail" if t.id in failing else "pass", unit, digest) for t in suite]
         s.runner_outcomes = [ns["runner_outcome"](
@@ -3703,7 +3704,7 @@ def case_findings_are_records(e):
     assert told[("run", "test failed")] == [("test", "t1", None)]
     assert told[("signatures", "target")] in ([("relation", f"{lib}#0#signature#PRD-001", None)],
                                               [("relation", f"{lib}#3#assertion#USM-002", None)])
-    assert told[("graph", "write scope")] == [("artifact", "lib/z.rs#h1", None)] and s.change_id == line
+    assert ("graph", "write scope") not in told and s.change_id == line, "one fault, one finding"
 
 
 def case_human_files(e):
@@ -3885,6 +3886,90 @@ def case_external_signature(e):
     assert [f.detail for f in e.log[-1].checks[0].findings] == ["refresh"]
 
 
+def case_one_comparison_holds_the_write_scope(e):
+    """D53, cut 11: a handoff's write scope is held against each path whose file, authorship, declarations or
+    tests differ from the accepted ones, and against no path that is listed again as it stands."""
+    sig, at = e.ns["sig"], "src/a/tests/lib.rs"
+    a, b = "src/a/lib.rs", "src/b/lib.rs"
+    fa, fb = sig("a::f", a, "pub fn f()", ["SYS-003"]), sig("b::g", b, "pub fn g()", ["UX-001"])
+    e.submit({a: "1", b: "1"}, declared=[fa, fb], tests=verifies(b, "PRD-001"))
+
+    def outside(expect="reject", **kw):
+        handoff(e, "SYS-004")
+        assert e.work[-1].write_scope == ["src/b"]
+        s = e.submit(under=e.work[-1], expect=expect, **kw)
+        found = [f for f in e.log[-1].checks[-1].findings if f.check == "graph" and f.detail[0] == "write scope"]
+        assert all([(u.type, u.ref) for u in f.subjects] == [("submission", s.work_id)] for f in found)
+        return [f.detail[1] for f in found]
+    e.submit({a: "1", b: "2"}, declared=[fb]), "code listed as it stands keeps its component's declarations"
+    assert outside("accept", files={a: "1", b: "3"}, declared=[fa, fb]) == [], "a file and a declaration listed as they stand"
+    e.submit({}, tests={at: [("t2", [a], ["ears:PRD-001"])]})
+    kept = next(v.rev for v in e.code.artifacts if v.ref == at)
+    assert outside(files={a: "2", b: "4", "src/a/new.rs": "1"}) == [a, "src/a/new.rs"], "a changed file and a new one"
+    assert outside(files={a: "1", b: "4"}, by=("other", "gpt")) == [a], "another author of the same bytes"
+    assert outside(files={a: None, b: "4"}, declared=[fb]) == [a], "a removed file"
+    told = outside(files={b: "4", at: kept}, tests={at: [("t2", [a], ["ears:PRD-001"]), ("t3", [a], ["ears:PRD-001"])]})
+    assert told == [at], "a test added to a file that keeps its bytes"
+    again = sig("a::f", a, "pub fn f()", ["PRD-001"])
+    assert outside(files={b: "4"}, declared=[again, fb]) == [a], "a link alone"
+    assert e.submit({"lib/z.rs": None}).verdict == "accept", "a row that removes no accepted file changes nothing"
+
+
+def case_impact_follows_the_changed_paths(e):
+    """D53, cut 11, of `impact`: the owners of each changed path and of each listed test's file, the targets of
+    the links there before and after, and the requirements and exercised owners of each test that stands
+    there or exercises a changed path. A plan and an untouched test add nothing."""
+    ns = e.ns
+    art, test, sig, snap = ns["artifact"], ns["test"], ns["sig"], ns["code_snapshot"]
+    own = {"SYS-10" + k: "src/" + k for k in "abcdefgi"} | {"SYS-11g": "src/g/in", "SYS-11i": "src/i/in"}
+    g = {k: e.item(k, "component", owns=[p]) for k, p in own.items()}
+
+    def code(p, rev="1", role="code"):
+        return art(p, rev, role, "astra", "gpt")
+    def held(*rows):
+        return [art(p, "1", "test" if "/tests/" in p else "code", "astra", "gpt") for p in rows]
+    t1 = test("t1", "src/c/tests/x.rs", ["src/a/lib.rs"], ["ears:PRD-101"])
+    t2 = test("t2", "src/d/tests/y.rs", ["src/e/lib.rs", "src/g/in/lib.rs"], ["ears:PRD-102"])
+    t3 = test("t3", "src/f/tests/z.rs", ["src/f/lib.rs"], ["ears:PRD-103"])
+    t5 = test("t5", "src/b/tests/w.rs", ["src/b/lib.rs"], ["ears:PRD-105"])
+    rest = held("src/c/tests/x.rs", "src/d/tests/y.rs", "src/f/tests/z.rs", "src/b/tests/w.rs", "src/e/lib.rs",
+                "src/g/in/lib.rs", "src/f/lib.rs", "src/b/lib.rs")
+    a = snap([code("src/a/lib.rs"), code("src/i/in/lib.rs")] + rest, [t1, t2, t3, t5], [], [])
+    b = snap([code("src/a/lib.rs", "2"), code("src/i/in/lib.rs", "2")] + rest, [t1, t2, t3, t5], [], [])
+    s = ns["submission"]("0.4.0", "w", True, None, [], [], b.artifacts, None, [t2, t5])
+    assert ns["changed"](a, b) == {"src/a/lib.rs", "src/i/in/lib.rs"}
+    assert ns["impact"](s, a, b, g) == {
+        "SYS-10a", "SYS-10i", "SYS-11i",                # the owners of the changed paths, each of them
+        "SYS-10d", "SYS-10b",                           # the owners of the listed tests' files
+        "PRD-101",                                      # a test elsewhere that exercises a changed path
+        "PRD-102", "SYS-10e", "SYS-10g", "SYS-11g",     # a listed test: its requirement, the owners of what it exercises
+        "PRD-105"}, "and nothing of `t3`, which stands and exercises elsewhere"
+    link = ns["link"]
+    was = snap([code("src/a/lib.rs"), code("src/b/plan.md", "1", "plan")], [],
+               [sig("a::f", "src/a/lib.rs", "pub fn f()", ["UX-101"])], [link("assertion", "src/a/lib.rs", 3, "USM-101", [])])
+    now = snap([code("src/a/lib.rs", "2"), code("src/b/plan.md", "2", "plan")], [],
+               [sig("a::f", "src/a/lib.rs", "pub fn f()", ["UX-102"])], [link("assertion", "src/a/lib.rs", 3, "USM-102", [])])
+    s = ns["submission"]("0.4.0", "w", True, None, [], [], now.artifacts, now.declared, [])
+    assert ns["impact"](s, was, now, g) == {"SYS-10a", "UX-101", "USM-101", "UX-102", "USM-102"}, \
+        "what the changed file realized and asserted before, what it does now, and nothing for the plan"
+
+
+def case_a_declaration_names_submitted_bound_code(e):
+    "D53, cut 11: a declaration stands only in a code file of the binding that the submission lists."
+    sig, a = e.ns["sig"], "src/a/lib.rs"
+
+    def refused(path, **files):
+        d = sig("a::f", path, "pub fn f()", ["SYS-003"])
+        e.submit(files, declared=[d], expect="reject")
+        return [[(u.type, u.ref) for u in f.subjects] for f in e.log[-1].checks[-1].findings
+                if (f.check, f.detail) == ("signatures", "declaration scope")]
+    here = [[("signature", "a::f")]]
+    assert refused(a, **{"src/a/other.rs": "1"}) == here, "a file the submission does not list"
+    assert refused("src/a/tests/lib.rs", **{"src/a/tests/lib.rs": "1"}) == here, "a test file"
+    assert refused("src/a/notes.txt", **{"src/a/notes.txt": "1"}) == here, "a file outside the binding"
+    e.submit({a: "1"}, declared=[sig("a::f", a, "pub fn f()", ["SYS-003"])], tests=verifies(a, "PRD-001"))
+
+
 def case_plan_scope(e):
     "9. A delegated plan must stay within its governing scope."
     handoff(e, "SYS-004")
@@ -3927,7 +4012,7 @@ def case_runner_drift(e):
 
 
 def case_a_runner_covers_a_path(e):
-    "D53, cut 18: a runner is in scope where a submission touches, tests, exercises or declares under its path."
+    "D53, cuts 18 and 11: a runner is in scope where a submission lists a path under its scope, changed or relied on."
     o = Engine(e.source)
     e.others.append(o)
     ns = o.ns
@@ -3935,21 +4020,15 @@ def case_a_runner_covers_a_path(e):
                                                        ns["runner"]("unit", "tests", "workspace")])
     o.start()
 
-    def lint(files=(), tests=(), declared=None):
+    def lint(*files):
         rows = [ns["artifact"](p, "1", "code", "astra", "gpt") for p in files]
-        suite = [ns["test"](k, at, list(code), []) for k, at, code in tests]
-        s = ns["submission"]("0.4.0", "w", True, None, [], [], rows, declared, suite)
-        scoped = [r.id for r in ns["runners"](s, ns["accepted"]())]
+        s = ns["submission"]("0.4.0", "w", True, None, [], [], rows, None, [])
+        scoped = [r.id for r in ns["runners"](s)]
         assert "unit" in scoped, "the workspace runner is always in scope"
         return "lint" in scoped
     a, b = "src/a/lib.rs", "src/b/lib.rs"
-    assert lint([a]) and not lint([b]) and lint(["lib/x.rs", "src/a/y.rs"]) and not lint(["src/ab/lib.rs"])
-    assert lint(tests=[("t1", "src/b/tests/t.rs", [a])]), "a test that exercises code under the path"
-    assert lint(tests=[("t1", "src/a/tests/t.rs", [b])]), "a test file under the path"
-    assert lint(tests=[("t1", "src/b/tests/t.rs", [b]), ("t2", "src/b/tests/u.rs", [a])])
-    assert lint(tests=[("t1", "src/b/tests/t.rs", [a]), ("t2", "src/b/tests/u.rs", [b])])
-    sigs = [ns["sig"]("b::run", b, "pub fn run()", ["SYS-003"]), ns["sig"]("a::run", a, "pub fn run()", ["SYS-003"])]
-    assert lint(declared=sigs) and not lint(declared=sigs[:1]), "a declaration in a file under the path"
+    assert lint(a) and not lint(b) and lint("lib/x.rs", "src/a/y.rs") and not lint("src/ab/lib.rs") and not lint()
+    assert lint(b, "src/a/tests/t.rs") and lint("src/a/y.rs", b), "any listed path, wherever it stands in the list"
     covers, part, wide = ns["covers"], ns["runner"]("part", "lint", "src/a/core"), ns["runner"]("all", "lint", "workspace")
     assert covers(part, ["src/b", "src/a"]) and not covers(part, ["src/b"]), "a component that owns the path above it"
     assert covers(ns["config"].runners[0], ["src/a/core"]) and covers(wide, [])
@@ -3998,6 +4077,8 @@ def case_repaired_by_deletion(e):
     e.decide(e.decision("accept", entry=entries["dispute"], redirect=[t.id]))
     c, _ = e.attend(t)
     q, = [q for q in c.requests if q.kind == "code"]
+    e.submit({"src/b/x.rs": "1"}, answers=[q.id])
+    assert e.log[-1].answers == [] and q in e.ns["outstanding"](), "work on another path leaves the repair owed"
     e.submit({bad: None}, answers=[q.id])
     assert [a.id for a in e.log[-1].answers] == [q.id]
 
@@ -4136,7 +4217,7 @@ def case_author_is_impact(e):
     e.submit({p: "h"}, tests=verifies(p, "PRD-001"))
     a = e.code
     s = e.submit({p: "h"}, by=("other", "other"))
-    assert e.ns["changed_paths"](s,a) == {p}
+    assert e.ns["changed"](a, e.ns["overlay"](a, s)) == {p}
 
 
 def case_build_manifest(e):
@@ -4148,6 +4229,8 @@ def case_build_manifest(e):
     o.submit({"src/lib.rs":"1"})
     o.submit({"src/Cargo.toml":"2"}, expect=None)
     assert [f.detail for f in o.log[-1].checks[0].findings] == ["build"]
+    o.submit({"src/Cargo.toml":"2"}, ci_evidence=True)
+    o.submit({"src/notes.txt":"1"}), "an accepted manifest that stays as it is asks for nothing"
 
 
 def case_import_reconsidered(e):
@@ -5918,8 +6001,30 @@ NAMED = {
         'return any(e.kind == "review" and e.target == ref(x) for e in history("checks"))',
         'return any(e.kind == "review" for e in history("checks"))'),
     'R8 taken back: a test file listed again at its accepted bytes may drop its tests': (
-        '    paths.update(t.artifact for t in s.tests + [t for t in a.tests if t not in b.tests])\n',
-        '    paths.update(t.artifact for t in s.tests)\n'),
+        'return {p for p in paths if fingerprints(a,[p]) != fingerprints(b,[p])}',
+        'return {p for p in paths if [v for v in a.artifacts if v.ref == p] != [v for v in b.artifacts if v.ref == p]}'),
+    'the write scope is held against the paths inside it (D53, cut 11)': (
+        'if h and not inside(p,h.write_scope):', 'if h and inside(p,h.write_scope):'),
+    'no path is held to a write scope (D53, cut 11)': (
+        'if h and not inside(p,h.write_scope):', 'if False:'),
+    'a hot-fix has a write scope too (D53, cut 11)': (
+        'if h and not inside(p,h.write_scope):', 'if not h or not inside(p,h.write_scope):'),
+    'a declaration may stand in a file the submission does not list (D53, cut 11)': (
+        'if not v or v.role != "code" or not bound_path(d.artifact,g):',
+        'if v and (v.role != "code" or not bound_path(d.artifact,g)):'),
+    'a declaration may stand in a test file (D53, cut 11)': (
+        'if not v or v.role != "code" or not bound_path(d.artifact,g):', 'if not v or not bound_path(d.artifact,g):'),
+    'a declaration may stand outside the binding (D53, cut 11)': (
+        'if not v or v.role != "code" or not bound_path(d.artifact,g):', 'if not v or v.role != "code":'),
+    'any accepted work on the item answers a request for its code (D53, cut 11)': (
+        '(k != "code" or changed(a,b) & (code_paths(a,t.id) | code_paths(b,t.id)))',
+        '(k != "code" or code_paths(a,t.id) | code_paths(b,t.id))'),
+    'a manifest edit asks for no build observations (D53, cut 11)': (
+        'for p in changed(a,b))', 'for p in set())'),
+    'an accepted manifest asks every later submission for build observations (D53, cut 11)': (
+        'for p in changed(a,b))', 'for p in {v.ref for v in b.artifacts})'),
+    'bound code listed again as it stands replaces its component\'s declarations (D53, cut 11)': (
+        '             and v not in a.artifacts}', '             }'),
     'Codex 5, E2 taken back: a derivation is owed only by the revision that was asked': (
         '    chain = [x]\n'
         '    while editorial(chain[-1]):\n'
@@ -6461,7 +6566,7 @@ SWEPT = ("editorial", "equivalent", "same", "children", "binders", "relatives", 
          "capture", "design", "slice", "context", "near", "pack_for", "review_pack", "latest_review",
          "generation_basis", "revision_basis", "generate", "admissible", "lineage", "in_force", "import_ready",
          "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing",
-         "covers", "runners", "deferral")
+         "covers", "runners", "deferral", "changed", "impact")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),
