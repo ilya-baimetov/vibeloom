@@ -2076,13 +2076,16 @@ def case_review_context(e):
     assert u.outputs[0] in context(state(u.outputs[0])).items, "a pending removal is among its own inputs"
 
 
-def known_slice_only_parent_is_admitted(e):
-    "Known, listed for the build (22): a revision may take a parent from the slice that its pack never showed."
+def case_a_relation_names_an_item_of_the_pack(e):
+    """22 and D53, cut 3. A revision relates only to items its pack shows. A parent that stands in the slice
+    alone is refused, and admitted once the task takes it among its governing items."""
     root = rev(e, "USM-002")
     again = e.item("USM-002", "story", ["USM-001", "PRD-001"], "a story tied to its requirement")
     u, p = e.generate("agent", "usm", [root], [again], reason="tied to the requirement")
     assert "PRD-001" not in ids(p.common + p.near + p.targets) and "PRD-001" in ids(u.inputs.items)
-    assert u.outcome == "ok", "the defect is closed: move this case to the passing ones"
+    assert u.outcome == "failed" and not u.outputs, "the author never read the requirement"
+    u, p = e.generate("agent", "usm", [root, rev(e, "PRD-001")], [again], reason="tied to the requirement")
+    assert "PRD-001" in ids(p.targets) and u.outcome == "ok" and ids(u.outputs) == ["USM-002"]
 
 
 def case_each_revision_has_its_own_inputs(e):
@@ -5477,11 +5480,8 @@ NAMED = {
         'targets = ids_of(roots)',
         'roots.sort()\n    targets = ids_of(roots)'),
     'pack near dropped from read set': (
-        'p.common + p.near + u.inputs.items',
-        'p.common + u.inputs.items'),
-    'slice dropped from read set': (
-        'p.near + u.inputs.items',
-        'p.near'),
+        'read = ids_of(p.targets + p.common + p.near)',
+        'read = ids_of(p.targets + p.common)'),
     'any existing parent allowed': (
         'if not set(i.derives_from) <= read or not set(relatives(i)) <= eligible:',
         'if not set(i.derives_from) <= read | g.keys() or not set(relatives(i)) - set(i.derives_from) <= eligible:'),
@@ -6080,6 +6080,8 @@ NAMED = {
     'R8 taken back: a test file listed again at its accepted bytes may drop its tests': (
         'return {p for p in paths if fingerprints(a,[p]) != fingerprints(b,[p])}',
         'return {p for p in paths if [v for v in a.artifacts if v.ref == p] != [v for v in b.artifacts if v.ref == p]}'),
+    'a relation may name an item that stands in the slice alone (D53, cut 3)': (
+        'read = ids_of(p.targets + p.common + p.near)', 'read = ids_of(p.targets + p.common + p.near + u.inputs.items)'),
     'a submission says itself which attempt it follows (D53, cut 10)': (
         's.change_id,s.follows = c.id,p.change_id if p else None',
         's.change_id,s.follows = c.id,p.change_id if p else s.follows'),

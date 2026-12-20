@@ -895,7 +895,7 @@ def admissible(u,z,g,p):
     own = ids_of(z.items)
     if len(own) != len(z.items) or (own and u.task != "derive" and not nonblank(z.reason)):
         return False
-    read = ids_of(p.targets + p.common + p.near + u.inputs.items)
+    read = ids_of(p.targets + p.common + p.near)
     scan = u.task == "import"
     if scan and (not z.summary or z.summary.candidates != len(own) or own & known_ids()):
         return False
