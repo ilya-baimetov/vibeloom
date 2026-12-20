@@ -9,7 +9,7 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 | Explicit obligations | Kinds, relations and rules (M3, M4) |
 | Live contract | Entry at any tier and reconciliation (M5) |
 | Contract as eval | EARS items as completion and review criteria (M3, M4, M7) |
-| Bounded human surface | Modes, review cuts and the review walk (M6) |
+| Bounded human surface | Modes, the attention view and the review walk (M6) |
 | Traceability by ID | Permanent IDs, derivation and traces (M2, M3, M8) |
 | Scoped generation | Packs (M2, M7) |
 | Traces inform, decisions change | Decisions and decision records (M6, M8) |
@@ -100,10 +100,9 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Role | A responsibility held by an analyst, product manager, designer, product owner, architect, developer or independent reviewer. |
 | Mode | A project setting that names the tiers a human owns (M6). |
 | Decision | A human's reasoned `accept`, `reject` or `defer` on pending revisions or an attention entry (M6). A direct accept names the revision. An upstream accept is the accept that made a derivation's source current. |
-| Attention entry | A dispute, gap, proposal, pending approval, held accept or problem report awaiting a human, with targets, reasons and options. Closes on resolution or loss of cause. |
-| Review cut | An attention entry shown with the basis, evidence, impact and options for its targets and cited items. |
+| Attention entry | A dispute, gap, proposal, pending approval, held accept or problem report awaiting a human, with targets, reasons and options. The attention view shows it with the near items, evidence and impact of its targets and cited items. Closes on resolution or loss of cause. |
 | Digest | The revisions made current under an upstream accept since a given change. |
-| Review walk | The presentation of review cuts to a human, one at a time (M6). |
+| Review walk | The presentation of open attention entries to a human, one at a time (M6). |
 
 **Work**
 
@@ -372,9 +371,9 @@ A held direct accept stays visible with its reason and correction options. Appro
 
 Each revision rejection names the items to revisit, and a deferral may. An accept through a dispute names what to repair: the item itself for its code, other items to revisit, or nothing, which overrules the dissent. Deferrals resurface in passes affecting their targets or cited items. Invalid decisions, repeated targets or entries, or competing accepts for one item invalidate the batch. The latest eligible direct accept wins per item. The held conditions apply again after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
 
-**Attention.** A query for attention returns the review cut of every open attention entry, every pending and held revision, every unsubmitted change, and the digest. Unattended agents report unresolved problems.
+**Attention.** A query for attention returns every open attention entry as the attention view shows it, every pending and held revision, every unsubmitted change, and the digest. Unattended agents report unresolved problems.
 
-**Review walk.** An agent presents one cut at a time by descending impact, with a recommendation and, for genuine ambiguity, up to two alternative revisions. Promotion retires competing revisions. Each answer includes the human's reason. The walk resumes after reconciliation and ends with a recommendation once all covered entries close.
+**Review walk.** An agent presents one entry at a time by descending impact, with a recommendation and, for genuine ambiguity, up to two alternative revisions. Promotion retires competing revisions. Each answer includes the human's reason. The walk resumes after reconciliation and ends with a recommendation once all covered entries close.
 
 ## M7. Delegation and code
 

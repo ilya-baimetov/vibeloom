@@ -21,7 +21,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 
 | Projection | Content |
 |---|---|
-| `attention` | Open entries with the latest decision on each target, the paths of `unsubmitted` by component, the findings on decision records, and review cuts for targets and refs (basis, findings, reviews, runs, import evidence and impact). Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
+| `attention` | Open entries with the latest decision on each target, the paths of `unsubmitted` by component, the findings on decision records, and for the targets and refs of each entry their near items (I6 `near` at the item's tier), findings, reviews, runs, import evidence and impact. Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
 | `status` | Mode, counts of components, distinct deciders and disputes, status and findings per revision, record findings, unsubmitted paths and `recommend_next`. Component scope uses its slice |
 | `import` | Scan summary, outcome, outputs with evidence and counts by confidence |
 
