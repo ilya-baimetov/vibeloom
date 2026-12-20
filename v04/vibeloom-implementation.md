@@ -21,7 +21,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 
 | Projection | Content |
 |---|---|
-| `attention` | Open entries with the latest decision on each target, the paths of `unsubmitted` by component, and review cuts for targets and refs (basis, findings, reviews, runs, import evidence and impact). Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
+| `attention` | Open entries with the latest decision on each target, the paths of `unsubmitted` by component, the findings on decision records, and review cuts for targets and refs (basis, findings, reviews, runs, import evidence and impact). Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
 | `status` | Mode, counts of components, distinct deciders and disputes, status and findings per revision, record findings, unsubmitted paths and `recommend_next`. Component scope uses its slice |
 | `import` | Scan summary, outcome, outputs with evidence and counts by confidence |
 
@@ -194,7 +194,7 @@ def verify_store(store):
 
 **Item files.** Each item opens with `## {id}` and an optional ` — {title}`, followed by a fenced `yaml` block that holds `kind`, `derives_from` (ID list, default `[]`), `aliases` (default `[]`) and the optional fields of `item`. The next paragraph supplies `item.text`. Item state lives only in `items.json`. The engine writes a section with the `yaml` keys in I3 field order, fields at their defaults omitted unless the item's kind requires them, one blank line between blocks, and reads any key order.
 
-**Decision records.** Humans append directly and agents through `generate`. Each record opens with `## {id}` (`PDR` for contract tiers and for a record about no item, `ADR` for design). Fenced `yaml` holds `about` (item IDs), optional `supersedes` (earlier record IDs, default `[]`), and optional `decision_id`, `justifies` (`{id}@{revision}`) and `automatic` (`true`). Free prose gives context, decision and consequences. A human reason may seed a PDR. Corrections append superseding records.
+**Decision records.** Humans append them, and the engine appends the justification of a design promotion (I9 `promote`). Each record opens with `## {id}` (`PDR` for contract tiers and for a record about no item, `ADR` for design). Fenced `yaml` holds `about` (item IDs), optional `supersedes` (earlier record IDs, default `[]`), and optional `decision_id`, `justifies` (`{id}@{revision}`) and `automatic` (`true`). Free prose gives context, decision and consequences. A human reason may seed a PDR. Corrections append superseding records.
 
 **EARS grammar** (Mavin et al. 2009). `ears-form` matches the entire paragraph. Keywords match case-insensitively at word boundaries. `SP` represents one or more ASCII spaces. Each lexical field contains at least one character after trimming.
 
@@ -532,10 +532,11 @@ def structural(g,a):
     for v in a.artifacts:
         if v.role != "plan" and len(owners(v.ref,g)) != 1:
             emit("graph","block","ownership",v,*owners(v.ref,g))
-    earlier = set()
+    earlier,replaced = set(),{k for p in records() for k in p.supersedes}
     for p in records():
         design = {tier(k) == "system" for k in p.about}
-        if (len(design) > 1 or prefix(p.id) != ("ADR" if True in design else "PDR") or p.id in earlier
+        if p.id not in replaced and (
+                len(design) > 1 or prefix(p.id) != ("ADR" if True in design else "PDR") or p.id in earlier
                 or not set(p.about) <= known_ids() or not set(p.supersedes) <= earlier
                 or (p.decision_id and not any(d.id == p.decision_id for d in history("decisions")))
                 or (p.justifies and (p.justifies.id not in p.about or prefix(p.id) != "ADR"
@@ -1377,7 +1378,8 @@ def recommend_next(states):
     if any(approved(x) for x in states):
         return "reconcile"
     ids = {x.id for x in states}
-    if unsubmitted() or any(entry_open(q) and (not q.targets or ids & ids_of(q.targets)) for q in entries()):
+    if (unsubmitted() or any(f.detail == "record" for f in structural(live_graph(),accepted()))
+            or any(entry_open(q) and (not q.targets or ids & ids_of(q.targets)) for q in entries())):
         return "query attention"
     for x in states:
         for q in requests_for(x):
@@ -1485,7 +1487,7 @@ def reconcile_pass(c,ids,allow_promotion):
     final = inspect_graph(scope)
     c.checks.append(final)
     for f in final.findings:
-        if f.disposition == "block" and not any(u.type == "item" for u in f.subjects):
+        if f.disposition == "block" and not any(u.type in ("item","record") for u in f.subjects):
             ask(c,"repair",f.subjects,snapshot([],[],[]),f)
     touched = [x for x in active() if x.id in scope]
     for x in touched:

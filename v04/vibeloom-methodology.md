@@ -197,7 +197,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table.
 
-**Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. Only a structurally valid component supplies this realization. The architect records the stack choice for each container layer left open by stack mandates in an architecture decision record.
+**Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. Only a structurally valid component supplies this realization. An architecture decision record keeps the stack choice for each container layer left open by stack mandates.
 
 | Container layer | Holds | Bounded contexts |
 |---|---|---|
@@ -407,6 +407,7 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 |---|---|
 | Scope | Product for any contract tier, architecture for system design. A record about no item is a process decision, kept as a product decision record. |
 | Content | Context, decision and consequences, as free prose that stays unchecked like all provenance. Human decisions link to their rationale. Every justified design promotion links its exact revision to an architecture record. The record written with such a promotion is provenance of that promotion: packs show it, and no slice or evidence input holds it. |
-| Currency | Records accumulate. A later record may supersede one. All others remain accepted. |
+| Authorship | Humans append and supersede records. An agent gives its rationale with its proposal, and the justification of a design promotion is recorded with that promotion. |
+| Currency | Records accumulate. A later record may supersede one. All others remain accepted. A record that breaks an invariant is shown to a human until a later record supersedes it. |
 
 **Import.** A scan retains its scope even with zero candidates. Each candidate shows confidence, evidence and uncertainty. Promotion requires direct acceptance, resolution of earlier tiers of the import and the exact parent revisions used, allowing editorial changes. A changed parent calls for a fresh candidate.

@@ -4002,6 +4002,22 @@ def case_repaired_by_deletion(e):
     assert [a.id for a in e.log[-1].answers] == [q.id]
 
 
+def case_an_invalid_record_waits_for_a_human(e):
+    "6, 31 and D53, cut 15. An invalid decision record goes to a human, and a superseding record corrects it."
+    def found(c):
+        return [f.subjects[0].ref for k in c.checks for f in k.findings if f.detail == "record"]
+    e.record("PDR-001", ["PRD-999"], "about an item that never existed")
+    c = full_pass(e)
+    assert found(c) == ["PDR-001"] and not c.requests, "no agent is asked for a repair"
+    assert e.ns["recommend_next"]([]) == "query attention", "a human is"
+    e.record("PDR-002", ["PRD-001"], "the corrected record", supersedes=["PDR-001"])
+    assert not found(full_pass(e)) and e.ns["recommend_next"]([]) is None, "superseded, it breaks no rule"
+    e.record("PDR-003", ["PRD-001"], "a record that replaces one never written", supersedes=["PDR-009"])
+    assert found(full_pass(e)) == ["PDR-003"]
+    e.record("PDR-004", ["PRD-001"], "and its successor", supersedes=["PDR-003"])
+    assert not found(full_pass(e)), "whatever rule it broke"
+
+
 def case_record_tiers(e):
     "16. Both record prefixes are checked against their subjects."
     for prefix, target in (("PDR", "SYS-002"), ("ADR", "INT-001")):
@@ -5947,8 +5963,17 @@ NAMED = {
         '    if q.type == "report": return True\n',
         '    if q.type == "report": return False\n'),
     "an unsubmitted change asks for no look (D53, cut 13)": (
-        'if unsubmitted() or any(entry_open(q)',
-        'if any(entry_open(q)'),
+        'if (unsubmitted() or any(f.detail == "record"',
+        'if (any(f.detail == "record"'),
+    "an invalid record asks an agent for a repair (D53, cut 15)": (
+        'not any(u.type in ("item","record") for u in f.subjects)',
+        'not any(u.type == "item" for u in f.subjects)'),
+    "an invalid record asks for no look (D53, cut 15)": (
+        'if (unsubmitted() or any(f.detail == "record" for f in structural(live_graph(),accepted()))\n            or any(',
+        'if (unsubmitted()\n            or any('),
+    "a superseded record is still held to the rules (D53, cut 15)": (
+        '        if p.id not in replaced and (',
+        '        if ('),
     "every report is one entry (D53, cut 13)": (
         'and (ts or (refs == e.refs and reasons == e.reasons))),None)',
         'and (ts or refs == e.refs)),None)'),
