@@ -1071,7 +1071,7 @@ class Engine:
         b = ns["overlay"](a, s)
         cited = {k for entry in ns["plan"](b) for k in ns["citations"](entry)} if ns["plan_changed"](s, a) else set()
         s.input_revisions = ns["slice"](ns["impact"](s, a, b, g) | cited, g, a).items
-        digest, scoped = ns["inputs_digest"](s), ns["runners"](s, g, a)
+        digest, scoped = ns["inputs_digest"](s), ns["runners"](s, a)
         unit = next((r.id for r in scoped if r.family == "tests"), None)
         s.runs = [ns["run_outcome"](t.id, "fail" if t.id in failing else "pass", unit, digest) for t in suite]
         s.runner_outcomes = [ns["runner_outcome"](
@@ -3873,11 +3873,11 @@ def case_plan_scope(e):
 
 
 def case_runner_drift(e):
-    "3, 10, 36. A component runner binds at first use, including a declaration-only edit. A failure persists."
+    "3, 10, 36 and D53, cut 18. A runner for a path applies to a declaration-only edit under it. A failure persists."
     o = Engine(e.source)
     e.others.append(o)
     ns = o.ns
-    ns["config"] = type(ns["config"])("0.4.0", runners=[ns["runner"]("lint", "lint", "SYS-002"),
+    ns["config"] = type(ns["config"])("0.4.0", runners=[ns["runner"]("lint", "lint", "src"),
                                                        ns["runner"]("unit", "tests", "workspace")])
     o.start()
     o.write(o.item("INT-001", "capability"),
@@ -3902,6 +3902,35 @@ def case_runner_drift(e):
     assert [f.detail for f in o.log[-1].checks[0].findings] == ["runner failed"]
     assert ns["status"](ns["current"]("SYS-002"), []) == "drift"
     assert ns["status"](ns["current"]("PRD-001"), []) != "drift"
+
+
+def case_a_runner_covers_a_path(e):
+    "D53, cut 18: a runner is in scope where a submission touches, tests, exercises or declares under its path."
+    o = Engine(e.source)
+    e.others.append(o)
+    ns = o.ns
+    ns["config"] = type(ns["config"])("0.4.0", runners=[ns["runner"]("lint", "lint", "src/a"),
+                                                       ns["runner"]("unit", "tests", "workspace")])
+    o.start()
+
+    def lint(files=(), tests=(), declared=None):
+        rows = [ns["artifact"](p, "1", "code", "astra", "gpt") for p in files]
+        suite = [ns["test"](k, at, list(code), []) for k, at, code in tests]
+        s = ns["submission"]("0.4.0", "w", True, None, [], [], rows, declared, suite)
+        scoped = [r.id for r in ns["runners"](s, ns["accepted"]())]
+        assert "unit" in scoped, "the workspace runner is always in scope"
+        return "lint" in scoped
+    a, b = "src/a/lib.rs", "src/b/lib.rs"
+    assert lint([a]) and not lint([b]) and lint(["lib/x.rs", "src/a/y.rs"]) and not lint(["src/ab/lib.rs"])
+    assert lint(tests=[("t1", "src/b/tests/t.rs", [a])]), "a test that exercises code under the path"
+    assert lint(tests=[("t1", "src/a/tests/t.rs", [b])]), "a test file under the path"
+    assert lint(tests=[("t1", "src/b/tests/t.rs", [b]), ("t2", "src/b/tests/u.rs", [a])])
+    assert lint(tests=[("t1", "src/b/tests/t.rs", [a]), ("t2", "src/b/tests/u.rs", [b])])
+    sigs = [ns["sig"]("b::run", b, "pub fn run()", ["SYS-003"]), ns["sig"]("a::run", a, "pub fn run()", ["SYS-003"])]
+    assert lint(declared=sigs) and not lint(declared=sigs[:1]), "a declaration in a file under the path"
+    covers, part, wide = ns["covers"], ns["runner"]("part", "lint", "src/a/core"), ns["runner"]("all", "lint", "workspace")
+    assert covers(part, ["src/b", "src/a"]) and not covers(part, ["src/b"]), "a component that owns the path above it"
+    assert covers(ns["config"].runners[0], ["src/a/core"]) and covers(wide, [])
 
 
 def case_negative_condition(e):
@@ -5600,6 +5629,9 @@ NAMED = {
     'records are compared by count and first entry (G9.1)': (
         'and old.records == new.records)',
         'and len(old.records) == len(new.records) and old.records[:1] == new.records[:1])'),
+    "a failed runner counts against every item of the basis (D53, cut 18)": (
+        'r.id == f.subjects[-1].ref and covers(r,revision_view(x).owns)',
+        'r.id == f.subjects[-1].ref'),
     "no generation is a tier's first (D53, cut 19)": (
         'return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)',
         'return False'),
@@ -6329,7 +6361,8 @@ HARNESS = {
 SWEPT = ("editorial", "equivalent", "same", "children", "binders", "relatives", "inputs", "basis",
          "capture", "design", "slice", "context", "near", "pack_for", "review_pack", "latest_review",
          "generation_basis", "revision_basis", "generate", "admissible", "lineage", "in_force", "import_ready",
-         "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing")
+         "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing",
+         "covers", "runners")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),

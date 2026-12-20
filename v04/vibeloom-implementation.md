@@ -83,7 +83,7 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, a
 | Fields | Invariant |
 |---|---|
 | `schema` | Semantic version on config, store and each JSONL line. Minor additions are optional. Readers ignore unknown fields within the current major and refuse other majors with file and version |
-| Settings | `mode` in `MODES`, positive integer `max_rounds`, distinct model families and unique runner IDs. Model and family names compare as exact strings. Runner family is `tests`, `typecheck`, `lint`, `static_analysis`, `security`, `smoke` or `mutation`, scope `workspace` or a component ID. Init settings stay fixed except logged mode changes |
+| Settings | `mode` in `MODES`, positive integer `max_rounds`, distinct model families and unique runner IDs. Model and family names compare as exact strings. Runner family is `tests`, `typecheck`, `lint`, `static_analysis`, `security`, `smoke` or `mutation`, scope `workspace` or a path prefix. Init settings stay fixed except logged mode changes |
 | Identity | Immutable item version per change, aliases included. `item_rev` pairs ID with next unused positive revision. `digest` covers the whole item. `base` is the current number at creation or null |
 | Lifecycle | `pending`, `current`, `superseded`, `retired` (M2). Held is derived. Initial status `unverified`. `removed` marks a removal |
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
@@ -721,15 +721,17 @@ def inputs_digest(s):
     return hash_json([s.work_id, sorted(s.input_revisions),
                       sorted(((a.ref,a.rev) for a in s.artifacts),key=lambda pair: pair[0])])
 
-def runners(s,g,a):
+def covers(r,paths):
+    return r.scope == "workspace" or any(inside(p,[r.scope]) or inside(r.scope,[p]) for p in paths)
+
+def runners(s,a):
     paths = changed_paths(s,a) | {p for t in s.tests for p in t.exercises + [t.artifact]}
     paths.update(d.artifact for d in s.declared or [])
-    ids = {c.id for p in paths for c in owners(p,g)}
-    return [r for r in config.runners if r.scope == "workspace" or r.scope in ids]
+    return [r for r in config.runners if covers(r,paths)]
 
 def run(s,g,a):
     valid,good = [],set()
-    scoped = {p.id:p for p in runners(s,g,a)}
+    scoped = {p.id:p for p in runners(s,a)}
     digest,rows = inputs_digest(s),s.runs or []
     def sound(r):
         return r.inputs == digest and r.outcome in ("pass","fail")
@@ -876,7 +878,7 @@ def failures(x):
                 c = next(c for c in lines() if c.id == s.change_id)
                 failed.extend((s,(c.id,"runner",f.subjects[-1].ref))
                               for f in c.checks[0].findings if f.detail == "runner failed"
-                              and any(r.id == f.subjects[-1].ref and r.scope in ("workspace",x.id)
+                              and any(r.id == f.subjects[-1].ref and covers(r,revision_view(x).owns)
                                       for r in config.runners))
     return [k for p,k in failed if not fulfilled(x,"code",k)]
 ```
