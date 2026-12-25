@@ -4,7 +4,7 @@ Usage, from the repository root:
 
     python3 v04/archive/2026-12-25-d57-trials.py v04/vibeloom-implementation.md {out_dir}
 
-It writes eight trial texts of the implementation into {out_dir}, and one copy of the harness:
+It writes eight trial texts of the implementation into {out_dir}, and two copies of the harness:
 
     direct-review.md      a review rests on what its reviewer reads: the item, what it relates to and what
                           binds it, its children and boundaries and what its dependencies cover. A system-design
@@ -13,6 +13,9 @@ It writes eight trial texts of the implementation into {out_dir}, and one copy o
                           does not follow. A change reaches the items whose review rests on it, and
                           the other parents of its children, whose realization rests on whether those stand
                           (note `2026-12-25-d57-direct-review.md`)
+    direct-review-fixtures.py
+                          the harness with the cases and named edits of `2026-12-25-d57-direct-review-cases.py`:
+                          ten cases restated for the rule of this trial, and new ones
 
     narrow-context.md     a review's context takes the children and boundaries of its item, and what its
                           dependencies expose, as written: without the basis of each
@@ -36,16 +39,19 @@ It writes eight trial texts of the implementation into {out_dir}, and one copy o
     parking-fixtures.py   the harness with the one primitive that the parking trial changes: I5 `fields` leaves
                           the reason out, as the trial text says in its I5 row
 
-Each trial text runs on the harness of the canon as the canon does, the parking trial on its own copy:
+Each trial text runs on the harness of the canon as the canon does, the parking trial on its own copy, and the
+direct review on either:
 
     python3 v04/archive/2026-12-25-d54-fixtures.py {out_dir}/rewording.md
     python3 {out_dir}/parking-fixtures.py {out_dir}/parking.md
+    python3 {out_dir}/direct-review-fixtures.py {out_dir}/direct-review.md
 
 On the canon of D57 they hold 372, 377, 382, 336, 314, 382, 371 and 361 of 382 cases, in the order above. The cases that fail state the rule
 each trial changes. The narrow context is measured in section 4 of the D57 note, the direct review and the story delivery each in its own note.
 The trials of D56 on the canon of D56 are in `2026-12-25-d56-trials.py`. Its first trial, the narrow basis,
 became D57 in a stricter form.
 """
+import ast
 import pathlib
 import sys
 
@@ -305,6 +311,43 @@ def apply(text, pairs, first=False):
     return text
 
 
+def spans(source, nodes):
+    "The text of each node, from the start of its first line to the end of its last."
+    lines = source.splitlines(keepends=True)
+    return ["".join(lines[n.lineno - 1:n.end_lineno]) for n in nodes]
+
+
+def direct_review(harness, cases):
+    """The harness with the cases and named edits of the direct review. A case takes the place of the one it restates,
+    a new one stands after the last, and the edits come before the harness's own."""
+    parts = ast.parse(cases)
+    given = {t.id: n.value for n in parts.body if isinstance(n, ast.Assign) for t in n.targets}
+    instead = {new: old for old, new in ast.literal_eval(given["INSTEAD"]).items()}
+    own = {n.name: n for n in ast.parse(harness).body if isinstance(n, ast.FunctionDef)}
+    new, written = [], [n for n in parts.body if isinstance(n, ast.FunctionDef)]
+    for case, text in zip(written, spans(cases, written)):
+        old = own.get(instead.get(case.name, case.name))
+        if old:
+            harness = apply(harness, [(spans(harness, [old])[0], text)])
+        else:
+            new.append(text)
+        own = {n.name: n for n in ast.parse(harness).body if isinstance(n, ast.FunctionDef)}
+    named = next(n.value for n in ast.parse(harness).body if isinstance(n, ast.Assign) and n.targets[0].id == "NAMED")
+    starts = {k.value: k.lineno for k in named.keys}
+    order = sorted(starts.values()) + [named.end_lineno]
+    lines = harness.splitlines(keepends=True)
+    for label in ast.literal_eval(given["DROPPED"]):
+        first = starts[label]
+        for n in range(first, order[order.index(first) + 1]):
+            lines[n - 1] = ""
+    rows = lambda name: name + " = {\n" + "".join(spans(cases, [given[name]])[0].splitlines(keepends=True)[1:-1])
+    return apply("".join(lines), [("\nNAMED = {\n", "\n" + rows("NAMED")),
+                                  ("\nEXCUSED_NODES = {\n", "\n" + rows("EXCUSED_NODES")),
+                                  ("def run(source, stop=False, limit=0):\n",
+                                   "".join(t + "\n\n" for t in new) + "def run(source, stop=False, limit=0):\n"),
+                                  ('"context", "near"', '"context", "rests", "near"')])
+
+
 def main(source, out_dir):
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -320,6 +363,8 @@ def main(source, out_dir):
     (out / "direct-review-and-story-delivery.md").write_text(apply(apply(text, DIRECT), DELIVERY), encoding="utf-8")
     harness = pathlib.Path(__file__).with_name("2026-12-25-d54-fixtures.py").read_text(encoding="utf-8")
     (out / "parking-fixtures.py").write_text(apply(harness, HARNESS, first=True), encoding="utf-8")
+    cases = pathlib.Path(__file__).with_name("2026-12-25-d57-direct-review-cases.py").read_text(encoding="utf-8")
+    (out / "direct-review-fixtures.py").write_text(direct_review(harness, cases), encoding="utf-8")
 
 
 if __name__ == "__main__":
