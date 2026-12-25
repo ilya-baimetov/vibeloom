@@ -19,6 +19,8 @@ Measured on the D55 test project with five system requirements, 121 items, thirt
 
 The price shows only where authors leave links out. With half of the fine links missing, the own review of 24 of 33 wrong items runs again, and of 27 today. Both texts put the same 29 in front of some reviewer and both never show the same 4. With a quarter missing the two are equal at 31 of 33.
 
+These counts are contract changes followed on their own. Over whole simulated runs with deliveries the saving is far smaller: the simulation thread ran both texts through 28 runs and counts 2,344 reviews against 2,670 after the first delivery (12% fewer) and 5,681 model calls against 6,203 (8% fewer), because a delivery ends the reviews of the items right above the code on either text (section 4, the last block). The trial makes a contract change cheap. It does not make a delivery cheap.
+
 ## 2. The rule
 
 | Text | A review rests on | A change reaches | The transitive basis serves |
@@ -140,7 +142,26 @@ The count "at once" is biased against any rule that works in rounds, which is wh
 
 **Cases.** 372 of 382 hold on the trial text. The ten that fail each state today's rule: a basis item two steps up in a review pack, a boundary's parent in a review context, three on how far a term reaches, a requirement reaching model and story map alike, a criterion's pack holding what its story rests on, a screen inheriting its story's dependency, the reviews a pass asks for after a new rule, and an interface noticing a requirement of the component its component depends on.
 
-**The other thread.** The simulation thread built a first form of the same idea on its own projects and reports that one changed requirement ends 5 reviews at the median where its copy of the canon ended 80.5, and that its 35-item project settles in 24 of 24 runs (`v04/studio-run/canon-findings.md`, branch `claude/project-thread-48sxm4`, commit 2a55b9d). Its form lacks the terms of the items read. Not rerun here.
+**The other thread, on this trial.** The simulation thread ran the committed trial text against 79c3870 on its own driver and projects (`v04/studio-run/canon-findings.md`, branch `claude/project-thread-48sxm4`, commit db1428f, last section). Read here, not rerun. Canon and trial in each cell.
+
+| Measure | Canon (79c3870) | Trial |
+|---|---|---|
+| Reviews one changed requirement ends, shop of 120 items, median and most | 66.5, 89 | 5, 8 |
+| The same for a domain item, a story-map item, a UX item, a design item (medians) | 20, 4, 3, 21 | 11, 3, 3, 5 |
+| Items one review rests on, mean and most | 24.3, 82 | 11.8, 27 |
+| Half of the lower links left out, five draws: the wrong item's own review ends, of 84 pairs | 76.8 | 67.8 |
+| The same: some review ends whose reviewer reads both items | 82.6 | 82.2 |
+| One changed requirement end to end (its event C1): reviews, model calls | 34, 44 | 17, 27 |
+| A story added (C3): reviews, model calls | 42, 57 | 43, 56 |
+| Runs that settle, of 28 (16 of them with a gap in 16% of the reviews) | 24 | 26 |
+| All 28 runs, reviews after the first delivery | 2,670 | 2,344 |
+| All 28 runs, model calls | 6,203 | 5,681 |
+| The 16 runs at 16% gaps: reviews ended by answers on requirements | 679 | 261 |
+| The same runs: reviews ended by deliveries | 400 | 556 |
+
+Three things follow. Its reach and its count of lost catches agree with the ones above. It shows no difference in settling. And over a whole run the trial saves 12% of the reviews and 8% of the model calls, far less than the per-change counts suggest: on the canon an answer on a requirement had often ended the reviews right above the code already, and on the trial the next delivery ends them, so part of the bill moves from the change to the delivery. The thread's own caution: its dry-run project is small, one epic and one bounded context hang from all its requirements, and 16% gaps for ever is a hard case and no forecast.
+
+Its first form of the idea (its trial 3, commit 2a55b9d) lacked the terms of the items read and is superseded by this measurement.
 
 ## 5. Whether a project settles
 
@@ -151,7 +172,7 @@ A review that runs again may raise a dissent or a gap. The answer is a revision,
 | Canon (D57) | 16.2 on average, 88 at most | 1 in 16 |
 | Trial | 5.0 on average, 24 at most | 1 in 5 |
 
-This is a threshold, not a forecast: revisions do not fall evenly and the reviews they end overlap. What it shows is the direction. Under today's rule the second factor is the size of the cone below an item, and it grows with the project. Under the trial it is the fan-out of one item, and it does not. A method that asks an independent model for a judgment on every change needs the second kind.
+This is a threshold, not a forecast: revisions do not fall evenly and the reviews they end overlap. The simulation thread's runs show no difference in settling between the two texts (24 and 26 of 28, section 4), so the threshold is an argument about direction and nothing measured confirms it yet. What it shows is the direction. Under today's rule the second factor is the size of the cone below an item, and it grows with the project. Under the trial it is the fan-out of one item, and it does not. A method that asks an independent model for a judgment on every change needs the second kind.
 
 ## 6. What it costs
 
@@ -192,7 +213,9 @@ Take it. The transitive rule buys a second look at each item below a change, and
 
 The checks thread advises a check for missing links before the basis is narrowed any further (`2026-12-25-d57-checks.md`, section 5). I would not wait for it. M4 Dependencies already asks for every reliance as a relation, the trial loses nothing where a quarter of the fine links is missing, and a mechanical finding for a named model item is build work that helps under either rule.
 
-Against my own recommendation: every figure here comes from stand-ins on one synthetic project. Whether a model judges better on a pack of 2.1 KB than on 3.2 KB is unknown, and so is how often a reviewer between misses a two-step conflict. The change is three places in the engine and ten cases, so it is cheap to take back if the first real project says otherwise.
+Against my own recommendation, first: over whole runs with deliveries the simulation thread measures a saving of 12% of the reviews and 8% of the model calls, not a half. What stays is the reading per review (11.8 items against 24.3 in its count) and the cost of a contract change. The larger bill is the delivery, which this trial does not touch: the rule for it is the next trial.
+
+Second: every figure here comes from stand-ins on one synthetic project. Whether a model judges better on a pack of 2.1 KB than on 3.2 KB is unknown, and so is how often a reviewer between misses a two-step conflict. The change is three places in the engine and ten cases, so it is cheap to take back if the first real project says otherwise. The simulation thread names the test that would settle the open risk: a few real calls that show whether a reviewer asked about one item speaks up about its neighbour.
 
 ## 10. Runs and limits
 
