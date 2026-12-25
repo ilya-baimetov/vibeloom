@@ -394,8 +394,8 @@ def shape_fault(i, g, tiers, ears):
     The kind is one of the M3 table. I3: a relation names item IDs, each once; a supplied `untestable_reason`
     is nonblank and sits on an EARS kind; an intent constraint is typed; a container names its layer, which
     only it and a product constraint carry; a trust boundary separates something. M3 Relations runs `owns`
-    from components, `separates` from trust boundaries and `depends_on` from components and infrastructure
-    containers, so no other kind fills them. The parents fall into the sets of PARENTS with its counts.
+    from components, `separates` from trust boundaries and `depends_on` from components, infrastructure
+    containers and (D55) story-map and UX items, so no other kind fills them. The parents fall into the sets of PARENTS with its counts.
 
     Not modelled: the file a section sits in, one section per ID, and a required list that is written out
     though empty (a record here cannot tell an omitted list from an empty one).
@@ -430,8 +430,9 @@ def shape_fault(i, g, tiers, ears):
     if i.kind == "trust_boundary" and not i.separates:
         return f"{i.id}: a trust boundary separates one or more containers"
     hosted = i.kind == "container" and i.container_layer == "infrastructure"
+    below = KIND_TIER[i.kind] in ("usm", "ux")
     if (i.owns and i.kind != "component" or i.separates and i.kind != "trust_boundary"
-            or i.depends_on and not (i.kind == "component" or hosted)):
+            or i.depends_on and not (i.kind == "component" or hosted or below)):
         return f"{i.id}, a {i.kind}, carries a relation that M3 gives to another kind"
     parts, more = PARENTS[i.kind]
     kinds = [g[k].kind for k in i.derives_from if k in g]
@@ -1336,7 +1337,7 @@ def imported(e, roots, items, evidence=None):
     of the drafts before it among its roots and with their permanent IDs in place of the labels. Returns the
     generations and, in the order of `items`, the refs of the candidates."""
     ns = e.ns
-    order = ["intent", "prd", "usm", "domain", "ux", "system"]
+    order = ["intent", "prd", "domain", "usm", "ux", "system"]
     names, made, runs = {}, {}, []
     for t in order:
         group = [ns["renamed"](i, names) for i in items if ns["tier"](i.id) == t]
@@ -4940,10 +4941,10 @@ def case_repair_proposal_and_round_write_their_own_tier(e):
         assert u.outcome == "failed" and not u.outputs
 
 
-def case_domain_candidate_stands_beside_the_story_map_one(e):
-    """D54 and Codex 4, G20: an imported domain candidate is ready beside a pending story-map candidate, and
-    the story-map candidate beside a pending domain one. A UX candidate, a level lower, waits until both are
-    promoted, not merely accepted."""
+def case_story_map_candidate_waits_for_the_domain_one(e):
+    """D55 and Codex 4, G20: imports resolve in tier order, the domain before the story map and UX after both.
+    An imported domain candidate is ready beside a pending story-map candidate. The story-map candidate waits
+    until the domain one is promoted, not merely accepted, and the UX candidate until both are."""
     items = [e.item("INT-004", "capability"),
              e.item("PRD-003", "functional_requirement", ["INT-004"], "The system shall import contacts."),
              e.item("PRD-004", "non_functional_requirement", ["INT-003"], "The system shall answer within a second."),
@@ -4955,9 +4956,11 @@ def case_domain_candidate_stands_beside_the_story_map_one(e):
     assert not ready(c) and not ready(d), "both wait for the requirement"
     for k in (a, b, n):
         e.promote(k, accept=True)
-    assert ready(c) and ready(d), "the model and the story map stand side by side"
-    assert not ready(x), "its own parent is in force, and candidates a level higher are pending"
-    e.promote(d, accept=True)
+    assert ready(d) and not ready(c), "the model comes first"
+    assert not ready(x), "its own parent is in force, and candidates of earlier tiers are pending"
+    e.decide(e.decision("accept", [d]))
+    assert not ready(c), "accepted is not yet in force"
+    e.promote(d)
     assert ready(c) and not ready(x)
     e.decide(e.decision("accept", [c]))
     assert not ready(x)
@@ -6133,9 +6136,9 @@ def case_a_story_is_no_parent_of_the_model(e):
 
 
 def case_the_model_and_the_story_map_leave_each_other_alone(e):
-    """D54: the model and the story map both derive from the product tier, and neither from the other. A change
-    of meaning in a story ends no review in the domain tier and asks nothing of it, and a change in the model
-    ends no review in the story map. A change in the requirement above them reaches both."""
+    """D54, kept under D55: a story-map item that depends on no model item stands apart from the model. A
+    change of meaning in a story ends no review in the domain tier and asks nothing of it, and a change in the
+    model ends no review of such a story. A change in the requirement above them reaches both."""
     ns = e.ns
     e.add("DOM-002", "aggregate", ["DOM-001"])
     everything = _review_all(e)
@@ -6329,35 +6332,132 @@ def case_a_use_that_changes_ends_executable_evidence_too(e):
     assert e.submit({}).verdict == "accept" and status() == "ok" and owed() == []
 
 
-def case_story_map_work_reads_the_invariants_of_the_model(e):
-    """D54 (Neon's second review, section 3): the model and the story map stand in no basis of each other, and
-    story-map work reads the invariants of the model as common items. The review pack of a story holds each
-    invariant and no other item of the model, and so does the pack that derives stories. The packs of a
-    requirement, a screen and an aggregate hold none through this rule, and an invariant's pack holds no story.
-    A new meaning of the invariant ends no review in the story map."""
+def case_story_map_and_ux_work_rest_on_the_model_they_depend_on(e):
+    """D55: the domain tier stands above the story map, and UX below it. A story-map or UX item depends on the
+    model items it relies on. The dependency stands in its basis and in that of everything below it. Its
+    review reads the dependency with its domain children and ends when one of them arrives or changes meaning,
+    and nothing below it reopens. Every bounded context is a common item of story-map and UX work, and no
+    other model item is. The model reads no story, and a story's change reaches no model item."""
     ns = e.ns
     e.add("DOM-002", "aggregate", ["DOM-001"], "Changed as one unit.")
     e.add("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least one address.")
-    e.add("DOM-004", "invariant", ["DOM-002"], "The aggregate shall keep its number.")
-    e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user saves, the system shall confirm it.")
-    read = lambda p: {r.id for r in p.common + p.near + p.targets}
-    pack = lambda k: read(ns["review_pack"](ns["current"](k)))
-    model = {k for k, i in ns["live_graph"]().items() if ns["tier"](k) == "domain"}
-    for k in ("USM-001", "USM-002", "USM-003"):
-        assert pack(k) & model == {"DOM-003", "DOM-004"}, k
-        assert not {"DOM-003", "DOM-004"} & ns["basis"]({k}, ns["live_graph"]()), k
-    assert {r.id for r in ns["review_pack"](ns["current"]("USM-002")).common} >= {"DOM-003", "DOM-004", "INT-003"}
+    e.add("DOM-004", "entity", ["DOM-002"], "Identified by its number.")
+    e.add("DOM-005", "value_object", ["DOM-002"], "A postal address.")
+    e.add("DOM-006", "bounded_context", ["PRD-002"], "Another part of the business.")
+    e.add("DOM-007", "aggregate", ["DOM-006"], "Changed apart from the first.")
+    e.add("USM-002", "story", ["USM-001"], "A user saves a contact.", depends_on=["DOM-002"])
+    e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user saves, the system shall confirm it.",
+          depends_on=["DOM-003"])
+    e.add("UX-002", "interaction", ["UX-001", "USM-003"], "When a user saves, the screen shall show the address.",
+          depends_on=["DOM-005"])
     g, a = ns["live_graph"](), ns["accepted"]()
-    derive = ns["pack_for"]("derive", "usm", [rev(e, "PRD-001")], ns["capture"]({"PRD-001"}, g, a), g, a)
-    assert read(derive) & model >= {"DOM-003", "DOM-004"}, "stories are written within the rules too"
-    assert not {r.id for r in ns["review_pack"](ns["current"]("PRD-001")).common} & model
-    assert not {r.id for r in ns["review_pack"](ns["current"]("UX-001")).common} & model
-    assert not {r.id for r in ns["review_pack"](ns["current"]("DOM-002")).common} & model
-    assert not {k for k in pack("DOM-003") if ns["tier"](k) == "usm"}, "the model reads no story"
-    for k in ("USM-002", "USM-003"):
-        e.review(rev(e, k))
+    assert not [f for f in ns["structural"](g, a) if f.disposition == "block"], "the graph takes these dependencies"
+    read = lambda p: {r.id for r in p.common + p.near + p.targets}
+    pack = lambda k: ns["review_pack"](ns["current"](k))
+    common = lambda k: {r.id for r in pack(k).common}
+    model = lambda ks: {k for k in ks if ns["tier"](k) == "domain"}
+    basis = lambda k: ns["basis"]({k}, g)
+    # the basis: what an item depends on, and no more of the model
+    assert model(basis("USM-002")) == {"DOM-001", "DOM-002"} and model(basis("USM-003")) == {"DOM-001", "DOM-002", "DOM-003"}
+    assert model(basis("UX-001")) == {"DOM-001", "DOM-002"}, "a screen inherits what its story depends on"
+    assert model(basis("UX-002")) == {"DOM-001", "DOM-002", "DOM-003", "DOM-005"}
+    assert not {k for k in basis("DOM-002") | basis("DOM-003") if ns["tier"](k) in ("usm", "ux")}
+    # the reading: contexts for all, then the dependencies with their domain children
+    for k in ("USM-001", "USM-002", "USM-003", "UX-001", "UX-002"):
+        assert model(common(k)) == {"DOM-001", "DOM-006"}, k
+    for k in ("PRD-001", "DOM-002", "INT-001"):
+        assert not model(common(k)), k
+    assert model(read(pack("USM-002"))) == {"DOM-001", "DOM-002", "DOM-003", "DOM-004", "DOM-005", "DOM-006"}
+    rest = {"DOM-001", "DOM-002", "DOM-003", "DOM-005", "DOM-006"}
+    assert model(read(pack("USM-003"))) == rest, "its rule, what its story rests on and what the interaction below it does"
+    assert model(read(pack("UX-001"))) == rest and model(read(pack("UX-002"))) == rest
+    assert "DOM-004" in ns["exposed"](g["USM-002"], g) and not ns["exposed"](g["USM-003"], g), "a rule has no children"
+    for t in ("usm", "ux"):
+        derive = ns["pack_for"]("derive", t, [rev(e, "USM-002", 2)], ns["capture"]({"USM-002"}, g, a), g, a)
+        assert model(read(derive)) >= {"DOM-002", "DOM-003", "DOM-004", "DOM-005"}, "what is derived below the story"
+        assert "DOM-007" not in read(derive)
+    for k in ("DOM-002", "DOM-003"):
+        assert not {j for j in read(pack(k)) if ns["tier"](j) in ("usm", "ux")}, "the model reads no story"
+    # the reach
+    below = {"USM-001", "USM-002", "USM-003", "UX-001", "UX-002"}
+    assert below | {"DOM-002", "DOM-003"} <= _review_all(e)
     e.change("DOM-003", "The aggregate shall hold at least two addresses.")
-    assert all(ns["latest_review"](ns["current"](k)) for k in ("USM-002", "USM-003")), "read, in no basis"
+    assert below - _reviewed(e) == {"USM-002", "USM-003", "UX-001", "UX-002"}, "what rests on the rule, and one hop up"
+    _review_all(e)
+    e.change("DOM-003", "The aggregate shall hold two addresses or more.", editorial=True)
+    assert below <= _reviewed(e), "a rewording reopens nothing"
+    e.add("DOM-008", "invariant", ["DOM-002"], "The aggregate shall hold at most ten addresses.")
+    assert below - _reviewed(e) == {"USM-002"}, "a new rule reopens what depends on its aggregate, and that alone"
+    assert "DOM-002" not in _reviewed(e), "and the aggregate, as its parent"
+    assert "USM-002" in ns["affected"]({"DOM-008"}) and not {"USM-003", "UX-001", "UX-002"} & ns["affected"]({"DOM-008"})
+    assert "DOM-008" in read(pack("USM-002")), "and the review that follows reads it"
+    _review_all(e)
+    e.add("DOM-009", "aggregate", ["DOM-006"], "A third unit.")
+    assert below <= _reviewed(e), "nothing here depends on that context"
+    _review_all(e)
+    e.add("USM-002", "story", ["USM-001"], "A user saves a contact and its address.", depends_on=["DOM-002"])
+    assert model(ns["live_graph"]()) <= _reviewed(e) and not model(ns["affected"]({"USM-002"})), "a story reaches no model item"
+
+
+def case_a_dependency_on_the_model_runs_from_the_story_map_and_ux_alone(e):
+    """D55: M3 `depends on` runs from a story-map or UX item to a domain item, beside the dependencies among
+    components and external systems. I7 `structural` blocks a story or a screen that depends on anything else
+    and a component that depends on a model item, and I5 `valid_shape` refuses the field on a model item, a
+    requirement and a term."""
+    ns = e.ns
+
+    def held(act):
+        "Why the canon keeps the edit from becoming current, on a project of its own."
+        o = project(e.source)
+        o.add("DOM-002", "aggregate", ["DOM-001"], "Changed as one unit.")
+        o.add("SYS-005", "external_system", ["PRD-001"], "The postal service.")
+        try:
+            act(o)
+        except AssertionError as err:
+            return str(err)
+        return ""
+    story = lambda *ks: lambda o: o.add("USM-002", "story", ["USM-001"], "A user saves a contact.", depends_on=list(ks))
+    assert held(story("DOM-001", "DOM-002")) == ""
+    assert "('dependency', 'SYS-005')" in held(story("DOM-002", "SYS-005")), "an external system is the system design's"
+    assert "('dependency', 'SYS-002')" in held(story("SYS-002")) and "('dependency', 'USM-001')" in held(story("USM-001"))
+    assert "('dependency', 'PRD-001')" in held(story("PRD-001")), "a requirement is a parent, where the kinds allow it"
+    screen = lambda *ks: lambda o: o.add("UX-001", "screen", ["USM-002"], "The contact form.", depends_on=list(ks))
+    assert held(screen("DOM-002")) == "" and "('dependency', 'USM-002')" in held(screen("DOM-002", "USM-002"))
+    part = lambda *ks: lambda o: o.add("SYS-002", "component", ["SYS-001", "PRD-001"], "Stores contacts.",
+                                       owns=["src/a"], depends_on=list(ks))
+    assert held(part("SYS-004", "SYS-005")) == ""
+    assert "('dependency', 'DOM-002')" in held(part("SYS-004", "DOM-002")), "a component reaches the model as its parent"
+    e.add("DOM-002", "aggregate", ["DOM-001"], "Changed as one unit.")
+    g = ns["live_graph"]()
+    fault = lambda i: shape_fault(i, g, ns["TIERS"], ns["EARS_KINDS"])
+    assert fault(e.item("USM-002", "story", ["USM-001"], depends_on=["DOM-002"])) is None
+    assert fault(e.item("DOM-003", "entity", ["DOM-002"], depends_on=["DOM-001"])), "the model depends on nothing"
+    assert fault(e.item("PRD-003", "functional_requirement", ["INT-001"], "The system shall sort.", depends_on=["DOM-002"]))
+    assert fault(e.item("INT-004", "term", text="A person.", words=["contact"], depends_on=["DOM-002"]))
+
+
+def case_a_reason_for_being_untestable_is_read_for_terms_too(e):
+    """D54 (Neon's third review, section 1): the stated reason why an EARS item is untestable stands in for
+    its tests, so a term binds the item that says one of its words there. A requirement whose reason says
+    `sandbox` is bound by the term of that word, though its text says none. When that term drops the word and
+    another term takes it, each a confirmed rewording, the requirement's review ends each time."""
+    ns = e.ns
+    one, two = "An isolated copy of the product.", "The environment before release."
+    e.add("INT-004", "term", text=one, words=["sandbox", "harness"])
+    e.add("INT-005", "term", text=two, words=["staging"])
+    e.add("PRD-003", "functional_requirement", ["INT-002"], "When power is lost, the system shall keep its state.",
+          untestable_reason="Power loss cannot be produced in the sandbox.")
+    g = ns["live_graph"]()
+    assert ns["uses"](g["PRD-003"], g["INT-004"]) == ["sandbox"] and not ns["uses"](g["PRD-003"], g["INT-005"])
+    assert "INT-004" in ns["inputs"](g["PRD-003"], g) and "INT-005" not in ns["basis"]({"PRD-003"}, g)
+    kept = lambda: bool(ns["latest_review"](ns["current"]("PRD-003")))
+    e.review(rev(e, "PRD-003"))
+    t = e.change("INT-004", one, editorial=True, words=["harness"])
+    assert ns["editorial"](ns["state"](t)) and not kept(), "the reason said `sandbox`"
+    e.review(rev(e, "PRD-003"))
+    t = e.change("INT-005", two, editorial=True, words=["staging", "sandbox"])
+    assert ns["editorial"](ns["state"](t)) and not kept(), "the word now carries the other meaning"
+
 
 
 def case_a_criterion_and_an_invariant_delivered_together_stand_together(e):
@@ -6440,15 +6540,18 @@ NAMED = {
     'D54: a term binds by its first word alone': (
         'return sorted(fold(w) for w in p.words if',
         'return sorted(fold(w) for w in p.words[:1] if'),
-    'D54: story-map work reads no invariant': (
-        'or (t == "usm" and i.kind == "invariant")',
-        'or (t == "usm" and i.kind == "no such kind")'),
-    'D54: every tier reads the invariants': (
-        'or (t == "usm" and i.kind == "invariant")',
-        'or (i.kind == "invariant")'),
-    'D54: story-map work reads the whole model': (
-        'or (t == "usm" and i.kind == "invariant")',
-        'or (t == "usm" and tier(i.id) == "domain")'),
+    'D54: story-map work reads nothing of the model': (
+        'or (t == "usm" and tier(i.id) == "domain")',
+        'or (t == "usm" and tier(i.id) == "no such tier")'),
+    'D54: every tier reads the model': (
+        'or (t == "usm" and tier(i.id) == "domain")',
+        'or (tier(i.id) == "domain")'),
+    'D54: story-map work reads the invariants alone': (
+        'or (t == "usm" and tier(i.id) == "domain")',
+        'or (t == "usm" and i.kind == "invariant")'),
+    'D54: domain work reads the model as story-map work does': (
+        'or (t == "usm" and tier(i.id) == "domain")',
+        'or (t in ("usm","domain") and tier(i.id) == "domain")'),
     'D54: the uses of a word left out when two snapshots are compared': (
         'old.code == new.code and old.uses == new.uses and',
         'old.code == new.code and'),
@@ -6474,11 +6577,14 @@ NAMED = {
         '{fold(w) for w in p.words} & {fold(w) for w in q.words}',
         'set(p.words) & set(q.words)'),
     'D54: a term binds by its text alone': (
-        'for s in (i.title,i.text) if s)',
-        'for s in (i.text,) if s)'),
+        'said = (i.title,i.text,i.untestable_reason)',
+        'said = (i.text,)'),
     'D54: a term binds by its title alone': (
-        'for s in (i.title,i.text) if s)',
-        'for s in (i.title,) if s)'),
+        'said = (i.title,i.text,i.untestable_reason)',
+        'said = (i.title,)'),
+    'D54: a reason for being untestable is read for no term': (
+        'said = (i.title,i.text,i.untestable_reason)',
+        'said = (i.title,i.text)'),
     'D54: an imported domain candidate waits for the story map': (
         'rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)',
         'rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)'),

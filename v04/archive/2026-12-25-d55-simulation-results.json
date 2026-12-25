@@ -1,0 +1,3525 @@
+{
+ "about": "D55 simulation, 2026-12-25: one test project of 116 items, twelve arrangements, ten changes and three handoffs each. Written by 2026-12-25-d55-simulation.py. `ended` counts the reviews that no longer stand apart from the changed item; `must` lists the items the change makes wrong, `caught` those among them whose review ended.",
+ "arrangements": {
+  "P0": {
+   "variant": "P0 peers, nothing read",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-004",
+      "UX-003"
+     ]
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [],
+     "missed": [
+      "UX-007"
+     ]
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 10,
+     "by_tier": {
+      "domain": 8,
+      "prd": 2
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "ux": 3,
+      "usm": 4,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": false
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 24,
+     "derive_model": 0,
+     "derive_bytes": 4067,
+     "derive_sees": [],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "usm": 1,
+      "ux": 1,
+      "system": 2
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": false
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 64,
+     "by_tier": {
+      "ux": 14,
+      "system": 15,
+      "usm": 18,
+      "prd": 3,
+      "domain": 13,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-034"
+     ]
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 9,
+      "max": 15
+     },
+     "model": {
+      "median": 0,
+      "max": 0
+     },
+     "bytes": {
+      "median": 2056,
+      "max": 2777
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 12.0,
+      "max": 34
+     },
+     "model": {
+      "median": 0.0,
+      "max": 3
+     },
+     "bytes": {
+      "median": 2471.5,
+      "max": 4607
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 35
+     },
+     "model": {
+      "median": 3,
+      "max": 3
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 6633
+     }
+    }
+   },
+   "readable": 0.0,
+   "in_basis": 0.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 13,
+    "model": 3,
+    "bytes": 4509,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 15,
+    "model": 3,
+    "bytes": 4780,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 18,
+    "model": 6,
+    "bytes": 5146,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 111
+  },
+  "P1": {
+   "variant": "P1 peers, whole model read",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-004",
+      "UX-003"
+     ]
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [],
+     "missed": [
+      "UX-007"
+     ]
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 10,
+     "by_tier": {
+      "domain": 8,
+      "prd": 2
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "system": 2,
+      "usm": 4,
+      "ux": 3
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 24,
+     "derive_model": 22,
+     "derive_bytes": 6593,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "usm": 1,
+      "system": 2,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": false
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 64,
+     "by_tier": {
+      "domain": 13,
+      "system": 15,
+      "ux": 14,
+      "usm": 18,
+      "intent": 1,
+      "prd": 3
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-034"
+     ]
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 9,
+      "max": 15
+     },
+     "model": {
+      "median": 22,
+      "max": 22
+     },
+     "bytes": {
+      "median": 4582,
+      "max": 5303
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 12.0,
+      "max": 34
+     },
+     "model": {
+      "median": 0.0,
+      "max": 3
+     },
+     "bytes": {
+      "median": 2471.5,
+      "max": 4607
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 35
+     },
+     "model": {
+      "median": 3,
+      "max": 3
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 6633
+     }
+    }
+   },
+   "readable": 0.6666666666666666,
+   "in_basis": 0.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 13,
+    "model": 3,
+    "bytes": 4509,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 15,
+    "model": 3,
+    "bytes": 4780,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 18,
+    "model": 6,
+    "bytes": 5146,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 139
+  },
+  "P2": {
+   "variant": "P2 peers, read by shared term",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-004",
+      "UX-003"
+     ]
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [],
+     "missed": [
+      "UX-007"
+     ]
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 10,
+     "by_tier": {
+      "prd": 2,
+      "domain": 8
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "system": 2,
+      "ux": 3,
+      "usm": 4
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 41,
+     "derive_model": 17,
+     "derive_bytes": 6076,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "ux": 1,
+      "usm": 1,
+      "system": 2
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 64,
+     "by_tier": {
+      "system": 15,
+      "ux": 14,
+      "domain": 13,
+      "usm": 18,
+      "intent": 1,
+      "prd": 3
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-034"
+     ]
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 20,
+      "max": 31
+     },
+     "model": {
+      "median": 11,
+      "max": 17
+     },
+     "bytes": {
+      "median": 3380,
+      "max": 4681
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 25.0,
+      "max": 43
+     },
+     "model": {
+      "median": 8.0,
+      "max": 16
+     },
+     "bytes": {
+      "median": 4033.5,
+      "max": 5696
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 35
+     },
+     "model": {
+      "median": 3,
+      "max": 3
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 6633
+     }
+    }
+   },
+   "readable": 0.9880952380952381,
+   "in_basis": 0.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 13,
+    "model": 3,
+    "bytes": 4509,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 15,
+    "model": 3,
+    "bytes": 4780,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 18,
+    "model": 6,
+    "bytes": 5146,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 139
+  },
+  "P3": {
+   "variant": "P3 peers, read by shared requirement",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-004",
+      "UX-003"
+     ]
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [],
+     "missed": [
+      "UX-007"
+     ]
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 10,
+     "by_tier": {
+      "prd": 2,
+      "domain": 8
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "ux": 3,
+      "usm": 4,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 36,
+     "derive_model": 12,
+     "derive_bytes": 5457,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "system": 2,
+      "usm": 1,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 64,
+     "by_tier": {
+      "ux": 14,
+      "domain": 13,
+      "system": 15,
+      "prd": 3,
+      "usm": 18,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-034"
+     ]
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 19,
+      "max": 27
+     },
+     "model": {
+      "median": 12,
+      "max": 12
+     },
+     "bytes": {
+      "median": 3198,
+      "max": 4167
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 24.0,
+      "max": 45
+     },
+     "model": {
+      "median": 12.0,
+      "max": 14
+     },
+     "bytes": {
+      "median": 3861.5,
+      "max": 5891
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 35
+     },
+     "model": {
+      "median": 3,
+      "max": 3
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 6633
+     }
+    }
+   },
+   "readable": 0.8809523809523809,
+   "in_basis": 0.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 13,
+    "model": 3,
+    "bytes": 4509,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 15,
+    "model": 3,
+    "bytes": 4780,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 18,
+    "model": 6,
+    "bytes": 5146,
+    "sees": [],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 113
+  },
+  "S1": {
+   "variant": "S1 model above, as added parents",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 5,
+     "by_tier": {
+      "domain": 1,
+      "usm": 2,
+      "ux": 2
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 16,
+     "by_tier": {
+      "usm": 8,
+      "system": 2,
+      "domain": 3,
+      "ux": 3
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 67,
+     "by_tier": {
+      "usm": 29,
+      "ux": 15,
+      "domain": 14,
+      "system": 6,
+      "prd": 3
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 13,
+     "by_tier": {
+      "ux": 3,
+      "domain": 4,
+      "usm": 4,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 4,
+     "by_tier": {
+      "domain": 3,
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 42,
+     "derive_model": 6,
+     "derive_bytes": 6157,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 6,
+     "by_tier": {
+      "domain": 2,
+      "system": 2,
+      "usm": 1,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 83,
+     "by_tier": {
+      "usm": 29,
+      "ux": 16,
+      "domain": 18,
+      "system": 15,
+      "prd": 4,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 34,
+     "by_tier": {
+      "usm": 15,
+      "domain": 7,
+      "system": 4,
+      "ux": 8
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 19.5,
+      "max": 42
+     },
+     "model": {
+      "median": 7.5,
+      "max": 15
+     },
+     "bytes": {
+      "median": 3284.5,
+      "max": 5670
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 20,
+      "max": 38
+     },
+     "model": {
+      "median": 5,
+      "max": 8
+     },
+     "bytes": {
+      "median": 3453,
+      "max": 5471
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 20.5,
+      "max": 40
+     },
+     "model": {
+      "median": 6.0,
+      "max": 8
+     },
+     "bytes": {
+      "median": 3428.5,
+      "max": 5344
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 47
+     },
+     "model": {
+      "median": 3,
+      "max": 15
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 8062
+     }
+    }
+   },
+   "readable": 1.0,
+   "in_basis": 1.0,
+   "hub_review_pack": {
+    "items": 42,
+    "bytes": 5670
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 16,
+    "model": 6,
+    "bytes": 4898,
+    "sees": [
+     "DOM-003"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 21,
+    "model": 9,
+    "bytes": 5524,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/billing",
+     "src/ui/editor",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "items": 33,
+    "model": 12,
+    "bytes": 6920,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 158
+  },
+  "S3": {
+   "variant": "S3 model above, bound by shared term",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 54,
+     "by_tier": {
+      "prd": 4,
+      "usm": 29,
+      "ux": 14,
+      "system": 6,
+      "domain": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 52,
+     "by_tier": {
+      "prd": 4,
+      "usm": 27,
+      "ux": 14,
+      "system": 6,
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [
+      "USM-017",
+      "USM-018"
+     ],
+     "missed": []
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 14,
+     "by_tier": {
+      "usm": 8,
+      "domain": 1,
+      "ux": 3,
+      "system": 2
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 73,
+     "by_tier": {
+      "usm": 36,
+      "ux": 17,
+      "domain": 8,
+      "prd": 5,
+      "system": 7
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "usm": 4,
+      "ux": 3,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 41,
+     "derive_model": 17,
+     "derive_bytes": 6076,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "system": 2,
+      "usm": 1,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 86,
+     "by_tier": {
+      "usm": 36,
+      "ux": 17,
+      "prd": 4,
+      "domain": 13,
+      "system": 15,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 38,
+     "by_tier": {
+      "ux": 11,
+      "usm": 20,
+      "system": 5,
+      "domain": 1,
+      "prd": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 31,
+      "max": 39
+     },
+     "model": {
+      "median": 16,
+      "max": 18
+     },
+     "bytes": {
+      "median": 4578,
+      "max": 5518
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 34.0,
+      "max": 47
+     },
+     "model": {
+      "median": 16.0,
+      "max": 18
+     },
+     "bytes": {
+      "median": 4982.0,
+      "max": 6199
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 53
+     },
+     "model": {
+      "median": 3,
+      "max": 21
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 8782
+     }
+    }
+   },
+   "readable": 0.9880952380952381,
+   "in_basis": 0.9880952380952381,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 27,
+    "model": 17,
+    "bytes": 6214,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 30,
+    "model": 18,
+    "bytes": 6584,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 30,
+    "model": 18,
+    "bytes": 6584,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 191
+  },
+  "S2u": {
+   "variant": "S2u the same, aggregate with its invariants",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 61,
+     "by_tier": {
+      "usm": 29,
+      "domain": 8,
+      "ux": 15,
+      "prd": 3,
+      "system": 6
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 62,
+     "by_tier": {
+      "usm": 29,
+      "domain": 9,
+      "ux": 15,
+      "prd": 3,
+      "system": 6
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [
+      "USM-017",
+      "USM-018"
+     ],
+     "missed": []
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 14,
+     "by_tier": {
+      "usm": 8,
+      "domain": 1,
+      "ux": 3,
+      "system": 2
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 61,
+     "by_tier": {
+      "usm": 29,
+      "domain": 8,
+      "ux": 15,
+      "prd": 3,
+      "system": 6
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "usm": 4,
+      "system": 2,
+      "ux": 3
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 30,
+     "derive_model": 6,
+     "derive_bytes": 4782,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "system": 2,
+      "usm": 1,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 78,
+     "by_tier": {
+      "usm": 29,
+      "ux": 16,
+      "prd": 4,
+      "system": 15,
+      "domain": 13,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 28,
+     "by_tier": {
+      "usm": 15,
+      "system": 4,
+      "ux": 8,
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 10.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2219.0,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 19,
+      "max": 30
+     },
+     "model": {
+      "median": 7,
+      "max": 15
+     },
+     "bytes": {
+      "median": 3283,
+      "max": 4544
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 25.0,
+      "max": 43
+     },
+     "model": {
+      "median": 10.0,
+      "max": 13
+     },
+     "bytes": {
+      "median": 4008.0,
+      "max": 5663
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 53
+     },
+     "model": {
+      "median": 3,
+      "max": 21
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 8782
+     }
+    }
+   },
+   "readable": 1.0,
+   "in_basis": 1.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 22,
+    "model": 12,
+    "bytes": 5647,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 25,
+    "model": 13,
+    "bytes": 6017,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 26,
+    "model": 14,
+    "bytes": 6132,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 143
+  },
+  "S2": {
+   "variant": "S2 model above, as dependencies",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 5,
+     "by_tier": {
+      "usm": 2,
+      "domain": 1,
+      "ux": 2
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 14,
+     "by_tier": {
+      "usm": 8,
+      "ux": 3,
+      "domain": 1,
+      "system": 2
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 61,
+     "by_tier": {
+      "prd": 3,
+      "domain": 8,
+      "ux": 15,
+      "usm": 29,
+      "system": 6
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "usm": 4,
+      "ux": 3,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 30,
+     "derive_model": 6,
+     "derive_bytes": 4782,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "ux": 1,
+      "system": 2,
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 78,
+     "by_tier": {
+      "system": 15,
+      "domain": 13,
+      "ux": 16,
+      "prd": 4,
+      "usm": 29,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 28,
+     "by_tier": {
+      "usm": 15,
+      "domain": 1,
+      "ux": 8,
+      "system": 4
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 16,
+      "max": 26
+     },
+     "model": {
+      "median": 5,
+      "max": 8
+     },
+     "bytes": {
+      "median": 2840,
+      "max": 4051
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 19.5,
+      "max": 38
+     },
+     "model": {
+      "median": 6.0,
+      "max": 8
+     },
+     "bytes": {
+      "median": 3313.0,
+      "max": 5077
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 47
+     },
+     "model": {
+      "median": 3,
+      "max": 15
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 8062
+     }
+    }
+   },
+   "readable": 1.0,
+   "in_basis": 1.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 16,
+    "model": 6,
+    "bytes": 4898,
+    "sees": [
+     "DOM-003"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 21,
+    "model": 9,
+    "bytes": 5524,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 22,
+    "model": 10,
+    "bytes": 5639,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 106
+  },
+  "S2s": {
+   "variant": "S2s the same, stories declare and UX inherits",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 5,
+     "by_tier": {
+      "domain": 1,
+      "usm": 2,
+      "ux": 2
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 14,
+     "by_tier": {
+      "ux": 3,
+      "system": 2,
+      "usm": 8,
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 59,
+     "by_tier": {
+      "usm": 29,
+      "domain": 8,
+      "ux": 14,
+      "system": 6,
+      "prd": 2
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "usm": 4,
+      "ux": 3,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 30,
+     "derive_model": 6,
+     "derive_bytes": 4782,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "usm": 1,
+      "system": 2,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 76,
+     "by_tier": {
+      "intent": 1,
+      "domain": 13,
+      "system": 15,
+      "usm": 29,
+      "ux": 15,
+      "prd": 3
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 28,
+     "by_tier": {
+      "usm": 15,
+      "domain": 1,
+      "system": 4,
+      "ux": 8
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 16,
+      "max": 26
+     },
+     "model": {
+      "median": 4,
+      "max": 8
+     },
+     "bytes": {
+      "median": 2840,
+      "max": 4051
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 19.0,
+      "max": 38
+     },
+     "model": {
+      "median": 5.0,
+      "max": 8
+     },
+     "bytes": {
+      "median": 3263.5,
+      "max": 5077
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 45
+     },
+     "model": {
+      "median": 3,
+      "max": 13
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 7821
+     }
+    }
+   },
+   "readable": 0.9523809523809523,
+   "in_basis": 0.9285714285714286,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 16,
+    "model": 6,
+    "bytes": 4898,
+    "sees": [
+     "DOM-003"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 21,
+    "model": 9,
+    "bytes": 5524,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 22,
+    "model": 10,
+    "bytes": 5639,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 151
+  },
+  "S2c": {
+   "variant": "S2c dependencies, read with their children, contexts common",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 5,
+     "by_tier": {
+      "usm": 2,
+      "ux": 2,
+      "domain": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 14,
+     "by_tier": {
+      "ux": 3,
+      "usm": 8,
+      "system": 2,
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 61,
+     "by_tier": {
+      "ux": 15,
+      "domain": 8,
+      "prd": 3,
+      "usm": 29,
+      "system": 6
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "system": 2,
+      "ux": 3,
+      "usm": 4
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 38,
+     "derive_model": 17,
+     "derive_bytes": 6016,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "ux": 1,
+      "usm": 1,
+      "system": 2
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 78,
+     "by_tier": {
+      "domain": 13,
+      "prd": 4,
+      "ux": 16,
+      "usm": 29,
+      "system": 15,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 28,
+     "by_tier": {
+      "usm": 15,
+      "ux": 8,
+      "system": 4,
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 16,
+      "max": 30
+     },
+     "model": {
+      "median": 7,
+      "max": 15
+     },
+     "bytes": {
+      "median": 3207,
+      "max": 4827
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 18.0,
+      "max": 38
+     },
+     "model": {
+      "median": 7.0,
+      "max": 11
+     },
+     "bytes": {
+      "median": 3402.5,
+      "max": 5399
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 47
+     },
+     "model": {
+      "median": 3,
+      "max": 15
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 8062
+     }
+    }
+   },
+   "readable": 1.0,
+   "in_basis": 1.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 25,
+    "model": 15,
+    "bytes": 5941,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 27,
+    "model": 15,
+    "bytes": 6212,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 28,
+    "model": 16,
+    "bytes": 6327,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 139
+  },
+  "S2m": {
+   "variant": "S2m the same, and a review covers those children",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 18,
+     "by_tier": {
+      "domain": 1,
+      "usm": 13,
+      "ux": 4
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 15,
+     "by_tier": {
+      "domain": 1,
+      "usm": 12,
+      "ux": 2
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [
+      "USM-017"
+     ],
+     "missed": [
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 25,
+     "by_tier": {
+      "system": 2,
+      "domain": 1,
+      "usm": 17,
+      "ux": 5
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 61,
+     "by_tier": {
+      "system": 6,
+      "usm": 29,
+      "domain": 8,
+      "ux": 15,
+      "prd": 3
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "usm": 4,
+      "ux": 3,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 38,
+     "derive_model": 17,
+     "derive_bytes": 6016,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "system": 2,
+      "usm": 1,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 78,
+     "by_tier": {
+      "usm": 29,
+      "ux": 16,
+      "system": 15,
+      "prd": 4,
+      "domain": 13,
+      "intent": 1
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 35,
+     "by_tier": {
+      "usm": 22,
+      "domain": 1,
+      "ux": 8,
+      "system": 4
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 16,
+      "max": 30
+     },
+     "model": {
+      "median": 7,
+      "max": 15
+     },
+     "bytes": {
+      "median": 3207,
+      "max": 4827
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 18.0,
+      "max": 38
+     },
+     "model": {
+      "median": 7.0,
+      "max": 11
+     },
+     "bytes": {
+      "median": 3402.5,
+      "max": 5399
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 47
+     },
+     "model": {
+      "median": 3,
+      "max": 15
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 8062
+     }
+    }
+   },
+   "readable": 1.0,
+   "in_basis": 1.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 25,
+    "model": 15,
+    "bytes": 5941,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 27,
+    "model": 15,
+    "bytes": 6212,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 28,
+    "model": 16,
+    "bytes": 6327,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 135
+  },
+  "D55": {
+   "variant": "D55 the canon as written",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 18,
+     "by_tier": {
+      "usm": 13,
+      "ux": 4,
+      "domain": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [
+      "USM-004",
+      "UX-003"
+     ],
+     "missed": []
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 15,
+     "by_tier": {
+      "usm": 12,
+      "ux": 2,
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [
+      "USM-017"
+     ],
+     "missed": [
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 25,
+     "by_tier": {
+      "system": 2,
+      "usm": 17,
+      "ux": 5,
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [
+      "UX-007"
+     ],
+     "missed": []
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 61,
+     "by_tier": {
+      "system": 6,
+      "ux": 15,
+      "usm": 29,
+      "domain": 8,
+      "prd": 3
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 9,
+     "by_tier": {
+      "system": 2,
+      "ux": 3,
+      "usm": 4
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 1,
+     "by_tier": {
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 38,
+     "derive_model": 17,
+     "derive_bytes": 6016,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "system": 2,
+      "usm": 1,
+      "ux": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": true
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 78,
+     "by_tier": {
+      "ux": 16,
+      "usm": 29,
+      "system": 15,
+      "intent": 1,
+      "domain": 13,
+      "prd": 4
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 35,
+     "by_tier": {
+      "system": 4,
+      "ux": 8,
+      "usm": 22,
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [
+      "USM-034"
+     ],
+     "missed": []
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 9.5,
+      "max": 18
+     },
+     "model": {
+      "median": 5.0,
+      "max": 10
+     },
+     "bytes": {
+      "median": 2123.5,
+      "max": 2951
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 16,
+      "max": 30
+     },
+     "model": {
+      "median": 7,
+      "max": 15
+     },
+     "bytes": {
+      "median": 3207,
+      "max": 4827
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 18.0,
+      "max": 38
+     },
+     "model": {
+      "median": 7.0,
+      "max": 11
+     },
+     "bytes": {
+      "median": 3402.5,
+      "max": 5399
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 47
+     },
+     "model": {
+      "median": 3,
+      "max": 15
+     },
+     "bytes": {
+      "median": 4014,
+      "max": 8062
+     }
+    }
+   },
+   "readable": 1.0,
+   "in_basis": 1.0,
+   "hub_review_pack": {
+    "items": 15,
+    "bytes": 2779
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 25,
+    "model": 15,
+    "bytes": 5941,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 27,
+    "model": 15,
+    "bytes": 6212,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 28,
+    "model": 16,
+    "bytes": 6327,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 112
+  }
+ }
+}

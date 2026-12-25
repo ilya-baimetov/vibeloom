@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" width="1280" height="900" role="img" aria-labelledby="t d">
 <title id="t">D54: the language first, the model beside the story map</title>
-<desc id="d">Two panels. Before: intent, product, story map, then UX and the domain tier with its terms below the story map, a story being a permitted parent of domain items. After: a term is an item of the intent tier that binds every item using its words at every tier; the domain tier stands beside the story map, both deriving from the product tier; UX stays below the story map; story-map work reads the invariants of the domain, which stand in no basis of a story; a handoff takes stories and the model items it changes as governing items.</desc>
+<desc id="d">Two panels. Before: intent, product, story map, then UX and the domain tier with its terms below the story map, a story being a permitted parent of domain items. After: a term is an item of the intent tier that binds every item using its words at every tier; the domain tier stands beside the story map, both deriving from the product tier; UX stays below the story map; story-map work reads the domain, which stands in no basis of a story; a handoff takes stories and the model items it changes as governing items.</desc>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&amp;display=swap');
 text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#1a1a1a;font-feature-settings:"cv08"}
@@ -29,7 +29,7 @@ text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#
 </defs>
 <rect x="0.5" y="0.5" width="1279" height="899" fill="#ffffff" stroke="#e6e4e0"/>
 <rect x="32" y="27" width="46" height="6" fill="#e84057"/>
-<text class="ttl" x="92" y="38" textLength="548.3" lengthAdjust="spacingAndGlyphs">THE LANGUAGE FIRST, THE MODEL BESIDE THE STORY MAP</text>
+<text class="ttl" x="92" y="38" textLength="548.5" lengthAdjust="spacingAndGlyphs">THE LANGUAGE FIRST, THE MODEL BESIDE THE STORY MAP</text>
 <text class="kick end" x="1248" y="37" textLength="275.3" lengthAdjust="spacingAndGlyphs">VIBELOOM V04 · DECISION D54 · 2026-12-25</text>
 <path d="M32 58 H1248" stroke="#e6e4e0" fill="none"/>
 <text class="kick" x="32" y="90" textLength="179.3" lengthAdjust="spacingAndGlyphs">BEFORE · CANON AT 6B2104C</text>
@@ -52,7 +52,7 @@ text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#
 <rect x="188" y="436" width="156" height="80" rx="3" fill="#efede8" stroke="#6e6a62"/>
 <text class="bx" x="204" y="462" textLength="53.8" lengthAdjust="spacingAndGlyphs">DOMAIN</text>
 <rect x="204" y="471" width="58" height="24" rx="3" fill="#fbe6ea" stroke="#c43a50" stroke-width="1.5"/>
-<text class="chip" x="233.0" y="488.2" textLength="34.6" lengthAdjust="spacingAndGlyphs">TERM</text>
+<text class="chip" x="233.0" y="488.2" textLength="34.7" lengthAdjust="spacingAndGlyphs">TERM</text>
 <text class="sub" x="270" y="488" textLength="47.9" lengthAdjust="spacingAndGlyphs">and the</text>
 <text class="sub" x="204" y="509" textLength="39.3" lengthAdjust="spacingAndGlyphs">model</text>
 <rect x="32" y="552" width="368" height="64" rx="3" fill="#eceae6" stroke="#585858" stroke-width="1"/>
@@ -66,7 +66,7 @@ text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#
 <path class="ln cut" d="M250 404 L250 434" marker-end="url(#a-cut)"/>
 <path class="ln ink" d="M102 516 L102 551" marker-end="url(#a-ink)"/>
 <path class="ln ink" d="M266 516 L266 551" marker-end="url(#a-ink)"/>
-<text class="nh" x="32" y="664" textLength="179.2" lengthAdjust="spacingAndGlyphs">MEASURED ON THE OLD TEXT</text>
+<text class="nh" x="32" y="664" textLength="179.3" lengthAdjust="spacingAndGlyphs">MEASURED ON THE OLD TEXT</text>
 <text class="nt" x="32" y="688" textLength="306.6" lengthAdjust="spacingAndGlyphs">A term changed its meaning. One review ended,</text>
 <text class="nt" x="32" y="707" textLength="277.8" lengthAdjust="spacingAndGlyphs">its parent story's. No item had it in its basis.</text>
 <text class="nt" x="32" y="734" textLength="314.5" lengthAdjust="spacingAndGlyphs">A story that an aggregate and an invariant named</text>
@@ -77,7 +77,7 @@ text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#
 <text class="bx" x="486" y="150" textLength="46.1" lengthAdjust="spacingAndGlyphs">INTENT</text>
 <text class="sub" x="486" y="171" textLength="239.5" lengthAdjust="spacingAndGlyphs">capability · trait · constraint · scenario</text>
 <rect x="888" y="139" width="100" height="34" rx="3" fill="#fbe6ea" stroke="#c43a50" stroke-width="1.5"/>
-<text class="chip" x="938.0" y="161.2" textLength="34.6" lengthAdjust="spacingAndGlyphs">TERM</text>
+<text class="chip" x="938.0" y="161.2" textLength="34.7" lengthAdjust="spacingAndGlyphs">TERM</text>
 <path class="ln" d="M938 139 V115" stroke="#c43a50"/>
 <circle cx="938" cy="104" r="11" fill="#c43a50"/>
 <text class="bdg" x="938" y="108.7" textLength="5.8" lengthAdjust="spacingAndGlyphs">1</text>
@@ -128,7 +128,7 @@ text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#
 <text class="lab" x="490" y="697" textLength="84.1" lengthAdjust="spacingAndGlyphs">story, criteria</text>
 <text class="lab" x="858" y="697" textLength="77.5" lengthAdjust="spacingAndGlyphs">model items</text>
 <rect x="494" y="732" width="486" height="56" rx="3" fill="#e8e6e2" stroke="#1a1a1a" stroke-width="1"/>
-<text class="bx" x="510" y="758" textLength="112.0" lengthAdjust="spacingAndGlyphs">CODE AND TESTS</text>
+<text class="bx" x="510" y="758" textLength="112.1" lengthAdjust="spacingAndGlyphs">CODE AND TESTS</text>
 <text class="sub" x="510" y="777" textLength="397.2" lengthAdjust="spacingAndGlyphs">one owning component per path · a test names what it verifies</text>
 <circle cx="1055" cy="131" r="11" fill="#c43a50"/>
 <text class="bdg" x="1055" y="135.7" textLength="5.8" lengthAdjust="spacingAndGlyphs">1</text>
@@ -147,13 +147,14 @@ text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#
 <text class="nt" x="1044" y="385" textLength="166.5" lengthAdjust="spacingAndGlyphs">then derives from it again.</text>
 <text class="nt" x="1044" y="404" textLength="162.6" lengthAdjust="spacingAndGlyphs">The same holds the other</text>
 <text class="nt" x="1044" y="423" textLength="29.3" lengthAdjust="spacingAndGlyphs">way.</text>
-<circle cx="1055" cy="459" r="11" fill="#c43a50"/>
-<text class="bdg" x="1055" y="463.7" textLength="8.7" lengthAdjust="spacingAndGlyphs">3</text>
-<text class="nh" x="1074" y="464" textLength="67.2" lengthAdjust="spacingAndGlyphs">THE RULES</text>
-<text class="nt" x="1044" y="488" textLength="181.8" lengthAdjust="spacingAndGlyphs">Story-map work reads every</text>
-<text class="nt" x="1044" y="507" textLength="181.9" lengthAdjust="spacingAndGlyphs">invariant, and a review holds</text>
-<text class="nt" x="1044" y="526" textLength="161.0" lengthAdjust="spacingAndGlyphs">a story within them. They</text>
-<text class="nt" x="1044" y="545" textLength="175.4" lengthAdjust="spacingAndGlyphs">stand in no basis of a story.</text>
+<circle cx="1055" cy="453" r="11" fill="#c43a50"/>
+<text class="bdg" x="1055" y="457.7" textLength="8.7" lengthAdjust="spacingAndGlyphs">3</text>
+<text class="nh" x="1074" y="458" textLength="111.4" lengthAdjust="spacingAndGlyphs">THE MODEL, READ</text>
+<text class="nt" x="1044" y="482" textLength="166.4" lengthAdjust="spacingAndGlyphs">Story-map work reads the</text>
+<text class="nt" x="1044" y="501" textLength="177.9" lengthAdjust="spacingAndGlyphs">model, and a review holds a</text>
+<text class="nt" x="1044" y="520" textLength="155.9" lengthAdjust="spacingAndGlyphs">story to its structure and</text>
+<text class="nt" x="1044" y="539" textLength="183.4" lengthAdjust="spacingAndGlyphs">invariants. The model stands</text>
+<text class="nt" x="1044" y="558" textLength="136.2" lengthAdjust="spacingAndGlyphs">in no basis of a story.</text>
 <circle cx="1055" cy="607" r="11" fill="#c43a50"/>
 <text class="bdg" x="1055" y="611.7" textLength="9.1" lengthAdjust="spacingAndGlyphs">4</text>
 <text class="nh" x="1074" y="612" textLength="110.5" lengthAdjust="spacingAndGlyphs">DELEGATED WORK</text>

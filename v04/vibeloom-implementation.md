@@ -33,8 +33,8 @@ Permanent IDs use a prefix, a hyphen and the next unused number for that prefix 
 |---|---|---|
 | `INT` | Intent items | `intent` |
 | `PRD` | Product items | `prd` |
-| `USM` | Story-map items | `usm` |
 | `DOM` | Domain items | `domain` |
+| `USM` | Story-map items | `usm` |
 | `UX` | UX items | `ux` |
 | `SYS` | System-design items | `system` |
 | `PDR`, `ADR` | Product and architecture decision records | — |
@@ -43,16 +43,16 @@ Permanent IDs use a prefix, a hyphen and the next unused number for that prefix 
 Code uses `code`. `item.kind` is the M3 name in lower snake case, e.g. `functional_requirement`. Its tier matches the ID prefix.
 
 ```pseudo
-TIERS = {"INT": "intent", "PRD": "prd", "USM": "usm", "DOM": "domain", "UX": "ux", "SYS": "system"}
+TIERS = {"INT": "intent", "PRD": "prd", "DOM": "domain", "USM": "usm", "UX": "ux", "SYS": "system"}
 EARS_KINDS = {"functional_requirement", "non_functional_requirement", "product_constraint",
               "acceptance_criterion", "invariant", "interaction", "ux_constraint",
               "system_requirement"}
 REALIZABLE = {"aggregate", "entity", "value_object", "invariant", "screen", "interface"}
 MODES = {"vibe":   ["intent"],
-         "pm":     ["intent", "prd", "usm", "domain", "ux"],
+         "pm":     ["intent", "prd", "domain", "usm", "ux"],
          "ux":     ["intent", "ux", "prd"],
          "dev":    ["intent", "system"],
-         "expert": ["intent", "prd", "usm", "domain", "ux", "system"]}
+         "expert": ["intent", "prd", "domain", "usm", "ux", "system"]}
 
 def tier(id):
     return TIERS.get(prefix(id))
@@ -89,7 +89,7 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, a
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
 | Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` is the snapshot of the basis of the items the revision relates to, apart from those its generation also writes (I8 `revision_basis`), absent for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
 | Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). `departs_from` maps the ID of each default to the ID of the decision record that explains the departure. A supplied `untestable_reason` is nonblank and specific to EARS |
-| Kind fields | A term requires nonempty `words`, each holding a letter or digit and distinct under I5 `fold`, and only a term carries them. Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates` |
+| Kind fields | A term requires nonempty `words`, each holding a letter or digit and distinct under I5 `fold`, and only a term carries them. Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`, and so may story-map and UX items. Trust boundaries require nonempty `separates` |
 | Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision. `automatic` is true on the justification the engine appends for a promotion (I9 `promote`) and absent on every other record |
 
 ```text
@@ -126,7 +126,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 | `draft_result` | The result of a generation: whole I3 items with distinct IDs, each the exact ID of an item of the pack or the I2 label of a new item, at the task's tier, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
 | `problem_report` | A nonblank reason and the IDs of the items it concerns, possibly none |
-| `snapshot` | Item refs in ID order, the IDs of the accepted decision records about them, the I5 `fingerprints` of their code and each use of a term's word by one of the items, as item ID, term ID and folded word (I6 `uses`) |
+| `snapshot` | Item refs in ID order, the IDs of the accepted decision records about them, the I5 `fingerprints` of their code and each use of a term's word by one of the items (I6 `uses`), as item ID, term ID and folded word and in that order |
 
 | `pack` field | Holds |
 |---|---|
@@ -272,8 +272,8 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 | Graph | `closure(ids,edges)` | The IDs reachable from the seeds, seeds included, each expanded once |
 |  | `container_layer(i,g)` | The layer of a container, or of a component's sole parent container, else None |
 | Form | `ears(i)` | (subject, whether an unwanted clause is present) on a whole I4 parse, else None |
-|  | `fold(s)` | `s` decomposed (Unicode normalization form D), case-folded and composed (form C), with each run of whitespace as one space and none at its ends |
-|  | `whole(w,s)` | `fold(w)` occurs in `fold(s)` with no letter, combining mark, digit or underscore adjoining it |
+|  | `fold(s)` | `s` decomposed (Unicode normalization form D), folded by full case folding and composed (form C), with each run of Unicode whitespace as one space and none at its ends |
+|  | `whole(w,s)` | `fold(w)` occurs in `fold(s)` with no letter, combining mark or number (Unicode general categories L, M and N) and no underscore adjoining it |
 |  | `valid_shape(i)` | The local I2 to I4 schema holds: section uniqueness, tier, closed kind and typed fields |
 |  | `parts(i,parents=False)` | The M3 realization kind sets, tests and plan excluded. With `parents`: (groups of minimum, optional maximum and kinds, optional kinds) |
 | Evaluation | `emit(check,disposition,detail,*xs)` | Add an I3 finding to the innermost collection, one per fault and offending edge or position |
@@ -316,7 +316,7 @@ def init(config,seed):
 
 Slices include tests exercising selected code and all code those tests exercise. A tag by itself selects the test file. Reviews use direct links and component ownership.
 
-Item slices descend by system edges. Delegation crosses intervening tiers. Opening scope covers potential binders, committed outputs select actual ones.
+Item slices descend by system edges. Delegation crosses intervening tiers. Opening scope covers potential binders, committed outputs select actual ones. A dependency exposes its interfaces and, where it is a domain item, its children in the domain tier: near items hold them and a review covers them.
 
 ```pseudo
 def ids_of(xs):
@@ -329,7 +329,8 @@ def relatives(i):
     return i.derives_from + i.depends_on + list(i.departs_from) + i.separates
 
 def uses(i,p):
-    return sorted(fold(w) for w in p.words if p.id != i.id and any(whole(w,s) for s in (i.title,i.text) if s))
+    said = (i.title,i.text,i.untestable_reason)
+    return sorted(fold(w) for w in p.words if p.id != i.id and any(whole(w,s) for s in said if s))
 
 def binders(t,g,i=None):
     layer = container_layer(i,g) if i else None
@@ -353,6 +354,10 @@ def inputs(i,g):
 
 def basis(ids,g):
     return closure(set(ids) & g.keys(),lambda k: inputs(g[k],g))
+
+def exposed(i,g):
+    return {j.id for j in g.values() if (j.kind == "interface" or tier(j.id) == "domain")
+            and set(j.derives_from).intersection(i.depends_on) & g.keys()}
 
 def design(ids,g,through=False):
     reached = closure(set(ids) & g.keys(),lambda k: [
@@ -379,8 +384,8 @@ def capture(ids,g,a,target=None):
 
 def context(x):
     g = live_graph() | {x.id:revision_view(x)}
-    return capture({x.id} | {i.id for i in g.values() if x.id in i.derives_from + i.separates},
-                   g,accepted(),x)
+    below = {i.id for i in g.values() if x.id in i.derives_from + i.separates}
+    return capture({x.id} | below | exposed(g[x.id],g),g,accepted(),x)
 
 def slice(ids,g,a):
     return capture(design(ids,g),g,a)
@@ -443,11 +448,10 @@ def near(ids,t,g):
     out = set()
     for k in ids & g.keys():
         i = g[k]
-        out.update(inputs(i,g))
+        out.update(inputs(i,g) | exposed(i,g))
         for j in g.values():
             ps = set(j.derives_from)
-            if (k in ps or (tier(j.id) == t and ps.intersection(i.derives_from) & g.keys())
-                    or (j.kind == "interface" and ps.intersection(i.depends_on) & g.keys())):
+            if k in ps or (tier(j.id) == t and ps.intersection(i.derives_from) & g.keys()):
                 out.add(j.id)
     return out
 
@@ -460,9 +464,9 @@ def pack_for(task,t,roots,b,live,a):
         targets = design(targets,g,True)
     common = {i.id for i in live.values() if
               (tier(i.id) == "intent" if t == "intent" else i.kind in ("constraint","term"))
-              or (t == "usm" and i.kind == "invariant")
+              or (t in ("usm","ux","system") and i.kind == "bounded_context")
               or (t == "system" and (tier(i.id) == "system" or i.kind in
-                  ("bounded_context","non_functional_requirement","product_constraint")))}
+                  ("non_functional_requirement","product_constraint")))}
     around = near(targets,t,g)
     touched = []
     if task == "handoff":
@@ -470,7 +474,8 @@ def pack_for(task,t,roots,b,live,a):
         around |= criteria(b) | {k for d in touched for k in d.realizes if k in g}
     if task == "review":
         around |= ids_of(b.items)
-    linked = targets if task == "review" else targets | around
+    linked = targets if task == "review" else targets | {
+        k for k in around if task == "handoff" or t == "system" or tier(k) == t}
     bases = [item_rev(x.id,x.base) for x in map(state,roots) if x.base is not None
              and (task == "review" or x.lifecycle == "pending")]
     return pack(task,t,roots,
@@ -517,7 +522,8 @@ def structural(g,a):
         if i.id in closure([k for k,_ in ps],lambda k: set(g[k].derives_from) & g.keys()):
             emit("graph","block","cycle",i)
         for k in set(i.depends_on) & g.keys():
-            if g[k].kind != "external_system" and not i.kind == g[k].kind == "component":
+            if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")
+                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):
                 emit("graph","block",("dependency",k),i)
         for k,p in i.departs_from.items():
             if k in g and (g[k].kind != "constraint" or g[k].constraint_type != "default"):
@@ -1122,7 +1128,7 @@ def in_force(keys):
     return all(current(k.id) and equivalent(k,ref(current(k.id))) for k in keys)
 
 def import_ready(x):
-    rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)
+    rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)
     intended = {k.id:k for k in x.sources.items + generation_of(x).outputs}
     return (not any(y.origin == "import" and y.lifecycle == "pending" and rank[tier(y.id)] < rank[tier(x.id)]
                     for y in active())
@@ -1398,9 +1404,12 @@ def recommend_next(states):
 def walk(ids):
     out = set(ids)
     for g in projections():
+        hit = {i.id for i in g.values() if basis({i.id},g) & ids}
         for i in g.values():
-            if basis({i.id},g) & ids:
+            if i.id in hit:
                 out.update([i.id] + i.derives_from + i.separates)
+            elif exposed(i,g) & hit:
+                out.add(i.id)
     return out
 
 def affected(ids):

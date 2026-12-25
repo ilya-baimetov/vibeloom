@@ -1,5 +1,7 @@
 # D54: the language first, the model beside the story map
 
+> **Superseded in part by D55 (2026-12-25).** The domain tier now stands above the story map, and story-map and UX items depend on the domain items they rely on: see [the D55 note](2026-12-25-d55-order-and-dependencies.md). The language part of this note stands. Where it says the model stands beside the story map, or that story-map work reads the invariants or the whole model, it describes forms that D55 replaced. The last of them, the whole model read by story-map work, was never committed by itself.
+
 2026-12-25. Human-only record. It explains a change to the three canon files and is no part of the canon.
 
 ## 1. The question
@@ -26,7 +28,7 @@ They do feed each other, through four paths that form no cycle:
 
 1. **The terms.** A story and an aggregate that use the same word are bound by the same term. A change to its meaning reopens both.
 2. **The product tier.** What a story shows the product tier to lack goes up as a proposal, a human accepts it, and the model derives from it again. The same holds from the model to the story map.
-3. **The rules of the model.** Story-map work reads every invariant of the model, and a review holds a story within them (criterion Model). An invariant stands in no story's basis, so a rule that changes later reopens no story.
+3. **The model, read.** Story-map work reads the model, and a review holds a story-map item to its structure and its invariants (criterion Model). The model stands in no story's basis, so a rule that arrives or changes later reopens no story. The model does not read the story map.
 4. **Delegated work.** A handoff that delivers a story takes among its governing items the bounded contexts whose code it changes and the invariants that code shall keep. Their tests then run against one body of code, and a criterion that contradicts an invariant fails there.
 
 ```
@@ -40,12 +42,12 @@ They do feed each other, through four paths that form no cycle:
               \            |
                system design  ->  code and tests
         (a handoff is governed by stories and by the model items it changes;
-         story-map work reads the invariants of the domain)
+         story-map work reads the domain)
 ```
 
 The same as a figure, beside the arrangement it replaces (`2026-12-25-d54-language-and-model.svg`):
 
-![The tiers before and after D54: a term in the intent tier reaches every item that uses its words, the domain tier stands beside the story map, story-map work reads the invariants of the domain, and a handoff takes stories and model items as governing items](2026-12-25-d54-language-and-model.svg)
+![The tiers before and after D54: a term in the intent tier reaches every item that uses its words, the domain tier stands beside the story map, story-map work reads the domain, and a handoff takes stories and model items as governing items](2026-12-25-d54-language-and-model.svg)
 
 ## 3. What the canon did until today
 
@@ -63,11 +65,11 @@ The first row is the gap: the canon named a ubiquitous language and gave it no f
 
 ## 4. Three placements compared
 
-| Placement of the model | The model derives from | Complete before the stories exist | A story is re-sliced or removed | A story shows a missing rule | A story's code reaches the model | Change to the canon |
-|---|---|---|---|---|---|---|
-| Above the story map | Product. Stories may then name model items as parents | Yes | Model untouched | Upward proposal into the domain tier, a direct human accept in every mode | Needs a new scope rule: the story's parents are in its basis, their components are not in its slice | Tier order, story parents, import order, write scope |
-| Below it, with optional story parents (the canon until today) | Product, and any story it names | Yes, if no model item names a story | Every model item that names the story is reviewed again or goes to `drift` | A derivation from the story, which then stands above the rule for good | By descent, where a model item names the story and a component names the model item | None |
-| Beside it (this decision) | Product only | Yes | Model untouched | Through the product tier, or as a new invariant under its aggregate | The handoff names the model items among its governing items | Four cells of the kinds table, one line of the layer table, one number of the import order |
+| Placement of the model | The model derives from | Complete before the stories exist | What a new story reads of the model | A story is re-sliced or removed | A story shows a missing rule | A story's code reaches the model | Change to the canon |
+|---|---|---|---|---|---|---|---|
+| Above the story map | Product. Stories may then name model items as parents | Yes | The model items it names as parents, which stand in its basis | Model untouched | Upward proposal into the domain tier, a direct human accept in every mode | Needs a new scope rule: the story's parents are in its basis, their components are not in its slice | Tier order, story parents, import order, write scope |
+| Below it, with optional story parents (the canon until today) | Product, and any story it names | Yes, if no model item names a story | Nothing, until a model item names it as a parent | Every model item that names the story is reviewed again or goes to `drift` | A derivation from the story, which then stands above the rule for good | By descent, where a model item names the story and a component names the model item | None |
+| Beside it (this decision) | Product only | Yes | The whole model, as common items that stand in no basis | Model untouched | Through the product tier, or as a new invariant under its aggregate | The handoff names the model items among its governing items | Four cells of the kinds table, one line of the layer table, one number of the import order, one clause of the pack |
 
 ## 5. Sources
 
@@ -104,7 +106,7 @@ None of these sources ranks stories above the model. They split between the mode
 
 **6.6 A story's criterion against an invariant it contradicts.** This is the strongest case against the peer placement, and Neon's second review pressed it. Neither item stands in the other's basis, so a change to one reopens no review of the other. Two things tie them.
 
-*Before code.* Story-map work reads the invariants of the model as common items, and the review criterion Model asks that a story-map revision hold within them. A story or a criterion is therefore written and reviewed with the rules in view. They are read and stand in no basis: an invariant that changes later ends no review in the story map. Binding them instead would end every story-map review at each change of a rule. On the 70-item project of section 8, with three invariants, the review pack of a story-map item grows from a median of 6 items to 9.
+*Before code.* Story-map work reads the model as common items, and the review criterion Model asks that a story-map revision agree with its structure and its invariants. A story or a criterion is therefore written and reviewed with the model in view. The model is read and stands in no basis: a rule that arrives or changes later ends no review in the story map, which the methodology now says in so many words. The same already holds for what system-design work reads (the bounded contexts, the non-functional requirements). Binding instead would end story-map reviews at each change of a rule. On the 70-item project of section 8, with 13 items in the domain tier, the review pack of a story-map item grows from a median of 6 items to 19. The third form read the invariants alone, which gave 9. Neon's third review showed why that is too little: an invariant names its aggregate or one of its entities, which the reader could not see, and the structure of the model is itself a rule (an order has one address).
 
 *At delivery.* The tie is mechanical (I7 `impact` and `scope`, which this decision does not touch). Run on the changed text:
 
@@ -125,16 +127,16 @@ Code that keeps the new rule and breaks the story does not land, where one hando
 |---|---|---|
 | `codæ.md` | §3 | New principle **One language**: the contract defines the words it is written in, each definition is an item, and it binds every item that uses its word |
 | Methodology | M1 | Row for the new principle |
-| | M2 | An item has an optional title. Common items are intent constraints and terms, and story-map work also reads the invariants of the model. Evidence inputs: identical uses of each term's words |
+| | M2 | An item has an optional title. Common items are intent constraints and terms, and story-map work also reads the domain tier. Evidence inputs: identical uses of each term's words |
 | | M3 layers | "Intent → product → the story map and, beside it, the domain. UX lies below the story map" |
 | | M3 kinds | `term` is a root kind of the intent tier with its words. The domain `term` row is gone. Bounded context: ≥1 product requirement. Aggregate and entity: no story parent. Invariant: may add product requirements |
-| | M3 | New paragraphs **Language** and **Model and story map**. New relation row `binds`: term → every other item that uses it as a whole word |
-| | M4 | `graph` covers terms. The Naming criterion is stated on terms. New criterion **Model**: a story-map revision holds within the invariants of the model |
+| | M3 | New paragraphs **Language** and **Model and story map**. New relation row `binds`: term → every other item whose title, text or reason for being untestable says one of its words as a whole word |
+| | M4 | `graph` covers terms. The Naming criterion is stated on terms. New criterion **Model**: a story-map revision agrees with the structure and the invariants of the model |
 | | M5 | A term's words count as wording for the editorial class, and what rests on an item whose use of a word appears or disappears is established again. New projects start at intent with its terms |
 | | M6 | Intent is always human-owned, and with it every term |
-| Implementation | I3 | Item field `words[]`. A term requires them, each holding a letter or digit, distinct under `fold`, and only a term carries them. A snapshot gains `uses[]`: item, term and folded word |
-| | I5 | `fold(s)` (decomposed, case-folded, composed), `whole(w,s)` (no letter, combining mark, digit or underscore beside the word). `fields` leaves out `words` beside title, aliases and text |
-| | I6 | `uses(i,p)` gives the words of term `p` that item `i` says. `binders` adds every term an item uses, and every term before a draft is known. `capture` records the uses and `same` compares them. `pack_for`: story-map work reads the invariants |
+| Implementation | I3 | Item field `words[]`. A term requires them, each holding a letter or digit, distinct under `fold`, and only a term carries them. A snapshot gains `uses[]`: item, term and folded word, in that order |
+| | I5 | `fold(s)` (decomposed, full case folding, composed), `whole(w,s)` (no letter, combining mark, number or underscore beside the word). `fields` leaves out `words` beside title, aliases and text |
+| | I6 | `uses(i,p)` gives the words of term `p` that item `i` says in its title, its text or its reason for being untestable. `binders` adds every term an item uses, and every term before a draft is known. `capture` records the uses and `same` compares them. `pack_for`: story-map work reads the domain tier |
 | | I7 | `structural`: two live terms that share a word give a blocking `graph` finding `word` |
 | | I9 | `import_ready`: the domain tier ranks with the story map |
 
@@ -166,7 +168,7 @@ The language is opt-in by the word. With no terms nothing binds, and each term b
 | Too much binding | `in order to` binds a term `order`. `bank account` binds both `account` and `bank account` | None needed. It costs reviews when that term changes |
 | Too little binding | A form the term does not list (`contacts` beside `contact`) binds nothing, and neither does an identifier (`accountId`, `account_id`) | The Naming criterion asks every reviewer for it. Adding a form is editorial and ends only what rests on an item that says the new form |
 | A reworded term | Reviews and evidence hold each use of a word. A confirmed rewording that drops or adds a word ends what rests on the items that say that word, and nothing else | None needed. Reordering the words, or adding a word nobody says, ends nothing |
-| Story-map packs | Every story-map task reads every invariant | One EARS sentence each. If a model grows hundreds of rules, read only those that share a term with the target |
+| Story-map packs | Every story-map task reads the whole domain tier. With 13 domain items among 70, the review pack of a story-map item grew from a median of 6 items to 19 | The common items of a tier are the same for every task of that tier, so a host can cache them. If a model grows large, read only the model under the product requirements the target derives from |
 | One term per word | Two meanings for one word are refused | Qualify the word |
 | Handoffs | A handoff governed by a story alone may not write domain code | Name the bounded context among its governing items |
 | Imports | A UX candidate waits for pending domain candidates, a level above it, though it does not derive from them | None. Harmless |
@@ -216,6 +218,22 @@ Three runs of `gemini-4-neon-xhigh` through `agy` 1.6.4 on the Mac, each in a fr
 | Attack on the peer placement: it loses the view between stories and invariants before code, the detection of a model that no story needs, and the descent of write scope | Half | Story-map work now reads the invariants (section 6.6). A model item is justified by its product requirement and outlives a story. A handoff names the bounded context |
 | Stop: a late change to the language stops the project. One namespace forces renames as contexts emerge, the reach is 20 to 100 percent, and each repair takes a direct human accept in every mode | No | The reach ends model reviews and asks for test runs again. A human decides only where a reviewer dissents and an item has to change. A rename no longer slips through as wording, and a reworded term ends only what rests on the items that say the changed word. Delegating the accept of such repairs is open question 4 |
 
+**The third review** (`2026-12-25-d54-neon-review3.md`, of the repair, with the second review's findings and what was done with them). No blocker. What follows it is the fourth form. I asked for no fourth review: the fourth form applies this review's own findings, and the one review by Codex comes after Ilya's hand review.
+
+| Finding | Taken | What was done, or why not |
+|---|---|---|
+| The repair holds for the title and the text. Tried and blocked: a word that moves between terms in one or two steps, a phrase that masks a word, case and Unicode forms, a term's use of its own word | | Stands |
+| A way round it through the reason why an item is untestable. `uses` did not read that reason, so a word in it could move between terms while the item's review stood | Yes | `uses` reads the title, the text and that reason. Case `case_a_reason_for_being_untestable_is_read_for_terms_too` |
+| Major: `uses` does not remove duplicates | No | I3 requires the words of a term to be distinct under `fold`, so each appears once |
+| Major: the Naming criterion says "and" where it means "except", and gives no precedence among nested phrases | Yes | "except inside a longer phrase of another term, where the longest phrase governs" |
+| Major: story-map work reads bare invariants, whose subjects it cannot see. "each story" leaves out the criteria | Yes, and further | Story-map work reads the whole domain tier, and the Model criterion covers structure and invariants. "each story-map item" |
+| Major: a handoff should name the aggregates and every invariant of those aggregates | Half | "the bounded contexts whose code it changes, the model items that code realizes and the invariants it shall keep". Which invariants a slice of work must keep stays with whoever issues the handoff |
+| Major: M3 and M5 understate what ends when a use changes, and M6 still said "Editorial revisions aside" | Yes | M3: each use is an evidence input, so whatever rests on the item ends. M6 refers to the evidence inputs of M2 |
+| Minor: the order of the uses in a snapshot | Yes | I3 states it |
+| Minor: the Unicode classes behind `fold` and `whole` | Yes | Full case folding, Unicode whitespace, general categories L, M and N |
+| Minor: `C++` is a whole word in `C+++` | No | Binding errs on the side of use |
+| Reading the invariants in no basis is the wrong strength. Read more and say that the Model criterion is judged when a story is written or edited, or read less. Do not bind | Read more | As above. M3 says that the model stands in no story-map item's basis and that a later rule reopens none |
+
 ## 10. Checks
 
 On the third form, unless a row says otherwise.
@@ -238,7 +256,7 @@ Not done: no review by Codex (it comes once, after Ilya's hand review). Neon rev
 ## 11. Open for Ilya
 
 1. **The peer placement.** I recommend it. To restore the optional story parent, four cells of the kinds table change back, with the case that refuses a story parent.
-2. **What story-map work reads of the model.** New in the third form, and separable: one clause of I6 `pack_for`, one sentence each in M2 and M3, and the review criterion Model. Every story-map task reads every invariant, in no basis. I recommend it. It is what lets a fairly complete model shape the stories that come after it, which is the scenario of the question. The alternatives: nothing (the second form); only the invariants that share a term with the target, which keeps packs small and works only where terms are defined; or binding in place of reading, which ends every story-map review at each change of a rule.
+2. **What story-map work reads of the model.** New since the second form, and separable: one clause of I6 `pack_for`, one sentence each in M2 and M3, and the review criterion Model. Every story-map task reads the whole domain tier, in no basis. I recommend it. It is what lets a fairly complete model shape the stories that come after it, which is the scenario of the question. Measured on the 70-item project, as the median review pack of a story-map item: 6 items when nothing of the model is read, 9 with the invariants alone, 19 with the whole model. The alternatives: nothing; the invariants alone; only the model under the product requirements the target derives from, which is smaller and takes a helper and a clause in `near`; or the strong form, in which an invariant binds the story-map items that share a term with it. The strong form is the only one that reads a story again when a rule changes after it. It adds a fourth binder, widens the reach of every change to a rule, and puts the model before the story map in the order of an import. I would take it only if a real project shows rules changing under accepted stories. The reverse question is whether domain work should read the story map. I would not: what a story needs and the model lacks is a gap in the product tier, and the proposal that closes it keeps the product tier complete.
 3. **Use by words alone.** I recommend it over markers and links. Neon's second review asks for a reviewed list on an item of the words that are no terms there. It is additive, and I would add it when a real project shows a word that binds by accident and costs something.
 4. **One language for the project.** I recommend it for v04 and would look at per-context terms for v05.
 5. **Repairs after a term changes its meaning.** Today they take a direct accept in every mode, like repairs after a constraint changes. Neon's stop objection rests on this. The alternative is to let the accept of the term's new meaning stand for the repairs a reviewer then agrees to. I would leave it until a real project shows the cost.

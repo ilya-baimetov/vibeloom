@@ -129,11 +129,11 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Pack part | Holds |
 |---|---|
 | Method | What the method requires of the task at its tier. |
-| Common items | The items every task of the tier reads: intent constraints and terms, or the whole intent tier for intent work. Story-map work also reads the invariants. System-design work also reads the system design, the non-functional requirements, the product constraints and the bounded contexts. |
+| Common items | The items every task of the tier reads: intent constraints and terms, or the whole intent tier for intent work. Story-map, UX and system-design work also read the bounded contexts. System-design work also reads the system design, the non-functional requirements and the product constraints. |
 | Targets | The task's governing items in their order, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design items that descend from them. A round adds the review it answers. |
-| Near items | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces, the defaults it departs from, the containers it separates and the items that bind it. A review adds the revision's basis. A handoff adds its completion criteria and the items that the signatures in its write scope realize. |
+| Near items | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces and their children in the domain tier, the defaults it departs from, the containers it separates and the items that bind it. A review adds the revision's basis. A handoff adds its completion criteria and the items that the signatures in its write scope realize. |
 | Decision records | The accepted decision records about any item in the pack. |
-| Signatures | The declared signatures that realize a target or a near item, or for a review a target alone. A handoff adds those in its write scope. |
+| Signatures | The declared signatures that realize a target. A generation adds those of the near items of its tier, and system-design work and a handoff those of every near item. A handoff also adds those in its write scope. |
 
 **Records and operations**
 
@@ -155,7 +155,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 | Layer | Tiers | Authority | Role |
 |---|---|---|---|
-| Contract | Intent → product → the story map and, beside it, the domain. UX lies below the story map | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
+| Contract | Intent → product → domain → story map → UX | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
 | System design | One tier, at C4 levels 1–3. The system context (C1) is a product view. Containers (C2) and components (C3) are declared | Agent-declared, independently reviewed, human-editable (M6) | Architect |
 | Code | One tier: C4 level 4 signatures, the code behind them, tests, and the migrations, build and deployment configuration that components own | Delegated. Governed down to signatures | Developer |
 
@@ -176,15 +176,15 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Product | functional requirement | A behaviour the product shall show | EARS | ≥1 capability, trait or scenario, may add objective | epic + tests |
 | Product | non-functional requirement | A quality the product shall have | EARS | ≥1 constraint, trait or objective | tests |
 | Product | product constraint | A limit on realization, optionally scoped to a container layer for a stack mandate | EARS | ≥1 constraint | tests |
-| Story map | epic | A large body of user-facing work | structured | ≥1 functional requirement, may add objective | flow or story |
-| Story map | flow | A user journey through an epic | structured | exactly 1 epic | story |
-| Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product kinds | acceptance criterion + plan citation (M4) |
-| Story map | acceptance criterion | A condition a story's delivery shall meet | EARS | exactly 1 story | tests |
 | Domain | bounded context | A part of the domain with one consistent model | structured | ≥1 product requirement | aggregate + a hosting component |
 | Domain | aggregate | A cluster of domain objects changed as one unit | structured | exactly 1 bounded context | entity |
 | Domain | entity | A domain object with identity | structured | exactly 1 aggregate | — |
 | Domain | value object | A domain object defined by its value | structured | exactly 1 aggregate | — |
 | Domain | invariant | A rule that holds for an aggregate in every state | EARS with subject the aggregate or one of its entities | exactly 1 aggregate, may add product requirements | tests |
+| Story map | epic | A large body of user-facing work | structured | ≥1 functional requirement, may add objective | flow or story |
+| Story map | flow | A user journey through an epic | structured | exactly 1 epic | story |
+| Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product kinds | acceptance criterion + plan citation (M4) |
+| Story map | acceptance criterion | A condition a story's delivery shall meet | EARS | exactly 1 story | tests |
 | UX | screen | A place in the user interface | structured with optional mockups | ≥1 story | interaction |
 | UX | interaction | A behaviour of a screen in response to a user | EARS with subject the screen or an actor on it | exactly 1 screen + ≥1 story or acceptance criterion | tests |
 | UX | UX constraint | A rule every affected screen shall follow | EARS with subject "the user interface", a screen or an actor | ≥1 product constraint, non-functional requirement or story | tests |
@@ -197,9 +197,9 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table.
 
-**Language.** A term gives one meaning to its words, and each word belongs to one term. A term binds every other item that uses one of its words, at every tier, intent included, and so belongs to the basis of each. Its words are naming data: a revision that changes only them is editorial once its meaning is confirmed unchanged (M5), and the term then binds the items that use its words as they stand. Reviews and evidence hold each use of a word by the items they rest on (M2), and they end where such a use appears or disappears.
+**Language.** A term gives one meaning to its words, and each word belongs to one term. A term binds every other item that uses one of its words, at every tier, intent included, and so belongs to the basis of each. Its words are naming data: a revision that changes only them is editorial once its meaning is confirmed unchanged (M5), and the term then binds the items that use its words as they stand. Each use of a term's word by an item is an evidence input (M2), so whatever rests on the item ends where such a use appears or disappears.
 
-**Model and story map.** The domain tier holds the model: what the business is, whatever the order of delivery. The story map holds what users do, slice by slice. Both derive from the product tier and share the terms, and neither derives from the other. Story-map work reads the invariants of the model, so each story is written and reviewed within the rules of the business. What one of them shows the product tier to lack reaches the other through it, as an upward proposal and then a derivation. They meet in delegated work: a handoff that delivers a story takes among its governing items the bounded contexts whose code it changes and the invariants that code shall keep.
+**Model, story map and UX.** The domain tier holds the model: what the business is, whatever the order of delivery. It derives from the product tier alone. The story map holds what users do, slice by slice, and UX how they do it. A story-map or UX item derives from its parents and depends on each domain item it relies on: typically an epic on bounded contexts, a story or a screen on aggregates, and an acceptance criterion or an interaction on the invariants, entities and value objects it speaks of. A dependency belongs to the basis, so a change of meaning in a domain item has the items that depend on it, and everything below them, reviewed again. A dependency also covers its target's children in the domain tier: work on the dependent reads them, its review judges it against them, and that review ends when one of them arrives, changes meaning or leaves, while everything below the dependent stands. An item that depends on one invariant answers to that invariant alone. The model depends on nothing below it, and what a story or a screen shows it to lack goes up as a proposal. A handoff reads the domain items its governing items depend on and holds the work to the invariants among them. It takes among its governing items the bounded contexts whose code it changes.
 
 **Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. Only a structurally valid component supplies this realization. An architecture decision record keeps the stack choice for each container layer left open by stack mandates.
 
@@ -215,12 +215,12 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
-| binds | term → every other item that uses it | An item uses a term when its title or text contains one of the term's words as a whole word, with no letter, combining mark, digit or underscore beside it. Case and Unicode normal form are ignored, and each run of whitespace reads as one space. Each word belongs to one live term. |
+| binds | term → every other item that uses it | An item uses a term when its title, its text or its stated reason why it is untestable contains one of the term's words as a whole word, with no letter, combining mark, number or underscore beside it. Case and Unicode normal form are ignored, and each run of whitespace reads as one space. Each word belongs to one live term. |
 | binds | intent constraint → every item below intent | Limits and mandates always apply. A default applies except at an explicit departure. |
 | binds | product constraint scoped to a container layer → container and component | Applies throughout that container layer. |
 | binds | system requirement with subject "the system" → container and component | Applies throughout the system. |
 | owns | component → code | Every code and test artifact has exactly one owning component, which makes it governed code. |
-| depends on | component → component or external system and infrastructure container → external system | Every target is live. |
+| depends on | component → component or external system, infrastructure container → external system, and story-map or UX item → domain item | Every target is live. A dependency on a domain item covers that item's children in the domain tier. |
 | departs from | item → default constraint | Every target is a live default. Each departure names the accepted decision record about the item that gives the reason. |
 | separates | trust boundary → container | Every target is a live container. |
 | realizes | signature → aggregate, entity, value object, invariant, screen or interface | Every governed public signature in a bound language realizes at least one live item. |
@@ -256,9 +256,9 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Tier boundary | Each item holds only its tier's detail and refers to items of other tiers through relations. |
 | Completeness | Children cover every obligation needing refinement. Any shortfall is a gap, which keeps the revision `unverified` until resolved. |
 | Dependencies | All dependencies appear as parents or relations. A decision record explains each departure from a default. |
-| Naming | Each use of a meaning that a term defines is written in one of the term's words. Each use of such a word for a concept of the domain carries that meaning, and where the word stands inside a longer phrase of another term it carries that term's meaning. Names stay consistent across tiers. |
+| Naming | Each use of a meaning that a term defines is written in one of the term's words. Each use of such a word for a concept of the domain carries that meaning, except inside a longer phrase of another term, where the longest phrase governs. Names stay consistent across tiers. |
 | EARS subject | The subject of an EARS item names something that exists at its tier. |
-| Model | A story-map revision holds within the invariants of the model. |
+| Model | A story-map or UX revision agrees with the domain items it depends on and with their children in the domain tier. |
 | Product and UX | Product items, UX items and the mockups they draw on agree, and the mockups' obligations appear as items. |
 | Platform | The revision fits the constraints and stack mandates that bind it. |
 | Design alignment | System design satisfies the items it serves, and those items support its claims. |
@@ -301,9 +301,9 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | addition | A new item | The item's parents gain an obligation. The item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed. Obsolete descendants are proposed for removal. |
 
-**Typical starts.** New projects start at intent with its terms, existing ones with import. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
+**Typical starts.** New projects start at intent with its terms, existing ones with import. Below the product tier the model comes first, then the story map, then UX. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
-**Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
+**Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents, the containers they separate and, for a domain item, the items that depend on its parents. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
 **Status.** Each evaluated revision has one status. The current revision sets the item's status.
 
@@ -338,7 +338,7 @@ Attention entries track pending decisions separately from status.
 | Mode | Lead | Human-owned tiers |
 |---|---|---|
 | `vibe` | solo builder | intent |
-| `pm` | product | intent, product, story map, domain, UX |
+| `pm` | product | intent, product, domain, story map, UX |
 | `ux` | design | intent, UX, product |
 | `dev` | technology | intent, system design |
 | `expert` | architect | every contract tier and system design |
@@ -356,7 +356,7 @@ Attention entries track pending decisions separately from status.
 | Agent-initiated proposal | A direct accept. |
 | Import candidate | A direct accept, top-down (M8). |
 
-An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes its item, with an agreeing current independent review and consistent executable evidence. Editorial revisions aside, it holds while the slice of its generation and its own sources are unchanged and each item it relates to that the same generation also revised is current at that revision.
+An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes its item, with an agreeing current independent review and consistent executable evidence. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) and each item it relates to that the same generation also revised is current at that revision.
 
 **Held conditions**
 
