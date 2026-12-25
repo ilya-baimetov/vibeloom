@@ -7195,6 +7195,20 @@ def case_a_design_item_brings_its_requirements_as_written(e):
     assert {"SYS-002", "SYS-003"} <= lost, lost
 
 
+def case_a_design_item_without_its_contract_parent_keeps_its_requirements(e):
+    """D57 with M2 Basis: a removal leaves a container without its only contract parent, and nothing binds it. Its
+    basis is the container with its system requirement."""
+    o = Engine(e.source)
+    e.others.append(o)
+    o.start()
+    o.add("INT-001", "capability")
+    o.add("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts.")
+    o.add("SYS-001", "container", ["PRD-001"], container_layer="application")
+    o.add("SYS-002", "system_requirement", ["SYS-001"], "The service shall answer in one second.")
+    o.change("PRD-001", "gone", removed=True)
+    assert o.ns["basis"]({"SYS-001"}, o.ns["live_graph"]()) == {"SYS-001", "SYS-002"}
+
+
 def case_a_design_change_reaches_no_pending_contract_derivation(e):
     """D57: a product requirement has a system requirement of one component below it. That requirement stands in no
     basis of another component under the same product requirement, so a delivery to that one owes it no test. A

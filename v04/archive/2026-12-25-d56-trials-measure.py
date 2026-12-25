@@ -2,6 +2,7 @@
 
     TEXT={implementation text} OUT={dir} python3 -B v04/archive/2026-12-25-d56-trials-measure.py design
     TEXT={implementation text} OUT={dir} python3 -B v04/archive/2026-12-25-d56-trials-measure.py one
+    TEXT={implementation text} OUT={dir} python3 -B v04/archive/2026-12-25-d56-trials-measure.py omit
     TEXT={implementation text} OUT={dir} python3 -B v04/archive/2026-12-25-d56-trials-measure.py delivery
 
 The first script measures C1 to C10 on any text given as TEXT, and `2026-12-25-d55-simulation-extra.py omit D55 {share}
@@ -15,11 +16,14 @@ a component, the text of one of the requirements, and one more requirement.
 one: the first project with a single one of the five, each in turn and none, under two changes: C1 (the text of an
 invariant) and C11 (the text of a component).
 
+omit: the second script's question about forgotten links, on the project with the five: none, a quarter and half of
+the fine links left out, the last two with three draws each.
+
 delivery: the first project with code, tests and signatures for the model, everything reviewed. One submission then
 changes one of three code files and nothing else, and a second one changes that file and its test file.
 
 Results go to $OUT (default ./d55-out) as JSON. The results of 2026-12-25 are in
-`2026-12-25-d56-trials-results.json`.
+`2026-12-25-d56-trials-results.json` and, for D57, in `2026-12-25-d57-trials-results.json`.
 """
 import json, os, sys
 
@@ -86,6 +90,13 @@ def one():
     written(space, out, "one")
 
 
+def omit():
+    space = extra()
+    space["ITEMS"].extend(SYSTEM)
+    written(space, [space["omit"]("D55", share, seed) for share, seeds in ((0.0, 1), (0.25, 3), (0.5, 3))
+                    for seed in range(1, seeds + 1)], "omit")
+
+
 def delivery():
     space = extra()
     KIND, SIGNATURES = space["KIND"], space["SIGNATURES"]
@@ -120,4 +131,4 @@ def delivery():
     written(space, out, "delivery")
 
 
-{"design": design, "one": one, "delivery": delivery}[sys.argv[1]]()
+{"design": design, "one": one, "omit": omit, "delivery": delivery}[sys.argv[1]]()
