@@ -133,22 +133,21 @@ TRIAL = [(
     # a test that work under a handoff only keeps has to pass, whoever wrote it and whatever became of its item. A
     # direct fix may write any test again, so it is held to every check as today
     "def supplements(q,s):\n",
-    '''def guard(t,s,a,b):
-    return (not s.hotfix and t in a.tests and t.artifact not in changed(a,b)
-            and not tags(t,"ears").intersection(s.criteria))
+    '''def guard(t,s,a):
+    return not s.hotfix and t in a.tests and not tags(t,"ears").intersection(s.criteria)
 
 def supplements(q,s):
 ''',
 ), (
     "        if not tagged(t,g):\n            emit(\"coverage\",\"block\",\"tags\",t)\n",
-    "        if not guard(t,s,a,b) and not tagged(t,g):\n            emit(\"coverage\",\"block\",\"tags\",t)\n",
+    "        if not guard(t,s,a) and not tagged(t,g):\n            emit(\"coverage\",\"block\",\"tags\",t)\n",
 ), (
     "        elif any(v.family == c.family for c in code) or (s.runs is not None and len(rs) != 1):\n",
-    "        elif ((any(v.family == c.family for c in code) and not guard(t,s,a,b))\n"
+    "        elif ((any(v.family == c.family for c in code) and not guard(t,s,a))\n"
     "              or (s.runs is not None and len(rs) != 1)):\n",
 ), (
     "              and unique([v.ref for v in s.artifacts]) and tagged(t,g)):\n",
-    "              and unique([v.ref for v in s.artifacts]) and (guard(t,s,a,b) or tagged(t,g))):\n",
+    "              and unique([v.ref for v in s.artifacts]) and (guard(t,s,a) or tagged(t,g))):\n",
 ), (
     # one of two assertions of the same item in a file is a link too. A test that came or went is a link as well, so
     # of the tests in a changed file those that are there now are enough

@@ -214,6 +214,33 @@ def case_a_handoff_holds_the_work_to_the_rules_its_governing_items_depend_on(e):
     e.submit({lib: "h1"}, under=_hand(e, "USM-002"), tests=verifies(lib, "USM-003", "DOM-003"))
 
 
+def case_expired_runner_failure_is_recomputed(e):
+    """Codex 5, E5, with repair 2: a failed runner keeps its component in drift when an unrelated item changes that the
+    submission's handoff governed. An accepted change to a file under that runner ends it, and the pass of that
+    submission revisits the component."""
+    case_runner_drift(e)
+    o = e.others[0]
+    ns, path = o.ns, "src/lib.rs"
+    sig = ns["sig"]("a::run", path, "pub fn run()", ["SYS-004"])
+    o.write(o.item("INT-002", "capability"))
+    o.submit({path: "b"}, declared=[sig])
+    h = _hand(o, "SYS-002", "INT-002")
+    w = ns["submission"]("0.4.0", h.work_id, False, input_revisions=h.slice.items, artifacts=o.code.artifacts)
+    outcomes = [ns["runner_outcome"](k, v, ns["inputs_digest"](w)) for k, v in (("lint", "fail"), ("unit", "pass"))]
+    o.submit({path: "b"}, declared=[sig], under=h, runner_outcomes=outcomes, expect="reject")
+    full_pass(o, replies=[(o.reply(rev(o, "SYS-002")), [])])
+    x = ns["current"]("SYS-002")
+    assert x.status == "drift" and ns["failures"](x)
+    o.files["INT-002"] = o.item("INT-002", "capability", text="A changed capability")
+    full_pass(o, decisions=[o.decision("accept", ["INT-002"])])
+    assert ns["failures"](x) and x.status == "drift"
+    before = ns["accepted"]()
+    s = o.submit({path: "c"}, declared=[sig])
+    assert not ns["failures"](x)
+    c = full_pass(o, ns["impact"](s, before, ns["accepted"](), ns["live_graph"]()))
+    assert "SYS-002" in ids(c.items) and x.status == ns["status"](x, []) != "drift"
+
+
 # ------------------------------------------------------------------ new
 
 _LIB, _ONE, _TWO, _REQ = "src/b/lib.rs", "src/b/tests/one.rs", "src/b/tests/two.rs", "src/b/tests/req.rs"
@@ -264,6 +291,23 @@ def case_a_story_is_delivered_alone(e):
     s = e.submit({_LIB: "two"}, under=h, tests=_T_TWO)
     assert s.criteria == ["USM-005"] and s.basis.items == h.slice.items
     assert _evidence(e, "USM-003") == ["t_one"] and _evidence(e, "USM-005") == ["t_two"]
+
+
+def case_a_handoff_proves_what_realizes_its_items_and_what_that_depends_on(e):
+    """Story delivery: the criteria of a handoff are the EARS items among its governing items, what realizes them in
+    every part and at any depth, and every live rule that one of these depends on."""
+    _modelled(e)
+    e.add("DOM-005", "invariant", ["DOM-002"], "The aggregate shall have one owner.")
+    e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user saves, the system shall confirm it at once.",
+          depends_on=["DOM-003", "DOM-005"])
+    e.add("SYS-005", "container", ["PRD-001"], container_layer="domain")
+    e.add("SYS-006", "component", ["SYS-005", "DOM-001"], owns=["src/d"], depends_on=[])
+    e.add("SYS-007", "system_requirement", ["SYS-006"], "The service shall log every write.")
+    criteria = lambda id: _hand(e, id).criteria
+    assert criteria("USM-003") == criteria("USM-002") == ["DOM-003", "DOM-005", "USM-003"]
+    assert criteria("DOM-001") == ["DOM-003", "DOM-005", "SYS-007"], "its aggregate's rules and its component's requirement"
+    e.change("DOM-005", "gone", removed=True)
+    assert criteria("USM-002") == ["DOM-003", "USM-003"]
 
 
 def case_an_accepted_test_on_changed_code_has_to_run_again(e):
@@ -337,7 +381,11 @@ def case_a_test_file_is_rewritten_only_by_a_delivery_that_answers_for_its_items(
         e.submit(files, under=_hand(e, "USM-004"), tests=tests, expect="reject")
         assert "refresh" in _refused(e), tests
     e.submit({_LIB: "two", _ONE: "rewritten"}, under=_hand(e, "USM-002"), tests=_T_ONE)
-    e.submit({_LIB: "three"}, under=_hand(e, "USM-004", "USM-002"), tests={_ONE: _T_ONE[_ONE] + [two]})
+    both = ("t_both", [_LIB], ["ears:USM-005", "ears:USM-003"])
+    for n, rows in enumerate(([two] + _T_ONE[_ONE], [both])):       # one file, or one test, that serves both stories
+        e.submit({_LIB: f"three{n}"}, under=_hand(e, "USM-004", "USM-002"), tests={_ONE: rows})
+        e.submit({_ONE: f"rewritten{n}"}, under=_hand(e, "USM-004"), tests={_ONE: rows}, expect="reject")
+        assert _refused(e) == ["refresh"], rows
 
 
 def case_an_accepted_test_is_deleted_only_by_a_delivery_that_answers_for_its_items(e):
@@ -401,8 +449,8 @@ def case_a_requirement_is_delivered_once_everything_below_it_is_proven(e):
             if f.detail == "tests"] == [("tests", ["USM-005"])]
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO)
     assert _evidence(e, "PRD-001") == []
-    e.submit({}, under=_hand(e, "PRD-001"), tests=req)
-    assert _evidence(e, "PRD-001") == ["t_req"]
+    s = e.submit({}, under=_hand(e, "PRD-001"), tests=req)
+    assert s.criteria == ["PRD-001", "USM-003", "USM-005"] and _evidence(e, "PRD-001") == ["t_req"]
 
 
 def case_a_direct_fix_answers_for_what_it_tests_of_its_own_accord(e):
@@ -550,7 +598,8 @@ def case_evidence_stands_for_the_test_file_it_listed(e):
 
 def case_a_test_that_is_only_kept_has_to_pass_and_no_more(e):
     """Repair 5: a neighbour's test that a delivery only runs again counts whoever wrote it and whatever became of its
-    tag, and refuses the work when it fails. The same test is refused where the delivery answers for its item."""
+    tag, and refuses the work when it fails. The same test is refused where the delivery answers for its item, and so
+    is a new one that names no item."""
     _two_stories(e, one=False)
     e.change("USM-003", "If saving fails, then the system shall say so.")
     e.submit({_LIB: "one"}, under=_hand(e, "USM-002"), tests={
@@ -563,6 +612,9 @@ def case_a_test_that_is_only_kept_has_to_pass_and_no_more(e):
     e.change("USM-003", "The system shall save.")
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004", "USM-002"), tests=_T_TWO, expect="reject")
     assert "tags" in _refused(e), "its item has no unwanted condition any more"
+    idle = {_TWO: _T_TWO[_TWO] + [("t_idle", [_LIB], [])]}
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=idle, expect="reject")
+    assert _refused(e) == ["tags"]
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO, **claude)
 
 
@@ -625,8 +677,6 @@ NAMED = {
     "story delivery: a handoff's criteria are those of its slice, as today": (
         "    return {k for k in proves(ids,g) if is_ears(g[k])}\n",
         "    return {k for k in basis(proves(ids,g),g) if is_ears(g[k])}\n"),
-    "story delivery: a handoff stays current when its criteria change": (
-        " and criteria(ids_of(h.governing),g) == set(h.criteria)\n", "\n"),
     "story delivery: rewriting a test file writes no test": (
         "        k for t in b.tests if t.artifact in paths for k in tags(t,\"ears\")}\n",
         "        k for t in () for k in tags(t,\"ears\")}\n"),
@@ -710,20 +760,13 @@ NAMED = {
     "story delivery, repair 4: evidence stands for a test file that was rewritten": (
         "            and live_artifact(s,t.artifact) in a.artifacts\n", ""),
     "story delivery, repair 5: every test is held to the checks of a proof": (
-        "    return (not s.hotfix and t in a.tests and t.artifact not in changed(a,b)\n"
-        "            and not tags(t,\"ears\").intersection(s.criteria))\n",
+        "    return not s.hotfix and t in a.tests and not tags(t,\"ears\").intersection(s.criteria)\n",
         "    return False\n"),
     "story delivery, repair 5: a test of a criterion is let off as well": (
-        "    return (not s.hotfix and t in a.tests and t.artifact not in changed(a,b)\n"
-        "            and not tags(t,\"ears\").intersection(s.criteria))\n",
-        "    return not s.hotfix and t in a.tests and t.artifact not in changed(a,b)\n"),
+        "    return not s.hotfix and t in a.tests and not tags(t,\"ears\").intersection(s.criteria)\n",
+        "    return not s.hotfix and t in a.tests\n"),
     "story delivery, repair 5: a new test is let off as well": (
-        "    return (not s.hotfix and t in a.tests and t.artifact not in changed(a,b)\n"
-        "            and not tags(t,\"ears\").intersection(s.criteria))\n",
-        "    return not s.hotfix and not tags(t,\"ears\").intersection(s.criteria)\n"),
-    "story delivery, repair 5: a rewritten test is let off as well": (
-        "    return (not s.hotfix and t in a.tests and t.artifact not in changed(a,b)\n",
-        "    return (not s.hotfix and t in a.tests\n"),
+        "    return not s.hotfix and t in a.tests and not", "    return not s.hotfix and not"),
     "story delivery, repair 5: a direct fix is let off as well": (
-        "    return (not s.hotfix and t in a.tests and", "    return (t in a.tests and"),
+        "    return not s.hotfix and t in a.tests and not", "    return t in a.tests and not"),
 }
