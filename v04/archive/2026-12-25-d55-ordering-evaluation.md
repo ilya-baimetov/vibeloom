@@ -114,3 +114,22 @@ The single web component derives from every screen, so any change that reaches i
 ## 8. Against this decision, at its best
 
 A keeps discovery fast: stories move freely and a model refactor never touches them. If a team's model churns weekly, B′ turns every churn into story reviews, 40 for one busy aggregate. The reply: those reviews are the drift checks codæ exists for, each sits on an item that rests on the change, and A pays for its speed with drift it finds only at handoff or never. A team that wants A's speed for a story can leave it on its epic alone.
+
+## 9. Revised after Neon's review: the decision is D
+
+Neon's review (`2026-12-25-d55-neon-review.md`) argued for D: B′ overloads `derives_from`, whose one-hop `walk`, child loading in `near`, target expansion in `pack_for` and upstream accept all follow it. I then ran D in the experiment (a story's `depends_on` stands in for the link; two in-memory patches). Results:
+
+| Run | B′ | D |
+|---|---|---|
+| S1 Billing invariant: in basis / reviews ended | 5 / 12 | 5 / 11 (Cart no longer re-opened) |
+| S2 Cart aggregate | 12 / 20 | 12 / 18 |
+| S4 two-context story | 4 / 12 | 4 / 9 (no model review ended) |
+| S8 Paying epic | 5 / 13 | 5 / 10 (no epic-to-model bounce) |
+| Hub: Cart change, of 79 | 40 | 38 |
+| Hub: derivation pack with Cart as a second root | 41 items | 32 items |
+| Pack from the Paying epic, 3 / 12 / 30 contexts | 17 / 17 / 17 | 16 / 16 / 16 |
+| Removal of the Charge aggregate | story blocked | story blocked |
+
+D keeps all the drift detection of B′ (identical "in basis" counts, UX inherits the rules, removal blocks) and drops B′'s false positives. What D gives up is the automatic re-review of a model item when a story changes; the story's own review sees its model items in its basis and raises an upward proposal instead.
+
+**Decision.** Intent → product → domain and story map as peers → UX below the story map. A story links the model items it touches through a new relation, `touches | story → bounded context, aggregate, entity, value object or invariant | every target is live`, in `relatives` and so in the basis; no change to story parents. Story-map work reads the scoped model (model items sharing a product requirement with its targets) plus an index of all bounded contexts and aggregates, so a cross-context link can be found without a second root. Keep the review criterion Model, reworded: "A story-map revision links every model item it touches and holds within their invariants." Domain-first stays the default order of work per slice and in `import_ready`. UX constraints: UX work reads them and their tests verify the screens; a global binding (run 8) is not taken. Open: screens shared by many stories bounce changes to sibling stories (all forms), and upstream accept was not run.

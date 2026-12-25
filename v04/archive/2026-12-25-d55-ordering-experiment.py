@@ -12,6 +12,10 @@ Forms
       and invariants as parents; the line that puts every invariant in story-map packs is removed.
   B'  as B, and a story-map pack holds the model items that share a product requirement with the task's
       targets (the scoped read).
+  D   peers, as A, with a cross link from a story to the model items it touches, emulated by the story's
+      `depends_on` (in `relatives`, so in the basis; not in `derives_from`, so no one-hop walk to the model
+      and no child of a model item), with the scoped read of B'. Two in-memory patches let a story depend on
+      a model item: the harness's shape check and the engine's dependency check.
   +UX any form, with a UX constraint whose subject is "the user interface" binding every screen and
       interaction (a new `binders` branch).
 
@@ -47,16 +51,42 @@ UX_BIND = ('        if i and i.kind in ("screen","interaction") and p.kind == "u
            '            out.add(p.id)\n')
 for s in (READ_ALL, UX_ANCHOR):
     assert SRC.count(s) == 1, "the engine text moved: " + s.splitlines()[0]
+DEP_CHECK = '            if g[k].kind != "external_system" and not i.kind == g[k].kind == "component":\n'
+DEP_D = ('            if g[k].kind != "external_system" and not i.kind == g[k].kind == "component" and not (\n'
+         '                    i.kind == "story" and tier(k) == "domain"):\n')
+assert SRC.count(DEP_CHECK) == 1
 STORY = h.PARENTS["story"]
+SHAPE = h.shape_fault
+FORM = {"name": "A"}
+
+
+def shape_d(i, g, tiers, ears):
+    "Form D: a story's links to model items are not a relation M3 gives to another kind."
+    if FORM["name"] == "D" and i.kind == "story" and i.depends_on and all(k.startswith("DOM-") for k in i.depends_on):
+        i = i._replace(depends_on=[]) if hasattr(i, "_replace") else _without_links(i)
+    return SHAPE(i, g, tiers, ears)
+
+
+def _without_links(i):
+    import copy
+    c = copy.copy(i)
+    object.__setattr__(c, "depends_on", [])
+    return c
+
+
+h.shape_fault = shape_d
 
 
 def source(form, ux=False):
-    h.PARENTS["story"] = (STORY[0], STORY[1] | h._DOMAIN) if form != "A" else STORY
+    FORM["name"] = form
+    h.PARENTS["story"] = (STORY[0], STORY[1] | h._DOMAIN) if form in ("B", "B'") else STORY
     src = SRC
     if form == "B":
         src = src.replace(READ_ALL, "")
-    if form == "B'":
+    if form in ("B'", "D"):
         src = src.replace(READ_ALL, READ_SCOPED)
+    if form == "D":
+        src = src.replace(DEP_CHECK, DEP_D)
     if ux:
         src = src.replace(UX_ANCHOR, UX_ANCHOR + UX_BIND)
     return src
@@ -80,8 +110,16 @@ def build(form, ux=False, links=True, extra=0, hub=0):
     contexts, each with a requirement, an aggregate, an entity and an invariant. `hub`: stories that all
     derive from the Cart aggregate, each with a criterion."""
     e = h.project(source(form, ux))
-    m = (lambda *ids: list(ids)) if form != "A" and links else (lambda *ids: [])
-    A = e.add
+    on = form in ("B", "B'") and links
+    dn = form == "D" and links
+
+    def A(id, kind, parents=(), text="", model=(), **kw):
+        "Add an item; a story's model items become parents (B, B') or links (D)."
+        parents = list(parents) + (list(model) if on else [])
+        if dn and model:
+            kw["depends_on"] = list(model)
+        return e.add(id, kind, parents, text, **kw)
+    m = lambda *ids: {"model": list(ids)}
     A("INT-010", "capability", [], "Customers buy goods online.")
     A("INT-011", "trait", [], "Checkout takes under a minute.")
     A("INT-012", "constraint", [], "Meet WCAG 2.2 AA.", constraint_type="limit")
@@ -107,20 +145,20 @@ def build(form, ux=False, links=True, extra=0, hub=0):
         A(f"DOM-{b+2:03}", "entity", [f"DOM-{b+1:03}"], "Identified by its number.", title=f"Register{n} line")
         A(f"DOM-{b+3:03}", "invariant", [f"DOM-{b+1:03}"], f"A register {n} entry shall keep its number.")
     A("USM-010", "epic", ["PRD-010"], "Shopping.")
-    A("USM-011", "story", ["USM-010"] + m("DOM-011", "DOM-013"), "A user adds goods to the cart.")
+    A("USM-011", "story", ["USM-010"], "A user adds goods to the cart.", **m("DOM-011", "DOM-013"))
     A("USM-012", "acceptance_criterion", ["USM-011"], "When the user adds a 51st line, the system shall refuse it.")
     A("USM-020", "epic", ["PRD-011"], "Paying.")
-    A("USM-021", "story", ["USM-020"] + m("DOM-011", "DOM-021", "DOM-023"), "A user checks out and pays.")
+    A("USM-021", "story", ["USM-020"], "A user checks out and pays.", **m("DOM-011", "DOM-021", "DOM-023"))
     A("USM-022", "acceptance_criterion", ["USM-021"], "When the user pays, the system shall charge the cart total.")
     A("USM-030", "epic", ["PRD-012"], "Delivery.")
-    A("USM-031", "story", ["USM-030"] + m("DOM-031", "DOM-033"), "A user tracks a parcel.")
+    A("USM-031", "story", ["USM-030"], "A user tracks a parcel.", **m("DOM-031", "DOM-033"))
     A("USM-032", "acceptance_criterion", ["USM-031"], "When the parcel ships, the system shall show its status.")
     A("USM-040", "epic", ["PRD-013"], "Onboarding.")
     A("USM-041", "story", ["USM-040"], "A user signs up with an email address.")
     A("USM-042", "acceptance_criterion", ["USM-041"], "When the address is taken, the system shall say so.")
     for n in range(hub):
         b = 200 + n * 2
-        A(f"USM-{b:03}", "story", ["USM-010"] + m("DOM-011"), f"A user edits the cart, variant {n}.")
+        A(f"USM-{b:03}", "story", ["USM-010"], f"A user edits the cart, variant {n}.", **m("DOM-011"))
         A(f"USM-{b+1:03}", "acceptance_criterion", [f"USM-{b:03}"], f"When the user edits variant {n}, the system shall save it.")
     for s, scr, act in [("USM-011", "UX-010", "UX-011"), ("USM-021", "UX-020", "UX-021"),
                         ("USM-031", "UX-030", "UX-031"), ("USM-041", "UX-040", "UX-041")]:
@@ -225,7 +263,7 @@ def pack_size(e, root):
 
 if __name__ == "__main__":
     print("1. What a story's basis holds of the model")
-    for form in ("A", "B'"):
+    for form in ("A", "B'", "D"):
         e = quiet(build, form)
         g = e.ns["live_graph"]()
         print(f"  form {form}: {len(g)} items")
@@ -234,7 +272,7 @@ if __name__ == "__main__":
             print(f"    {s}: basis {len(b):>2}, model items {sorted(k for k in b if k.startswith('DOM-'))}")
 
     print("\n2. One change each: reach and reviews ended")
-    runs([("A", False), ("B'", False)], detail=("S1", "S2", "S4"))
+    runs([("A", False), ("B'", False), ("D", False)], detail=("S1", "S2", "S4", "S8"))
 
     print("\n3. Can an agent derive a story that names a model parent?")
     for form in ("A", "B", "B'"):
@@ -242,6 +280,10 @@ if __name__ == "__main__":
         out, read = derive(e, ["USM-020"], e.item("USM-new", "story", ["USM-020", "DOM-023"], "A user pays a refund."))
         print(f"  form {form:<2} | story from the Paying epic naming the Billing invariant | {out} | "
               f"model items in the pack {[k for k in read if k.startswith('DOM-')]}")
+    e = quiet(build, "D", links=False)
+    out, read = derive(e, ["USM-020"], e.item("USM-new", "story", ["USM-020"], "A user pays a refund.", depends_on=["DOM-023"]))
+    print(f"  form D  | story from the Paying epic linking the Billing invariant | {out} | "
+          f"model items in the pack {[k for k in read if k.startswith('DOM-')]}")
     for form in ("B'",):
         e = quiet(build, form, links=False)
         out, _ = derive(e, ["USM-020"], e.item("USM-new", "story", ["USM-020", "DOM-011"], "A user pays for the cart."))
@@ -250,32 +292,40 @@ if __name__ == "__main__":
         print(f"  form {form:<2} | the same, with the Cart aggregate as a second root of the task | {out}")
 
     print("\n4. A missing link: the pay story names no model parent (form B'), against A")
-    runs([("A", False), ("B'", False)], scen=[SCEN[0]], links=False)
+    runs([("A", False), ("B'", False), ("D", False)], scen=[SCEN[0]], links=False)
 
     print("\n5. A hub aggregate: ten more stories derive from Cart")
-    runs([("A", False), ("B'", False)], scen=[SCEN[1], ("S13 one hub story changes", chg("USM-200", "A user edits the cart twice."))],
-         hub=10, detail=("S13",))
+    runs([("A", False), ("B'", False), ("D", False)],
+         scen=[SCEN[1], ("S13 one hub story changes", chg("USM-200", "A user edits the cart twice."))], hub=10, detail=("S13",))
+    print("  pack of a story derivation from the Shopping epic with the Cart aggregate as a second root (hub of 10):")
+    for form in ("B'", "D"):
+        e = quiet(build, form, hub=10)
+        n, dom = pack_size(e, ["USM-010", "DOM-011"] if form == "B'" else ["USM-010"])
+        print(f"    form {form:<2} | pack {n:>3} items | model items {len(dom):>2}")
 
     print("\n6. Pack size of a story derivation from the Paying epic, as the model grows")
     for extra in (0, 9, 27):
-        for form in ("A", "B'"):
+        for form in ("A", "B'", "D"):
             e = quiet(build, form, extra=extra)
             n, dom = pack_size(e, ["USM-020"])
             print(f"  {3 + extra:>2} contexts | form {form:<2} | pack {n:>3} items | model items {len(dom):>2}")
 
-    print("\n7. Removal of the Charge aggregate (form B'): what the graph check says about the pay story")
-    e = quiet(build, "B'")
-    ns = e.ns
-    quiet(e.change, "DOM-021", "gone", removed=True)
-    fs = ns["structural"](ns["live_graph"](), ns["accepted"]())
-    print("  findings on the story map:", [(f.check, f.disposition, f.detail, [u.ref for u in f.subjects])
-                                           for f in fs if any(u.ref.startswith("USM-") for u in f.subjects)])
+    print("\n7. Removal of the Charge aggregate: what the graph check says about the pay story")
+    for form in ("A", "B'", "D"):
+        e = quiet(build, form)
+        ns = e.ns
+        quiet(e.change, "DOM-021", "gone", removed=True)
+        fs = ns["structural"](ns["live_graph"](), ns["accepted"]())
+        print(f"  form {form:<2} | findings on the story map:", [(f.check, f.disposition, f.detail, [u.ref for u in f.subjects])
+                                                     for f in fs if any(u.ref.startswith("USM-") for u in f.subjects)])
 
     print("\n8. The UX binding: a UX constraint on 'the user interface' binds every screen and interaction")
     runs([("B'", False), ("B'", True)], scen=[SCEN[6], SCEN[5], SCEN[11], SCEN[0]], detail=("S7",))
 
-    print("\n9. Mode `ux`: reviews that end on human-owned tiers for S1 (form B')")
-    e = quiet(build, "B'")
-    owned = set(e.ns["MODES"]["ux"])
-    _, _, ended = measure(e, SCEN[0][1])
-    print("  human-owned in `ux`:", owned, "| ended there:", [k for k in ended if h.KIND_TIER[e.ns['live_graph']()[k].kind] in owned])
+    print("\n9. Mode `ux`: reviews that end on human-owned tiers for S1")
+    for form in ("B'", "D"):
+        e = quiet(build, form)
+        owned = set(e.ns["MODES"]["ux"])
+        _, _, ended = measure(e, SCEN[0][1])
+        print(f"  form {form:<2} | human-owned in `ux`: {sorted(owned)} | ended there:",
+              [k for k in ended if h.KIND_TIER[e.ns['live_graph']()[k].kind] in owned])
