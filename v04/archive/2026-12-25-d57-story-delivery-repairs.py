@@ -130,10 +130,12 @@ TRIAL = [(
                  ids_of(h.governing) | wrote(a,b) | {i.id for p in changed(a,b) for i in owners(p,g)})
         ask(''',
 ), (
-    # a test that a delivery only keeps has to pass, whoever wrote it and whatever became of its item
+    # a test that work under a handoff only keeps has to pass, whoever wrote it and whatever became of its item. A
+    # direct fix may write any test again, so it is held to every check as today
     "def supplements(q,s):\n",
     '''def guard(t,s,a,b):
-    return t in a.tests and t.artifact not in changed(a,b) and not tags(t,"ears").intersection(s.criteria)
+    return (not s.hotfix and t in a.tests and t.artifact not in changed(a,b)
+            and not tags(t,"ears").intersection(s.criteria))
 
 def supplements(q,s):
 ''',
@@ -148,11 +150,20 @@ def supplements(q,s):
     "              and unique([v.ref for v in s.artifacts]) and tagged(t,g)):\n",
     "              and unique([v.ref for v in s.artifacts]) and (guard(t,s,a,b) or tagged(t,g))):\n",
 ), (
-    # one of two assertions of the same item in a file is a link too
-    "    before,after = ({(z.source,z.path,z.target) for z in links(code)} for code in (a,b))\n"
-    "    return {z[2] for z in before ^ after} | {\n",
-    "    before,after = ([(z.source,z.path,z.target) for z in links(code)] for code in (a,b))\n"
-    "    return {z[2] for z in before + after if before.count(z) != after.count(z)} | {\n",
+    # one of two assertions of the same item in a file is a link too. A test that came or went is a link as well, so
+    # of the tests in a changed file those that are there now are enough
+    """    before,after = ({(z.source,z.path,z.target) for z in links(code)} for code in (a,b))
+    return {z[2] for z in before ^ after} | {
+        k for code in (a,b) for t in code.tests if t.artifact in paths for k in tags(t,"ears")}
+""",
+    """    before,after = ([(z.source,z.path,z.target) for z in links(code)] for code in (a,b))
+    return {z[2] for z in before + after if before.count(z) != after.count(z)} | {
+        k for t in b.tests if t.artifact in paths for k in tags(t,"ears")}
+""",
+), (
+    # a direct fix answers for what it wrote and for what it runs of its own accord, not for what it has to run
+    "    told = mine | {k for t in s.tests for k in tags(t,\"ears\") if k in g}\n",
+    "    told = mine | {k for t in s.tests if t not in kept(a,b,g) for k in tags(t,\"ears\") if k in g}\n",
 ), (
     # the record is a list
     "    ids,s.criteria,s.basis = scope(s,h,a,b,g,replan)\n    need = s.criteria\n",
@@ -317,6 +328,17 @@ def tags_that_no_longer_fit(h, text):
     return p.deliver({LIB: "h2"}, T2, under=p.hand("USM-004"))
 
 
+def direct_fix_beside_a_changed_criterion(h, text):
+    "no evidence"
+    p = Shop(h, text)
+    p.deliver({LIB: "h1"}, T1, under=p.hand("USM-002"), req=True)
+    p.e.change("USM-003", "When a user saves a contact, the system shall show it first.")
+    p.deliver({"src/b/other.rs": "1"}, rerun=["t_one"] if p.trial else ["t_req"])  # the least that each text accepts
+    ns = p.e.ns
+    g = ns["live_graph"]()
+    return "evidence stands" if ns["linked"](g["USM-003"], g, ns["accepted"]()) else "no evidence"
+
+
 def one_of_two_assertions(h, text):
     "refused: refresh"
     p = Shop(h, text)
@@ -327,7 +349,7 @@ def one_of_two_assertions(h, text):
 
 STATES = (removed_criterion, forgotten_failure, failure_in_a_dependency, failure_under_a_neighbour,
           request_of_a_refused_story, evidence_for_a_file_that_is_gone, another_family_takes_over,
-          tags_that_no_longer_fit, one_of_two_assertions)
+          tags_that_no_longer_fit, direct_fix_beside_a_changed_criterion, one_of_two_assertions)
 
 
 def states(names):
