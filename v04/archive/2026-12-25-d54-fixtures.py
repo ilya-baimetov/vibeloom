@@ -2711,6 +2711,17 @@ def case_own_revisions_keep_the_upstream_accept(e):
     assert not o.ns["cascade"](b), "an item the generation never saw stands in its slice"
 
 
+def case_each_own_revision_in_force_keeps_the_upstream_accept(e):
+    """D56, I9 `unwritten`: of three system requirements written together, the third still takes force under the
+    upstream accept once both others are current."""
+    drafts = [e.item(f"SYS-00{n}", "system_requirement", ["PRD-002"], f"The system shall export {how}.")
+              for n, how in ((5, "nightly"), (6, "as CSV"), (7, "in one file"))]
+    u, _ = e.generate("derive", "system", [rev(e, "PRD-002")], drafts)
+    for t in u.outputs:
+        assert e.ns["cascade"](e.ns["state"](t)), t.id
+        e.promote(t)
+
+
 def case_a_revised_pair_takes_force_under_one_accept(e):
     """D56, row 15 of the simulated run. A requirement changes meaning, and one generation revises the container and
     the component below it. The component waits for the container, then takes force under the same upstream
@@ -2832,6 +2843,40 @@ def case_an_answer_in_draft_stands_in_for_its_request(e):
     assert again.id != q.id, "the pass that retires the answer comes back to the story, wherever the human points it"
 
 
+def case_a_replacement_in_draft_is_not_asked_again(e):
+    """D56. A human turns a disputed requirement down and asks for it anew. The request goes to an agent, and while
+    the agent's draft awaits its decision the requirement asks for no second replacement."""
+    ns = e.ns
+    use_pass(e)
+    t = rev(e, "PRD-002")
+    e.replies[:] = [e.reply(t, False, note="still wrong") for _ in range(3)]
+    full_pass(e, replies=[(e.reply(t, False, note="wrong"), [])])
+    d, = [q for q in ns["entries"]() if ns["entry_open"](q) and q.type == "dispute"]
+    full_pass(e, decisions=[e.decision("reject", entry=d.id, redirect=[t.id], reason="write it anew")])
+    asked = lambda: [q for q in ns["outstanding"]() if q.subjects[0].ref == t.id and q.kind == "repair"]
+    q, = asked()
+    assert q.detail == "replacement"
+    e.drafts.append(e.result([e.item("PRD-002", "functional_requirement", ["INT-002"], "The system shall export names.")],
+                             reason="written anew"))
+    u = ns["generate"]("repair", "prd", [t], [q.id])
+    assert u.outcome == "ok" and ns["pending"]("PRD-002")
+    full_pass(e, changed={"PRD-002"})
+    assert ns["replacing"](ns["state"](t)) and not asked()
+
+
+def case_a_draft_from_the_former_revision_stands_in(e):
+    """D56: a draft derived from an item stands in for a realization of the item's later revision too, until the
+    draft is decided. Here the draft is the oldest active revision of the project."""
+    o = Engine(e.source)
+    e.others.append(o)
+    o.start()
+    o.add("INT-001", "capability", text="Keep contacts.")
+    o.generate("derive", "prd", [rev(o, "INT-001")],
+               [o.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts.")])
+    o.change("INT-001", "Keep contacts and notes.")
+    assert o.ns["active"]()[0].id == "PRD-001" and o.ns["pending_below"](o.ns["current"]("INT-001"))
+
+
 def case_a_draft_alone_keeps_the_pass_whole(e):
     """D56, the `reconciled` rule. A flow lacks only its story. Once a story is in draft, nothing is asked of the
     flow and nothing about it awaits a human, and the pass still ends: the flow awaits the decision on that draft."""
@@ -2889,6 +2934,92 @@ def case_only_a_lost_relation_leaves_a_child_its_place(e):
                  if not isinstance(f.detail, str)])
     assert judged(e.item("USM-001", "epic", ["PRD-001", "PRD-009"])) == (["missing"], [])
     assert judged(e.item("USM-001", "epic", ["PRD-001", "INT-001"])) == (["shape"], [{"epic"}])
+
+
+def case_a_violation_counts_wherever_it_stands(e):
+    """I7 `realization`: one epic lost a requirement and another has a parent it may not have. The first violation
+    found is the lost relation. The second epic still realizes nothing."""
+    o = project(e.source)
+    ns = o.ns
+    o.add("PRD-003", "functional_requirement", ["INT-002"], "The system shall print contacts.")
+    o.write(o.item("USM-001", "epic", ["PRD-001", "PRD-003"], "Contact handling."))
+    o.add("USM-003", "epic", ["PRD-002"], "Exports.")
+    o.change("PRD-003", "gone", removed=True)
+    o.files["USM-003"] = o.item("USM-003", "epic", ["PRD-002", "INT-001"], "Exports.")
+    full_pass(o, ["USM-003"])
+    x, = ns["pending"]("USM-003")
+    blocks = [f.detail[0] for f in ns["structural"](ns["live_graph"](x), ns["accepted"]())]
+    assert blocks == ["missing", "shape"]
+    assert ("uncovered", {"epic"}) in [f[3] for f in _uncovered(o, "PRD-002", x=x)]
+
+
+def _uncovered(e, *keys, x=None):
+    "What I7 `realization` finds on the named items: check, disposition, item and detail."
+    ns = e.ns
+    g, a = ns["live_graph"](x), ns["accepted"]()
+    out = [(f.check, f.disposition, [u.ref if isinstance(u.ref, str) else u.ref.id for u in f.subjects], f.detail)
+           for f in ns["realization"](g, a, ns["structural"](g, a), set(keys))]
+    return sorted(out, key=repr)
+
+
+def case_a_story_out_of_the_plan_is_uncovered(e):
+    """I7 `realization`: a story that no plan entry names, itself or through its epic, is uncovered. No other kind is
+    held to the plan. The finding is one of coverage and blocks nothing."""
+    plan = lambda *ks: [f for f in _uncovered(e, *ks) if f[3] == "plan"]
+    assert plan("USM-001", "USM-002", "PRD-001") == [("coverage", "incomplete", ["USM-002"], "plan")]
+    e.submit({"src/a/lib.rs": "1", "src/b/plan.md": "p1"}, tests=verifies("src/a/lib.rs", "PRD-001"),
+             plan={"src/b/plan.md": ["Keep contacts, USM-001."]})
+    assert not plan("USM-001", "USM-002", "PRD-001")
+
+
+def case_an_untested_requirement_is_uncovered(e):
+    "I7 `realization`: an EARS item without its tests is a finding of coverage that blocks nothing. A test ends it."
+    tests = lambda: [f for f in _uncovered(e, "PRD-001") if f[3] == "tests"]
+    assert tests() == [("coverage", "incomplete", ["PRD-001"], "tests")]
+    e.submit({"src/a/lib.rs": "1"}, tests=verifies("src/a/lib.rs", "PRD-001"))
+    assert not tests()
+
+
+def case_each_required_part_is_asked_for(e):
+    """M3 Kinds: a bounded context is realized by an aggregate and by a component. Each part that is not there is a
+    finding of its own, and each goes when its part arrives."""
+    owed = lambda: [f[3][1] for f in _uncovered(e, "DOM-001") if f[3][0] == "uncovered"]
+    assert _uncovered(e, "DOM-001") == [("coverage", "incomplete", ["DOM-001"], ("uncovered", {k}))
+                                        for k in ("aggregate", "component")]
+    e.add("DOM-002", "aggregate", ["DOM-001"])
+    assert owed() == [{"component"}]
+    e.add("SYS-005", "container", ["PRD-001"], container_layer="domain")
+    e.add("SYS-006", "component", ["SYS-005", "DOM-001"], owns=["src/c"], depends_on=[])
+    assert owed() == []
+
+
+def case_a_container_is_realized_by_its_components(e):
+    "M3 Kinds: a component realizes its container, whatever its container layer."
+    assert _uncovered(e, "SYS-001") == []
+    e.change("SYS-002", "gone", removed=True)
+    assert _uncovered(e, "SYS-001") == [], "the other component stands"
+    e.change("SYS-004", "gone", removed=True)
+    assert [f[3] for f in _uncovered(e, "SYS-001")] == [("uncovered", {"component"})]
+
+
+def case_a_pending_revision_is_held_to_no_realization(e):
+    "I7 `realization` asks parts, tests and a plan entry of current revisions alone."
+    u, _ = e.generate("derive", "usm", [rev(e, "USM-001")], [e.item("USM-003", "story", ["USM-001"], "A second story.")])
+    x = e.ns["state"](u.outputs[0])
+    assert x.lifecycle == "pending" and _uncovered(e, "USM-003", x=x) == []
+    e.promote(u.outputs[0], accept=True)
+    assert [f[3] for f in _uncovered(e, "USM-003")] == ["plan", ("uncovered", {"acceptance_criterion"})]
+
+
+def case_a_violation_takes_the_place_of_its_own_item_alone(e):
+    "M3 Kinds: a child supplies its realization while it is valid itself. A violation on another item takes nothing from it."
+    o = project(e.source)
+    o.files["UX-001"] = o.item("UX-001", "screen", ["USM-002", "INT-001"])
+    full_pass(o, ["UX-001"])
+    x, = o.ns["pending"]("UX-001")
+    g = o.ns["live_graph"](x)
+    assert [f.detail[0] for f in o.ns["structural"](g, o.ns["accepted"]()) if o.ns["names"](f, x)] == ["shape"]
+    assert [f[3] for f in _uncovered(o, "PRD-001", x=x)] == ["tests"], "its epic stands"
 
 
 def case_imported_components_may_depend_on_each_other(e):
@@ -4736,6 +4867,17 @@ def case_restoration(e):
     assert e.ns["recommend_next"]([]) == "query attention", "and the next step is to look"
     e.differences = []
     assert e.ns["recommend_next"]([]) is None
+
+
+def case_equal_reports_on_different_items_stand_apart(e):
+    """I9 `raise_entry`: a report with no item of its own is matched by its references and its reason. The same words
+    about another item are another entry, the same words about the same item are not, and each has an I2 ID."""
+    ns = e.ns
+    use_pass(e)
+    for k in ("SYS-002", "SYS-004", "SYS-002"):
+        ns["reconcile"](set(), None, None, [], [ns["problem_report"]("cannot build it", [k])], [])
+    assert [q.refs for q in ns["entries"]()] == [["SYS-002"], ["SYS-004"]]
+    assert all(q.id.startswith("ATT-") for q in ns["entries"]())
 
 
 def case_a_problem_report_waits_for_its_decision(e):
@@ -6947,6 +7089,26 @@ def case_an_imported_story_waits_for_the_model_it_depends_on(e):
     assert len(o.ns["holds"](x)) == 1 and not o.ns["approved"](x)
 
 
+def case_an_imported_story_waits_for_each_model_item(e):
+    """D56: an imported story depends on two aggregates of an earlier draft. One takes force and the other is turned
+    down, and another item is written under the ID of that one. The story is ready in neither order of the two."""
+    for order in (["DOM-one", "DOM-two"], ["DOM-two", "DOM-one"]):
+        o = project(e.source)
+        e.others.append(o)
+        items = [o.item("PRD-req", "functional_requirement", ["INT-001"], "The system shall import contacts."),
+                 o.item("DOM-part", "bounded_context", ["PRD-req"]), o.item("DOM-one", "aggregate", ["DOM-part"]),
+                 o.item("DOM-two", "aggregate", ["DOM-part"]), o.item("USM-epic", "epic", ["PRD-req"]),
+                 o.item("USM-one", "story", ["USM-epic"], "A user imports a file.", depends_on=order)]
+        _, (req, part, one, two, epic, story) = imported(o, [rev(o, "INT-001")], items)
+        for k in (req, part, one):
+            o.promote(k, accept=True)
+        o.decide(o.decision("reject", [two], redirect=[two.id], reason="no such unit"))
+        o.promote(epic, accept=True)
+        o.add(two.id, "aggregate", [part.id], "Another unit, written by hand.")
+        x = o.ns["state"](story)
+        assert not o.ns["guards"](x) and not o.ns["import_ready"](x), order
+
+
 def case_a_covered_child_reworded_ends_no_review(e):
     """D55: an item that depends on an aggregate keeps its review when a child of the aggregate is reworded and the
     review of that edit confirms the meaning. A human's decision record about that child ends it, as a record
@@ -8733,7 +8895,7 @@ SWEPT = ("editorial", "equivalent", "same", "children", "uses", "binders", "rela
          "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing",
          "covers", "runners", "deferral", "changed", "impact",
          "supplements", "check_supplement", "asked", "fulfilled", "owes", "continue_work", "exposed", "walk",
-         "unwritten", "pending_below")
+         "unwritten", "pending_below", "realization", "raise_entry")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),
