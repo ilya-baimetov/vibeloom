@@ -8,9 +8,9 @@ text given and prints which test evidence stands afterwards, for a product requi
 the invariant that criterion depends on. Note: `2026-12-25-d59-test-evidence-trial.md`.
 
 Today a passing outcome counts while the whole basis of its submission is the same (I7 `applicable`). The trial lets
-it count while what its item says is the same (the item, the items it depends on, the terms these use, and the
-decision records about them) and no accepted work has changed what the test ran (I7 `reaches`, the relation D58 gave
-a failure).
+it count while what its item says is the same (the item, the items it depends on and the terms these use, read from
+the check of the submission itself) and no accepted work has changed what the test ran (I7 `reaches`, the relation D58
+gave a failure). A passing run then counts for the items its test names, whoever delivered it.
 """
 import importlib.util
 import pathlib

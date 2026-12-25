@@ -31,13 +31,13 @@ As the methodology would say it (M2, in place of the paragraph of D58):
 
 > A test's outcome, passing or failing, rests on what its item says and on what was run. An item says what it says together with the items it depends on and the terms these use. A test runs its own file, the code it exercises and the code within the basis of the components that own that code. A passing outcome counts until one of these changes. A failing outcome counts against accepted code where its submission changed none of what was run, and stays decisive until its item changes meaning or accepted work changes what was run.
 
-In the engine I7 `applicable` goes. `says` and `shown` are new, nine lines, and `linked` walks the accepted work in order as `failures` does (the script's one pair, 651 bytes more).
+In the engine I7 `applicable` goes. `says` and `shown` are new, nine lines, and `linked` walks the accepted work in order as `failures` does (the script's one pair, 856 bytes more). `shown` reads what the item said from the check of the submission itself, which lists every live item as it then stood, the way D58 reads it for a failure. So a passing run counts for the items its test names, whoever delivered it and whatever that delivery governed.
 
 What an item says leaves out its parents on purpose. A criterion states its own behaviour. When its story changes, the criterion is reviewed again (D59), and it either stands as written, in which case its test still shows what it showed, or it is revised, and then its evidence ends. A dependency is different: a criterion speaks of the invariant by reference, so a change of the invariant changes what the criterion says without touching its text. A term works the same way.
 
 ## 4. Why it loses nothing
 
-The old rule compared the whole basis. Everything the trial compares is part of that basis: the item, its dependencies and their terms stand in it, and the code a test reaches is owned by components that I7 `impact` puts among the roots of every submission that lists the test. So the trial ends a pass in a subset of the situations in which the canon ends it. What it no longer ends on:
+The old rule compared the whole basis. Everything the trial compares is part of that basis wherever the canon gives evidence at all: the item, its dependencies and their terms stand in it, and the code a test reaches is owned by components that I7 `impact` puts among the roots of every submission that lists the test. So the trial ends a pass in a subset of the situations in which the canon ends it. What it no longer ends on:
 
 | The canon also ended a pass when | Why the pass still shows what it showed |
 |---|---|
@@ -64,7 +64,7 @@ What is left of the delivery trial is its first part: a story's handoff governs 
 |---|---|
 | Cases | 392 of 395 on the trial text. Failing: case 1 ("a meaning change invalidates the other test in the same accepted submission"), 52/R1 (it calls `applicable` by name) and the D54 case on a criterion and an invariant that stand in no basis of each other. All three state the wide rule |
 | States | Section 2, six rows on both texts |
-| Decision records | Kept: a new accepted record about what the item says ends the pass, as the M2 table has it |
+| Decision records | A new accepted record about the item no longer ends a pass. A record explains, and what binds future work is restated as an item (M4 Binding decisions), so it changes neither what the item says nor what was run. The M2 table's row on records would then speak of reviews alone. No case states the old behaviour for a pass |
 | A failure | Unchanged. It could use `shown` for "its item changes meaning", which would add dependencies and terms. Not done |
 | Undeclared dependencies | A test that runs code its exercised components do not declare a dependency on keeps its evidence when that code changes. The same limit as D58 |
 | Not run | Named edits, sweeps, the Studio dry run, another model. A trial, not a canon text |
