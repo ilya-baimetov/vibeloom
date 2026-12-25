@@ -72,7 +72,7 @@ Shapes are validated before dispatch. `?` marks optional fields (default None), 
 config(schema, mode="pm", max_rounds=3, families[]=[], runners[]: runner(id,family,scope)=[])
 store(schema, revisions[]: revision(item, state: item_state))
 item(id, aliases[], kind, title?, text, derives_from[], provenance[]?, container_layer?, owns[]?,
-     depends_on[]?, constraint_type?, departs_from{}?, separates[]?, untestable_reason?, removed?)
+     depends_on[]?, constraint_type?, words[]?, departs_from{}?, separates[]?, untestable_reason?, removed?)
 item_rev(id, revision)
 item_state(id, revision, digest, lifecycle, base?, origin, sources?: snapshot,
            status, rounds=0, round_start?, author?: model_ref(model,family), approved_by?,
@@ -89,7 +89,7 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, a
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
 | Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` is the snapshot of the basis of the items the revision relates to, apart from those its generation also writes (I8 `revision_basis`), absent for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
 | Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). `departs_from` maps the ID of each default to the ID of the decision record that explains the departure. A supplied `untestable_reason` is nonblank and specific to EARS |
-| Kind fields | Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates` |
+| Kind fields | A term requires nonempty `words`, each holding a letter or digit and distinct under I5 `fold`, and only a term carries them. Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`. Trust boundaries require nonempty `separates` |
 | Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision. `automatic` is true on the justification the engine appends for a promotion (I9 `promote`) and absent on every other record |
 
 ```text
@@ -258,7 +258,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `projections()` | The graph at entry and the graph now, each followed by one variant per pending revision |
 |  | `changed_states()` | The states that differ from entry, new and terminal ones included |
 | Files | `sections()` | Map of item IDs to I4 items, None for an absent section |
-|  | `fields(i,whole=False)` | The item as a dictionary, without title, aliases and text unless `whole` |
+|  | `fields(i,whole=False)` | The item as a dictionary, without title, aliases, words and text unless `whole` |
 | Mutation | `create(i,origin,author,sources,imported)` | Store and return a pending I3 state on the current base |
 |  | `set_lifecycle(x,L)` | Update the state. On promotion write the head. On retiring a human edit that is still shown, restore the head |
 | Provenance | `records()` | The decision records in file order |
@@ -272,6 +272,8 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 | Graph | `closure(ids,edges)` | The IDs reachable from the seeds, seeds included, each expanded once |
 |  | `container_layer(i,g)` | The layer of a container, or of a component's sole parent container, else None |
 | Form | `ears(i)` | (subject, whether an unwanted clause is present) on a whole I4 parse, else None |
+|  | `fold(s)` | `s` in Unicode normalization form C and case-folded, with each run of whitespace as one space and none at its ends |
+|  | `whole(w,s)` | `fold(w)` occurs in `fold(s)` with no letter or digit adjoining it |
 |  | `valid_shape(i)` | The local I2 to I4 schema holds: section uniqueness, tier, closed kind and typed fields |
 |  | `parts(i,parents=False)` | The M3 realization kind sets, tests and plan excluded. With `parents`: (groups of minimum, optional maximum and kinds, optional kinds) |
 | Evaluation | `emit(check,disposition,detail,*xs)` | Add an I3 finding to the innermost collection, one per fault and offending edge or position |
@@ -326,11 +328,16 @@ def children(i,g):
 def relatives(i):
     return i.derives_from + i.depends_on + list(i.departs_from) + i.separates
 
+def uses(i,p):
+    return p.id != i.id and any(whole(w,s) for w in p.words for s in (i.title,i.text) if s)
+
 def binders(t,g,i=None):
     layer = container_layer(i,g) if i else None
     design = i.kind in ("component","container") if i else t == "system"
     out = set()
     for p in g.values():
+        if p.kind == "term" and (not i or uses(i,p)):
+            out.add(p.id)
         if p.kind == "constraint" and t != "intent" and (not i or p.id not in i.departs_from):
             out.add(p.id)
         if design and p.kind == "product_constraint" and p.container_layer and (
@@ -532,6 +539,11 @@ def structural(g,a):
             if c.id < d.id and (any(inside(p,d.owns) for p in c.owns)
                                 or any(inside(p,c.owns) for p in d.owns)):
                 emit("graph","block","overlap",c,d)
+    terms = [i for i in g.values() if i.kind == "term"]
+    for p in terms:
+        for q in terms:
+            if p.id < q.id and {fold(w) for w in p.words} & {fold(w) for w in q.words}:
+                emit("graph","block","word",p,q)
     for v in a.artifacts:
         if v.role != "plan" and len(owners(v.ref,g)) != 1:
             emit("graph","block","ownership",v,*owners(v.ref,g))
@@ -1107,7 +1119,7 @@ def in_force(keys):
     return all(current(k.id) and equivalent(k,ref(current(k.id))) for k in keys)
 
 def import_ready(x):
-    rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)
+    rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)
     intended = {k.id:k for k in x.sources.items + generation_of(x).outputs}
     return (not any(y.origin == "import" and y.lifecycle == "pending" and rank[tier(y.id)] < rank[tier(x.id)]
                     for y in active())

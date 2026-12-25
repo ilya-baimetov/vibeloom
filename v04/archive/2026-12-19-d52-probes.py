@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANON = os.path.join(HERE, "..", "vibeloom-implementation.md")
-HARNESS = os.path.join(HERE, "2026-12-20-d53-fixtures.py")
+HARNESS = os.path.join(HERE, "2026-12-25-d54-fixtures.py")
 
 
 def load():

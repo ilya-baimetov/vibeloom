@@ -8,6 +8,7 @@ VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic 
 |---|---|
 | Explicit obligations | Kinds, relations and rules (M3, M4) |
 | Live contract | Entry at any tier and reconciliation (M5) |
+| One language | Terms and the items they bind (M3, M4, M5, M6) |
 | Contract as eval | EARS items as completion and review criteria (M3, M4, M7) |
 | Bounded human surface | Modes, the attention view and the review walk (M6) |
 | Traceability by ID | Permanent IDs, derivation and traces (M2, M3, M8) |
@@ -32,7 +33,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Layer | One of contract, system design and code, each with its own authority (M3). System design and code are the work the contract governs. System design is held as items, so the graph, the rules and reconciliation cover it as well. |
 | Container layer | Presentation, application, domain or infrastructure (M3). |
 | Tier | A level within a layer (M3). The contract has five tiers. System design and code are one tier each. |
-| Item | A governed unit of the contract or the system design, with an ID, kind, text, parents, provenance and permitted attributes. |
+| Item | A governed unit of the contract or the system design, with an ID, kind, optional title, text, parents, provenance and permitted attributes. |
 | Kind | The closed type fixing tier, form, permitted parents and required realization (M3). |
 | Product requirement | A functional requirement, a non-functional requirement or a product constraint. |
 | Form | EARS or structured. A structured item is plain language with the attributes M3 requires of its kind. Its one obligation is that the items and code below it realize what it states. An EARS item is an item of a kind whose form is EARS. |
@@ -128,7 +129,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Pack part | Holds |
 |---|---|
 | Method | What the method requires of the task at its tier. |
-| Common items | The items every task of the tier reads: intent constraints and domain terms, or the whole intent tier for intent work. System-design work also reads the system design, the non-functional requirements, the product constraints and the bounded contexts. |
+| Common items | The items every task of the tier reads: intent constraints and terms, or the whole intent tier for intent work. System-design work also reads the system design, the non-functional requirements, the product constraints and the bounded contexts. |
 | Targets | The task's governing items in their order, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design items that descend from them. A round adds the review it answers. |
 | Near items | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces, the defaults it departs from, the containers it separates and the items that bind it. A review adds the revision's basis. A handoff adds its completion criteria and the items that the signatures in its write scope realize. |
 | Decision records | The accepted decision records about any item in the pack. |
@@ -154,16 +155,17 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 | Layer | Tiers | Authority | Role |
 |---|---|---|---|
-| Contract | Intent → product → story map → domain and, beside it, UX | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
+| Contract | Intent → product → the story map and, beside it, the domain. UX lies below the story map | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
 | System design | One tier, at C4 levels 1–3. The system context (C1) is a product view. Containers (C2) and components (C3) are declared | Agent-declared, independently reviewed, human-editable (M6) | Architect |
 | Code | One tier: C4 level 4 signatures, the code behind them, tests, and the migrations, build and deployment configuration that components own | Delegated. Governed down to signatures | Developer |
 
-**Intent by patterns.** A human supplies prose, exemplars, contrasts, deltas and mockups. Agents distil these into capabilities, traits, constraints and scenarios for approval. Exemplars inform traits. Mockups inform screens and can guide product and story-map work.
+**Intent by patterns.** A human supplies prose, exemplars, contrasts, deltas and mockups. Agents distil these into terms, capabilities, traits, constraints and scenarios for approval. Exemplars inform traits. Mockups inform screens and can guide product and story-map work.
 
 **Kinds.** Counts apply to parents of the named kinds. “May add” allows optional parents. In both relationship columns, “+” joins required parts and “or” separates alternatives. A current item missing a required realization is uncovered. A stated reason why an EARS item is untestable stands in for its tests.
 
 | Tier | Kind | Meaning | Form | Parents | Realized by |
 |---|---|---|---|---|---|
+| Intent | term | One meaning in the ubiquitous language, the vocabulary of every tier | structured, with every word or phrase that carries the meaning | root | — |
 | Intent | capability | Something the product lets its users do | structured | root | functional requirement |
 | Intent | trait | A differentiating quality the product must have | structured | root | any product kind |
 | Intent | constraint | A hard limit, a default or a stack mandate | structured, typed as one of the three | root | product constraint or non-functional requirement |
@@ -178,12 +180,11 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Story map | flow | A user journey through an epic | structured | exactly 1 epic | story |
 | Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product kinds | acceptance criterion + plan citation (M4) |
 | Story map | acceptance criterion | A condition a story's delivery shall meet | EARS | exactly 1 story | tests |
-| Domain | term | A word of the ubiquitous language | structured | ≥1 story or product requirement | — |
-| Domain | bounded context | A part of the domain with one consistent model | structured | ≥1 story or product requirement | aggregate + a hosting component |
-| Domain | aggregate | A cluster of domain objects changed as one unit | structured | exactly 1 bounded context, may add stories | entity |
-| Domain | entity | A domain object with identity | structured | exactly 1 aggregate, may add stories | — |
+| Domain | bounded context | A part of the domain with one consistent model | structured | ≥1 product requirement | aggregate + a hosting component |
+| Domain | aggregate | A cluster of domain objects changed as one unit | structured | exactly 1 bounded context | entity |
+| Domain | entity | A domain object with identity | structured | exactly 1 aggregate | — |
 | Domain | value object | A domain object defined by its value | structured | exactly 1 aggregate | — |
-| Domain | invariant | A rule that holds for an aggregate in every state | EARS with subject the aggregate or one of its entities | exactly 1 aggregate, may add stories and product requirements | tests |
+| Domain | invariant | A rule that holds for an aggregate in every state | EARS with subject the aggregate or one of its entities | exactly 1 aggregate, may add product requirements | tests |
 | UX | screen | A place in the user interface | structured with optional mockups | ≥1 story | interaction |
 | UX | interaction | A behaviour of a screen in response to a user | EARS with subject the screen or an actor on it | exactly 1 screen + ≥1 story or acceptance criterion | tests |
 | UX | UX constraint | A rule every affected screen shall follow | EARS with subject "the user interface", a screen or an actor | ≥1 product constraint, non-functional requirement or story | tests |
@@ -195,6 +196,10 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | System design | system requirement | A behaviour or quality of the whole system, a container or a component | EARS with subject "the system", the container or the component | ≥1 product requirement, container or component, may add domain and UX items | tests |
 
 Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table.
+
+**Language.** A term gives one meaning to its words, and each word belongs to one term. A term binds every other item that uses one of its words, at every tier, intent included, and so belongs to the basis of each. Its words are naming data: a revision that changes only them is editorial once its meaning is confirmed unchanged (M5), and the term then binds the items that use its words as they stand.
+
+**Model and story map.** The domain tier holds the model: what the business is, whatever the order of delivery. The story map holds what users do, slice by slice. Both derive from the product tier and share the terms, and neither derives from the other. What one of them shows the product tier to lack reaches the other through it, as an upward proposal and then a derivation. They meet in delegated work: a handoff that delivers a story takes the domain items whose code it changes among its governing items.
 
 **Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. Only a structurally valid component supplies this realization. An architecture decision record keeps the stack choice for each container layer left open by stack mandates.
 
@@ -210,6 +215,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
+| binds | term → every other item that uses it | An item uses a term when its title or text contains one of the term's words with no letter or digit beside it. Case is ignored, and each run of whitespace reads as one space. Each word belongs to one live term. |
 | binds | intent constraint → every item below intent | Limits and mandates always apply. A default applies except at an explicit departure. |
 | binds | product constraint scoped to a container layer → container and component | Applies throughout that container layer. |
 | binds | system requirement with subject "the system" → container and component | Applies throughout the system. |
@@ -235,7 +241,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 | Check | Rung | Obligation |
 |---|---|---|
-| `graph` | decidable | M3 holds for identity, form, references, derivation, ownership and hosting. Delegated work answers one handoff on its governing revisions. Code, tests and declarations respect ownership and scope. A plan change leaves one valid plan. |
+| `graph` | decidable | M3 holds for identity, form, terms, references, derivation, ownership and hosting. Delegated work answers one handoff on its governing revisions. Code, tests and declarations respect ownership and scope. A plan change leaves one valid plan. |
 | `ears-form` | decidable | Every item of an EARS kind is exactly one EARS statement. |
 | `coverage` | decidable | Each current item has its required realization. Each EARS item has a test naming it, including a negative test for an `If` clause, or states why it is untestable. Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. |
 | `run` | mechanical | All tests naming an item run and pass on current revisions. All runners in scope pass. Tests meet M2 independence. Code contracts stay active in the tested build. |
@@ -250,7 +256,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Tier boundary | Each item holds only its tier's detail and refers to items of other tiers through relations. |
 | Completeness | Children cover every obligation needing refinement. Any shortfall is a gap, which keeps the revision `unverified` until resolved. |
 | Dependencies | All dependencies appear as parents or relations. A decision record explains each departure from a default. |
-| Naming | Names follow the ubiquitous language and stay consistent across tiers. |
+| Naming | Each use of a meaning that a term defines is written in one of the term's words, each use of such a word for a concept of the domain carries that meaning, and names stay consistent across tiers. |
 | EARS subject | The subject of an EARS item names something that exists at its tier. |
 | Product and UX | Product items, UX items and the mockups they draw on agree, and the mockups' obligations appear as items. |
 | Platform | The revision fits the constraints and stack mandates that bind it. |
@@ -288,13 +294,13 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 | Class | Covers | Effect below |
 |---|---|---|
-| editorial | Typos, formatting and wording with unchanged meaning | Tests, runs and reviews below stay current without re-derivation. |
+| editorial | Typos, formatting and wording with unchanged meaning. A term's words count as wording | Tests, runs and reviews below stay current without re-derivation. |
 | meaning | Any change of behaviour, kind or attributes, and every change whose class is unsettled | Children are re-derived. Evidence below becomes unverified. |
 | relation | A changed parent or other relation of an item | The former and new endpoints and their dependents are affected. |
 | addition | A new item | The item's parents gain an obligation. The item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed. Obsolete descendants are proposed for removal. |
 
-**Typical starts.** New projects start at intent, existing ones with import. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
+**Typical starts.** New projects start at intent with its terms, existing ones with import. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
 **Propagation.** A change affects the changed items, those whose basis includes them and, one hop from either group, their parents and the containers they separate. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
@@ -326,7 +332,7 @@ Attention entries track pending decisions separately from status.
 
 ## M6. Human control
 
-**Modes.** Intent is always human-owned.
+**Modes.** Intent is always human-owned, and with it every term.
 
 | Mode | Lead | Human-owned tiers |
 |---|---|---|
