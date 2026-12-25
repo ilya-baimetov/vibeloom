@@ -25,7 +25,7 @@ None of these is applied. Each changes who approves what, or what one delivery m
 | 4 | How is an item parked that this release does not serve? | It asks for its realization without end. Removing a child by hand brings the request back (rows 6, 8). The run kept a list of its own outside the canon | A stated reason why an item is not realized yet stands in for its realization, as a stated reason stands in for the tests of an untestable item. The review judges the reason | He plans a full intent, a fairly complete product tier and a story map built out step by step (08:03Z). That plan leaves most product items without an epic for a long time. Open since D53 as "release slices" | One optional field and one clause in I7 `realization` |
 | 5 | Under which accept does the rewrite of a dependent take force after a model change? (open since D55) | An agent's rewrite of a story, criterion or screen is a proposal and waits for a direct accept in every mode | It rides on the accept of the model change, once an independent review agrees, as a re-derived child does | Same rule for everything whose basis a human-approved change has moved. The checks found that half of it exists: a derivation from the story already rewrites its criterion under the story's accept, and no pass asks for one | I9 `cascade` and `owes`, I8 `admissible` |
 
-Order if all five are taken: 5, 1, 3, 4, then 2.
+Questions 1 and 5 turned out to be one rule, and behind them stands a gap older than both. Section 8 has it. Order if all five are taken: 1 with 5, then 3, 4, and 2 last.
 
 ## 3. What was fixed
 
@@ -119,3 +119,53 @@ Numbered as in section 11 of the [D55 note](2026-12-25-d55-order-and-dependencie
 - The first form of section 5 rested on two figures that the simulation thread withdrew. The lesson is mine as well: a figure from another thread is a claim until its script has been read or rerun.
 - Rows 2, 3, 10 and 13 were read from the engine text and from the cases that pin them, not rebuilt as probes.
 - Fix 2 removes an option that could not work. Whether a human's accept should be able to uphold a downward design revision against dissent, with the human's reason as its justification, is a separate question and is not asked here.
+
+## 8. When an upstream accept covers an agent's revision
+
+Written after the card went out, while the first option was being prepared. It changes what questions 1 and 5 are about.
+
+**The ruling.** D28 (Ilya, in the register): downward re-derived contract items are auto-accepted when "(a) the upstream change was human-approved", (b) an independent reviewer model agrees and (c) no current executable evidence contradicts them. "Ilya's approval of the upstream edit covers its derived changes." Row 20 of the proposals he ruled on added that the first generation of each contract tier needs a direct accept.
+
+**What the engine checks.** That the item a derivation started from is accepted, which every current item is. It does not check that an upstream change exists which the revision follows. And it decides by the name of the task: a derivation may take the accept of its first root, while a repair or a reviewed alternative never may.
+
+**What that does.** [`2026-12-25-d56-authority-probe.py`](2026-12-25-d56-authority-probe.py) builds eleven situations on the standard project, lets a review agree with what the agent wrote and runs the real pass. Mode `pm` unless said.
+
+| Situation | Canon today | Trial rule |
+|---|---|---|
+| A new story under an accepted epic | Takes force. No human decides (row 9 of the run) | Waits for a direct accept |
+| The same in mode `vibe` | Takes force | Takes force |
+| A requirement changes its meaning. Its epic is rewritten and a second epic is new | Both take force | The rewrite takes force under the accept of the change. The new epic waits |
+| Nothing changed upstream. An agent derives a story again from its epic, with another meaning | **Takes force under the epic's old accept.** A human-owned story changes its meaning on one model's word and another's agreement | Waits for a direct accept |
+| An invariant changes its meaning. A repair rewrites the criterion that depends on it | Waits for a direct accept | Takes force under the accept of the invariant's change |
+| The same rewrite, sent as a derivation from the story | Takes force, under the accept the story got before the rule changed | Takes force under the accept of the invariant's change |
+| The same repair, after a fresh review agreed with the criterion against the new rule | Waits | Waits: the change was met and nothing calls for a rewrite |
+| The invariant is only reworded. An agent rewrites the criterion | Waits | Waits |
+| An epic of two requirements loses one. A repair drops the lost parent | Waits | Takes force under the accept of the removal |
+| A requirement is removed. A derivation removes the bounded context that hung from it alone | Waits, against M6. A defect: section below | Takes force under the accept of the removal |
+| The invariant change as the pass runs it: the review dissents, the round offers an alternative, a review agrees with it | The human gets a dispute entry and a proposal entry | The alternative takes force and the dispute closes. The dispute entry was open in between |
+
+Row 4 is the gap. It is not what D28 says, and in it the contract is no longer human-approved. The simulated run reports nothing of the kind: an agent that only answers requests never rewrites an item unasked. Nothing in the canon keeps an agent to that.
+
+**The trial rule**, as the methodology would say it (M6 Approval paths, three rows in place of the two on downward derivation and the one on agent proposals):
+
+| An agent's revision | Becomes current through |
+|---|---|
+| A new item in a tier human-owned at promotion | A direct accept |
+| A new item derived in any other tier | A direct accept, or the accept of the parent it was derived from |
+| A rewrite or a removal | A direct accept, or the accept of a change directly upstream of the item that no agreeing review of the replaced revision has met |
+
+Directly upstream means what the item relates to, what binds it and what its dependencies cover. An upward proposal and an import candidate take a direct accept, as now, and so does every rewrite that nothing upstream called for. The conditions on review, evidence and unchanged inputs stay. In the engine this is `sources`, fourteen lines in place of the four of `first_generation`, a head of `cascade` of four lines for seven, and two lines of `generate` (the `authority.md` trial of [`2026-12-25-d56-trials.py`](2026-12-25-d56-trials.py)).
+
+Put shortly: a human decides each birth in the tiers they own, the consequences of what a human accepted take force when a second model agrees, and everything else an agent writes is a proposal.
+
+**What it costs and what is open.**
+
+| Point | State |
+|---|---|
+| Cases | 322 of 367 hold on the trial. The 45 that fail state today's rule, most of them by letting a new intent item take an upstream accept. Restating them is mechanical and not done |
+| A new item that follows an approved change | The trial asks for a direct accept in an owned tier. D28's letter would cover it. Stricter than the ruling in this one place, and simpler: no first generation to define. Ilya's to choose |
+| The dispute entry | It stays open while the alternative is written and reviewed. Holding it back until the limit is a further change, not in the trial |
+| Sweeps, named edits, another model | None. A trial, not a canon text |
+
+**A defect found on the way, not yet fixed.** A derivation from a removed item that removes its orphaned child should take the accept of the removal (M6: "or removes its item"). It never does: `generate` records the revision's sources on the graph with its roots, and `cascade` compares them on the graph without, so a removed root is missing on one side. Comparing on the same graph is one line (the `orphan-removal.md` trial): the probe's row then takes force, and 367 of 367 cases hold. I have left the canon as it is until the ruling, since the same function changes if the trial rule is taken, and the sweeps of the checks thread are running on the present text.
+
