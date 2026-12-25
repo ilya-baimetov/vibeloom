@@ -6020,6 +6020,94 @@ def case_a_removed_criterion_leaves_the_handoff_to_be_drawn_again(e):
     assert [(f.check, f.detail) for f in e.log[-1].checks[0].findings] == [("graph", "refresh")]
 
 
+def case_a_test_rests_on_every_path_it_names(e):
+    """D58, I7 `reaches`: a test that names code of two components rests on what either depends on, and work that
+    changes several components ends the failures of every test that rests on one of them."""
+    ns = e.ns
+    a, b, c, d = (f"src/{k}/lib.rs" for k in "abcd")
+    e.add("SYS-006", "component", ["SYS-001", "PRD-002"], owns=["src/d"], depends_on=[])
+    e.add("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/c"], depends_on=["SYS-006"])
+    both = {"src/a/tests/it.rs": [("t1", [a, c], ["ears:PRD-001"])],
+            "src/c/tests/it.rs": [("t2", [c], ["ears:PRD-002"])], "src/b/tests/it.rs": [("t3", [a], ["ears:PRD-002"])]}
+    e.submit({k: "v" for k in (a, b, c, d)}, tests=both)
+    failed = lambda k: {t for _, t in ns["failures"](ns["current"](k))}
+    for path in (b, d):
+        e.submit({}, tests=both, failing=["t1"], expect="reject")
+        assert failed("PRD-001") == {"t1"}
+        e.submit({path: "w"}, tests=both)
+        assert not failed("PRD-001"), f"{path} serves one of the two paths"
+    e.submit({}, tests=both, failing=["t2", "t3"], expect="reject")
+    assert failed("PRD-002") == {"t2", "t3"}
+    e.submit({d: "x"}, tests=both)
+    assert failed("PRD-002") == {"t3"}, "of two failures of one item, the work ends the one it reaches"
+    e.submit({}, tests=both, failing=["t2"], expect="reject")
+    e.submit({b: "x", d: "y"}, tests=both)
+    assert not failed("PRD-002")
+
+
+def _linted(e, *lints):
+    """A project of two components, `SYS-002` with code in `src/a` and `lib/a` and `SYS-003` with code in `src/b`. The
+    runners named in `lints` cover `src`. With it comes a function: work under a handoff of one component that lists
+    one of its files as it stands, for which the runners give the outcomes named."""
+    o = Engine(e.source)
+    e.others.append(o)
+    ns = o.ns
+    ns["config"] = type(ns["config"])("0.4.0", runners=[ns["runner"]("unit", "tests", "workspace")] + [
+        ns["runner"](k, "lint", "src") for k in lints])
+    o.start()
+    o.write(o.item("INT-001", "capability"),
+            o.item("PRD-001", "functional_requirement", ["INT-001"], "The service shall work.",
+                   untestable_reason="manual"),
+            o.item("SYS-001", "container", ["PRD-001"], container_layer="application"),
+            o.item("SYS-002", "component", ["SYS-001", "PRD-001"], owns=["lib/a", "src/a"]),
+            o.item("SYS-003", "component", ["SYS-001", "PRD-001"], owns=["src/b"]))
+    o.submit({"src/a/x.rs": "1", "lib/a/x.rs": "1", "src/b/x.rs": "1"})
+
+    def work(id, path, expect, **outcomes):
+        h = _hand(o, id)
+        w = ns["submission"]("0.4.0", h.work_id, False, input_revisions=h.slice.items,
+                             artifacts=[v for v in o.code.artifacts if v.ref == path])
+        return o.submit({}, under=h, artifacts=w.artifacts, expect=expect, runner_outcomes=[
+            ns["runner_outcome"](k, v, ns["inputs_digest"](w)) for k, v in {"unit": "pass", **outcomes}.items()])
+    return o, work
+
+
+def case_a_runner_failure_ends_with_code_the_runner_ran(e):
+    """D58, I7 `touches`: a failed runner keeps its component in drift until accepted work changes code that lies
+    under the runner and belongs to the failed submission's basis. Another component's code under the runner does not
+    end it, and neither does the component's own code elsewhere, though that answers the request for a repair: the
+    next pass asks again. Work on two components ends the failures of both."""
+    o, work = _linted(e, "lint")
+    ns, under, aside, other = o.ns, "src/a/x.rs", "lib/a/x.rs", "src/b/x.rs"
+    failed = lambda id: ns["failures"](ns["current"](id))
+    key = work("SYS-002", under, "reject", lint="fail").change_id, "runner", "lint"
+    asks = lambda: [q for q in ns["outstanding"]() if (q.kind, q.detail) == ("code", key)]
+    assert failed("SYS-002") == [key] and not failed("SYS-003"), "the work rests on one of the two components"
+    o.submit({other: "2"})
+    assert failed("SYS-002") == [key], "code under the runner that the failed work did not rest on"
+    full_pass(o, ["SYS-002"])
+    q, = asks()
+    o.submit({aside: "2"}, answers=[q.id])
+    assert q not in ns["outstanding"]() and failed("SYS-002") == [key], "the component's code outside the runner"
+    full_pass(o, ["SYS-002"])
+    q, = asks()
+    assert ns["current"]("SYS-002").status == "drift"
+    more = work("SYS-003", other, "reject", lint="fail").change_id, "runner", "lint"
+    assert failed("SYS-003") == [more]
+    o.submit({under: "2", other: "3"}, answers=[q.id])
+    assert not failed("SYS-002") and not failed("SYS-003") and not asks()
+
+
+def case_every_failed_runner_counts_and_no_missing_one(e):
+    "D58, I7 `failures`: each runner that failed marks the component, and one whose outcome is missing does not."
+    o, work = _linted(e, "lint", "style")
+    failed = lambda: o.ns["failures"](o.ns["current"]("SYS-002"))
+    work("SYS-002", "src/a/x.rs", None, lint="pass")
+    assert ("run", "runner") in [(f.check, f.detail) for f in o.log[-1].checks[0].findings] and not failed()
+    s = work("SYS-002", "src/a/x.rs", "reject", lint="fail", style="fail")
+    assert failed() == [(s.change_id, "runner", "lint"), (s.change_id, "runner", "style")]
+
+
 def case_second_redirect_moves_the_deferral(e):
     "Codex 5, E6: a deferral redirected a second time is shown with the second redirect."
     e.files["INT-004"] = e.item("INT-004", "capability")

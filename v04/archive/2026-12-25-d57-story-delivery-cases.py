@@ -1,6 +1,6 @@
-"""D57 trials: the cases of the trial `story-delivery.md`, and its named edits. A part of a harness, not run by itself.
+"""The cases of the trial `story-delivery.md`, and its named edits. A part of a harness, not run by itself.
 
-`2026-12-25-d57-trials.py` puts them into a copy of `2026-12-25-d54-fixtures.py` and writes it as
+`2026-12-25-d58-story-delivery-trial.py` puts them into a copy of `2026-12-25-d54-fixtures.py` and writes it as
 `story-delivery-fixtures.py`. A function that bears the name of a case of the harness stands in its place, and the
 others are new. EDITS changes single lines of the harness, DROPPED names its edits of lines that the trial rewrites,
 NAMED holds the edits of the lines the trial writes.
@@ -212,33 +212,6 @@ def case_a_handoff_holds_the_work_to_the_rules_its_governing_items_depend_on(e):
     e.submit({lib: "h1"}, under=h, tests=verifies(lib, "USM-003"), expect="reject")
     assert [(f.detail, [u.ref for u in f.subjects]) for f in e.log[-1].checks[0].findings] == [("tests", ["DOM-003"])]
     e.submit({lib: "h1"}, under=_hand(e, "USM-002"), tests=verifies(lib, "USM-003", "DOM-003"))
-
-
-def case_expired_runner_failure_is_recomputed(e):
-    """Codex 5, E5, with repair 2: a failed runner keeps its component in drift when an unrelated item changes that the
-    submission's handoff governed. An accepted change to a file under that runner ends it, and the pass of that
-    submission revisits the component."""
-    case_runner_drift(e)
-    o = e.others[0]
-    ns, path = o.ns, "src/lib.rs"
-    sig = ns["sig"]("a::run", path, "pub fn run()", ["SYS-004"])
-    o.write(o.item("INT-002", "capability"))
-    o.submit({path: "b"}, declared=[sig])
-    h = _hand(o, "SYS-002", "INT-002")
-    w = ns["submission"]("0.4.0", h.work_id, False, input_revisions=h.slice.items, artifacts=o.code.artifacts)
-    outcomes = [ns["runner_outcome"](k, v, ns["inputs_digest"](w)) for k, v in (("lint", "fail"), ("unit", "pass"))]
-    o.submit({path: "b"}, declared=[sig], under=h, runner_outcomes=outcomes, expect="reject")
-    full_pass(o, replies=[(o.reply(rev(o, "SYS-002")), [])])
-    x = ns["current"]("SYS-002")
-    assert x.status == "drift" and ns["failures"](x)
-    o.files["INT-002"] = o.item("INT-002", "capability", text="A changed capability")
-    full_pass(o, decisions=[o.decision("accept", ["INT-002"])])
-    assert ns["failures"](x) and x.status == "drift"
-    before = ns["accepted"]()
-    s = o.submit({path: "c"}, declared=[sig])
-    assert not ns["failures"](x)
-    c = full_pass(o, ns["impact"](s, before, ns["accepted"](), ns["live_graph"]()))
-    assert "SYS-002" in ids(c.items) and x.status == ns["status"](x, []) != "drift"
 
 
 # ------------------------------------------------------------------ new
@@ -496,50 +469,6 @@ def case_a_request_for_evidence_wants_a_delivery_that_answers_for_the_item(e):
 # ------------------------------------------------------------------ the defects found on the way
 
 
-def case_a_criterion_removed_after_the_handoff_sends_the_work_back(e):
-    """Repair 1, in the canon as well: work under a handoff whose criterion has been removed since is sent back for a
-    refreshed handoff."""
-    _two_stories(e, one=False)
-    h = _hand(e, "USM-002")
-    e.change("USM-003", "gone", removed=True)
-    e.submit({_LIB: "one"}, under=h, expect="reject")
-    assert _refused(e) == ["refresh"]
-
-
-def case_a_failure_outlasts_a_change_elsewhere(e):
-    """Repair 2, in the canon as well: a test that failed on accepted code keeps its item in drift when an unrelated
-    item changes its meaning, though that item stood in the basis of the submission that failed."""
-    _two_stories(e, two=True)
-    assert _state_of(e, "USM-003") == "ok"
-    s = e.submit({}, failing=("t_one",), expect="reject")
-    assert "USM-005" in ids(s.basis.items) and _state_of(e, "USM-003") == "drift"
-    e.change("USM-005", "When a user deletes a contact, the system shall ask twice.")
-    assert _evidence(e, "USM-003") == ["t_one"], "the earlier delivery's evidence still stands"
-    assert _state_of(e, "USM-003") == "drift"
-
-
-def case_a_failure_ends_with_the_code_its_test_reaches(e):
-    """Repair 2, in the canon as well: a failure ends when an accepted submission changes code that the test reaches,
-    also through a component dependency, or the test's own file, and not when it changes other code."""
-    a, b, d = "src/a/lib.rs", "src/b/lib.rs", "src/d/lib.rs"
-    e.add("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/d"], depends_on=[])
-    e.submit({a: "1", b: "1", d: "1"}, tests={"src/a/tests/a.rs": [("t_a", [a], ["ears:PRD-001"])]})
-    e.submit({}, failing=("t_a",), expect="reject")
-    failures = lambda: [k for _, k in e.ns["failures"](e.ns["current"]("PRD-001"))]
-    assert failures() == ["t_a"]
-    e.submit({d: "2"}, rerun=[])
-    assert failures() == ["t_a"], "a component that the test's own does not depend on"
-    e.submit({b: "2"})
-    assert failures() == [], "a component that it does depend on, and the test had to pass again"
-    far = {"src/a/tests/far.rs": [("t_far", [d], ["ears:PRD-002"])]}       # a test of another component's code
-    e.submit({}, tests=far)
-    e.submit({}, failing=("t_far",), expect="reject")
-    failures = lambda: [k for _, k in e.ns["failures"](e.ns["current"]("PRD-002"))]
-    assert failures() == ["t_far"]
-    e.submit({"src/a/tests/far.rs": "rewritten"}, tests=far)
-    assert failures() == []
-
-
 def case_a_failure_under_a_neighbours_handoff_is_the_items_own(e):
     """Repair 2: a test that fails on accepted code under the handoff of another story marks its own item, though the
     submission does not rest on it. It ends when that item changes its meaning."""
@@ -551,17 +480,25 @@ def case_a_failure_under_a_neighbours_handoff_is_the_items_own(e):
     assert not e.ns["failures"](e.ns["current"]("USM-003")) and _state_of(e, "USM-003") == "unverified"
 
 
-def case_a_failure_counts_only_on_accepted_code(e):
-    """Repair 2: a refused submission in which a test fails on code that the submission changed says nothing about the
-    accepted code. One in which it fails beside a change that the test does not reach does."""
-    d = "src/d/lib.rs"
-    _two_stories(e)
-    e.add("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/d"], depends_on=[])
-    failures = lambda: [k for _, k in e.ns["failures"](e.ns["current"]("USM-003"))]
-    e.submit({_LIB: "two"}, failing=("t_one",), expect="reject")
-    assert failures() == []
-    e.submit({d: "1"}, failing=("t_one",), expect="reject")
-    assert failures() == ["t_one"]
+def case_a_failure_outlasts_an_answer_that_does_not_reach_it(e):
+    """Repair 7, in the canon as well: a criterion is tested in two components, and one of the tests fails. Work under
+    the story's handoff that changes the other component answers the request for a repair without running the failing
+    test. The failure stays and the next pass asks again."""
+    ns, far = e.ns, "src/d/lib.rs"
+    _two_stories(e, one=False)
+    e.add("SYS-005", "component", ["SYS-001", "UX-001"], owns=["src/d"], depends_on=[])
+    both = {**_T_ONE, "src/d/tests/far.rs": [("t_far", [far], ["ears:USM-003"])]}
+    e.submit({_LIB: "1", far: "1"}, under=_hand(e, "USM-002"), tests=both)
+    f = e.submit({}, failing=("t_one",), expect="reject")
+    asks = lambda: [q for q in ns["outstanding"]() if (q.kind, q.detail) == ("code", (f.change_id, "t_one"))]
+    full_pass(e, ["USM-003"])
+    q, = asks()
+    s = e.submit({far: "2"}, under=_hand(e, "USM-002"), rerun=("t_far",), answers=[q.id])
+    assert ids(s.tests) == ["t_far"] and not asks()
+    assert _state_of(e, "USM-003") == "drift"
+    full_pass(e, ["USM-003"])
+    e.submit({_LIB: "2"}, under=_hand(e, "USM-002"), answers=[asks()[0].id])
+    assert _state_of(e, "USM-003") == "ok" and not asks()
 
 
 def case_a_refused_story_is_answered_by_a_handoff_of_the_story(e):
@@ -625,8 +562,7 @@ DROPPED = (
     "a handoff keeps one criterion (V33.1)",
     "a handoff keeps product and design criteria alone (G29.1)",
     "a handoff pack shows product criteria alone (G29.2)",
-    "a failed runner counts against every item of the basis (D53, cut 18)",
-    "Codex 5, V12: a decision record clears a confirmed failure",
+    "D58: a removed criterion is still asked of the work",
 )
 
 # (function, start of the edited line, label) -> why no case can tell the edit from the original
@@ -736,22 +672,11 @@ NAMED = {
         "(t.id in v.criteria and covered(i,v.tests))", "covered(i,v.tests)"),
     "story delivery, repair 1: a removed criterion is looked up": (
         "    need = set(h.criteria) & g.keys() if h else", "    need = set(h.criteria) if h else"),
-    "story delivery, repair 2: a failure ends when anything in the submission's basis changes, as today": (
-        "        elif s.basis and any(equivalent(i,ref(x)) for i in c.checks[0].inputs if i.id == x.id):\n",
-        "        elif applicable(s,g,a) and any(equivalent(i,ref(x)) for i in c.checks[0].inputs if i.id == x.id):\n"),
-    "story delivery, repair 2: a failure never ends": (
-        "            failed = [(p,t,r,k) for p,t,r,k in failed if not again(p,t,r)]\n", ""),
-    "story delivery, repair 2: a failure outlasts a change of its item": (
-        "        elif s.basis and any(equivalent(i,ref(x)) for i in c.checks[0].inputs if i.id == x.id):\n",
-        "        elif s.basis:\n"),
     "story delivery, repair 2: a failure marks only items in the submission's basis": (
-        "if t.id == r.test_id and x.id in tags(t,\"ears\") and not again(s,t,None))",
-        "if t.id == r.test_id and x.id in tags(t,\"ears\") and x.id in ids_of(s.basis.items) and not again(s,t,None))"),
-    "story delivery, repair 2: a failure on changed code counts": (
-        "x.id in tags(t,\"ears\") and not again(s,t,None))", "x.id in tags(t,\"ears\"))"),
-    "story delivery, repair 2: a failed runner counts against every item of the basis (D53, cut 18)": (
-        "                          and covers(r,revision_view(x).owns) and not again(s,None,r))\n",
-        "                          and not again(s,None,r))\n"),
+        "                    t.id == r.test_id and x.id in tags(t,\"ears\") for t in s.tests)]\n",
+        "                    t.id == r.test_id and x.id in tags(t,\"ears\") for t in s.tests) and x.id in ids_of(s.basis.items)]\n"),
+    "story delivery, repair 7: an answered request ends the failure it was about, as today": (
+        "    return [k for p,k in failed]\n", "    return [k for p,k in failed if not fulfilled(x,\"code\",k)]\n"),
     "story delivery, repair 3: a refused story's request holds the neighbours it ran, as today": (
         "                 ids_of(h.governing) | wrote(a,b) | {i.id for p in changed(a,b) for i in owners(p,g)})\n",
         "                 impact(s,a,b,g))\n"),
