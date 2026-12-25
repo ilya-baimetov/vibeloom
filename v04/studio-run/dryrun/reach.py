@@ -97,17 +97,21 @@ def main(canon, texts):
             print(f"| {pathlib.Path(t).stem} | {' | '.join(cells)} | {statistics.median([len(reach[k]) for k in kids]):g}, {max(len(reach[k]) for k in kids)} | "
                   f"{statistics.median(deep):g}, {max(deep)} | {statistics.mean(sizes):.1f}, {max(sizes)} |")
     print("\n### Wrong items caught\n\nEvery change of a model item, and the items that truly rely on it.\n")
-    print("| Text | All links stated | Half of the fine links left out, five draws | Items that a lesser text loses in the draws |\n|---|---|---|---|")
+    print("The last column but one counts a pair as well where the review of a third item ends and that reviewer reads both.\n")
+    print("| Text | All links stated | Half of the fine links left out, five draws | The same, in front of some reviewer | Items that a lesser text loses in the draws |\n|---|---|---|---|---|")
     first = {}
     for t in texts:
-        row = []
+        row, shown = [], []
         for keep in (None, *range(5)):
             m = got[t, True, keep]
             pairs = {(k, x) for k, ms in m["truth"].items() for x in ms}
+            both = [set(h) for h in m["holds"].values()]
+            shown.append(sum(any(x in h and k in h for h in both) for k, x in pairs))
             row.append((len({(k, x) for k, x in pairs if x in m["holds"][k]}), len(pairs), {(k, x) for k, x in pairs if x in m["holds"][k]}))
         lost = [sorted(first[n][2] - r[2]) for n, r in enumerate(row)] if first else [[]] * 6
         first = first or dict(enumerate(row))
         print(f"| {pathlib.Path(t).stem} | {row[0][0]} of {row[0][1]} | {', '.join(str(r[0]) for r in row[1:])} of {row[0][1]} | "
+              f"{', '.join(map(str, shown[1:]))} | "
               f"{'; '.join(', '.join(f'{k} on {x}' for k, x in l) or 'none' for l in lost[1:])} |")
     (folder / "reach.json").write_text(json.dumps({str(k): v for k, v in got.items()}), encoding="utf-8")
 

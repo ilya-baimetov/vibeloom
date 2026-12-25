@@ -1,12 +1,12 @@
 {
- "canon": "7e4524c", "harness": "v04/archive/2026-12-25-d54-fixtures.py",
+ "canon": "79c3870", "harness": "v04/archive/2026-12-25-d54-fixtures.py",
  "mode": "pm", "max_rounds": 3, "families": ["anthropic", "google"], "runners": [["unit", "tests", "workspace"]],
  "roles": {
   "author": {"cli": "claude", "model": "claude-opus-5-6", "family": "anthropic", "effort": "xhigh"},
-  "tester": {"cli": "claude", "model": "claude-opus-5-6", "family": "anthropic", "effort": "xhigh"},
+  "tester": {"cli": "agy", "model": "gemini-4-neon-xhigh", "family": "google", "effort": "xhigh"},
   "reviewer": {"cli": "agy", "model": "gemini-4-neon-xhigh", "family": "google", "effort": "xhigh"},
-  "developer": {"cli": "agy", "model": "gemini-4-neon-xhigh", "family": "google", "effort": "xhigh"},
-  "hotfixer": {"cli": "agy", "model": "gemini-4-neon-xhigh", "family": "google", "effort": "xhigh"}
+  "developer": {"cli": "claude", "model": "claude-opus-5-6", "family": "anthropic", "effort": "xhigh"},
+  "hotfixer": {"cli": "claude", "model": "claude-opus-5-6", "family": "anthropic", "effort": "xhigh"}
  },
  "order": ["intent", "prd", "domain", "usm", "ux", "system"],
  "caps": {"prd": 7, "domain": 7, "usm": 12, "ux": 3, "system": 6},

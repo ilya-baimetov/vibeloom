@@ -1,9 +1,9 @@
 # What the driver found about the canon
 
-Found on commits 7153c98 (D54) and 48cc4c4 (D55) and looked at again on 7e4524c (D56), all executed through `v04/archive/2026-12-25-d54-fixtures.py`, on
+Found on commits 7153c98 (D54) and 48cc4c4 (D55) and looked at again on 7e4524c (D56), 4105734 and 79c3870 (D57), all executed through `v04/archive/2026-12-25-d54-fixtures.py`, on
 25 December 2026. The models were stand-ins, so nothing here says how well models follow the canon. Each row was seen in a run or read in
 the pseudo-code, as the column before the last says. The last column says what became of it. D56 repaired rows 1, 14, 15 and 16, and the
-driver no longer works around those.
+driver no longer works around those. D57 changed none of the rows. The driver now runs on 79c3870, see the last section.
 
 | # | Finding | Where | Consequence | Seen | On 7e4524c (D56) |
 |---|---|---|---|---|---|
@@ -53,6 +53,8 @@ The project has 35 items, and four seeds ran at each pair of rates. The seeds ar
 - The rates are made up. Only real calls can say how often a reviewer objects.
 
 ## Three narrower texts on trial
+
+**Superseded, 25 December, 19:40 UTC.** Trial 3 became the trial `direct-review` of the last section, and its figures there replace the ones here. Trial 1 became D57.
 
 The ideation thread wrote two trial texts (`v04/archive/2026-12-25-d56-trials.py`). I added a third as a lower bound: the review of an item rests on its direct
 inputs, its children and what a dependency covers, and no longer on the inputs of its inputs. In the second trial text, the first line of `capture` becomes
@@ -119,3 +121,70 @@ the reviewed item, and what its dependencies expose, as written. Ilya has ruled 
 - The baseline on D57 is accepted, and all twelve events of the protocol end as described, with the system requirements in place. C5 costs one human decision.
 - On the commit itself, whose methodology text differs in every prompt, the dice fall differently. 10 of 12 runs settle there on the project without system requirements. The other two, both at 16% gaps, had grown to 55 items when they were stopped at 140 events. On D56 it was 11 of 12. Four seeds per rate cannot tell the two texts apart.
 - The narrow context saves little beyond D57 in this project and about a fifth of a review's reading in the shop. Its price is about three of 84 pairs.
+
+## The settled text (79c3870) and the trial `direct-review`, 25 December, 19:40 UTC
+
+79c3870 is D57 with one implied clause cut. The driver now runs on it, with the roles that Ilya chose for the run: Claude Opus 5.6 writes the contract, the design
+and the code, Gemini 4 Neon reviews and writes the tests. `direct-review` (`v04/archive/2026-12-25-d57-trials.py`) is a trial and no canon: the review of an item rests on what its
+reviewer reads, one step away, plus the terms those items use. Both texts ran on the same commit, so that every prompt holds the same methodology.
+
+**On 79c3870 itself.** The baseline is accepted with 35 items, 46 events, 69 reviews, 14 human decisions and 102 calls. All twelve events end as the protocol
+describes. They cost 183 calls, and C5 costs one human decision. Both harnesses give one trace. The fixtures did not change, and the port rules agree on all 480 decisions and 529 pairs.
+
+**Reach**, on the shop with four system requirements, 120 items. Median and maximum of the reviews that one change ends, the item itself included.
+
+| One change of | 79c3870 | `direct-review` |
+|---|---|---|
+| A requirement | 66.5, 89 | 5, 8 |
+| A domain item | 20, 83 | 11, 25 |
+| A story-map item | 4, 34 | 3, 10 |
+| A UX item | 3, 10 | 3, 7 |
+| A design item | 21, 37 | 5, 11 |
+| One gap on a requirement, one child revised | 34, 83 | 5, 10 |
+| The same, and everything below derived again with a new meaning | 34, 83 | 23, 58 |
+| Items that a review rests on, mean and maximum | 24.3, 82 | 11.8, 27 |
+
+**Wrong items caught**, same project, of 84 pairs. With every link stated both texts catch 84. With half of the links below the aggregates left out, five draws:
+
+| Counted as caught when | 79c3870 | `direct-review` |
+|---|---|---|
+| The review of the wrong item itself ends | 82, 77, 77, 73, 75 (mean 76.8) | 72, 69, 66, 65, 67 (mean 67.8) |
+| Some review ends whose reviewer reads both items | 84, 81, 83, 82, 83 (mean 82.6) | 84, 81, 82, 81, 83 (mean 82.2) |
+
+**One change end to end**, on the dry-run project with system requirements, 37 items, no dice in the baseline and 8% dissents in the events.
+
+| Change | 79c3870: reviews, model calls | `direct-review`: reviews, model calls |
+|---|---|---|
+| C1, a requirement reworded with a new meaning | 34, 44 | 17, 27 |
+| C5, a right hot-fix and its amendment | 32, 44 | 10, 20 |
+| C6, a requirement removed | 35, 49 | 31, 44 |
+| C3, a story added | 42, 57 | 43, 56 |
+| D1, a design item described anew | 10, 15 | 10, 16 |
+
+The other eight events cost up to three calls each, and every fault is caught by the same check on both texts. F6 is missed on both, as planned. Human decisions differ by chance: a dissent on the same item went to the
+human in C1 on the trial only, and two dissents did so in C3 on 79c3870 only.
+
+**Settling**, 8% dissents, the reviewer throws the dice again whenever its message changes. A run counts as unsettled when it is stopped at 140 events.
+
+| Project, gaps, seeds | 79c3870: settled | `direct-review`: settled | One gap on a requirement, one child revised, 79c3870 | The same, `direct-review` |
+|---|---|---|---|---|
+| 35 items, 16%, 1 to 8 | 6 of 8 | 7 of 8 | 28 (8 answers), 43 (6) | 9 (15), 10 (3) |
+| 37 items with system requirements, 16%, 1 to 8 | 6 of 8 | 7 of 8 | 30 (11), 47 and 49 | 9 (12), 10 (5) |
+| 35 items, 4 and 8%, 1 to 4 | 8 of 8 | 8 of 8 | 28 (2) | 9 (4) |
+| 35 items, 4%, each gap answered with a new child, 1 to 4 | 4 of 4 | 4 of 4 | none | none |
+| All | 24 of 28 | 26 of 28 | | |
+
+The last two columns count the reviews that the answer ended or replaced at once. Five answers on 79c3870 and three on the trial are left out: they show 1 or 2,
+because the pass after the answer replaced only a review still waiting, or the requirement was a new one with little below it.
+
+| All 28 runs | 79c3870 | `direct-review` |
+|---|---|---|
+| Gaps found after the first delivery | 144 | 143 |
+| Reviews after the first delivery | 2,670 | 2,344 |
+| Model calls | 6,203 | 5,681 |
+
+- One answer to a gap on a requirement costs a third of what it did. A whole troubled run costs only a tenth less: 8% of the calls and 12% of the reviews. In the 16 runs per text at 16% gaps, answers on requirements ended 679 reviews on 79c3870 and 261 on the trial, and deliveries ended 400 and 556. A delivery ends the reviews of the items right above the code on either text. On 79c3870 an answer had often ended those already, so the trial moves part of the bill to the next delivery. The rest is gaps at other places and different dice.
+- The trial saves most in C1 and C5, where a requirement changes and most of what stands below it stays as it was. It saves little in C6 and nothing in C3 and D1.
+- 24 and 26 of 28 say nothing about a difference in settling. The four and two unsettled runs all had 16% gaps and had grown to between 55 and 60 items when they were stopped. A gap on an item without children adds one, and the rate does not fall as the contract fills up. A real reviewer should find fewer gaps over time, so 16% for ever is a hard case and not a forecast.
+- Leaving out links hurts an item's own review on the trial, by nine of 84 pairs. Nearly all of these pairs still come before a reviewer who reads both items. That reviewer is asked about another item, though. Whether a model then speaks up about the neighbour is not shown here, and stand-ins cannot show it.
+- The dry-run project is small. One epic and one bounded context hang from all its functional requirements.
