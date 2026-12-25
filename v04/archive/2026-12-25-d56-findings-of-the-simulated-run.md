@@ -67,8 +67,8 @@ Each review that runs again has some chance p of raising a new dissent or gap. E
 | Factor | What sets it today | Lever |
 |---|---|---|
 | k, reviews ended by one change | A review holds the fingerprints of every file its item owns or links to, so one delivery ends the review of every item with a test in a file it touched | Fingerprint the linked elements and not the files. At the build |
-| | A review's context takes each child of the item with that child's whole basis | Take the child as itself. Tried: 6 of 366 cases state today's rule, one of them an earlier explicit decision. Not applied |
-| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, point 4) | Take the child requirement as itself. Tried: 365 of 366 cases hold, and the one that fails states the leak. Not applied, measurement asked of the checks thread |
+| | A review's context takes each child of the item with that child's whole basis | Take the child as itself. Tried on top of the row below: 6 of 367 cases state today's rule, one of them an earlier explicit decision. Not applied |
+| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, point 4) | Take the child requirement as itself. Tried: 366 of 367 cases hold, and the one that fails states the leak. Not applied, measurement asked of the checks thread |
 | | D55's covered children: a changed rule ends 15 to 18 reviews where exact dependencies end 1 to 5 | The price of catching the items a model change makes wrong. Known when chosen |
 | p, the chance a rerun review raises something | A review starts from nothing each time and does not see the last one | When only evidence inputs changed, renew the review on the Evidence criterion alone and let the earlier judgment stand on the others. A proposal, not run |
 | | A human's ruling binds one review, and the next reviewer does not know of it | Decision records, said in the text now |
@@ -94,6 +94,7 @@ My reading: this is the main risk to VibeLoom in practice, ahead of any rule in 
 | Named edits for the changed lines | 21, each fails a case. Four older ones that aimed at rewritten lines are aimed again or still find their line |
 | Probes | Seven, each run before and after on the same text: the defect shows before and is gone after |
 | Sweeps, harness self-check, the other 303 named edits | Not run on this text. Asked of the checks thread. `unwritten` and `pending_below` are added to the swept functions |
+| The two trials of section 5 | `2026-12-25-d56-trials.py` writes both trial texts from the implementation. Cases only: what each does to the number of reviews ended per change is not measured yet |
 | Review by another model | None |
 
 - The run used stand-in models. The frequencies in section 5 are the stand-ins' and measure no real reviewer.
