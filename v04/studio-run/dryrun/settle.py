@@ -42,6 +42,9 @@ def one(root, canon, limit):
     rows, (commit, _, trial) = [], canon.partition("+")
     watch(rows)
     cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8")) | {"canon": commit}
+    if os.environ.get("SETTLE_DESIGN"):         # each component also gets a requirement of its own
+        cfg["build"].append({"each": "component", "kinds": ["system_requirement"], "tier": "system"})
+        cfg["caps"]["system"] += 2
     engine.Project.init(root, cfg, "A person keeps a reading list and wants to see what to read next.",
                         trial=pathlib.Path(trial).read_text(encoding="utf-8") if trial else None)
     loop, why = Loop(root, say=lambda s: None), ""

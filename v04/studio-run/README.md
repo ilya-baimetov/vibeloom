@@ -43,6 +43,7 @@ python3 fixtures.py COMMIT HARNESS                   # writes inputs/fixtures ag
 python3 dryrun/port.py COMMIT HARNESS                # the port note's rules for decisions against the specification
 ```
 
+With `SETTLE_DESIGN=1`, `settle.py` gives each component a system requirement. Without it the made-up project has none, and rules about them show no effect.
 A trial text of the implementation can take the place of the commit's: `settle.py` takes it as `COMMIT+FILE`, and a project that holds
 `.run/implementation.md` runs on that text. `run.py verify` says so in its line.
 

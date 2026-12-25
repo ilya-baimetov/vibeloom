@@ -83,6 +83,10 @@ def change(root, label):
     elif label == "F6":
         text = code("src/core/tests/mod.rs")
         say(events.hotfix(loop, files={"src/core/tests/mod.rs": re.sub(r"assert!\(.*?\);", "", text, count=1)}, label=label))
+    elif label == "D1":                     # not in the protocol: a component is described anew
+        write("system.md", r"(## SYS-002.*?```\n\n)([^\n]+)", r"\1It holds the rules of the shelf and nothing else.")
+        edited()
+        settle()
     s = sheet.sheet(root, label)
     print(sheet.words(s), flush=True)
 
@@ -91,7 +95,7 @@ def one(src, out, label):
     d = out / label
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(src, d, ignore=shutil.ignore_patterns("target", "work"))
-    env = os.environ | {"PATH": f"{HERE / 'bin'}:{os.environ['PATH']}", "STANDIN_FAULTS": {"C2": "meaning=0,dissent=0,gap=0", "F5": "dissent=100"}.get(
+    env = os.environ | {"PATH": f"{HERE / 'bin'}:{os.environ['PATH']}", "STANDIN_FAULTS": {"C2": "meaning=0,dissent=0,gap=0", "F5": "dissent=100", "D1": "dissent=0,gap=0"}.get(
         label, "dissent=3,gap=0")}
     p = subprocess.run([sys.executable, __file__, "--one", str(d), label], env=env, capture_output=True, text=True)
     (out / f"{label}.md").write_text(p.stdout + (f"\nFAILED\n{p.stderr[-3000:]}" if p.returncode else ""), encoding="utf-8")

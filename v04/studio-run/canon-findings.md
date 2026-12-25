@@ -91,3 +91,31 @@ and there the first trial changes nothing. Each cell is a median and a maximum.
 - The twelve events of the protocol end the same way on today's text and on trial 2, each fault caught by the same check. They were compared before the stand-in was corrected. The twelve events do not run on the shop.
 - Trials 1 and 2 remove nearly all reviews of items beside or above a changed requirement. What remains are its descendants, and they stay because a basis is transitive. So the transitive basis is the lever for the first cost, and neither of the two trials moves it.
 - Trial 3 moves it, and pays with about ten more of the 84 pairs where authors leave out half of the links. It also trusts the chain: a grandchild is looked at again only if the child between them changed its meaning. 356 of 367 cases hold on it. I did not read the eleven that fail.
+
+## D57 (4105734) and its narrower trial, 25 December, 18:20 UTC
+
+D57 keeps system design out of the basis of every contract item. The trial `narrow-context` (`v04/archive/2026-12-25-d57-trials.py`) also takes the children of
+the reviewed item, and what its dependencies expose, as written. Ilya has ruled on neither.
+
+**Reach**, on the shop with four system requirements, 120 items. Median and maximum.
+
+| Text | One changed requirement | One changed domain item | One changed design item | Items a review rests on, mean and maximum | Wrong items caught of 84, half of the lower links left out, mean of five draws |
+|---|---|---|---|---|---|
+| D56 | 80.5, 105 | 25.5, 92 | 41, 74 | 30.0, 83 | 77.4 |
+| D57 | 66.5, 89 | 20, 83 | 21, 37 | 24.3, 82 | 76.8 |
+| D57, narrow context | 53, 76 | 18, 72 | 11, 20 | 19.4, 49 | 73.4 |
+
+**Dry-run project.** It had no system requirement, so D57 changed nothing in it: the same events as D56 in 4 of 4 runs, with only the engine text swapped. With
+`SETTLE_DESIGN=1` each component now gets a requirement that also hangs from a domain item. The project then has 37 items.
+
+| Text | Reviews that a changed component ends at once, contract items among them | The same change end to end, without dice: reviews, model calls | One gap on a requirement, one child revised: ended or replaced at once | Settled, 12 runs at 8% dissents and 4 to 16% gaps |
+|---|---|---|---|---|
+| D56 | 19 or 26, of them 15 or 18 | 23, 32 | 30 | 12 |
+| D57 | 6, of them 2 | 10, 16 | 30 | 12 |
+| D57, narrow context | 5, of them 1 | 10, 16 | 30 | 12 |
+
+- D57 does what it says. A change in design stays in design, and the wrong items caught are the same but for one pair, `USM-042` on `DOM-033`, in three of five draws. That pair was caught through a system requirement, by accident.
+- D57 does not touch the cost of a changed requirement in the dry-run project. Everything below the requirement still rests on it.
+- The baseline on D57 is accepted, and all twelve events of the protocol end as described, with the system requirements in place. C5 costs one human decision.
+- On the commit itself, whose methodology text differs in every prompt, the dice fall differently. 10 of 12 runs settle there on the project without system requirements. The other two, both at 16% gaps, had grown to 55 items when they were stopped at 140 events. On D56 it was 11 of 12, so the settling rate at 16% gaps is a matter of the dice and not of the text.
+- The narrow context saves little beyond D57 in this project and about a fifth of a review's reading in the shop. Its price is about three of 84 pairs.

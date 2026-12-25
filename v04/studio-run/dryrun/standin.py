@@ -276,8 +276,10 @@ def make(kind, first, pool, roots, n, k):
     elif kind == "interaction":
         box = next(q for q in parents if pool[q]["kind"] == "screen")
         i["text"] = f"When a person selects the {w}, the {pool[box]['title']} shall show the {w}."
-    elif kind == "system_requirement":
-        i["text"] = f"The system shall write the {w} in one step."
+    elif kind == "system_requirement":          # of one component, and of a contract item it helps to keep
+        i["text"] = f"The {pool[first]['title']} shall write the {w} in one step."
+        serves = [q["id"] for q in pool.values() if q["kind"] in ("invariant", "aggregate", "interaction", "screen")]
+        i["derives_from"] = parents + serves[:1]
     elif kind == "container":
         i["container_layer"] = layer
         i["text"] = f"The {w} unit runs on the computer of the person as one process."
