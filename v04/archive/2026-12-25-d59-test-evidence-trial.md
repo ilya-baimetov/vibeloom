@@ -8,45 +8,53 @@ One added story ends all test evidence of a project today. The simulation thread
 
 The cause is the rule that D58 kept for a pass: it follows the whole basis of the submission that showed it. The container stands in the basis of every submission, so any change to it ends every pass.
 
-The trial gives a pass what D58 gave a failure. It rests on what its item says and on what was run. 392 of 395 cases hold, and the three others state the wide rule.
+The trial gives a pass what D58 gave a failure. It rests on what its item says and on what was run. 392 of 395 cases hold, and the three others state the wide rule. The first form had a hole, found by the checks thread and repaired here (section 3).
 
 ## 2. The states
 
-`python3 -B v04/archive/2026-12-25-d59-test-evidence-trial.py states {canon} {trial}`. One project per row: a requirement, an acceptance criterion that depends on an invariant, the invariant, each with a passing test in one accepted submission. Then one change. Does the test evidence of the three still count?
+`python3 -B v04/archive/2026-12-25-d59-test-evidence-trial.py states {canon} {trial}`. One project per row, with seven statements that each have a passing test in one accepted submission: a product requirement, a criterion that depends on an invariant, that invariant, a criterion that depends on the aggregate, an interaction of a screen, a system requirement of a component and one of the container. Then one change. Whose test evidence ends?
 
-| Change | Canon of D59: requirement, criterion, invariant | Trial |
+| Change | Canon of D59 | Trial |
 |---|---|---|
-| None | yes, yes, yes | yes, yes, yes |
-| A new screen becomes a parent of the container | no, no, no | yes, yes, yes |
-| The story above the criterion changes meaning | no, no, no | yes, yes, yes |
-| The invariant the criterion depends on changes meaning | no, no, no | yes, no, no |
-| The term the requirement uses changes meaning | no, no, no | no, yes, yes |
-| The requirement changes meaning | no, no, no | no, yes, yes |
+| None | none | none |
+| A new screen becomes a parent of the container | all seven | the container's system requirement |
+| The story above the criteria changes meaning | all seven | none |
+| The invariant changes meaning | all seven | the invariant, the criterion that depends on it |
+| The aggregate changes meaning | all seven | the invariant, both criteria |
+| The screen changes meaning | all seven | the interaction |
+| The component changes meaning | all seven | the component's system requirement |
+| The term the requirement uses changes meaning | all seven | the requirement |
+| The requirement changes meaning | all seven | the requirement |
 
 Changes of code do not show in such a table, under either text: a submission that changes code a test runs is refused unless it runs that test again (I7 `submission_findings`), so accepted work never leaves the evidence ended.
 
 ## 3. The rule
 
-As the methodology would say it (M2, in place of the paragraph of D58):
+As the methodology would say it (M2, in place of the paragraph of D58; the script's `METHODOLOGY` pairs hold this and four smaller edits):
 
-> A test's outcome, passing or failing, rests on what its item says and on what was run. An item says what it says together with the items it depends on and the terms these use. A test runs its own file, the code it exercises and the code within the basis of the components that own that code. A passing outcome counts until one of these changes. A failing outcome counts against accepted code where its submission changed none of what was run, and stays decisive until its item changes meaning or accepted work changes what was run.
+> A test's outcome, passing or failing, rests on what its item says and on what was run. What an item says is its statement with what the statement refers to: the aggregate, screen, container or component it derives from, the items it depends on and the terms all these use. A dependency that is a statement brings what it says in turn. A test runs its own file, the code it exercises and the code within the basis of the components that own that code. A runner runs the code under it that the basis of the failed submission owns. A passing outcome counts for each item its test names until what that item says changes meaning or accepted work changes what was run. A failing outcome counts against accepted code where its submission changed none of what was run. It stays decisive until the item changes meaning or accepted work changes what was run.
 
-In the engine I7 `applicable` goes. `says` and `shown` are new, nine lines, and `linked` walks the accepted work in order as `failures` does (the script's one pair, 856 bytes more). `shown` reads what the item said from the check of the submission itself, which lists every live item as it then stood, the way D58 reads it for a failure. So a passing run counts for the items its test names, whoever delivered it and whatever that delivery governed.
+In the engine I7 `applicable` goes. `says` and `shown` are new, eleven lines, and `linked` walks the accepted work in order as `failures` does (1,124 bytes more with the sentence above the functions, and 472 in the methodology). `shown` reads what the item said from the check of the submission itself, which lists every live item as it then stood, the way D58 reads it for a failure. So a passing run counts for the items its test names, whoever delivered it and whatever that delivery governed.
 
-What an item says leaves out its parents on purpose. A criterion states its own behaviour. When its story changes, the criterion is reviewed again (D59), and it either stands as written, in which case its test still shows what it showed, or it is revised, and then its evidence ends. A dependency is different: a criterion speaks of the invariant by reference, so a change of the invariant changes what the criterion says without touching its text. A term works the same way.
+**What a statement refers to.** My first form left out every parent, on the argument that a statement states its own behaviour. The checks thread showed that this is false where the subject of the statement is its parent (M3: an invariant speaks of its aggregate, an interaction of its screen, a system requirement of its container or component). I rebuilt its three states: the aggregate, the screen or the component becomes something else, the sentence now speaks of something else, and the first form kept the pass. The trial now counts that parent. A criterion stays free of its story, and a requirement of the intent above it: their subject is the system or an actor, and when the parent changes they are reviewed again (D59) and either stand as written or are revised.
+
+**How far it reaches.** Only a statement brings what it refers to. An aggregate, a screen or a component brings the terms it uses and nothing else, so the reach stops at the thing a statement speaks of. The checks thread's form of the repair followed parents from every member. Built side by side: under that form a new screen on the container also ends the evidence of a component's system requirement, since the walk goes on from the component to the container. That is the cost this trial exists to remove, kept for every system requirement in the project. Under the form taken here it ends the evidence of the container's own system requirements alone. I think that last effect is right and not only cheap: a requirement on the container as a whole (start-up time, memory) is what a further screen can break.
 
 ## 4. Why it loses nothing
 
-The old rule compared the whole basis. Everything the trial compares is part of that basis wherever the canon gives evidence at all: the item, its dependencies and their terms stand in it, and the code a test reaches is owned by components that I7 `impact` puts among the roots of every submission that lists the test. So the trial ends a pass in a subset of the situations in which the canon ends it. What it no longer ends on:
+The old rule compared the whole basis. Everything the trial compares is part of that basis wherever the canon gives evidence at all: the item, its parents, its dependencies and their terms stand in it, and the code a test reaches is owned by components that I7 `impact` puts among the roots of every submission that lists the test. So the trial ends a pass in a subset of the situations in which the canon ends it. What it no longer ends on:
 
 | The canon also ended a pass when | Why the pass still shows what it showed |
 |---|---|
-| A parent or a further ancestor of the item changed meaning | The item's own statement is unchanged, and its review runs again |
+| A parent the statement does not speak of, or a further ancestor, changed meaning | The statement and what it refers to are unchanged, and its review runs again |
 | Another item of the same submission changed | A test is tagged with the items it verifies. The other item's own evidence ends |
-| A system-design item in the basis changed | The code is the same. The design item's review runs again, and its own system requirements have their own tests |
+| A system-design item in the basis changed that the statement does not speak of | The code is the same. The design item's review runs again, and its own system requirements have their own tests |
+| A constraint that binds the item changed ("for a year" becomes "for a day") | The constraint is a statement with a test of its own, and that evidence ends. The bound item is reviewed again. Raised by the checks thread, kept on purpose |
 | Code changed that the test does not run | D58's argument for a failure, unchanged |
 
 One situation goes the other way. The canon compares then and now, so a change that is later undone brings the old pass back. The trial follows the history, and a pass that accepted work has reached is gone for good.
+
+Two limits are older than the trial and stay. A criterion that depends on an aggregate keeps its pass when an invariant of that aggregate changes: the invariant has its own test, and the dependent's review runs again (the checks thread reports the same on the canon when the two were delivered apart; I did not rebuild that). A statement whose subject is not its parent, such as an invariant about an entity of its aggregate or a UX constraint about one screen, rests on that item only where it declares the dependency.
 
 ## 5. What it does to story-by-story delivery
 
@@ -54,7 +62,7 @@ The delivery trial changes three things at once: what a story's handoff governs 
 
 - A delivery must already cover every EARS item in its scope by a test it lists or by evidence that still counts on the code as it would stand. Under the trial the evidence that stops counting is exactly that of the tests whose reach the delivery changes. So "run again every accepted test that runs on the code you change" follows from the canon's own completion rule.
 - Evidence needs no owner. A passing run counts for the items its test names, whoever delivered it.
-- Of the simulated run's three costs, the first is gone (section 2, second row). The second, an old test run again for a new meaning, is build item 54 and stays as Ilya ruled on 19 December. The third, a story blocked by the stale test of a requirement it does not govern, has to be built again on the new text.
+- Of the simulated run's three costs, the first shrinks to the container's own system requirements (section 2, second row). The second, an old test run again for a new meaning, is build item 54 and stays as Ilya ruled on 19 December. The third, a story blocked by the stale test of a requirement it does not govern, has to be built again on the new text.
 
 What is left of the delivery trial is its first part: a story's handoff governs the story alone and answers for what realizes it and what that depends on. I have not written that text. It is the next step if this rule is taken.
 
@@ -63,8 +71,9 @@ What is left of the delivery trial is its first part: a story's handoff governs 
 | Point | State |
 |---|---|
 | Cases | 392 of 395 on the trial text. Failing: case 1 ("a meaning change invalidates the other test in the same accepted submission"), 52/R1 (it calls `applicable` by name) and the D54 case on a criterion and an invariant that stand in no basis of each other. All three state the wide rule |
-| States | Section 2, six rows on both texts |
+| States | Section 2, nine rows on the canon, on the trial, on my first form and on the checks thread's form of the repair |
 | Decision records | A new accepted record about the item no longer ends a pass. A record explains, and what binds future work is restated as an item (M4 Binding decisions), so it changes neither what the item says nor what was run. The M2 table's row on records would then speak of reviews alone. No case states the old behaviour for a pass |
 | A failure | Unchanged. It could use `shown` for "its item changes meaning", which would add dependencies and terms. Not done |
 | Undeclared dependencies | A test that runs code its exercised components do not declare a dependency on keeps its evidence when that code changes. The same limit as D58 |
+| Whose work | The rule and its engine text are mine. The hole in the first form (a statement that speaks of its parent) and the three states that show it are the checks thread's |
 | Not run | Named edits, sweeps, the Studio dry run, another model. A trial, not a canon text |
