@@ -595,13 +595,15 @@ def planned(g,a,blocks):
 
 def realization(g,a,blocks,ids):
     stories = planned(g,a,blocks)
+    def stands(c):
+        return not any(names(f,c) and f.detail[:1] != ("missing",) for f in blocks)
     for k in ids & g.keys():
         i = g[k]
         if i.lifecycle != "current": continue
         if i.kind == "story" and i.id not in stories:
             emit("coverage","incomplete","plan",i)
         for part in parts(i):
-            if not any(c.kind in part and not any(names(f,c) for f in blocks)
+            if not any(c.kind in part and stands(c)
                        and (i.kind != "bounded_context" or c.kind != "component"
                             or hosts(c,i.id,g)) for c in children(i,g)):
                 emit("coverage","incomplete",("uncovered",part),i)
@@ -980,7 +982,7 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
                 if origin == "downward":
                     x.approved_by = state(roots[0]).approved_by
                 u.outputs.append(ref(x))
-            match_answers(c,answer_ids,u)
+            match_answers(c,answer_ids,u,qs)
     if scan_task:
         c.checks.append(evaluation("import",None,paths,u.inputs.items,[],[]))
     reconcile_pass(c,ids_of(u.outputs),False)
@@ -1096,8 +1098,9 @@ def matches(q,v=None):
     return v.task == "derive" and any(t.id in i.derives_from and
         (isinstance(d,str) or i.kind in d.detail[1]) for i in clean)
 
-def match_answers(c,ids,v):
-    qs = [q for q in outstanding() if q.id in ids] if ids else []
+def match_answers(c,ids,v,qs=None):
+    if qs is None:
+        qs = [q for q in outstanding() if q.id in ids] if ids else []
     if unique(ids) and len(qs) == len(ids) and all(matches(q,v) for q in qs):
         if isinstance(v,review):
             c.reviews.append(v)
@@ -1130,14 +1133,24 @@ def in_force(keys):
 def import_ready(x):
     rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)
     intended = {k.id:k for k in x.sources.items + generation_of(x).outputs}
+    earlier = [k for k in revision_view(x).depends_on if rank[tier(k)] < rank[tier(x.id)]]
     return (not any(y.origin == "import" and y.lifecycle == "pending" and rank[tier(y.id)] < rank[tier(x.id)]
                     for y in active())
+            and in_force([intended[p] for p in earlier])
             and in_force([intended[p] for p in revision_view(x).derives_from]))
 
 def first_generation(x):
     held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
     born = held[0] if held else len(lines()) - 1
     return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+
+def unwritten(u,g):
+    for k in u.outputs:
+        if in_force([k]):
+            g = {j:v for j,v in g.items() if j != k.id}
+            if state(k).base is not None:
+                g[k.id] = revision_view(item_rev(k.id,state(k).base))
+    return g
 
 def cascade(x):
     if (x.origin != "downward" or (first_generation(x) and human_owned(tier(x.id)))
@@ -1147,7 +1160,7 @@ def cascade(x):
     source = state(u.roots[0])
     if source.approved_by != x.approved_by or not (i.removed or source.id in i.derives_from):
         return False
-    g,a = live_graph(),accepted()
+    g,a = unwritten(u,live_graph()),accepted()
     roots = [ref(current(k.id)) for k in u.roots]
     writes = list(map(revision_view,u.outputs))
     return (in_force([k for k in u.outputs if k.id in relatives(i)])
@@ -1240,7 +1253,9 @@ def raise_entry(c,k,x,reasons,refs=[]):
     q = next((e for e in entries() if e.type == k and e.targets == ts and entry_open(e)
               and (ts or (refs == e.refs and reasons == e.reasons))),None)
     if not q:
-        options = ["reject","defer"] if k == "held" else ["accept","reject","defer"]
+        barred = k == "held" or (k == "dispute" and x.lifecycle == "pending"
+                                 and x.origin == "downward" and tier(x.id) == "system")
+        options = ["reject","defer"] if barred else ["accept","reject","defer"]
         q = attention_entry(new_id("ATT"),k,ts,refs,[],options)
     q.reasons.extend(s for s in reasons if s not in q.reasons)
     put(c,q)
@@ -1300,8 +1315,8 @@ def decide(c,ds):
 ```pseudo
 def sync_rounds(x):
     r = latest_review(x)
-    if not r or (r.agrees and not r.gap) or (
-            x.rounds and not same(review_at(x.round_start).basis,r.basis)):
+    if r and ((r.agrees and not r.gap) or (
+            x.rounds and not r.agrees and not same(review_at(x.round_start).basis,r.basis))):
         x.rounds,x.round_start = 0,None
     return r
 
@@ -1333,6 +1348,11 @@ def settle(x,c):
     raise_entry(c,"dispute",x,[key(r)])
     return r
 
+def pending_below(x,kinds=None):
+    drafts = [revision_view(y) for y in active() if y.lifecycle == "pending"]
+    return any(x.id in i.derives_from and not i.removed and (kinds is None or i.kind in kinds)
+               for i in drafts)
+
 def owes(x,fs,c=None):
     r,out = latest_review(x),[]
     if not r:
@@ -1342,15 +1362,17 @@ def owes(x,fs,c=None):
     if x.lifecycle == "pending":
         return out
     if replacing(x):
-        out.append(("repair","replacement"))
-    elif unresolved(r,"gap") and not waiting(x,"gap"):
+        if not pending(x.id):
+            out.append(("repair","replacement"))
+    elif unresolved(r,"gap") and not waiting(x,"gap") and not pending_below(x):
         out.append(("realization",key(r)))
     for f in fs:
         if f.disposition == "block":
-            out.append(("repair",f))
+            if not pending(x.id):
+                out.append(("repair",f))
         elif f.detail in ("tests","plan"):
             out.append(("evidence",f))
-        elif not waiting(x,"gap"):
+        elif not waiting(x,"gap") and not pending_below(x,f.detail[1]):
             out.append(("realization",f))
     chain = [x]
     while editorial(chain[-1]):
@@ -1372,7 +1394,8 @@ def continue_work(c,x,fs):
         _,k,reasons = eligibility(x)
         if k:
             raise_entry(c,k,x,([generation_of(x).reason] if k == "proposal" else []) + reasons)
-    elif unresolved(r,"gap") and not waiting(x,"gap") and x.rounds >= config.max_rounds:
+    elif (unresolved(r,"gap") and not waiting(x,"gap") and not pending_below(x)
+          and x.rounds >= config.max_rounds):
         raise_entry(c,"gap",x,[key(r)])
     for k,d in owes(x,fs,c):
         need(c,x,k,d)
@@ -1515,7 +1538,8 @@ def reconcile_pass(c,ids,allow_promotion):
             put(c,q)
     for x in touched:
         x.status = status(x,findings_about(x,final))
-        require(x.status == "ok" or waiting(x) or requests_for(x) or approved(x))
+        require(x.status == "ok" or waiting(x) or requests_for(x) or approved(x)
+                or (x.lifecycle == "current" and (pending(x.id) or pending_below(x))))
     c.items = touched + [x for x in changed_states() if x not in active()]
     c.continues = continued(c)
     commit(c)

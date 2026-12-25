@@ -110,7 +110,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Concept | Definition |
 |---|---|
 | Task | One unit of work on its governing items, the items it is given: a generation, a review or delegated work. It reads one pack. |
-| Slice | A task's governing items, the system-design items that descend from them, the basis of all of these, the accepted decision records about any of them and the accepted code and tests owned by or linked to them. A generation's slice adds the items that bind what it writes. A handoff stays current while its slice is unchanged. A downward derivation keeps its upstream accept at most that long (M6). |
+| Slice | A task's governing items, the system-design items that descend from them, the basis of all of these, the accepted decision records about any of them and the accepted code and tests owned by or linked to them. A generation's slice adds the items that bind what it writes. A handoff stays current while its slice is unchanged. A downward derivation keeps its upstream accept at most while its slice changes only by revisions of its own generation taking force (M6). |
 | Pack | Everything a task reads of the method, the contract and the system design, in the parts below. |
 | Generation | A task that writes pending revisions or a handoff. Downward derivation uses current sources. Each revision relates only to items in the task's pack, and a task that needs one more takes it among its governing items. An import candidate may also relate to the candidates written with it, taking parents from the earlier ones. Each revision records its sources: the basis of the items it relates to, apart from those the same generation also writes, with the decision records and code that a slice would hold for them. Failure leaves a trace and zero revisions. |
 | Delegated work | Code, tests and the plan, which the developer and the product owner produce under handoffs. |
@@ -124,7 +124,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Run | An execution of tests with its outcomes. A confirmed failure is a failing outcome in valid run evidence. |
 | Runner | A named means of evaluating an executable obligation, such as tests, type checks, linting, static analysis, security, smoke or mutation checks. It produces run evidence. A project configures its runners at initialization, each for the whole workspace or for the artifacts under one path. |
 | Problem report | A report, by an agent or a human, of a problem the reporter cannot resolve in place. It becomes an attention entry. |
-| Request | The receipt of an obligation issued for an exact subject, as of a snapshot of its inputs. What a subject owes follows from the current checks, reviews, rulings and unanswered requests. A request is outstanding while its obligation still holds on those inputs, and a matching validated response fulfils it. A response starts another pass. |
+| Request | The receipt of an obligation issued for an exact subject, as of a snapshot of its inputs. What a subject owes follows from the current checks, reviews, rulings and unanswered requests. A pending revision of an item stands in for a repair the item owes, and a pending derivation from it for a realization that derivation could supply, until that revision is decided. A request is outstanding while its obligation still holds on those inputs, and a matching validated response fulfils it. A response starts another pass. |
 
 | Pack part | Holds |
 |---|---|
@@ -161,7 +161,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 **Intent by patterns.** A human supplies prose, exemplars, contrasts, deltas and mockups. Agents distil these into terms, capabilities, traits, constraints and scenarios for approval. Exemplars inform traits. Mockups inform screens and can guide product and story-map work.
 
-**Kinds.** Counts apply to parents of the named kinds. “May add” allows optional parents. In both relationship columns, “+” joins required parts and “or” separates alternatives. A current item missing a required realization is uncovered. A stated reason why an EARS item is untestable stands in for its tests.
+**Kinds.** Counts apply to parents of the named kinds. “May add” allows optional parents. In both relationship columns, “+” joins required parts and “or” separates alternatives. A current item missing a required realization is uncovered. A child supplies a realization while it is structurally valid. A relation to a removed item leaves the child its place under the parents that stay and calls for the child's own repair. A stated reason why an EARS item is untestable stands in for its tests.
 
 | Tier | Kind | Meaning | Form | Parents | Realized by |
 |---|---|---|---|---|---|
@@ -201,7 +201,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 **Model, story map and UX.** The domain tier holds the model: what the business is, whatever the order of delivery. It derives from the product tier alone. The story map holds what users do, slice by slice, and UX how they do it. A story-map or UX item derives from its parents and depends on each domain item it relies on: typically an epic on bounded contexts, a story or a screen on aggregates, and an acceptance criterion or an interaction on the invariants, entities and value objects it speaks of. A dependency belongs to the basis, so a change of meaning in a domain item has the items that depend on it, and everything below them, reviewed again. A dependency also covers its target's children in the domain tier: work on the dependent reads them, its review judges it against them, and that review ends when one of them arrives, changes meaning or leaves, while everything below the dependent stands. An item that depends on one invariant answers to that invariant alone. The model depends on nothing below it, and what a story or a screen shows it to lack goes up as a proposal. A handoff reads the domain items its governing items depend on and holds the work to the invariants among them. It takes among its governing items the bounded contexts whose code it changes.
 
-**Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. Only a structurally valid component supplies this realization. An architecture decision record keeps the stack choice for each container layer left open by stack mandates.
+**Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. An architecture decision record keeps the stack choice for each container layer left open by stack mandates.
 
 | Container layer | Holds | Bounded contexts |
 |---|---|---|
@@ -237,7 +237,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | `approved` | Every current contract and system-design revision became current through a human `accept`, given directly or under an upstream accept (M6). | The held conditions of M6, at every promotion |
 | `traced` | Every item has an ID, a kind, a form and permitted parents, and its relations meet M3. | `graph`, `ears-form` |
 | `verified` | Each revision has a current independent review and each current item its required realization. Code satisfies coverage, run and independence obligations, plus signatures and code contracts for bound languages. | `coverage`, `run`, `signatures`, `review` |
-| `reconciled` | Each affected revision ends the pass `ok`, awaiting a human or requested evidence, or approved and awaiting the next Reconcile operation (M5). | The reconciliation pass |
+| `reconciled` | Each affected revision ends the pass `ok`, awaiting a human, requested evidence or the decision on a pending revision of its item or of a derivation from it, or approved and awaiting the next Reconcile operation (M5). | The reconciliation pass |
 
 | Check | Rung | Obligation |
 |---|---|---|
@@ -248,7 +248,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | `signatures` | mechanical | In a bound language, declared and extracted signatures match across all governed code. Signatures and code contracts satisfy M3. |
 | `review` | heuristic | An independent model judges each revision against the review criteria below. |
 
-**Review criteria.** Agreement requires all applicable criteria except Completeness, which judges the children separately.
+**Review criteria.** Agreement requires all applicable criteria except Completeness, which judges the children separately. An accepted decision record about the item settles the point it decides.
 
 | Criterion | Holds when |
 |---|---|
@@ -320,8 +320,8 @@ Attention entries track pending decisions separately from status.
 | Concern | Invariant |
 |---|---|
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
-| Conflict with code | Each decision that upholds a revision cites the current independent review. Once that revision is current and has code, a code repair the decision names stays due after later agreement. A confirmed test failure on accepted code remains decisive until relevant code or contract inputs change. |
-| Model rounds | Gaps and dissent share a limit per revision, three unless configured otherwise. The count resets on gap-free agreement, a human decision on that revision or a change to its review's inputs. Unresolved cases go to a human at the limit. An alternative, or a reply to dissent that fails or times out, goes to a human at once. A failed response to a gap leaves the gap open and counts no round. |
+| Conflict with code | Each decision that upholds a revision cites the current independent review and binds that review alone. A decision record about the item carries its point to later reviews (M4). Once that revision is current and has code, a code repair the decision names stays due after later agreement. A confirmed test failure on accepted code remains decisive until relevant code or contract inputs change. |
+| Model rounds | Gaps and dissent share a limit per revision, three unless configured otherwise. The count resets on gap-free agreement and on a human decision on that revision. Dissent on changed inputs starts it again, while gaps count on, since every answer to a gap changes them. Unresolved cases go to a human at the limit. An alternative, or a reply to dissent that fails or times out, goes to a human at once. A failed response to a gap leaves the gap open and counts no round. |
 
 **One direction per resolution.** Upholding upstream is the default. Either other direction takes a direct human accept.
 
@@ -356,7 +356,7 @@ Attention entries track pending decisions separately from status.
 | Agent-initiated proposal | A direct accept. |
 | Import candidate | A direct accept, top-down (M8). |
 
-An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes its item, with an agreeing current independent review and consistent executable evidence. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) and each item it relates to that the same generation also revised is current at that revision.
+An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes its item, with an agreeing current independent review and consistent executable evidence. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) or by revisions of that generation taking force, and each item it relates to that the same generation also revised is current at that revision.
 
 **Held conditions**
 
@@ -365,8 +365,8 @@ An upstream accept applies only to a sole pending revision that keeps the accept
 | The latest decision is `defer`. | A new decision on that revision. |
 | The revision has a violation or introduces one elsewhere, including on a plan or accepted code. | Repair or replacement. A removal may leave dangling citations, which require repair. Each code and test artifact must still have exactly one owner. |
 | Agent attribution or generation lineage is incomplete. | An attributed replacement. |
-| Agent-authored design lacks current independent review or justification. | For downward design, an agreeing review with its justification. For proposals, review and the proposal reason. Persistent dissent on accepted downward design calls for rejection or a human edit or reviewed alternative. |
-| An import awaits an earlier tier or a parent revision it used. | Top-down resolution (M8). |
+| Agent-authored design lacks current independent review or justification. | For downward design, an agreeing review with its justification. For proposals, review and the proposal reason. Persistent dissent on accepted downward design calls for rejection or a human edit or reviewed alternative, and its dispute offers rejection and deferral. |
+| An import awaits an earlier tier, or a revision it used of a parent or of an earlier-tier item it depends on. | Top-down resolution (M8). |
 
 A held direct accept stays visible with its reason and correction options. Approval establishes authority. Verification determines status.
 
@@ -416,4 +416,4 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 | Authorship | Humans append and supersede records. An agent gives its rationale with its proposal, and the justification of a design promotion is recorded with that promotion. |
 | Currency | Records accumulate. A later record may supersede one. All others remain accepted. A record that breaks an invariant is shown to a human until a later record supersedes it. |
 
-**Import.** An import drafts one tier at a time on that tier's pack, with the earlier candidates it builds on among its governing items. A scan retains its scope even with zero candidates. Each candidate shows confidence, evidence and uncertainty. Promotion requires direct acceptance, resolution of the import candidates at earlier tiers and the exact parent revisions used, allowing editorial changes. A changed parent calls for a fresh candidate.
+**Import.** An import drafts one tier at a time on that tier's pack, with the earlier candidates it builds on among its governing items. A scan retains its scope even with zero candidates. Each candidate shows confidence, evidence and uncertainty. Promotion requires direct acceptance, resolution of the import candidates at earlier tiers and the exact revisions used of its parents and of the earlier-tier items it depends on, allowing editorial changes. A change of one of these calls for a fresh candidate.
