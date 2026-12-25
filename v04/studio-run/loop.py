@@ -185,7 +185,10 @@ class Loop:
         taken, out = set(), []
         for w, mine in rows:
             above = {r.split("@")[0] for r in w[3]}
-            if not mine & taken and not any(above & theirs for other, theirs in rows if other is not w):
+            theirs = set().union(*(t for other, t in rows if other is not w))
+            # A child that is about to be written again, for instance without a removed parent, may be all that is asked for.
+            comes = w[0].startswith("realize ") and any(g[k].kind in w[0].split() and above & set(g[k].derives_from) for k in theirs & g.keys())
+            if not mine & taken and not above & theirs and not comes:
                 out.append(w)
             taken |= mine
         return out

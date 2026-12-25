@@ -1,6 +1,6 @@
 # Engine port of Studio
 
-Status: draft of 25 December 2026, for Ilya's approval before Freeze A. Canon commit: 7153c98 (to be replaced by the frozen one).
+Status: draft of 25 December 2026, for Ilya's approval before Freeze A. Canon commit: 48cc4c4 (to be replaced by the frozen one).
 
 No VibeLoom engine is built yet. This note says how Studio meets the engine in the simulated run: which files it reads, what it
 may write, and how a test calls it. It settles form alone. What Studio shows, asks and refuses beyond this note follows from the
@@ -41,7 +41,7 @@ An entry has these fields:
 | `refs` | For a report, the items it speaks of, with the same fields |
 | `near`, `impact` | Items around it (`id`, `revision`, `kind`, `title`, `text`), and the IDs of all items it can reach |
 
-A target has `id`, `revision`, `tier`, `kind`, `title`, `text`, `derives_from`, `lifecycle` (`pending` or `current`), `origin`,
+A target has `id`, `revision`, `tier`, `kind`, `title`, `text`, `derives_from`, `depends_on`, `lifecycle` (`pending` or `current`), `origin`,
 `removed` (true where the revision removes the item), `status` (`ok`, `unverified` or `drift`), `base` (the revision it replaces, or
 null), `decision` (the last decision on it, or null), `findings`, `reviews` and `runs`. An item can be the target of two entries.
 
@@ -59,7 +59,7 @@ The engine refuses all decisions of a pass when one of them breaks a rule:
 
 1. The entry is open, and the action is among its options.
 2. `by` and `reason` hold more than white space.
-3. Every ID in `redirect` is the ID of an item of the project. The IDs in the entry's targets, `refs`, `near`, `impact` and `derives_from` are such IDs.
+3. Every ID in `redirect` is the ID of an item of the project. The IDs in the entry's targets, `refs`, `near`, `impact`, `derives_from` and `depends_on` are such IDs.
 4. A `reject` on a target names at least one item in `redirect`. A decision on a report names none.
 5. An `accept` names items in `redirect` only on a dispute.
 6. No two decisions name the same entry or have the same target.

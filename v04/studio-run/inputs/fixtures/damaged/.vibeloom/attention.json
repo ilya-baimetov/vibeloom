@@ -23,6 +23,7 @@
      "title": "Three books",
      "text": "A member has at most three books at a time.",
      "derives_from": [],
+     "depends_on": [],
      "lifecycle": "current",
      "origin": "agent",
      "removed": false,
@@ -93,6 +94,7 @@
      "title": "Return a book",
      "text": "A member returns a book, and a late return is noticed.",
      "derives_from": [],
+     "depends_on": [],
      "lifecycle": "current",
      "origin": "agent",
      "removed": false,
@@ -199,6 +201,7 @@
      "title": "Return a book",
      "text": "A member returns a book, and a late return is noticed.",
      "derives_from": [],
+     "depends_on": [],
      "lifecycle": "current",
      "origin": "agent",
      "removed": false,
@@ -306,6 +309,7 @@
      "derives_from": [
       "INT-002"
      ],
+     "depends_on": [],
      "lifecycle": "pending",
      "origin": "human",
      "removed": false,

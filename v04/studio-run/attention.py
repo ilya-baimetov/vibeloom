@@ -31,7 +31,7 @@ def _project(pj, since):
         base = pj.item_of(ns["item_rev"](x.id, x.base)) if x.base is not None else None
         named = {t.id for t in a.tests if x.id in ns["tags"](t, "ears")}
         out = {"id": x.id, "revision": x.revision, "tier": ns["tier"](x.id), "kind": i.kind, "title": i.title, "text": i.text,
-               "derives_from": list(i.derives_from), "lifecycle": x.lifecycle, "origin": x.origin, "removed": bool(i.removed),
+               "derives_from": list(i.derives_from), "depends_on": list(i.depends_on or []), "lifecycle": x.lifecycle, "origin": x.origin, "removed": bool(i.removed),
                "status": ns["status"](x, fs),
                "base": {"revision": x.base, "title": base.title, "text": base.text} if base else None,
                "decision": decision(last[-1]) if last else None,

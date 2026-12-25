@@ -281,6 +281,11 @@ def make(kind, first, pool, roots, n, k):
         i["text"] = f"It holds the code for the {w}."
     else:
         i["text"] = f"It covers the {w} for the person."
+    relied = {"epic": {"bounded_context"}, "story": {"aggregate"}, "screen": {"aggregate"},
+              "acceptance_criterion": {"invariant"}, "interaction": {"invariant"}}.get(kind, set())
+    on = [q["id"] for q in pool.values() if q["kind"] in relied][:2 if kind in ("epic", "story", "screen") else 1]
+    if on:                                      # the model stands above the story map and UX, and their items name what they rely on
+        i["depends_on"] = on
     return i
 
 

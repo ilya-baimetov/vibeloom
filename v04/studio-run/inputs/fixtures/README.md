@@ -1,7 +1,7 @@
 # Fixture projects
 
 Each folder is what Studio finds on disk. `open` and `empty` were produced by running the canon's specification at commit
-`7153c98` (`python3 fixtures.py`). The others are made from them by hand as named here.
+`48cc4c4` (`python3 fixtures.py`). The others are made from them by hand as named here.
 
 | Folder | What it is |
 |---|---|

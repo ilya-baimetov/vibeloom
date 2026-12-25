@@ -28,7 +28,8 @@ class Watched(Project):
 
     def statuses(self):
         with self.still():
-            return {x.id: self.ns["status"](x, self.ns["findings_about"](x)) for x in self.ns["active"]() if x.lifecycle == "current"}
+            return {x.id: self.ns["status"](x, self.ns["findings_about"](x)) for x in self.ns["active"]()
+                    if x.lifecycle == "current" and not self.item_of(self.ns["ref"](x)).removed}
 
 
 def range_of(root, label):
