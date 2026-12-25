@@ -1,0 +1,619 @@
+{
+ "about": "D55 simulation, two further questions, 2026-12-25. Written by 2026-12-25-d55-simulation-extra.py, which defines every field. `omissions`: 31 links from criteria and interactions to invariants, entities and value objects, a share of them left out by a seeded draw. `signatures`: the signature part of three packs, on the canon as written and with the signature limit of D55 taken out.",
+ "omissions": [
+  {
+   "arrangement": "D55 the canon as written",
+   "share": 0.0,
+   "seed": 1,
+   "links": 31,
+   "left_out": 0,
+   "changes": {
+    "C1": {
+     "ended": 18,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 15,
+     "must": 2,
+     "caught": 1,
+     "rely": 2,
+     "own": 1,
+     "read": 2
+    },
+    "C3": {
+     "ended": 25,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 35,
+     "must": 1,
+     "caught": 1,
+     "rely": 10,
+     "own": 10,
+     "read": 10
+    }
+   }
+  },
+  {
+   "arrangement": "D55 the canon as written",
+   "share": 0.25,
+   "seed": 1,
+   "links": 31,
+   "left_out": 8,
+   "changes": {
+    "C1": {
+     "ended": 18,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 15,
+     "must": 2,
+     "caught": 1,
+     "rely": 2,
+     "own": 1,
+     "read": 2
+    },
+    "C3": {
+     "ended": 25,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 33,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 9,
+     "read": 9
+    }
+   }
+  },
+  {
+   "arrangement": "D55 the canon as written",
+   "share": 0.25,
+   "seed": 2,
+   "links": 31,
+   "left_out": 8,
+   "changes": {
+    "C1": {
+     "ended": 18,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 15,
+     "must": 2,
+     "caught": 1,
+     "rely": 2,
+     "own": 1,
+     "read": 2
+    },
+    "C3": {
+     "ended": 25,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 35,
+     "must": 1,
+     "caught": 1,
+     "rely": 10,
+     "own": 10,
+     "read": 10
+    }
+   }
+  },
+  {
+   "arrangement": "D55 the canon as written",
+   "share": 0.25,
+   "seed": 3,
+   "links": 31,
+   "left_out": 8,
+   "changes": {
+    "C1": {
+     "ended": 18,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 15,
+     "must": 2,
+     "caught": 1,
+     "rely": 2,
+     "own": 1,
+     "read": 2
+    },
+    "C3": {
+     "ended": 25,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 33,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 9,
+     "read": 9
+    }
+   }
+  },
+  {
+   "arrangement": "D55 the canon as written",
+   "share": 0.5,
+   "seed": 1,
+   "links": 31,
+   "left_out": 16,
+   "changes": {
+    "C1": {
+     "ended": 15,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 1
+    },
+    "C2": {
+     "ended": 15,
+     "must": 2,
+     "caught": 1,
+     "rely": 2,
+     "own": 1,
+     "read": 2
+    },
+    "C3": {
+     "ended": 25,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 33,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 9,
+     "read": 9
+    }
+   }
+  },
+  {
+   "arrangement": "D55 the canon as written",
+   "share": 0.5,
+   "seed": 2,
+   "links": 31,
+   "left_out": 16,
+   "changes": {
+    "C1": {
+     "ended": 15,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 1
+    },
+    "C2": {
+     "ended": 15,
+     "must": 2,
+     "caught": 1,
+     "rely": 2,
+     "own": 1,
+     "read": 2
+    },
+    "C3": {
+     "ended": 25,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 35,
+     "must": 1,
+     "caught": 1,
+     "rely": 10,
+     "own": 10,
+     "read": 10
+    }
+   }
+  },
+  {
+   "arrangement": "D55 the canon as written",
+   "share": 0.5,
+   "seed": 3,
+   "links": 31,
+   "left_out": 16,
+   "changes": {
+    "C1": {
+     "ended": 18,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 15,
+     "must": 2,
+     "caught": 1,
+     "rely": 2,
+     "own": 1,
+     "read": 2
+    },
+    "C3": {
+     "ended": 25,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 33,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 9,
+     "read": 9
+    }
+   }
+  },
+  {
+   "arrangement": "S2c dependencies, read with their children, contexts common",
+   "share": 0.0,
+   "seed": 1,
+   "links": 31,
+   "left_out": 0,
+   "changes": {
+    "C1": {
+     "ended": 5,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C3": {
+     "ended": 14,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 28,
+     "must": 1,
+     "caught": 1,
+     "rely": 10,
+     "own": 10,
+     "read": 10
+    }
+   }
+  },
+  {
+   "arrangement": "S2c dependencies, read with their children, contexts common",
+   "share": 0.25,
+   "seed": 1,
+   "links": 31,
+   "left_out": 8,
+   "changes": {
+    "C1": {
+     "ended": 4,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C3": {
+     "ended": 14,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 26,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 9,
+     "read": 9
+    }
+   }
+  },
+  {
+   "arrangement": "S2c dependencies, read with their children, contexts common",
+   "share": 0.25,
+   "seed": 2,
+   "links": 31,
+   "left_out": 8,
+   "changes": {
+    "C1": {
+     "ended": 4,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C3": {
+     "ended": 14,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 28,
+     "must": 1,
+     "caught": 1,
+     "rely": 10,
+     "own": 10,
+     "read": 10
+    }
+   }
+  },
+  {
+   "arrangement": "S2c dependencies, read with their children, contexts common",
+   "share": 0.25,
+   "seed": 3,
+   "links": 31,
+   "left_out": 8,
+   "changes": {
+    "C1": {
+     "ended": 5,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C3": {
+     "ended": 14,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 26,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 9,
+     "read": 9
+    }
+   }
+  },
+  {
+   "arrangement": "S2c dependencies, read with their children, contexts common",
+   "share": 0.5,
+   "seed": 1,
+   "links": 31,
+   "left_out": 16,
+   "changes": {
+    "C1": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C2": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C3": {
+     "ended": 14,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 25,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 8,
+     "read": 9
+    }
+   }
+  },
+  {
+   "arrangement": "S2c dependencies, read with their children, contexts common",
+   "share": 0.5,
+   "seed": 2,
+   "links": 31,
+   "left_out": 16,
+   "changes": {
+    "C1": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C2": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C3": {
+     "ended": 14,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 28,
+     "must": 1,
+     "caught": 1,
+     "rely": 10,
+     "own": 10,
+     "read": 10
+    }
+   }
+  },
+  {
+   "arrangement": "S2c dependencies, read with their children, contexts common",
+   "share": 0.5,
+   "seed": 3,
+   "links": 31,
+   "left_out": 16,
+   "changes": {
+    "C1": {
+     "ended": 4,
+     "must": 2,
+     "caught": 2,
+     "rely": 2,
+     "own": 2,
+     "read": 2
+    },
+    "C2": {
+     "ended": 1,
+     "must": 2,
+     "caught": 0,
+     "rely": 2,
+     "own": 0,
+     "read": 0
+    },
+    "C3": {
+     "ended": 14,
+     "must": 1,
+     "caught": 1,
+     "rely": 9,
+     "own": 9,
+     "read": 9
+    },
+    "C10": {
+     "ended": 26,
+     "must": 1,
+     "caught": 0,
+     "rely": 10,
+     "own": 9,
+     "read": 9
+    }
+   }
+  }
+ ],
+ "signatures": {
+  "D55": {
+   "derive the stories of the epic USM-001": {
+    "signatures": 0,
+    "signature_bytes": 0,
+    "item_bytes": 6016
+   },
+   "derive the criteria of the story USM-002": {
+    "signatures": 0,
+    "signature_bytes": 0,
+    "item_bytes": 4335
+   },
+   "handoff of the story USM-002": {
+    "signatures": 28,
+    "signature_bytes": 1333,
+    "item_bytes": 6388
+   }
+  },
+  "declared": {
+   "signatures": 28,
+   "signature_bytes": 1333
+  },
+  "without the limit": {
+   "derive the stories of the epic USM-001": {
+    "signatures": 23,
+    "signature_bytes": 1118,
+    "item_bytes": 6016
+   },
+   "derive the criteria of the story USM-002": {
+    "signatures": 18,
+    "signature_bytes": 901,
+    "item_bytes": 4335
+   },
+   "handoff of the story USM-002": {
+    "signatures": 28,
+    "signature_bytes": 1333,
+    "item_bytes": 6388
+   }
+  }
+ }
+}

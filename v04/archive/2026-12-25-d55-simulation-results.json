@@ -1,5 +1,5 @@
 {
- "about": "D55 simulation, 2026-12-25: one test project of 116 items, twelve arrangements, ten changes and three handoffs each. Written by 2026-12-25-d55-simulation.py. `ended` counts the reviews that no longer stand apart from the changed item; `must` lists the items the change makes wrong, `caught` those among them whose review ended.",
+ "about": "D55 simulation, 2026-12-25: one test project of 116 items, twelve arrangements and the canon before D54 (B0), ten changes and three handoffs each. Written by 2026-12-25-d55-simulation.py. `ended` counts the reviews that no longer stand apart from the changed item; `must` lists the items the change makes wrong, `caught` those among them whose review ended.",
  "arrangements": {
   "P0": {
    "variant": "P0 peers, nothing read",
@@ -3520,6 +3520,301 @@
     ]
    },
    "seconds": 112
+  },
+  "B0": {
+   "variant": "B0 the canon before D54, the model below the story map",
+   "scenarios": {
+    "C1 an invariant changes its number (10 to 20 lines)": {
+     "ended": 2,
+     "by_tier": {
+      "domain": 1,
+      "usm": 1
+     },
+     "must": [
+      "USM-004",
+      "UX-003"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-004",
+      "UX-003"
+     ]
+    },
+    "C2 a new invariant arrives on the hub aggregate": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "USM-017",
+      "USM-018"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-017",
+      "USM-018"
+     ]
+    },
+    "C3 a value object gains a field (address gets a region)": {
+     "ended": 1,
+     "by_tier": {
+      "domain": 1
+     },
+     "must": [
+      "UX-007"
+     ],
+     "caught": [],
+     "missed": [
+      "UX-007"
+     ]
+    },
+    "C4 the hub aggregate changes its meaning": {
+     "ended": 20,
+     "by_tier": {
+      "domain": 8,
+      "prd": 2,
+      "usm": 10
+     },
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C5 a bounded context is reworded, meaning unchanged": {
+     "ended": 0,
+     "by_tier": {},
+     "must": [],
+     "caught": [],
+     "missed": []
+    },
+    "C6 a human changes a story against a rule of the model": {
+     "ended": 28,
+     "by_tier": {
+      "domain": 9,
+      "ux": 3,
+      "usm": 12,
+      "prd": 2,
+      "system": 2
+     },
+     "must": [
+      "USM-008",
+      "UX-006"
+     ],
+     "caught": [
+      "USM-008",
+      "UX-006"
+     ],
+     "missed": [],
+     "sees": true
+    },
+    "C7 a new story arrives for the existing model": {
+     "ended": 29,
+     "by_tier": {
+      "domain": 14,
+      "usm": 13,
+      "prd": 2
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "derive_items": 33,
+     "derive_model": 9,
+     "derive_bytes": 4103,
+     "derive_sees": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ],
+     "derive_needs": [
+      "DOM-002",
+      "DOM-003",
+      "DOM-021",
+      "DOM-024",
+      "DOM-006"
+     ]
+    },
+    "C8 a designer adds a field the model lacks": {
+     "ended": 4,
+     "by_tier": {
+      "ux": 1,
+      "system": 2,
+      "usm": 1
+     },
+     "must": [],
+     "caught": [],
+     "missed": [],
+     "sees": false
+    },
+    "C9 a rule changes in the product tier": {
+     "ended": 75,
+     "by_tier": {
+      "domain": 18,
+      "ux": 14,
+      "prd": 3,
+      "usm": 24,
+      "intent": 1,
+      "system": 15
+     },
+     "must": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "caught": [
+      "DOM-007",
+      "USM-010"
+     ],
+     "missed": []
+    },
+    "C10 a hub entity changes its meaning (a line follows the current price)": {
+     "ended": 6,
+     "by_tier": {
+      "usm": 5,
+      "domain": 1
+     },
+     "must": [
+      "USM-034"
+     ],
+     "caught": [],
+     "missed": [
+      "USM-034"
+     ]
+    }
+   },
+   "review_pack": {
+    "domain": {
+     "items": {
+      "median": 20.0,
+      "max": 39
+     },
+     "model": {
+      "median": 6.0,
+      "max": 15
+     },
+     "bytes": {
+      "median": 2171.5,
+      "max": 4162
+     }
+    },
+    "usm": {
+     "items": {
+      "median": 11,
+      "max": 37
+     },
+     "model": {
+      "median": 0,
+      "max": 7
+     },
+     "bytes": {
+      "median": 1326,
+      "max": 4025
+     }
+    },
+    "ux": {
+     "items": {
+      "median": 12.0,
+      "max": 34
+     },
+     "model": {
+      "median": 0.0,
+      "max": 3
+     },
+     "bytes": {
+      "median": 1477.5,
+      "max": 3523
+     }
+    },
+    "system": {
+     "items": {
+      "median": 10,
+      "max": 35
+     },
+     "model": {
+      "median": 3,
+      "max": 3
+     },
+     "bytes": {
+      "median": 2942,
+      "max": 5469
+     }
+    }
+   },
+   "readable": 0.25,
+   "in_basis": 0.0,
+   "hub_review_pack": {
+    "items": 39,
+    "bytes": 4162
+   },
+   "handoff_story": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 18,
+    "model": 8,
+    "bytes": 4032,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 20,
+    "model": 8,
+    "bytes": 4303,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "handoff_story_criteria_context": {
+    "scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "items": 21,
+    "model": 9,
+    "bytes": 4413,
+    "sees": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024"
+    ],
+    "needs": [
+     "DOM-003",
+     "DOM-006",
+     "DOM-024",
+     "DOM-022"
+    ]
+   },
+   "seconds": 92
   }
  }
 }

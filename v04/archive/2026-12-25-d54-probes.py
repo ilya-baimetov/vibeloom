@@ -5,8 +5,10 @@ Run from the repository root:
 
 1. Reach. A project of 70 items in three branches, every item reviewed. One term is added, and the probe
    counts the items that use it, the items with it in their basis and the reviews that end.
-2. A story's criterion and an invariant of the model that come to disagree. Neither stands in the other's
-   basis. One handoff delivers both, the invariant then changes its meaning, and submissions follow under a
+2. A story's criterion and an invariant of the model that come to disagree. D54 placed the model beside the
+   story map, so neither stood in the other's basis. Since D55 the criterion depends on the invariant, and the
+   probe runs twice: first with the dependencies declared, then with none, which is what D54 measured and what
+   a forgotten link leaves now. One handoff delivers both, the invariant then changes its meaning, and submissions follow under a
    handoff of the model items alone and under one that names both. The harness's own developer lists every
    accepted test again, which by itself brings every tested item into a submission, so part 4 repeats the
    question with a developer's tool that lists only what it changed and the tests beside it.
@@ -82,6 +84,7 @@ print(f"{time.time()-t:.0f}s")
 
 
 # ------------------------------------------------------------------ 2. disagreement
+LINKED = True      # does the story depend on the aggregate, and its criterion on the invariant?
 D = "src/d/lib.rs"; TD = "src/d/tests/lib.rs"; B = "src/b/lib.rs"; TB = "src/b/tests/lib.rs"
 WATCH = ("PRD-001", "USM-002", "USM-003", "DOM-001", "DOM-002", "DOM-003")
 
@@ -92,9 +95,12 @@ def build():
     e = h.project(SRC); ns = e.ns
     e.add("SYS-005", "container", ["PRD-001"], container_layer="domain")
     e.add("SYS-006", "component", ["SYS-005", "DOM-001"], owns=["src/d"], depends_on=[])
-    e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user merges two contacts, the system shall keep both addresses.")
     e.add("DOM-002", "aggregate", ["DOM-001"])
     e.add("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least one address.")
+    if LINKED:
+        e.add("USM-002", "story", ["USM-001"], ns["live_graph"]()["USM-002"].text, depends_on=["DOM-002"])
+    e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user merges two contacts, the system shall keep both addresses.",
+          depends_on=["DOM-003"] if LINKED else [])
     return e, ns
 
 def hand(e, *roots):
@@ -117,25 +123,9 @@ def first(e, exercised=(B, D)):
              TD: [("t_invariant", [D], ["ears:DOM-003"]), ("t_req", [D], ["ears:PRD-001"])]}
     e.submit({B: "h1", D: "h1"}, tests=tests, under=w, expect="accept")
     for k in WATCH:
-        e.review(h.rev(e, k))
+        e.review(h.rev(e, k, e.ns["current"](k).revision))
     h.full_pass(e, list(WATCH))
     return w
-
-print()
-print("2. A criterion and an invariant that come to disagree")
-e, ns = build()
-w = first(e)
-print("1. one handoff delivers the story and names the model items: accept. Scope", w.write_scope)
-print("   status:", stat(e))
-g = ns["live_graph"]()
-print("   criterion in the invariant's basis:", "USM-003" in ns["basis"]({"DOM-003"}, g),
-      "| invariant in the criterion's basis:", "DOM-003" in ns["basis"]({"USM-003"}, g))
-before = stat(e)
-e.files["DOM-003"] = e.item("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold exactly one address.")
-h.full_pass(e, decisions=[e.decision("accept", ["DOM-003"])])
-after = stat(e)
-print("2. a human changes the invariant's meaning. Changed status:", {k: (before[k], after[k]) for k in WATCH if before[k] != after[k]})
-print("   owed by the invariant:", owed(e, "DOM-003"), "| by the criterion:", owed(e, "USM-003"), "| by the requirement:", owed(e, "PRD-001"))
 
 def third(label, roots, files, tests, failing=(), expect="reject", exercised=None):
     e, ns = build(); first(e) if exercised is None else first(e, exercised)
@@ -153,16 +143,6 @@ def third(label, roots, files, tests, failing=(), expect="reject", exercised=Non
 MODEL = ("DOM-001", "DOM-002", "DOM-003")
 BOTH = ("USM-002", "USM-003") + MODEL
 inv2 = {TD: [("t_invariant2", [D], ["ears:DOM-003"]), ("t_req", [D], ["ears:PRD-001"])]}
-third("3a. handoff governed by the model items alone; the new code keeps the new rule; the criterion's accepted test fails",
-      MODEL, {D: "h2"}, inv2, failing=("t_criterion",))
-third("3b. the same handoff; the criterion's accepted test still passes",
-      MODEL, {D: "h2"}, inv2)
-third("3c. handoff governed by the story, its criterion and the model items; the criterion's test fails",
-      BOTH, {D: "h2"}, inv2, failing=("t_criterion",))
-third("3d. the same handoff; the criterion's test passes",
-      BOTH, {D: "h2"}, inv2, expect="accept")
-third("3e. handoff governed by the model items alone, where the criterion's test exercises no domain code (the harness's developer lists that test again)",
-      MODEL, {D: "h2"}, inv2, exercised=(B,))
 
 # ---- the same question with a developer's tool that lists only what it changed and the tests beside it.
 # The harness's own `submit` lists every accepted test again, which by itself brings every tested item in.
@@ -204,7 +184,37 @@ def fourth(label, roots, exercised):
     print(f"{label}: {v} {findings(e)}")
     print("      then owed by the invariant:", owed(e, "DOM-003"), "| by the criterion:", owed(e, "USM-003"), "| status", {k: s for k, s in stat(e).items() if k in ("USM-003", "DOM-003")})
 
-print("With a tool that lists only the changed code, its test file and the tests in it:")
-fourth("4a. model items alone govern; the criterion's accepted test exercises the changed domain code", MODEL, (B, D))
-fourth("4b. model items alone govern; the criterion's accepted test exercises no domain code", MODEL, (B,))
-fourth("4c. story, criterion and model items govern; the criterion's test exercises the domain code and is not run", BOTH, (B, D))
+def disagree():
+    print()
+    print("2. A criterion and an invariant that come to disagree,", "the dependencies declared" if LINKED else "no dependency declared")
+    e, ns = build()
+    w = first(e)
+    print("1. one handoff delivers the story and names the model items: accept. Scope", w.write_scope)
+    print("   status:", stat(e))
+    g = ns["live_graph"]()
+    print("   criterion in the invariant's basis:", "USM-003" in ns["basis"]({"DOM-003"}, g),
+          "| invariant in the criterion's basis:", "DOM-003" in ns["basis"]({"USM-003"}, g))
+    before = stat(e)
+    e.files["DOM-003"] = e.item("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold exactly one address.")
+    h.full_pass(e, decisions=[e.decision("accept", ["DOM-003"])])
+    after = stat(e)
+    print("2. a human changes the invariant's meaning. Changed status:", {k: (before[k], after[k]) for k in WATCH if before[k] != after[k]})
+    print("   owed by the invariant:", owed(e, "DOM-003"), "| by the criterion:", owed(e, "USM-003"), "| by the requirement:", owed(e, "PRD-001"))
+    third("3a. handoff governed by the model items alone; the new code keeps the new rule; the criterion's accepted test fails",
+          MODEL, {D: "h2"}, inv2, failing=("t_criterion",))
+    third("3b. the same handoff; the criterion's accepted test still passes",
+          MODEL, {D: "h2"}, inv2)
+    third("3c. handoff governed by the story, its criterion and the model items; the criterion's test fails",
+          BOTH, {D: "h2"}, inv2, failing=("t_criterion",))
+    third("3d. the same handoff; the criterion's test passes",
+          BOTH, {D: "h2"}, inv2, expect="accept")
+    third("3e. handoff governed by the model items alone, where the criterion's test exercises no domain code (the harness's developer lists that test again)",
+          MODEL, {D: "h2"}, inv2, exercised=(B,))
+    print("With a tool that lists only the changed code, its test file and the tests in it:")
+    fourth("4a. model items alone govern; the criterion's accepted test exercises the changed domain code", MODEL, (B, D))
+    fourth("4b. model items alone govern; the criterion's accepted test exercises no domain code", MODEL, (B,))
+    fourth("4c. story, criterion and model items govern; the criterion's test exercises the domain code and is not run", BOTH, (B, D))
+
+
+for LINKED in (True, False):
+    disagree()

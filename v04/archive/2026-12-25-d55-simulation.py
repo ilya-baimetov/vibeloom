@@ -15,9 +15,10 @@ The comparison arrangements are patches of the working text as it stood before t
 model read by story-map work, never committed). `before` rebuilds that text from the canon as written by the
 inverse of the D55 edits and checks its hash, so these arrangements reproduce only while I5 to I9 are as D55 left
 them. The test project and the list of what each story-map and UX item truly relies on (`RELY`) were written
-before any run. Limits: one synthetic project, one author, sizes counted as items and bytes of item text.
+before any run. The arrangement "B0" is the canon before D54 on its own harness: its text is read from the
+repository's history (commit BASE), so it needs a clone that holds that commit. Limits: one synthetic project, one author, sizes counted as items and bytes of item text.
 """
-import functools, hashlib, importlib.util, json, os, statistics, sys, time
+import functools, hashlib, importlib.util, json, os, statistics, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 H = os.environ.get("HARNESS", os.path.join(HERE, "2026-12-25-d54-fixtures.py"))
@@ -317,6 +318,13 @@ def edges_parent(k): return list(RELY.get(k, [])), []
 def edges_dep(k): return [], list(RELY.get(k, []))
 def edges_dep_story_only(k): return ([], list(RELY.get(k, []))) if tier(k) == "usm" else ([], [])
 
+def edges_below(k):
+    """B0: a model item takes as parents the stories that rely on it, and the story of each criterion that does, where
+    the kinds table of that canon lets it (M3: bounded context, aggregate, entity and invariant, no value object)."""
+    if tier(k) != "domain" or KIND[k] == VO: return [], []
+    story = lambda j: j if KIND[j] == STORY else next(p for i, _, ps, *_ in ITEMS if i == j for p in ps)
+    return sorted({story(j) for j, ms in RELY.items() if k in ms and KIND.get(j) in (STORY, AC)}), []
+
 # name: (text patch, extra parents and dependencies of an item, patch of the harness)
 def allow_parents(h):
     dom = set(h._DOMAIN)
@@ -348,12 +356,30 @@ VARIANTS = {
     "S2c dependencies, read with their children, contexts common": (dep_read, edges_dep, allow_deps),
     "S2m the same, and a review covers those children": (dep_cover, edges_dep, allow_deps),
     "D55 the canon as written": (lambda s: s, edges_dep, None),
+    "B0 the canon before D54, the model below the story map": (None, edges_below, None),
 }
+
+# The canon before D54 had its terms in the domain tier, where a term binds nothing, so B0 leaves the terms out.
+BASE = "6b2104c"
+BASE_HARNESS = os.path.join(HERE, "2026-12-20-d53-fixtures.py")
+def base_text():
+    return subprocess.run(["git", "-C", HERE, "show", BASE + ":v04/vibeloom-implementation.md"],
+                          capture_output=True, text=True, check=True).stdout
 
 class Sim:
     def __init__(self, name):
         self.name = name
         self.patch, self.edges, fix = VARIANTS[name]
+        if name.startswith("B0"):
+            global H, ITEMS
+            H = BASE_HARNESS
+            ITEMS = [i for i in ITEMS if i[1] != T]
+            for i in [k for k in KIND if KIND[k] == T]: del KIND[i]
+            self.h, _ = load()
+            inner = self.h.Engine.item      # that canon gave an item no title
+            self.h.Engine.item = lambda e, id, kind, parents=(), text="", title=None, **kw: inner(e, id, kind, parents, text, **kw)
+            self.src = base_text()
+            return
         self.h, src = load()
         if fix: fix(self.h)
         self.src = src if name.startswith("D55") else self.patch(before(src))
@@ -368,8 +394,8 @@ class Sim:
     def fresh(self):
         h = self.h
         e = h.Engine(self.src); ns = e.ns
-        ns["fold"] = functools.lru_cache(maxsize=None)(ns["fold"])
-        ns["whole"] = functools.lru_cache(maxsize=None)(ns["whole"])
+        for f in ("fold", "whole"):
+            if f in ns: ns[f] = functools.lru_cache(maxsize=None)(ns[f])
         e.start()
         return e
 
@@ -400,7 +426,7 @@ def size(e, p):
     ns = e.ns; g = ns["live_graph"]()
     refs = {r.id for r in list(p.targets) + list(p.near)}
     common = {r.id for r in p.common}
-    text = lambda k: len((g[k].title or "")) + len(g[k].text) + 60 if k in g else 60
+    text = lambda k: len(getattr(g[k], "title", None) or "") + len(g[k].text) + 60 if k in g else 60
     return dict(items=len(refs - common), model=len({k for k in refs | common if k.startswith("DOM")}),
                 common=len(common), bytes=sum(text(k) for k in refs | common), ids=sorted(refs | common))
 
@@ -475,8 +501,13 @@ def derive_pack(e):
                 derive_sees=[m for m in NEED if m in s["ids"]], derive_needs=NEED)
 def new_story(e):
     RELY["USM-050"] = ["DOM-002", "DOM-003", "DOM-021"]
-    x = e.write(sim.item(e, ("USM-050", "story", ["USM-001"], "A buyer repeats a past order.", None, {})))
-    return [x.id]
+    story = sim.item(e, ("USM-050", "story", ["USM-001"], "A buyer repeats a past order.", None, {}))
+    if not name.startswith("B0"):
+        return [e.write(story).id]
+    KIND["USM-050"] = STORY      # B0: each model item the story relies on takes it as one more parent
+    e.write(story, *[sim.item(e, row) for row in ITEMS if row[0] in RELY["USM-050"]])
+    del KIND["USM-050"]
+    return ["USM-050"]
 scenario("C7 a new story arrives for the existing model", new_story, before=derive_pack)
 scenario("C8 a designer adds a field the model lacks",
          change("UX-010", "A table of past orders with date, total and the name of the gift recipient."),

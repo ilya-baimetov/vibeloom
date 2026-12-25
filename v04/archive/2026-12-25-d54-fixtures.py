@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Runnable cases for the v04 engine pseudo-code: the implementation canon after D54.
+"""Runnable cases for the v04 engine pseudo-code: the implementation canon after D55.
 
 Usage: python3 v04/archive/2026-12-25-d54-fixtures.py v04/vibeloom-implementation.md [--mutate]
 
-This file is the harness of D53 (`2026-12-20-d53-fixtures.py`), changed for the decision of 2026-12-25 on
-the language and the model (`2026-12-25-d54-language-and-model.md`): a term is a root of the intent tier
-that lists its words and binds every other item that uses one, and the model of the domain tier derives
-from the product tier beside the story map. The D53 harness runs the canon only as it stood before D54.
+This file is the harness of D53 (`2026-12-20-d53-fixtures.py`), changed for two decisions of 2026-12-25. D54
+(`2026-12-25-d54-language-and-model.md`): a term is a root of the intent tier that lists its words and binds
+every other item that uses one, and the model of the domain tier derives from the product tier alone. D55
+(`2026-12-25-d55-order-and-dependencies.md`): the domain stands above the story map and UX, whose items depend
+on the domain items they rely on. The file keeps its D54 name. The D53 harness runs the canon only as it
+stood before D54.
 
 The D53 harness was the harness of D51 (`2026-12-18-d51-fixtures.py`), changed with each concept cut that D53 put
 into the canon text (`2026-12-20-d53-cuts.md`). The D51 harness runs the canon only as it stood before D53.
@@ -57,6 +59,11 @@ written. The helpers of `Engine` play the people and the tools around them:
 `hand_set` reads this file and fails if a case writes a state, a log row or
 accepted code itself. HAND_SET names the four places that do, each of them to
 show that a helper or the closing check refuses such a write.
+
+The time limit of a sweep holds for each case by itself. Until D55 it was 20 seconds for all cases together, and
+once the cases together took longer than that, an edit that every case passes was counted as a failure. So
+the sweeps recorded for D54 show nothing about survivors. `mutation_report` now first checks that the text
+as written survives its own sweep.
 
 Every case ends with `lawful`: each revision that is or was current was
 promoted on a change line, each pending revision at the end has a shape that I5
@@ -117,10 +124,12 @@ survivor says little about edits of those kinds, and a NAMED table in which
 every edit fails a case says that these edits fail, not that the next will.
 Functions outside SWEPT are executed and not swept: I7 `structural`, `guards`
 and the submission checks, I8 `check_submission`, and I9 `reconcile`, `decide`,
-`approved`, `holds`, `settle` and `continue_work`. The cases show
+`holds`, `affected` and `settle`. The cases show
 that they pass what the fixtures do and refuse what `case_fixture_check`
-tries. They do not show that each of their lines matters: most single edits
-to `structural` passed every case when that was last measured.
+tries. They do not show that each of their lines matters. The line of
+`structural` that D55 changed has named edits. Its older lines were swept once
+at D55, and the survivors, most of them in the rules on decision records, are
+listed in `2026-12-25-d55-mutation.txt`.
 """
 import unicodedata
 import ast
@@ -231,7 +240,8 @@ def _shapes(text, out, absent=frozenset()):
             if rest.startswith(":"):
                 _shapes(rest[1:], out, absent)
             spec.append((field, default))
-        out.setdefault(name, type(name, (Rec,), {"_name": name, "_spec": tuple(spec)}))
+        out.setdefault(name, type(name, (Rec,), {"_name": name, "_spec": tuple(spec),
+                                                 "_fields": frozenset(f for f, _ in spec)}))
         i = j
 
 
@@ -244,7 +254,7 @@ class View:
 
     def __getattr__(self, name):
         item = object.__getattribute__(self, "_item")
-        if any(name == f for f, _ in item._spec):
+        if name in item._fields:
             return getattr(item, name)
         return getattr(object.__getattribute__(self, "_state"), name)
 
@@ -5790,9 +5800,9 @@ def _reviewed(e):
 
 
 def _review_all(e):
-    for x in list(e.ns["active"]()):
-        if x.lifecycle == "current" and not e.ns["latest_review"](x):
-            e.review(e.ns["ref"](x))
+    "One pass takes in a review of every live item that has none."
+    e.reconcile(reviews=[e.reply(e.ns["ref"](x)) for x in e.ns["active"]()
+                         if x.lifecycle == "current" and not e.ns["latest_review"](x)])
     return _reviewed(e)
 
 
@@ -6308,6 +6318,24 @@ def case_a_term_reworded_where_no_item_reads_it_ends_nothing(e):
     assert ns["editorial"](ns["state"](t)) and not kept(), "the requirement said `contacts`"
 
 
+def case_the_first_item_of_a_project_has_its_uses_in_the_snapshot(e):
+    """D54: a snapshot holds every use between the items of a basis, the first by ID included, whether that item
+    is the term or the one that says its word. A capability says `ledger` and `account`, two words of one term. The
+    term drops `account`, a confirmed rewording, and the review of the capability ends."""
+    text = "A ledger of what a customer owes."
+    for term, reader in (("INT-001", "INT-002"), ("INT-002", "INT-001")):
+        o = bare(e, e.item(term, "term", text=text, words=["ledger", "account"]),
+                 e.item(reader, "capability", text="Users close the ledger of an account."))
+        ns = o.ns
+        o.review(rev(o, reader))
+        kept = lambda: bool(ns["latest_review"](ns["current"](reader)))
+        said = lambda: [(u.item, u.term, u.word) for u in ns["context"](ns["current"](reader)).uses]
+        assert kept() and min(ns["live_graph"]()) == "INT-001"
+        assert said() == [(reader, term, "account"), (reader, term, "ledger")]
+        t = o.change(term, text, editorial=True, words=["ledger"])
+        assert ns["editorial"](ns["state"](t)) and not kept(), (term, "first" if term == "INT-001" else "second")
+
+
 def case_a_use_that_changes_ends_executable_evidence_too(e):
     """D54 (Neon's second review, section 4): evidence follows the same snapshots. A requirement with accepted
     code and a passing test is `ok`. Its term drops the word the requirement says and keeps another, a
@@ -6510,11 +6538,475 @@ def case_a_criterion_and_an_invariant_delivered_together_stand_together(e):
     assert status("USM-003") == "ok" and owed("USM-003") == []
 
 
-def run(source, stop=False):
-    """Run every case on the implementation text: [(name, error or None)]."""
+# ------------------------------------------------------------------ D55: what depends on the model
+
+
+def _modelled(e):
+    """Give the standard project a model and what rests on it: an aggregate with an invariant and an entity, a
+    story that depends on the aggregate and a criterion of that story that depends on the invariant."""
+    e.add("DOM-002", "aggregate", ["DOM-001"], "Changed as one unit.")
+    e.add("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least one address.")
+    e.add("DOM-004", "entity", ["DOM-002"], "Identified by its number.")
+    e.add("USM-002", "story", ["USM-001"], "A user saves a contact.", depends_on=["DOM-002"])
+    e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user saves, the system shall confirm it.",
+          depends_on=["DOM-003"])
+
+
+def _now(e, id):
+    "The ref of the item's current revision."
+    return e.ns["ref"](e.ns["current"](id))
+
+
+def _lost(e, act):
+    "The live items whose review the act ends: all are reviewed first."
+    before = _review_all(e)
+    act()
+    return before & set(e.ns["live_graph"]()) - _reviewed(e)
+
+
+def _hand(e, *roots, tier="system"):
+    "A handoff governed by the current revisions of the items."
+    e.drafts.append(e.ns["draft_result"](True, "astra", "gpt", [], {}, None, None, "goal", ["why"], ["inv"]))
+    assert e.ns["generate"]("handoff", tier, [_now(e, k) for k in roots]).outcome == "ok"
+    return e.work[-1]
+
+
+def case_contract_work_reads_the_signatures_of_its_own_tier(e):
+    """D55: a generation at the story-map or UX tier reads no declared signature of a domain item it depends on.
+    It reads those of its targets and of near items of its own tier. Domain work reads the domain's, and
+    system-design work and a handoff those of every near item, a handoff at whatever tier it was asked for. A
+    review reads those of its target alone."""
+    ns, lib = e.ns, "src/b/lib.rs"
+    _modelled(e)
+    e.add("UX-001", "screen", ["USM-002"], "The contact form.", depends_on=["DOM-002"])
+    e.add("UX-002", "screen", ["USM-002"], "The contact list.")
+    made = {"unit": "DOM-002", "rule": "DOM-003", "part": "DOM-004", "form": "UX-001", "list": "UX-002"}
+    e.submit({lib: "h1"}, tests=verifies(lib, "PRD-001", "DOM-003"),
+             declared=[ns["sig"](f"b::{n}", lib, f"pub fn {n}()", [k]) for n, k in made.items()])
+    shown = lambda p: {d.path[3:] for d in p.signatures}
+    near = lambda p: {k for k in ids(p.near + p.targets) if k in made.values()}
+
+    def reads(task, tier, root):
+        _, p = e.generate(task, tier, [_now(e, root)], [], reason="none")
+        assert near(p) & {"DOM-002", "DOM-003"}, "every one of these packs holds a domain item that a signature realizes"
+        return shown(p)
+    model, screens = {"unit", "rule", "part"}, {"form", "list"}
+    for task in ("derive", "agent", "upward"):
+        assert reads(task, "usm", "USM-002") == set() == reads(task, "usm", "USM-003"), task
+        assert reads(task, "ux", "UX-001") == screens == reads(task, "ux", "USM-002"), task
+        assert reads(task, "domain", "DOM-002") == model, task
+        assert reads(task, "system", "UX-001") == {"form"} | model, "a sibling is near at the task's own tier alone"
+    assert shown(_hand(e, "USM-002").pack) == model | screens
+    assert not _hand(e, "USM-003").write_scope and shown(e.work[-1].pack) == {"rule"}, "none is in a write scope"
+    assert shown(_hand(e, "USM-003", tier="usm").pack) == {"rule"}, "the task decides, not the tier it was asked for"
+    for k in ("USM-001", "USM-002", "USM-003", "DOM-001"):
+        assert shown(ns["review_pack"](ns["current"](k))) == set(), k
+    for n, k in made.items():
+        assert shown(ns["review_pack"](ns["current"](k))) == {n}, k
+
+
+def case_a_handoff_holds_the_work_to_the_rules_its_governing_items_depend_on(e):
+    """D55 with M7: a handoff governed by a criterion that depends on an invariant has the invariant among its
+    completion criteria. A submission that leaves the invariant without a test is rejected, and one with a test
+    naming it is accepted. An invariant that is only covered, as a child of the aggregate a story depends on,
+    is read and is no completion criterion."""
+    lib = "src/b/lib.rs"
+    _modelled(e)
+    h = _hand(e, "USM-002")
+    assert h.criteria == ["PRD-001"] and "DOM-003" in ids(h.pack.near) and "DOM-003" not in ids(h.slice.items)
+    h = _hand(e, "USM-002", "USM-003")
+    assert h.criteria == ["DOM-003", "PRD-001", "USM-003"] and h.write_scope == ["src/b"]
+    e.submit({lib: "h1"}, under=h, tests=verifies(lib, "PRD-001", "USM-003"), expect="reject")
+    assert [(f.detail, [u.ref for u in f.subjects]) for f in e.log[-1].checks[0].findings] == [("tests", ["DOM-003"])]
+    e.submit({lib: "h1"}, under=_hand(e, "USM-002", "USM-003"), tests=verifies(lib, "PRD-001", "USM-003", "DOM-003"))
+
+
+def case_a_removed_domain_item_blocks_what_depends_on_it(e):
+    """D55: when a domain item is removed, each item that still depends on it is in `drift` and owes a repair, and
+    a rewrite that keeps the dependency is held. It is free again once the dependency goes or the item returns.
+    A removed aggregate exposes none of the children it leaves behind."""
+    ns = e.ns
+    _modelled(e)
+    e.add("USM-004", "acceptance_criterion", ["USM-002"], "When a user saves twice, the system shall save once.",
+          depends_on=["DOM-003"])
+    status = lambda k: ns["status"](ns["current"](k), ns["findings_about"](ns["current"](k)))
+    found = lambda: sorted((f.disposition, f.detail, f.subjects[0].ref)
+                           for f in ns["structural"](ns["live_graph"](), ns["accepted"]()))
+    e.files["DOM-003"] = None
+    c = full_pass(e, decisions=[e.decision("accept", ["DOM-003"])])
+    gone = ("missing", "DOM-003")
+    assert found() == [("block", gone, "USM-003"), ("block", gone, "USM-004")] and status("USM-002") != "drift"
+    assert status("USM-003") == status("USM-004") == "drift"
+    assert {q.subjects[0].ref for q in c.requests if q.kind == "repair"} == {"USM-003", "USM-004"}
+    says = "When a user saves, the system shall say so."
+
+    def rewrite(*ks):
+        e.files["USM-003"] = e.item("USM-003", "acceptance_criterion", ["USM-002"], says, depends_on=list(ks))
+        return full_pass(e, decisions=[e.decision("accept", ["USM-003"])]).promoted
+    assert rewrite("DOM-003") == [] and ns["eligibility"](ns["pending"]("USM-003")[0])[1] == "held"
+    assert [t.id for t in rewrite()] == ["USM-003"] and status("USM-003") == "unverified"
+    assert found() == [("block", gone, "USM-004")]
+    e.files["DOM-003"] = e.item("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least one address.")
+    full_pass(e, decisions=[e.decision("accept", ["DOM-003"])])
+    assert found() == [] and status("USM-004") == "unverified"
+    e.change("DOM-002", "gone", removed=True)
+    g = ns["live_graph"]()
+    assert g["DOM-004"].derives_from == ["DOM-002"] == g["USM-002"].depends_on and not ns["exposed"](g["USM-002"], g)
+    assert "DOM-004" not in ids(ns["context"](ns["current"]("USM-002")).items)
+
+
+def case_a_changed_dependency_reaches_both_of_its_ends(e):
+    """D55, M5 relation class: when a story takes on, moves or drops a dependency, the pass reaches the story, the
+    former and the new target and whatever else depends on them. The review of the story ends, and that of no
+    model item does."""
+    ns = e.ns
+    _modelled(e)
+    e.add("DOM-005", "aggregate", ["DOM-001"], "A unit of its own.")
+    e.add("DOM-006", "invariant", ["DOM-005"], "The unit shall keep its owner.")
+    e.add("USM-004", "story", ["USM-001"], "A user deletes a contact.", depends_on=["DOM-005"])
+    model = {"DOM-001", "DOM-002", "DOM-003", "DOM-004", "DOM-005", "DOM-006"}
+    first, second = {"DOM-002", "DOM-003", "DOM-004"}, {"DOM-005", "DOM-006", "USM-004"}
+    for ks, reached, apart in ((["DOM-005"], first | second, set()), (["DOM-005", "DOM-002"], first, second),
+                               (["DOM-002"], second, set()), ([], first, second), (["DOM-005"], second, first)):
+        before = _review_all(e)
+        e.files["USM-002"] = e.item("USM-002", "story", ["USM-001"], "A user saves a contact.", depends_on=ks)
+        c = full_pass(e, decisions=[e.decision("accept", ["USM-002"])])
+        scope = set(ids(c.items))
+        assert {"USM-002", "USM-003", "UX-001"} | reached <= scope and not apart & scope, (ks, sorted(scope))
+        lost = before - _reviewed(e)
+        assert "USM-002" in lost and not lost & (model | {"USM-004"}), (ks, sorted(lost))
+
+
+def case_a_draft_depends_on_items_of_its_pack(e):
+    """D55 with M2 Generation: a story derived under an epic may depend on any bounded context, which its pack holds
+    as a common item, and on an aggregate that the epic's dependency exposes. An aggregate of another context
+    stands outside the pack, and a draft that depends on it is refused until the task takes the aggregate among
+    its governing items. So does an invariant of the exposed aggregate."""
+    e.add("DOM-002", "aggregate", ["DOM-001"], "Changed as one unit.")
+    e.add("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least one address.")
+    e.add("DOM-006", "bounded_context", ["PRD-002"], "Another part of the business.")
+    e.add("DOM-007", "aggregate", ["DOM-006"], "Changed apart from the first.")
+    e.add("USM-001", "epic", ["PRD-001"], "Keeping contacts.", depends_on=["DOM-001"])
+
+    def drafted(on, *more):
+        u, p = e.generate("derive", "usm", [_now(e, k) for k in ("USM-001", *more)],
+                          [e.item("USM-merge", "story", ["USM-001"], "A user merges two contacts.", depends_on=on)])
+        assert (u.outcome == "ok") == (set(on) <= set(ids(p.common + p.near + p.targets)))
+        assert u.outcome == "failed" or not e.ns["guards"](e.ns["state"](u.outputs[0]))
+        return u.outcome
+    assert drafted(["DOM-001", "DOM-006", "DOM-002"]) == "ok"
+    assert drafted(["DOM-007"]) == "failed" == drafted(["DOM-002", "DOM-007"])
+    assert drafted(["DOM-007"], "DOM-007") == "ok", "once the task takes the aggregate"
+    assert drafted(["DOM-003"]) == "failed" and drafted(["DOM-003"], "DOM-002") == "ok"
+
+
+def case_an_imported_story_waits_for_the_model_it_depends_on(e):
+    """D55 with M8 Import: a story-map candidate depends on a domain candidate of an earlier draft and becomes ready
+    once that candidate is in force. Where the domain candidate is turned down, no earlier tier holds the story
+    back any more, and its dangling dependency does."""
+    def scanned(o):
+        items = [o.item("PRD-req", "functional_requirement", ["INT-001"], "The system shall import contacts."),
+                 o.item("DOM-part", "bounded_context", ["PRD-req"]), o.item("DOM-unit", "aggregate", ["DOM-part"]),
+                 o.item("USM-epic", "epic", ["PRD-req"]),
+                 o.item("USM-one", "story", ["USM-epic"], "A user imports a file.", depends_on=["DOM-unit"])]
+        runs, outs = imported(o, [rev(o, "INT-001")], items)
+        assert [(u.outcome, u.tier) for u in runs] == [("ok", "prd"), ("ok", "domain"), ("ok", "usm")]
+        return outs
+    ready = lambda o, k: o.ns["import_ready"](o.ns["state"](k))
+    req, part, unit, epic, one = scanned(e)
+    assert e.ns["revision_view"](e.ns["state"](one)).depends_on == [unit.id], "the permanent ID, not the label"
+    for k in (req, part):
+        e.promote(k, accept=True)
+    assert ready(e, unit) and not ready(e, epic) and not ready(e, one), "a candidate of the domain is pending"
+    e.promote(unit, accept=True)
+    assert ready(e, epic) and not ready(e, one)
+    e.promote(epic, accept=True)
+    assert ready(e, one) and not e.ns["holds"](e.ns["state"](one))
+    e.promote(one, accept=True)
+    o = project(e.source)
+    e.others.append(o)
+    req, part, unit, epic, one = scanned(o)
+    for k in (req, part):
+        o.promote(k, accept=True)
+    o.decide(o.decision("reject", [unit], redirect=[unit.id], reason="no unit of ours"))
+    o.promote(epic, accept=True)
+    x = o.ns["state"](one)
+    assert ready(o, one) and [f.detail for f in o.ns["guards"](x)] == [("missing", unit.id)]
+    assert len(o.ns["holds"](x)) == 1 and not o.ns["approved"](x)
+
+
+def case_a_covered_child_reworded_ends_no_review(e):
+    """D55: an item that depends on an aggregate keeps its review when a child of the aggregate is reworded and the
+    review of that edit confirms the meaning. A human's decision record about that child ends it, as a record
+    about any item a review covers does: the reviews of the child, of its aggregate and of the story that
+    depends on the aggregate end, the pass asks for the three again, and what lies below the story stands."""
+    _modelled(e)
+    assert _lost(e, lambda: e.change("DOM-004", "Known by its number.", editorial=True)) == set()
+    told = {"DOM-002", "DOM-004", "USM-002"}
+    assert _lost(e, lambda: e.record("PDR-001", ["DOM-004"], "why a number and no name")) == told
+    c = full_pass(e)
+    assert {q.subjects[0].ref for q in c.requests if q.kind == "review"} == told == set(ids(c.items))
+
+
+def case_a_screen_inherits_a_dependency_and_not_its_children(e):
+    """D55: a screen has its story's dependency in its basis, so a change of meaning in the aggregate ends its
+    review. It does not cover the aggregate's children: a new one ends the story's review and not the screen's,
+    unless the screen depends on the aggregate itself."""
+    ns = e.ns
+    _modelled(e)
+    part = lambda n: lambda: e.add(f"DOM-00{n}", "value_object", ["DOM-002"], "A postal address.")
+    assert "DOM-002" in ns["basis"]({"UX-001"}, ns["live_graph"]()) and not ns["live_graph"]()["UX-001"].depends_on
+    assert _lost(e, part(5)) == {"DOM-002", "USM-002"}
+    assert {"USM-002", "USM-003", "UX-001"} <= _lost(e, lambda: e.change("DOM-002", "Changed and deleted as one unit."))
+    e.add("UX-001", "screen", ["USM-002"], "The contact form.", depends_on=["DOM-002"])
+    assert _lost(e, part(6)) == {"DOM-002", "USM-002", "UX-001"}
+
+
+def case_a_pass_asks_for_the_reviews_a_new_rule_ends(e):
+    """D55, M5 Propagation: after a new invariant arrives, the pass reaches it, its parents and each item that
+    depends on its aggregate, asks for their reviews and derives nothing. It reaches nothing below those items
+    and no parent of theirs. When a requirement behind a covered invariant changes its meaning, the pass
+    reaches the dependents of the aggregate as well."""
+    _modelled(e)
+    e.add("USM-004", "story", ["USM-001"], "A user deletes a contact.")
+    e.add("UX-002", "interaction", ["UX-001", "USM-003"], "When a user saves, the screen shall show the address.",
+          depends_on=["DOM-002"])
+    reached = {"DOM-005", "DOM-002", "PRD-002", "USM-002", "UX-002"}
+    asked = lambda c, kind: {q.subjects[0].ref for q in c.requests if q.kind == kind}
+    _review_all(e)
+    e.files["DOM-005"] = e.item("DOM-005", "invariant", ["DOM-002", "PRD-002"], "The aggregate shall hold ten addresses.")
+    c = full_pass(e, decisions=[e.decision("accept", ["DOM-005"])])
+    assert asked(c, "review") == reached == set(ids(c.items)) and not asked(c, "derive")
+    _review_all(e)
+    e.files["PRD-002"] = e.item("PRD-002", "functional_requirement", ["INT-002"], "The system shall export names.")
+    c = full_pass(e, decisions=[e.decision("accept", ["PRD-002"])])
+    assert asked(c, "review") == reached | {"INT-002"} == set(ids(c.items))
+
+
+def case_a_system_requirement_on_an_aggregate_stands_in_the_basis_of_its_stories(e):
+    """D55 with M2 Basis: a system requirement stands in the basis of each of its parents, and so in that of
+    everything that depends on them. One that names an aggregate and the component it holds for brings the
+    component, and the system design that component rests on, into the basis of a story that depends on the
+    aggregate. A change of its meaning, or of the component's, ends the review of the story."""
+    ns = e.ns
+    _modelled(e)
+    system = lambda k: {j for j in ns["basis"]({k}, ns["live_graph"]()) if ns["tier"](j) == "system"}
+    assert not system("USM-002") and not system("DOM-002")
+    e.add("SYS-005", "system_requirement", ["SYS-002", "DOM-002"], "The component shall store each unit whole.")
+    assert system("DOM-002") == system("USM-002") == {"SYS-001", "SYS-002", "SYS-003", "SYS-004", "SYS-005"}
+    assert "SYS-005" in ids(ns["review_pack"](ns["current"]("USM-002")).near)
+    for k, says in (("SYS-005", "The component shall store each unit in one row."), ("SYS-002", "Another component.")):
+        assert {"DOM-002", "USM-002", "USM-003", "UX-001"} <= _lost(e, lambda: e.change(k, says)), k
+
+
+def case_a_rewrite_after_a_rule_changed_waits_for_a_direct_accept(e):
+    """D55, open question 1: when an invariant changes its meaning, an agent's repair of a criterion that depends on
+    it is a proposal. It waits for a direct accept in every mode, also with an agreeing review, and the accept
+    of the invariant does not cover it. No derivation from the invariant writes it, since the invariant is no
+    parent of the criterion."""
+    says = "When a user saves two addresses, the system shall confirm it."
+    for mode in e.ns["MODES"]:
+        o = project(e.source)
+        e.others.append(o)
+        ns = o.ns
+        ns["config"] = copy.copy(ns["config"])
+        _modelled(o)
+        _review_all(o)
+        o.reconcile(mode=mode)
+        o.change("DOM-003", "The aggregate shall hold at least two addresses.")
+        i = o.item("USM-003", "acceptance_criterion", ["USM-002"], says, depends_on=["DOM-003"])
+        u, _ = o.generate("derive", "usm", [_now(o, "DOM-003")], [i])
+        assert u.outcome == "failed", mode
+        for task in ("agent", "repair"):
+            u, _ = o.generate(task, "usm", [_now(o, "USM-003")], [i], reason="the rule changed")
+            x = ns["state"](u.outputs[0])
+            o.review(u.outputs[0])
+            assert x.origin == "agent" and not ns["cascade"](x) and not ns["holds"](x), (mode, task)
+            assert ns["eligibility"](x)[:2] == (False, "proposal"), (mode, task)
+        o.promote(u.outputs[0], accept=True)
+
+
+def case_a_story_derived_again_rewrites_its_criterion_under_its_own_accept(e):
+    """D55, open question 1, the other way in: the story is the criterion's parent, so a derivation from the story
+    may rewrite the criterion after an invariant changed. That rewrite is covered by the accept that made the
+    story current, given before the invariant changed, and an agreeing review makes it eligible in every mode.
+    No pass asks for the derivation: it follows a request only when a caller starts it."""
+    says = "When a user saves two addresses, the system shall confirm it."
+    for mode in e.ns["MODES"]:
+        o = project(e.source)
+        e.others.append(o)
+        ns = o.ns
+        ns["config"] = copy.copy(ns["config"])
+        _modelled(o)
+        _review_all(o)
+        o.reconcile(mode=mode)
+        o.files["DOM-003"] = o.item("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least two addresses.")
+        c = full_pass(o, decisions=[o.decision("accept", ["DOM-003"])])
+        assert not [q for q in c.requests if q.kind == "derive"], mode
+        story, rule = ns["current"]("USM-002"), ns["current"]("DOM-003")
+        u, _ = o.generate("derive", "usm", [ns["ref"](story)], [
+            o.item("USM-003", "acceptance_criterion", ["USM-002"], says, depends_on=["DOM-003"])])
+        x = ns["state"](u.outputs[0])
+        assert x.origin == "downward" and x.approved_by == story.approved_by != rule.approved_by, mode
+        assert ns["cascade"](x) and not ns["approved"](x), mode
+        o.promote(u.outputs[0])
+        assert ns["current"]("USM-003") is x and x.id in {k.id for k in ns["digest"](c.id)}, "listed in the digest"
+
+
+def case_an_epic_on_a_context_is_reviewed_when_an_aggregate_arrives(e):
+    """D55: a dependency covers the children of its target and no further. The review of an epic that depends on a
+    bounded context ends when an aggregate arrives in the context, changes its meaning or leaves, and stands
+    when an invariant arrives or changes inside one of the aggregates. A container that derives from the context
+    is a child of another tier and is not covered."""
+    e.add("DOM-002", "aggregate", ["DOM-001"], "Changed as one unit.")
+    e.add("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least one address.")
+    e.add("DOM-005", "aggregate", ["DOM-001"], "A unit of its own.")
+    e.add("USM-001", "epic", ["PRD-001"], "Keeping contacts.", depends_on=["DOM-001"])
+    ends = lambda act: "USM-001" in _lost(e, act)
+    assert not ends(lambda: e.change("DOM-003", "The aggregate shall hold at least two addresses."))
+    assert not ends(lambda: e.add("DOM-004", "invariant", ["DOM-002"], "The aggregate shall hold at most ten addresses."))
+    assert not ends(lambda: e.add("SYS-005", "container", ["DOM-001"], container_layer="domain"))
+    assert ends(lambda: e.add("DOM-006", "aggregate", ["DOM-001"], "The history of a unit."))
+    assert ends(lambda: e.change("DOM-006", "The history of a unit, a year of it."))
+    assert ends(lambda: e.change("DOM-005", "gone", removed=True))
+
+
+def case_a_covered_child_may_be_the_first_item_of_a_project(e):
+    """D55: a dependency covers its target's domain children whatever the order in which the items were written.
+    Here the aggregate stands first in the store, before the context it belongs to."""
+    o = bare(e, e.item("DOM-001", "aggregate", ["DOM-002"], "Changed as one unit."),
+             e.item("DOM-002", "bounded_context", ["PRD-001"]), e.item("INT-001", "capability"),
+             e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts."),
+             e.item("USM-001", "epic", ["PRD-001"], depends_on=["DOM-002"]))
+    g = o.ns["live_graph"]()
+    assert next(iter(g)) == "DOM-001" and o.ns["exposed"](g["USM-001"], g) == {"DOM-001"}
+    assert "DOM-001" in ids(o.ns["context"](o.ns["current"]("USM-001")).items)
+
+
+def case_an_infrastructure_container_depends_on_external_systems_alone(e):
+    """M3 `depends on`, kept under D55: an infrastructure container may depend on an external system and on nothing
+    else, neither a component nor a domain item."""
+    def held(k):
+        o = project(e.source)
+        o.add("SYS-005", "external_system", ["PRD-001"], "The postal service.")
+        try:
+            o.add("SYS-006", "container", ["PRD-001"], "The queue.", container_layer="infrastructure", depends_on=[k])
+        except AssertionError as err:
+            return str(err)
+        return ""
+    assert held("SYS-005") == ""
+    for k in ("SYS-002", "SYS-001", "DOM-001"):
+        assert f"('dependency', '{k}')" in held(k), k
+
+
+def case_an_imported_domain_candidate_waits_for_every_product_one(e):
+    """D55 with M8 Import: a domain candidate whose own parent is in force waits while another product candidate is
+    still pending."""
+    runs, (fast, part) = imported(e, [rev(e, "INT-001"), rev(e, "INT-003"), rev(e, "PRD-001")], [
+        e.item("PRD-fast", "non_functional_requirement", ["INT-003"], "The system shall answer within a second."),
+        e.item("DOM-part", "bounded_context", ["PRD-001"])])
+    assert [u.outcome for u in runs] == ["ok", "ok"]
+    ready = lambda: e.ns["import_ready"](e.ns["state"](part))
+    assert e.ns["in_force"]([rev(e, "PRD-001")]) and not ready()
+    e.promote(fast, accept=True)
+    assert ready()
+
+
+def case_a_changed_boundary_reaches_the_containers_it_separates(e):
+    """M5 Propagation: when a trust boundary changes its meaning, the pass reaches the containers it separates, whose
+    reviews covered it, and asks for their reviews again."""
+    e.add("PRD-003", "non_functional_requirement", ["INT-003"], "The system shall encrypt what leaves it.")
+    e.add("SYS-005", "container", ["PRD-002"], container_layer="application")
+    e.add("SYS-006", "trust_boundary", ["PRD-003"], "All traffic is encrypted.", separates=["SYS-001"])
+    _review_all(e)
+    e.files["SYS-006"] = e.item("SYS-006", "trust_boundary", ["PRD-003"], "All traffic is signed.", separates=["SYS-001"])
+    c = full_pass(e, decisions=[e.decision("accept", ["SYS-006"])])
+    asked = {q.subjects[0].ref for q in c.requests if q.kind == "review"}
+    assert {"SYS-001", "SYS-006", "PRD-003"} <= asked == set(ids(c.items)) and "SYS-005" not in asked
+
+
+def case_the_graph_check_names_each_broken_relation(e):
+    """I7 `structural`: over human edits that wait together, the check names a parent the kinds table does not allow
+    beside one it does, a cycle on each of its items, a `separates` that names no container, a context hosted twice
+    and two components whose paths overlap, whichever of them holds the wider path. Of three terms it names the two that share a word. It names nothing
+    else, and the place of an item in the graph makes no difference."""
+    def found(*items, first=()):
+        o = project(e.source); ns = o.ns
+        for i in first:
+            o.write(i)
+        for i in items:
+            o.files[i.id] = i
+        full_pass(o, [i.id for i in items])
+        g = ns["live_graph"]() | {x.id: ns["revision_view"](x) for x in ns["active"]() if x.lifecycle == "pending"}
+        assert {i.id for i in items} <= {x.id for x in ns["active"]() if x.lifecycle == "pending"}
+        return sorted((f.detail if isinstance(f.detail, str) else f.detail[0], *(u.ref for u in f.subjects))
+                      for f in ns["structural"](g, ns["accepted"]()))
+    part = lambda id, ps, *owns: e.item(id, "component", ps, owns=list(owns), depends_on=[])
+    layer = lambda id: e.item(id, "container", ["PRD-001"], container_layer="domain")
+    wall = lambda *ks: e.item("SYS-010", "trust_boundary", ["PRD-003"], "All traffic is encrypted.",
+                              separates=["SYS-001", *ks])
+    rule = e.item("PRD-003", "non_functional_requirement", ["INT-003"], "The system shall encrypt what leaves it.")
+    unit = lambda ps, id="DOM-002": e.item(id, "aggregate", ps, "Changed as one unit.")
+    assert found(unit(["DOM-001"]), rule, wall("SYS-005"), layer("SYS-005"), part("SYS-006", ["SYS-005", "DOM-001"], "src/d")) == []
+    assert found(unit(["DOM-001", "PRD-001", "INT-001"])) == [("shape", "DOM-002")]
+    assert found(e.item("DOM-002", "widget", ["DOM-001"])) == [("shape", "DOM-002")], "a kind M3 does not know"
+    assert found(unit(["DOM-001", "DOM-003"]), unit(["DOM-001", "DOM-002"], "DOM-003")) == [
+        ("cycle", "DOM-002"), ("cycle", "DOM-003"), ("shape", "DOM-002"), ("shape", "DOM-003")]
+    assert found(e.item("INT-001", "capability", ["PRD-001"], "Users keep contacts.")) == [
+        ("cycle", "INT-001"), ("cycle", "PRD-001"), ("shape", "INT-001")]
+    assert found(rule, wall("SYS-002")) == [("separates", "SYS-010")]
+    assert found(rule, wall("SYS-002", "DOM-001")) == [("separates", "SYS-010")] * 2
+    assert found(layer("SYS-005"), part("SYS-006", ["SYS-005", "DOM-001"], "src/d"),
+                 part("SYS-007", ["SYS-005", "DOM-001"], "src/e")) == [("multiple hosts", "DOM-001", "SYS-006", "SYS-007")]
+    for first, second in ((["src/x", "src/y"], ["src/y/in", "src/z"]), (["src/y/in", "src/z"], ["src/x", "src/y"])):
+        assert found(part("SYS-006", ["SYS-001", "PRD-001"], *first),
+                     part("SYS-007", ["SYS-001", "PRD-001"], *second)) == [("overlap", "SYS-006", "SYS-007")]
+    for late, pair in (("SYS-006", ("SYS-002", "SYS-006")), ("SYS-000", ("SYS-000", "SYS-002"))):
+        assert found(part(late, ["SYS-001", "PRD-001"], "src/a/in")) == [("overlap", *pair)]
+    term = lambda id, *words: e.item(id, "term", text="A definition.", words=list(words))
+    assert found(term("INT-010", "ledger"), term("INT-011", "account"), term("INT-012", "Account")) == [
+        ("word", "INT-011", "INT-012")]
+    assert found(term("INT-011", "account"), first=[term("INT-012", "account")]) == [("word", "INT-011", "INT-012")]
+
+
+def case_a_justification_names_a_promoted_design_revision_it_is_about(e):
+    """R7: a record that justifies a revision is about that item, and the revision has been promoted. Otherwise the
+    graph check names the record."""
+    o = project(e.source); ns = o.ns
+    faults = lambda: [u.ref for f in ns["structural"](ns["live_graph"](), ns["accepted"]()) if f.detail == "record"
+                      for u in f.subjects]
+    o.record("ADR-001", ["SYS-002"], "why", justifies=rev(e, "SYS-002"))
+    assert faults() == []
+    o.record("ADR-002", ["SYS-004"], "about another item", justifies=rev(e, "SYS-002"))
+    o.record("ADR-003", ["SYS-002"], "a revision never promoted", justifies=rev(e, "SYS-002", 7))
+    assert faults() == ["ADR-002", "ADR-003"]
+
+
+def case_the_graph_check_reads_every_plan_entry_and_every_link(e):
+    """I7 `structural`: whatever its place in the plan, an entry that cites nothing or an unknown item is a finding.
+    Whatever its place among the accepted tests, so is a tag whose requirement has gone."""
+    e.submit({"src/a/plan.md": "1"}, expect="reject", plan={"src/a/plan.md": [
+        "Store contacts for USM-002.", "Store contacts for USM-002 and USM-999.", "Store contacts."]})
+    cited = [(f.detail, f.subjects[0].ref) for f in e.log[-1].checks[0].findings if "citation" in f.detail]
+    unknown, blank = (("citation", "USM-999"), "src/a/plan.md#2"), ("citation", "src/a/plan.md#3")
+    assert len(cited) == 2 and unknown in cited and blank in cited
+    for gone in ("PRD-001", "PRD-002"):
+        o = project(e.source); a, b = "src/a/lib.rs", "src/b/lib.rs"
+        o.submit({a: "1", b: "1"}, tests={**verifies(a, "PRD-001"), **verifies(b, "PRD-002", id="two")})
+        o.change(gone, "gone", removed=True)
+        left = [f for f in o.ns["structural"](o.ns["live_graph"](), o.ns["accepted"]()) if f.detail == "target"]
+        assert len(left) == 1, gone
+
+
+def run(source, stop=False, limit=0):
+    """Run every case on the implementation text: [(name, error or None)].
+
+    `limit` is the seconds one case may take, 0 for no limit. It holds for each case by itself: a limit on the
+    whole run counts an edit that every case passes as a failure once the cases together take longer."""
     out = []
     for name, case in list(globals().items()):
         if name.startswith(("case_", "known_")):
+            signal.alarm(limit)
             try:
                 e = project(source)
                 case(e)
@@ -6524,6 +7016,8 @@ def run(source, stop=False):
                 out.append((name, f"{type(err).__name__}: {err}"))
                 if stop:
                     break
+            finally:
+                signal.alarm(0)
     return out
 
 
@@ -6531,6 +7025,132 @@ def run(source, stop=False):
 
 # label -> (text in the implementation file, replacement)
 NAMED = {
+    'D55: a dependency exposes no interface': (
+        'if (j.kind == "interface" or tier(j.id) == "domain")\n',
+        'if tier(j.id) == "domain"\n'),
+    'D55: a dependency covers no domain child': (
+        'if (j.kind == "interface" or tier(j.id) == "domain")\n',
+        'if j.kind == "interface"\n'),
+    "D55: a dependency covers its target's children of every tier": (
+        'if (j.kind == "interface" or tier(j.id) == "domain")\n            and set(',
+        'if set('),
+    'D55: a dependency that is gone still exposes the children it left': (
+        '.intersection(i.depends_on) & g.keys()}',
+        '.intersection(i.depends_on)}'),
+    'D55: an item is exposed to the children of its parents too': (
+        '.intersection(i.depends_on) & g.keys()}',
+        '.intersection(i.depends_on + i.derives_from) & g.keys()}'),
+    'D55: a review covers no child of a dependency': (
+        'return capture({x.id} | below | exposed(g[x.id],g),g,accepted(),x)',
+        'return capture({x.id} | below,g,accepted(),x)'),
+    'D55: a review covers what the items below it are exposed to': (
+        'return capture({x.id} | below | exposed(g[x.id],g),g,accepted(),x)',
+        'return capture({x.id} | below | {j for k in {x.id} | below if k in g for j in exposed(g[k],g)},g,accepted(),x)'),
+    'D55: a task reads no child of a dependency': (
+        'out.update(inputs(i,g) | exposed(i,g))',
+        'out.update(inputs(i,g))'),
+    'D55: story-map work reads no context in common': (
+        'or (t in ("usm","ux","system") and i.kind == "bounded_context")',
+        'or (t in ("ux","system") and i.kind == "bounded_context")'),
+    'D55: UX work reads no context in common': (
+        'or (t in ("usm","ux","system") and i.kind == "bounded_context")',
+        'or (t in ("usm","system") and i.kind == "bounded_context")'),
+    'D55: system-design work reads no context in common': (
+        'or (t in ("usm","ux","system") and i.kind == "bounded_context")',
+        'or (t in ("usm","ux") and i.kind == "bounded_context")'),
+    'D55: work at every tier reads the contexts in common (D54, re-aimed)': (
+        'or (t in ("usm","ux","system") and i.kind == "bounded_context")',
+        'or i.kind == "bounded_context"'),
+    'D55: domain work reads the contexts in common (D54, re-aimed)': (
+        'or (t in ("usm","ux","system") and i.kind == "bounded_context")',
+        'or (t in ("domain","usm","ux","system") and i.kind == "bounded_context")'),
+    'D55: story-map work reads the whole model in common (D54, re-aimed)': (
+        'or (t in ("usm","ux","system") and i.kind == "bounded_context")',
+        'or (t == "usm" and tier(i.id) == "domain")\n              or (t in ("usm","ux","system") and i.kind == "bounded_context")'),
+    'D55: story-map work reads the invariants in common (D54, re-aimed)': (
+        'or (t in ("usm","ux","system") and i.kind == "bounded_context")',
+        'or (t == "usm" and i.kind == "invariant")\n              or (t in ("usm","ux","system") and i.kind == "bounded_context")'),
+    'D55: contract work reads the signatures of every near item': (
+        'targets | {\n        k for k in around if task == "handoff" or t == "system" or tier(k) == t}',
+        'targets | around'),
+    'D55: a handoff reads the signatures of its tier alone': (
+        'k for k in around if task == "handoff" or t == "system" or tier(k) == t}',
+        'k for k in around if t == "system" or tier(k) == t}'),
+    'D55: design work reads the signatures of its tier alone': (
+        'k for k in around if task == "handoff" or t == "system" or tier(k) == t}',
+        'k for k in around if task == "handoff" or tier(k) == t}'),
+    'D55: contract work reads the signatures of its targets alone': (
+        'k for k in around if task == "handoff" or t == "system" or tier(k) == t}',
+        'k for k in around if task == "handoff" or t == "system"}'),
+    'a pack shows the signatures of every common item (V34.1, re-aimed by D55)': (
+        'k for k in around if task == "handoff" or t == "system" or tier(k) == t}',
+        'k for k in around if task == "handoff" or t == "system" or tier(k) == t} | common'),
+    'D55: a story-map or UX item may depend on any live item': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (True if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):'),
+    'D55: a story-map or UX item may depend on an external system': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not ((tier(k) == "domain" or g[k].kind == "external_system") if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):'),
+    'D55: a story-map or UX item may depend on its own tier': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (tier(k) in ("domain",tier(i.id)) if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):'),
+    'D55: a story-map item is held to the rule for components': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (tier(k) == "domain" if tier(i.id) in ("ux",)\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):'),
+    'D55: a UX item is held to the rule for components': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm",)\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):'),
+    'D55: a component may depend on a domain item': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else tier(k) == "domain" or g[k].kind == "external_system" or i.kind == g[k].kind == "component"):'),
+    'D55: a component may not depend on an external system': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else i.kind == g[k].kind == "component"):'),
+    'D55: a component may not depend on a component': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system"):'),
+    'D55: a container may depend on a component': (
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or i.kind == g[k].kind == "component"):',
+        'if not (tier(k) == "domain" if tier(i.id) in ("usm","ux")\n                    else g[k].kind == "external_system" or g[k].kind == "component"):'),
+    'D55: an imported product candidate comes with the intent ones': (
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)',
+        'rank = dict(intent=0,prd=0,domain=2,usm=3,ux=4,system=5)'),
+    'D55: an imported domain candidate comes with the product ones': (
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)',
+        'rank = dict(intent=0,prd=1,domain=1,usm=3,ux=4,system=5)'),
+    'D55: an imported story-map candidate comes with the domain ones (D54, re-aimed)': (
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)',
+        'rank = dict(intent=0,prd=1,domain=2,usm=2,ux=4,system=5)'),
+    'D55: an imported domain candidate waits for the story map (D54, re-aimed)': (
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)',
+        'rank = dict(intent=0,prd=1,domain=3,usm=2,ux=4,system=5)'),
+    'D55: an imported UX candidate comes with the story-map ones (D54, re-aimed)': (
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)',
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=3,system=5)'),
+    'design candidates come with UX ones (V29.1, re-aimed by D55)': (
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)',
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=4)'),
+    'story-map candidates come with product ones (G25.1, re-aimed by D55)': (
+        'rank = dict(intent=0,prd=1,domain=2,usm=3,ux=4,system=5)',
+        'rank = dict(intent=0,prd=1,domain=2,usm=1,ux=4,system=5)'),
+    'D55: a pass misses what depends on the parent of a changed item': (
+        '            elif exposed(i,g) & hit:\n                out.add(i.id)\n',
+        ''),
+    'D55: a pass sees only a covered child that itself changed': (
+        'elif exposed(i,g) & hit:',
+        'elif exposed(i,g) & ids:'),
+    'D55: a pass reaches the parents of what covers a changed item': (
+        'elif exposed(i,g) & hit:\n                out.add(i.id)',
+        'elif exposed(i,g) & hit:\n                out.update([i.id] + i.derives_from)'),
+    'D55: a pass reaches the parents of the changed items alone': (
+        '            if i.id in hit:\n                out.update([i.id] + i.derives_from + i.separates)',
+        '            if i.id in hit:\n                out.update([i.id] + (i.derives_from + i.separates if i.id in ids else []))'),
+    'D55: a pass reaches no parent': (
+        'out.update([i.id] + i.derives_from + i.separates)',
+        'out.update([i.id] + i.separates)'),
+    'D55: a pass reaches no container that a boundary separates': (
+        'out.update([i.id] + i.derives_from + i.separates)',
+        'out.update([i.id] + i.derives_from)'),
     'D54: a term binds every item, used or not': (
         'if p.kind == "term" and (not i or uses(i,p)):',
         'if p.kind == "term":'),
@@ -6540,18 +7160,6 @@ NAMED = {
     'D54: a term binds by its first word alone': (
         'return sorted(fold(w) for w in p.words if',
         'return sorted(fold(w) for w in p.words[:1] if'),
-    'D54: story-map work reads nothing of the model': (
-        'or (t == "usm" and tier(i.id) == "domain")',
-        'or (t == "usm" and tier(i.id) == "no such tier")'),
-    'D54: every tier reads the model': (
-        'or (t == "usm" and tier(i.id) == "domain")',
-        'or (tier(i.id) == "domain")'),
-    'D54: story-map work reads the invariants alone': (
-        'or (t == "usm" and tier(i.id) == "domain")',
-        'or (t == "usm" and i.kind == "invariant")'),
-    'D54: domain work reads the model as story-map work does': (
-        'or (t == "usm" and tier(i.id) == "domain")',
-        'or (t in ("usm","domain") and tier(i.id) == "domain")'),
     'D54: the uses of a word left out when two snapshots are compared': (
         'old.code == new.code and old.uses == new.uses and',
         'old.code == new.code and'),
@@ -6585,24 +7193,12 @@ NAMED = {
     'D54: a reason for being untestable is read for no term': (
         'said = (i.title,i.text,i.untestable_reason)',
         'said = (i.title,i.text)'),
-    'D54: an imported domain candidate waits for the story map': (
-        'rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)',
-        'rank = dict(intent=0,prd=1,usm=2,domain=3,ux=3,system=4)'),
-    'D54: an imported story-map candidate waits for the domain': (
-        'rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)',
-        'rank = dict(intent=0,prd=1,usm=3,domain=2,ux=3,system=4)'),
-    'D54: an imported UX candidate stands beside the story map': (
-        'rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)',
-        'rank = dict(intent=0,prd=1,usm=2,domain=2,ux=2,system=4)'),
     'D54: a clash of words blocks nothing': (
         'emit("graph","block","word",p,q)',
         'emit("graph","incomplete","word",p,q)'),
     'D54: a clash of words names one term': (
         'emit("graph","block","word",p,q)',
         'emit("graph","block","word",q)'),
-    'D54: only the terms of the graph are checked for a clash, all items instead': (
-        'terms = [i for i in g.values() if i.kind == "term"]',
-        'terms = list(g.values())'),
     'import ID check removed': (
         'or own & known_ids()',
         ''),
@@ -6934,12 +7530,6 @@ NAMED = {
     'import evidence is taken by position (V28.1)': (
         'z.evidence[drafted.id] if scan_task else None',
         'list(z.evidence.values())[len(u.outputs)] if scan_task else None'),
-    'design candidates come with UX ones (V29.1)': (
-        '    rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)',
-        '    rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=3)'),
-    'design candidates do not wait for UX ones (V29.2, re-aimed by D54)': (
-        '    rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)',
-        '    rank = dict(intent=0,prd=1,usm=2,domain=2,ux=4,system=4)'),
     'a promoted candidate still holds later ones back (V30.1, re-aimed by D53, cut 7)': (
         'y.origin == "import" and y.lifecycle == "pending" and rank',
         'y.origin == "import" and rank'),
@@ -6952,9 +7542,6 @@ NAMED = {
     'a handoff keeps one criterion (V33.1)': (
         'sorted(criteria(b)),scope',
         'sorted(criteria(b))[:1],scope'),
-    'a pack shows the signatures of every common item (V34.1)': (
-        'else targets | around',
-        'else targets | around | common'),
     "pack targets keep the roots' order (V35.1)": (
         'sorted(ref(g[k]) for k in targets)',
         'roots + sorted(ref(g[k]) for k in targets - ids_of(roots))'),
@@ -7100,9 +7687,6 @@ NAMED = {
     'evidence of zero confidence is none (G24.2)': (
         '            if not z.evidence.get(i.id):',
         '            if not z.evidence.get(i.id) or not z.evidence[i.id].confidence:'),
-    'story-map candidates come with product ones (G25.1)': (
-        '    rank = dict(intent=0,prd=1,usm=2,domain=2,ux=3,system=4)',
-        '    rank = dict(intent=0,prd=1,usm=1,domain=2,ux=3,system=4)'),
     'a candidate waits only for the earlier tiers of its own draft (G25.2, re-aimed by D53, cut 7)': (
         '                    for y in active())',
         '                    for y in map(state,generation_of(x).outputs))'),
@@ -7411,6 +7995,8 @@ EXCUSED_NODES = {
         "an I3 decision that redirects nowhere holds an empty list",
     ("lineage", "return (u is not None", "without `u.outcome == 'ok'`"):
         "a failed generation has no outputs, so no revision finds it",
+    ("capture", "said = [use(k,p,w)", "without the filter `g[p].kind == 'term'`"):
+        "only a term carries words, so `uses` finds none in another item",
 }
 
 # (line, changed line) -> what a case would need to tell them apart, and none here has
@@ -7570,7 +8156,14 @@ HARNESS = {
     "a trust boundary may separate nothing": ('if i.kind == "trust_boundary" and not i.separates:', 'if False:'),
     "any kind may own code": ('if (i.owns and i.kind != "component" or', 'if (False or'),
     "any kind may separate containers": ('i.separates and i.kind != "trust_boundary"', 'False'),
-    "any kind may depend": ('or i.depends_on and not (i.kind == "component" or hosted)):', 'or False):'),
+    "any kind may depend": ('or i.depends_on and not (i.kind == "component" or hosted or below)):', 'or False):'),
+    "no story-map or UX item may depend (D55)": (
+        'or i.depends_on and not (i.kind == "component" or hosted or below)):',
+        'or i.depends_on and not (i.kind == "component" or hosted)):'),
+    "no UX item may depend (D55)": ('below = KIND_TIER[i.kind] in ("usm", "ux")', 'below = KIND_TIER[i.kind] == "usm"'),
+    "no story-map item may depend (D55)": ('below = KIND_TIER[i.kind] in ("usm", "ux")', 'below = KIND_TIER[i.kind] == "ux"'),
+    "a domain item may depend (D55)": (
+        'below = KIND_TIER[i.kind] in ("usm", "ux")', 'below = KIND_TIER[i.kind] in ("domain", "usm", "ux")'),
     "any container may depend": (
         'hosted = i.kind == "container" and i.container_layer == "infrastructure"',
         'hosted = i.kind == "container"'),
@@ -7858,7 +8451,7 @@ SWEPT = ("editorial", "equivalent", "same", "children", "uses", "binders", "rela
          "generation_basis", "revision_basis", "generate", "admissible", "lineage", "in_force", "import_ready",
          "first_generation", "cascade", "eligibility", "approved", "rulings", "unresolved", "promote", "replacing",
          "covers", "runners", "deferral", "changed", "impact",
-         "supplements", "check_supplement", "asked", "fulfilled", "owes", "continue_work")
+         "supplements", "check_supplement", "asked", "fulfilled", "owes", "continue_work", "exposed", "walk")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),
@@ -7998,23 +8591,24 @@ def node_sweep(source):
                 yield fn.name, line, label, source[:m.start(1)] + body + source[m.end(1):]
 
 
+LIMIT = 30      # seconds one case may take on an edited text. The slowest takes about 5 on the text as written
+
+
 def outcome(source):
-    """How the cases meet an edited text: `invalid`, `survives`, `assertion` or `crash`.
+    """How the cases meet an edited text: `invalid`, `survives`, `assertion`, `crash` or `timeout`.
 
     `assertion` means the first failing case failed one of its assertions or an engine `require`.
-    `crash` means the first failing case raised anything else. A later case may still fail an assertion,
-    so `crash` counts the edits not shown to be pinned, and may overstate them."""
+    `crash` means the first failing case raised anything else, and `timeout` that it ran past LIMIT.
+    A later case may still fail an assertion, so `crash` counts the edits not shown to be pinned, and may
+    overstate them."""
     try:
         _compiled(source)
     except SyntaxError:
         return "invalid"
     signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError("an edit that never ends")))
-    signal.alarm(20)
-    try:
-        errors = [err for _, err in run(source, stop=True) if err]
-    finally:
-        signal.alarm(0)
-    return "survives" if not errors else "assertion" if errors[0].startswith(("AssertionError", "Abort")) else "crash"
+    errors = [err for _, err in run(source, stop=True, limit=LIMIT) if err]
+    return ("survives" if not errors else "assertion" if errors[0].startswith(("AssertionError", "Abort"))
+            else "timeout" if errors[0].startswith("TimeoutError") else "crash")
 
 
 def survives(source):
@@ -8050,6 +8644,7 @@ def harness_report(source):
 
 
 def mutation_report(source):
+    assert outcome(source) == "survives", "the text as written does not pass its own cases in a sweep"
     survivors = 0
     for label, (old, new) in NAMED.items():
         if source.count(old) != 1:
@@ -8080,7 +8675,7 @@ def mutation_report(source):
         print(f"SURVIVED {name} line {n}: {line}  =>  {changed}")
     print(f"token sweep: {total - len(alive) - excused - unpinned} of {total} distinct edits fail a case, "
           f"{excused} are excused, {unpinned} listed as unpinned, {len(alive)} survive")
-    tally, left = {"assertion": 0, "crash": 0, "excused": 0}, []
+    tally, left = {"assertion": 0, "crash": 0, "timeout": 0, "excused": 0}, []
     for name, n, label, changed in node_sweep(source):
         verdict = outcome(changed)
         if verdict == "survives" and any((name, label) == (f, text) and lines[n - 1].strip().startswith(start)
@@ -8093,7 +8688,8 @@ def mutation_report(source):
     for name, n, label in left:
         print(f"SURVIVED {name} line {n}: {label}")
     print(f"node sweep: {sum(tally.values()) + len(left)} edits, {tally['assertion']} fail a case's assertion, "
-          f"{tally['crash']} raise an error in their first failing case, {tally['excused']} are excused, "
+          f"{tally['crash']} raise an error in their first failing case, {tally['timeout']} never end, "
+          f"{tally['excused']} are excused, "
           f"{len(left)} survive")
     missed = harness_report(source)
     return 1 if survivors or alive or left or missed else 0
