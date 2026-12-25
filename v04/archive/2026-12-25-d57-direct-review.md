@@ -26,9 +26,9 @@ These counts are contract changes followed on their own. Over whole simulated ru
 | Text | A review rests on | A change reaches | The transitive basis serves |
 |---|---|---|---|
 | Canon (D57) | The item's basis: everything above it at any distance. Its children, its boundaries and what its dependencies cover, each with its own basis | Every item whose basis holds a changed item, their parents, the containers they separate, the items whose dependencies cover them | Reviews, generations, slices, deliveries |
-| Trial | The item. Its parents, the items it depends on, departs from or separates, the items that bind it. Its children and boundaries. What its dependencies cover. A system-design item among the first group brings its child interfaces and system requirements. Each of these items is read with the terms it uses, to the end of a chain of terms. What those items rest on does not follow | Every item whose review rests on a changed item | Generations, slices, deliveries |
+| Trial | The item. Its parents, the items it depends on, departs from or separates, the items that bind it. Its children and boundaries. What its dependencies cover. A system-design item among the first group brings its child interfaces and system requirements. Each of these items is read with the terms it uses, to the end of a chain of terms. What those items rest on does not follow | Every item whose review rests on a changed item, and the other parents of the changed item's children: their realization rests on whether those children stand | Generations, slices, deliveries |
 
-Three places in the engine change (I6, I9). The text grows by 120 bytes.
+Three places in the engine change (I6, I9). The text grows by 222 bytes.
 
 ```pseudo
 def rests(i,g):
@@ -49,6 +49,7 @@ def walk(ids):
     out = set(ids)
     for g in projections():
         out.update(i.id for i in g.values() if rests(i,g) & ids)
+        out.update(k for i in g.values() if ids.intersection(i.derives_from) for k in i.derives_from)
     return out
 ```
 
@@ -56,7 +57,7 @@ Methodology wording, as a draft:
 
 - **M2 Review.** Independent judgment of an exact revision against the review criteria (M4), what it rests on, existing realizations and relevant code. A review rests on its item, on the item's parents, the items it depends on, departs from or separates and the items that bind it, on its children and boundaries, and on what its dependencies cover. A system-design item among the parents, dependencies and binders brings its child interfaces and system requirements. Each of these items is read with the terms it uses. What they rest on does not follow.
 - **M2 Near items.** "A review adds the revision's basis" becomes "A review adds what it rests on".
-- **M5 Propagation.** A change affects the changed items and every item whose review rests on one of them.
+- **M5 Propagation.** A change affects the changed items, every item whose review rests on one of them, and the other parents of their children, whose realization is judged again.
 
 Unchanged: a constraint and a term bind at any distance, so they stand one step from every item they bind. A dependency covers its target's children in the domain tier (D55). Nothing in system design stands above a contract item (D57). An editorial revision ends no review. Generations, slices and deliveries keep the transitive basis.
 
@@ -182,20 +183,23 @@ This is a threshold, not a forecast: revisions do not fall evenly and the review
 | One reviewer per step | The reviewer between misses it | Nothing. Today's second look comes unasked, from a reviewer whose criteria do not mention the grandparent | Not measurable with stand-ins |
 | `ok` is local while a change moves down | An item two steps below shows `ok` during the first round | The project asks for reconciliation until every status is `ok` | At most 3 rounds under both texts; C6 and C9 take 3 where today takes 2 |
 | A smaller pack may raise more gaps | Unknown | Unknown | Not measurable with stand-ins |
-| Two closures in the engine | `basis` stays for generations, slices and deliveries | Section 8 | 120 bytes |
+| Two closures in the engine | `basis` stays for generations, slices and deliveries | Section 8 | 222 bytes |
 | Ten cases to restate, sweeps to run | On taking it | The checks thread | Not started |
 
 Proposed with it, to hold the first cost: **M4 Completeness** becomes "Children cover every obligation needing refinement and stay within what the item rests on." The reviewer between is then asked in so many words about the two-step chain it alone can see. A mechanical aid, a finding where an item names a model item it does not depend on, is an idea of the checks thread and is not built.
 
-## 7. Three forms, each hole found by building the state
+## 7. Four forms, each hole found by building the state
 
 | Form | What an item read by a review brings | Hole |
 |---|---|---|
 | First (also the simulation thread's) | Nothing | A term used only by a constraint changes its meaning: 1 review ends, where the third form ends 11. Nothing the constraint binds is reviewed |
 | Second | Parents, dependencies and binders bring the terms they use | A child that uses the term: the review of its parent stands. A term behind a term: 2 reviews end, where the third form ends 7 |
-| Third, the trial | Every item read brings the terms it uses, to the end of the chain | None found by the probes of section 4 |
+| Third | Every item read brings the terms it uses, to the end of the chain | None in what a review reads. One in what a pass visits, found by the checks thread: a removed bounded context leaves its component with a `hosting` finding, the container above that component is then uncovered, and the pass did not reach the container, so no realization was asked for it |
+| Third, and a change also reaches the other parents of its children: the trial | The same | None found. The checks thread's probe of 1,761 random changes on 30 random graphs misses nothing on it, and it ends no review that the third form leaves standing |
 
 The reading rule that came out: an item's text means what its words mean, so the terms come with every item a reviewer reads. Parents do not come with it, because a confirmed text is what the item says.
+
+The visiting rule that came out: a review rests on what its reviewer reads, and a status also rests on whether the item's children stand. Whether a child stands can depend on another of its parents (I7 `hosting`). So a change also reaches the other parents of the changed item's children. This ends no further review. The case was rebuilt here: on the third form the pass asked no realization for the container, on the canon and on the trial it does. A wider repair, the parents of every reached item, was tried first and left: it made a pass visit items that nothing calls for, and two more cases failed on it. The thirteen changes of section 1, the term probe and the real pass were rerun on the repaired text: every count is the same. The reach of each item in turn and the draws with links left out were not rerun.
 
 ## 8. Where the same principle goes next
 
@@ -221,7 +225,7 @@ Second: every figure here comes from stand-ins on one synthetic project. Whether
 
 | Run | Command | Result |
 |---|---|---|
-| Trial text | `python3 v04/archive/2026-12-25-d57-trials.py v04/vibeloom-implementation.md {out}` writes `direct-review.md` | 84,527 bytes against 84,407 |
+| Trial text | `python3 v04/archive/2026-12-25-d57-trials.py v04/vibeloom-implementation.md {out}` writes `direct-review.md` | 84,629 bytes against 84,407 |
 | Cases | `python3 v04/archive/2026-12-25-d54-fixtures.py {out}/direct-review.md` | 372 of 382 |
 | Reviews ended at once, packs | `TEXT=… OUT=… python3 -B v04/archive/2026-12-25-d56-trials-measure.py design` | Section 4 |
 | Changes followed to the end | `TEXT=… OUT=… python3 -B v04/archive/2026-12-25-d57-direct-review-waves.py`, then with `0.25 1` to `0.5 3` | Section 4 |

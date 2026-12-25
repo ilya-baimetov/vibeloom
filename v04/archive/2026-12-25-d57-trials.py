@@ -10,7 +10,8 @@ It writes six trial texts of the implementation into {out_dir}, and one copy of 
                           binds it, its children and boundaries and what its dependencies cover. A system-design
                           item among the relations and binders brings its child interfaces and system
                           requirements, and every item read brings the terms it uses. What those items rest on
-                          does not follow. A change reaches the items whose review rests on it
+                          does not follow. A change reaches the items whose review rests on it, and
+                          the other parents of its children, whose realization rests on whether those stand
                           (note `2026-12-25-d57-direct-review.md`)
 
     narrow-context.md     a review's context takes the children and boundaries of its item, and what its
@@ -76,6 +77,7 @@ def capture(ids,g,a,target=None):
                 out.add(i.id)
 """,
     """        out.update(i.id for i in g.values() if rests(i,g) & ids)
+        out.update(k for i in g.values() if ids.intersection(i.derives_from) for k in i.derives_from)
 """,
 )]
 
