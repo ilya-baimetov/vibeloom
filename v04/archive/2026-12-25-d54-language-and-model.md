@@ -251,6 +251,8 @@ On the third form, unless a row says otherwise.
 | Probes of D52 | The same verdicts as on 6b2104c, on both forms. One difference: a product requirement that changes its meaning now also asks for the domain derivation, because the base project's bounded context hangs from it |
 | Cases on the Mac (Python 3.15.3) | 330 of 330 on the second form. Asked for again at this commit |
 
+Correction, later the same day: the sweep and named-edit rows above say nothing about survivors. The mutation report gave all cases together 20 seconds, they took longer on these texts, and an edit that every case passed was counted as caught. The limit now holds for each case, and the sweep of the D55 text replaces these rows ([D55 note, section 11](2026-12-25-d55-order-and-dependencies.md)).
+
 Not done: no review by Codex (it comes once, after Ilya's hand review). Neon reviewed the first and second forms. A short review of the repair was asked for at this commit.
 
 ## 11. Open for Ilya

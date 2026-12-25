@@ -27,6 +27,8 @@ Ilya, 2026-12-25, in his words:
 
 The answer is his option 1 as the tier order, with one refinement: the link from the story map and UX to the model is a dependency and not parenthood.
 
+![The five contract tiers in order, the terms binding across them, the dependencies of story-map and UX items on domain items, and the children a dependency covers](2026-12-25-d55-order-and-dependencies.svg)
+
 ## 3. What was run
 
 One test project of 116 items (intent 14, product 8, domain 22, story map 37, UX 18, system design 17) with one hub aggregate, Order. For every story-map and UX item, the domain items it truly relies on were written down before any run: 84 links to 20 domain items, the most cited one 14 times. Each arrangement is a patch of the canon's own executable text. The harness builds the project on it, reviews every item, applies one change and counts the reviews that no longer stand, apart from the changed item itself. Where a change makes other items wrong, the count of those caught follows the comma.
@@ -58,6 +60,39 @@ One test project of 116 items (intent 14, product 8, domain 22, story map 37, UX
 | **D55, the canon as written:** the same, and a review covers those children | 0 | 16, 30 | 3,207 | 18, 38 | 15 | 17, 6,016, 5 | 25, 5,941, 4 | 100% |
 
 Script: [`2026-12-25-d55-simulation.py`](2026-12-25-d55-simulation.py). Results: [`2026-12-25-d55-simulation-results.json`](2026-12-25-d55-simulation-results.json). The last row was run on the committed text with no patch, and equals the patched arrangement it came from.
+
+### Three further runs
+
+Added the same day by the checks of section 11. Script for the second and third: [`2026-12-25-d55-simulation-extra.py`](2026-12-25-d55-simulation-extra.py), results: [`2026-12-25-d55-simulation-extra-results.json`](2026-12-25-d55-simulation-extra-results.json).
+
+**The canon before D54** (commit 6b2104c, on its own harness, arrangement B0 of the first script). A model item takes as parents the stories that rely on it, where the kinds table of that canon allows it. The 14 intent items include no term there, since terms stood in the domain tier and bound nothing.
+
+| | C1 | C2 | C3 | C10 | C4 | C9 | C6 | A new story (C7) | Review pack of the hub, items | True dependencies readable at review |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Before D54 | 2, 0 of 2 | 1, 0 of 2 | 1, 0 of 1 | 6, 0 of 1 | 20 | 75, 2 of 2 | 28, 2 of 2 | 29, 14 of them in the model | 39 | 25% |
+| D55 | 18, 2 of 2 | 15, 1 of 2 | 25, 1 of 1 | 35, 1 of 1 | 61 | 78, 2 of 2 | 9, 2 of 2 | 1, none in the model | 15 | 100% |
+
+That canon spent its reviews on the model when a story changed (28 and 29 against 9 and 1) and caught none of the six items that a changed model made wrong.
+
+**Links that authors forget.** Of the 31 links from criteria and interactions to invariants, entities and value objects, a quarter (8) and then half (16) are left out, three seeded draws each. Links to aggregates and all links of epics, stories and screens stay. C1, C2, C3 and C10 make six items wrong. The counts add up the three draws, so each is out of 18. The full project has one draw, given times three.
+
+| Links left out | Exact dependencies: the item's own review ends | D55: the item's own review ends | Exact: some review that runs again reads the item beside the changed rule | D55: the same | Reviews run again per change, exact | D55 |
+|---|---|---|---|---|---|---|
+| None | 12 | 15 | 12 | 18 | 12.0 | 23.3 |
+| A quarter | 10 | 13 | 10 | 16 | 11.5 | 22.9 |
+| Half | 6 | 9 | 6 | 14 | 10.8 | 22.4 |
+
+Both arrangements lose the same number of direct catches, 2 and 6. A covered child ends the review of the item that names the aggregate and not of the criterion below it, so a criterion that omits its own link stays deaf under D55 as well. What D55 keeps is the review of the story above, which reads the criterion beside the changed rule.
+
+**Signatures.** Ten aggregates, entities and value objects declare 28 Rust signatures, 1,333 bytes.
+
+| Pack | Item text, bytes | Signatures with the limit of row 6 | Signatures without it |
+|---|---|---|---|
+| Derive the stories of the epic on ordering | 6,016 | 0 | 23, 1,118 bytes |
+| Derive the criteria of one story | 4,335 | 0 | 18, 901 bytes |
+| Handoff of one story | 6,388 | 28, 1,333 bytes | 28, 1,333 bytes |
+
+The limit saves 16% to 17% of the item and signature text of a story-map generation and changes no handoff.
 
 ## 4. Reading
 
@@ -113,16 +148,16 @@ Kept from the fourth form of D54, which was never committed by itself: a term al
 
 | Consequence | Why |
 |---|---|
-| A handoff must leave tested every invariant its governing items depend on | M7 makes every EARS item of the slice a completion criterion, and a dependency is in the slice (I7 `criteria`, `scope`). Invariants that are only covered, as children of an aggregate depended on, are read and are not completion criteria. Read from the text, not yet a case |
-| A handoff governed by a story still writes no domain code unless it names the bounded context | A dependency is no derivation, so no component of the domain layer descends from the story |
+| A handoff must leave tested every invariant its governing items depend on | M7 makes every EARS item of the slice a completion criterion, and a dependency is in the slice (I7 `criteria`, `scope`). Invariants that are only covered, as children of an aggregate depended on, are read and are not completion criteria. Now a case |
+| A dependency on a domain item gives a handoff no domain code to write. The dependencies among components can | A dependency is no derivation, so no component of the domain layer descends from the story. But the write scope holds every component in the slice (I7 `scope_paths`), and a component's dependencies are in the slice. In the test project the product page depends on the API and the API on the three domain services, so the handoff of one story may write all five, in every arrangement and before D54 too. Corrected by the checks: this row said that such a handoff writes no domain code |
 | Model work is not reopened by the story map | No story stands in the basis of a domain item, and a new or changed story ended no review in the domain tier (C6, C7). What a story shows the model to lack goes up as a proposal |
-| A system requirement that adds a domain item as a parent now stands in the basis of the stories that depend on that item | Existing rule for every parent (M2 Basis: "its child interfaces and system requirements"). Read from the text, not run, and not changed here |
+| A system requirement that adds a domain item as a parent now stands in the basis of the stories that depend on that item | Existing rule for every parent (M2 Basis: "its child interfaces and system requirements"). Now a case. A system requirement that also derives from a component brings that component, the design it rests on and the screens above it into the same bases, so a change of the component ended nearly every review of the contract, the product requirement's included. Not changed here |
 | A coarse dependency gives a coarse guarantee | An epic that depends on a bounded context is reviewed again when an aggregate arrives there, and not when a rule inside one of them changes |
 
 ## 8. Evidence and its limits
 
 - The project is synthetic and mine. The magnitudes are indicative. The ordering of the arrangements is the finding.
-- The true dependencies were fixed before the runs and are complete by construction. Real authors omit links. D55 is the arrangement least hurt by that, since the aggregate alone already carries its rules, but the effect of omissions was not measured.
+- The true dependencies were fixed before the runs and are complete by construction. Real authors omit links. Measured in section 3 with a quarter and a half of the fine links left out: D55 stays ahead of exact dependencies by the same margin and loses as many direct catches as they do.
 - Pack sizes count items and bytes of item text. Method text, decision records and signatures are not counted.
 - A separate evaluation by the session on the Mac used its own project of 60 items and reached the same ranking: [evaluation](2026-12-25-d55-ordering-evaluation.md), [script](2026-12-25-d55-ordering-experiment.py). Gemini Neon reviewed that evaluation and argued for the dependency over parents: [review](2026-12-25-d55-neon-review.md). Neither covers the rule of row 4, which was added after them. No model reviewed this text.
 - The answer changed three times in one night: the model at or below the story map (08:21Z), beside it (D54), above it with exact dependencies (13:02Z), and above it with covered children (this note). Each change followed a measurement or a review, and the last two agree on the order.
@@ -155,8 +190,36 @@ From memory, not fetched, no quotation: Rosenberg and Stephens (ICONIX), where a
 
 | Check | Result |
 |---|---|
-| Cases | 337 of 337 behave as stated. 334 of the 336 before are unchanged. Two that stated the peer placement are restated, and two are new: the rule of rows 2 to 5 on the standard project, and who may depend on what |
+| Cases, when the text was written | 337 of 337 behave as stated. 334 of the 336 before are unchanged. Two that stated the peer placement are restated, and two are new: the rule of rows 2 to 5 on the standard project, and who may depend on what |
 | Simulation | 12 arrangements, each rerun from the committed script against the committed text, all identical to the first runs |
-| Named edits | Not run. 10 entries and one harness entry are stale, since they aim at lines this decision rewrote |
-| Sweeps, harness self-check, probes of D52 and D54 | Not run on this text |
+| Cases, after the checks | 358 of 358: 21 are new and none of the 337 is changed in what it states. 13 state the engine lines of this decision, 4 state neighbouring lines that no case pinned, 1 states a line of D54, and 3 state older rules of the graph check. One earlier case of these checks was widened to pin `walk` |
+| Named edits, seeds 1 and 2 | 303 of 303 fail a case, 42 of them for this decision. 12 older entries aimed at rewritten lines: the 11 listed here before and the signature edit V34.1. Of these, 10 named edits and the harness entry now aim at the new lines, and V29.2 is dropped, since it repeats V29.1 (only the order of the ranks matters). One more is dropped, "all items instead of the terms", since only a term has words and the edit changes nothing. The harness defect below had made it look caught |
+| Token sweep, seeds 1 and 2 | 608 of 610 fail a case, 2 are excused, none survives. Run on several cores by [`2026-12-25-d55-sweep.py`](2026-12-25-d55-sweep.py), output in [`2026-12-25-d55-mutation.txt`](2026-12-25-d55-mutation.txt) |
+| Node sweep, seeds 1 and 2 | 712 of 720 fail a case, 5 are excused, 3 survive and are argued below |
+| Harness self-check | 159 of 159 fail a case |
+| What is swept | The 43 functions of before with `exposed` and `walk`. `structural` is not among them: named edits hold its changed line. Its older lines were swept once, and their survivors are listed at the end of the same output |
+| Probes of D52 and the word that moves between terms | The same output as on the D54 text |
+| Probe of D54, a criterion against an invariant | It assumed the peers and now runs twice. With no dependency declared, its output is that of D54. With the dependencies declared, a changed invariant ends the criterion's review as well as its evidence, and a delivery that keeps the criterion's test passing leaves the criterion `unverified` until a review reads it against the new rule. On D54 it was `ok` |
+| Random edits | 75 changes drawn at random (three seeds, 25 each) on a project of two aggregates and what rests on them: no review ended that the pass did not reach and ask for again ([`2026-12-25-d55-reach-probe.py`](2026-12-25-d55-reach-probe.py)). With the second branch of `walk` taken out, the same draws miss 6 of 25 on seed 1 |
+| Extra simulation runs | Section 3. The arrangement D55 was rerun from the changed script and equals the first run on every measure |
+| The harness's own defect | Its mutation report gave all cases together 20 seconds. On the D54 texts they took longer, so an edit that every case passes ended in the time limit and was counted as caught, the excused edits included. The limit now holds for each case (30 seconds), the report first checks that the unedited text passes, and the cases run about twice as fast. The sweep of this text replaces the sweeps recorded for D54 |
 | Review by another model | None. No route to the Mac |
+
+The three node edits that survive:
+
+| Edit | Why no case catches it |
+|---|---|
+| I6 `equivalent` without `b.id == a.id` | Refs of different items never compare equal, so the walk ends in the same answer. Argued since D50 |
+| I8 `generate` reads only the first of `q.subjects` | The subjects of one request share one governing scope. Argued since D50 |
+| I9 `walk` leaves out the graph at entry | New, since `walk` is swept for the first time. The graph at entry differs from the graph now only by what the pass itself promoted. A promoted revision was in scope before its promotion, while the present graph still held its former state. The sweep and the 75 random changes found no state where the graph at entry alone reaches an item. That is no proof, and the line costs nothing |
+
+What the checks found and did not change:
+
+| # | Finding | Bears on |
+|---|---|---|
+| 1 | A derivation from the story rewrites its criterion as a re-derived child: once a review agrees, it takes effect under the accept the story already has, in every mode. Only an agent's proposal for the criterion itself waits for a direct accept. No pass asks for such a derivation after a model change | Question 1: half of the recommended rule exists for children, and what is missing is the request |
+| 2 | The write scope of a handoff follows the dependencies among components, so one story may write the whole back end of the test project | Section 7. Older than D55, and it works against vertical slicing |
+| 3 | A system requirement that derives from a component and a domain item carries the component's design into the basis of every story on that item | Section 7. The rule is older, its reach through dependencies is new |
+| 4 | An imported story whose domain candidate is turned down counts as ready, and only its dangling dependency holds it. When a human writes another item under the same ID, the story becomes ready, whatever that item means | I9 `import_ready` holds a candidate to the exact revision of its parents and not of its dependencies |
+| 5 | A decision record on a covered child ends the review of the child, its aggregate and the dependents | As the text says (M5). A cost to know |
+| 6 | The interface half of `exposed` changes only the pack. In `context` and `walk` the interfaces of a component's dependency already stand in the basis | I6. No defect |

@@ -14,7 +14,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 15,
@@ -22,7 +23,8 @@
      "caught": 1,
      "rely": 2,
      "own": 1,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C3": {
      "ended": 25,
@@ -30,7 +32,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 35,
@@ -38,7 +41,8 @@
      "caught": 1,
      "rely": 10,
      "own": 10,
-     "read": 10
+     "read": 10,
+     "must_read": 1
     }
    }
   },
@@ -55,7 +59,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 15,
@@ -63,7 +68,8 @@
      "caught": 1,
      "rely": 2,
      "own": 1,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C3": {
      "ended": 25,
@@ -71,7 +77,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 33,
@@ -79,7 +86,8 @@
      "caught": 0,
      "rely": 10,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   },
@@ -96,7 +104,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 15,
@@ -104,7 +113,8 @@
      "caught": 1,
      "rely": 2,
      "own": 1,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C3": {
      "ended": 25,
@@ -112,7 +122,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 35,
@@ -120,7 +131,8 @@
      "caught": 1,
      "rely": 10,
      "own": 10,
-     "read": 10
+     "read": 10,
+     "must_read": 1
     }
    }
   },
@@ -137,7 +149,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 15,
@@ -145,7 +158,8 @@
      "caught": 1,
      "rely": 2,
      "own": 1,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C3": {
      "ended": 25,
@@ -153,7 +167,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 33,
@@ -161,7 +176,8 @@
      "caught": 0,
      "rely": 10,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   },
@@ -178,7 +194,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 1
+     "read": 1,
+     "must_read": 1
     },
     "C2": {
      "ended": 15,
@@ -186,7 +203,8 @@
      "caught": 1,
      "rely": 2,
      "own": 1,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C3": {
      "ended": 25,
@@ -194,7 +212,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 33,
@@ -202,7 +221,8 @@
      "caught": 0,
      "rely": 10,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   },
@@ -219,7 +239,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 1
+     "read": 1,
+     "must_read": 1
     },
     "C2": {
      "ended": 15,
@@ -227,7 +248,8 @@
      "caught": 1,
      "rely": 2,
      "own": 1,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C3": {
      "ended": 25,
@@ -235,7 +257,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 35,
@@ -243,7 +266,8 @@
      "caught": 1,
      "rely": 10,
      "own": 10,
-     "read": 10
+     "read": 10,
+     "must_read": 1
     }
    }
   },
@@ -260,7 +284,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 15,
@@ -268,7 +293,8 @@
      "caught": 1,
      "rely": 2,
      "own": 1,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C3": {
      "ended": 25,
@@ -276,7 +302,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 33,
@@ -284,7 +311,8 @@
      "caught": 0,
      "rely": 10,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   },
@@ -301,7 +329,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 1,
@@ -309,7 +338,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C3": {
      "ended": 14,
@@ -317,7 +347,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 28,
@@ -325,7 +356,8 @@
      "caught": 1,
      "rely": 10,
      "own": 10,
-     "read": 10
+     "read": 10,
+     "must_read": 1
     }
    }
   },
@@ -342,7 +374,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 1,
@@ -350,7 +383,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C3": {
      "ended": 14,
@@ -358,7 +392,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 26,
@@ -366,7 +401,8 @@
      "caught": 0,
      "rely": 10,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   },
@@ -383,7 +419,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 1,
@@ -391,7 +428,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C3": {
      "ended": 14,
@@ -399,7 +437,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 28,
@@ -407,7 +446,8 @@
      "caught": 1,
      "rely": 10,
      "own": 10,
-     "read": 10
+     "read": 10,
+     "must_read": 1
     }
    }
   },
@@ -424,7 +464,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 1,
@@ -432,7 +473,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C3": {
      "ended": 14,
@@ -440,7 +482,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 26,
@@ -448,7 +491,8 @@
      "caught": 0,
      "rely": 10,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   },
@@ -465,7 +509,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C2": {
      "ended": 1,
@@ -473,7 +518,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C3": {
      "ended": 14,
@@ -481,7 +527,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 25,
@@ -489,7 +536,8 @@
      "caught": 0,
      "rely": 10,
      "own": 8,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   },
@@ -506,7 +554,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C2": {
      "ended": 1,
@@ -514,7 +563,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C3": {
      "ended": 14,
@@ -522,7 +572,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 28,
@@ -530,7 +581,8 @@
      "caught": 1,
      "rely": 10,
      "own": 10,
-     "read": 10
+     "read": 10,
+     "must_read": 1
     }
    }
   },
@@ -547,7 +599,8 @@
      "caught": 2,
      "rely": 2,
      "own": 2,
-     "read": 2
+     "read": 2,
+     "must_read": 2
     },
     "C2": {
      "ended": 1,
@@ -555,7 +608,8 @@
      "caught": 0,
      "rely": 2,
      "own": 0,
-     "read": 0
+     "read": 0,
+     "must_read": 0
     },
     "C3": {
      "ended": 14,
@@ -563,7 +617,8 @@
      "caught": 1,
      "rely": 9,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 1
     },
     "C10": {
      "ended": 26,
@@ -571,7 +626,8 @@
      "caught": 0,
      "rely": 10,
      "own": 9,
-     "read": 9
+     "read": 9,
+     "must_read": 0
     }
    }
   }

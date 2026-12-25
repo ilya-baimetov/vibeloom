@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 972" width="1280" height="972" role="img" aria-labelledby="t d">
+<title id="t">D55: the domain above the story map and UX, which depend on it</title>
+<desc id="d">The five contract tiers in strict order: intent, product, domain, story map, UX, with system design below. The domain tier derives from the product tier alone. An epic depends on a bounded context, a story and a screen on an aggregate, a criterion and an interaction on an invariant. A dependency on the aggregate covers its entity, value object and invariant. A term of the intent tier binds the items of every tier that use its words. A table compares how many reviews run again before D54, on D54 and on D55.</desc>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&amp;display=swap');
+text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#1a1a1a;font-feature-settings:"cv08"}
+.ttl{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;fill:#0a0a0a}
+.kick{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:13.5px;letter-spacing:.08em;fill:#5a5a5a}
+.bx{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em;fill:#1a1a1a}
+.ck{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:13.5px;letter-spacing:.05em;fill:#1a1a1a}
+.sub{fill:#5a5a5a}
+.nh{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:13.5px;letter-spacing:.08em;fill:#7d1330}
+.nt{fill:#2a2a2a}
+.num{fill:#1a1a1a;font-weight:600;font-variant-numeric:tabular-nums}
+.lab{fill:#5a5a5a}
+.chip{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:14px;letter-spacing:.08em;fill:#7d1330;text-anchor:middle}
+.bdg{font-weight:700;font-size:13.5px;fill:#fff;text-anchor:middle}
+.end{text-anchor:end}
+.ln{fill:none;stroke-width:1.5}
+.ink{stroke:#1a1a1a}
+.dep{stroke:#1a1a1a;stroke-dasharray:6 4}
+.rail{stroke:#c43a50;stroke-width:1.75}
+</style>
+<defs>
+<marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1a1a1a"/></marker>
+<marker id="a-cut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c43a50"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="1279" height="971" fill="#ffffff" stroke="#e6e4e0"/>
+<rect x="32" y="27" width="46" height="6" fill="#e84057"/>
+<text class="ttl" x="92" y="38" textLength="650.3" lengthAdjust="spacingAndGlyphs">THE MODEL FIRST, THEN THE STORY MAP AND UX THAT DEPEND ON IT</text>
+<text class="kick end" x="1248" y="37" textLength="275.1" lengthAdjust="spacingAndGlyphs">VIBELOOM V04 · DECISION D55 · 2026-12-25</text>
+<path d="M32 58 H1248" stroke="#e6e4e0" fill="none"/>
+<text class="kick" x="62" y="90" textLength="245.4" lengthAdjust="spacingAndGlyphs">FIVE CONTRACT TIERS IN STRICT ORDER</text>
+<rect x="62" y="104" width="792" height="64" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="78" y="130" textLength="46.1" lengthAdjust="spacingAndGlyphs">INTENT</text>
+<text class="sub" x="78" y="151" textLength="239.5" lengthAdjust="spacingAndGlyphs">capability · trait · constraint · scenario</text>
+<rect x="62" y="200" width="792" height="64" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="78" y="226" textLength="64.0" lengthAdjust="spacingAndGlyphs">PRODUCT</text>
+<text class="sub" x="78" y="247" textLength="325.4" lengthAdjust="spacingAndGlyphs">objective · key result · metric · requirement in EARS</text>
+<rect x="62" y="296" width="792" height="180" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="78" y="322" textLength="53.8" lengthAdjust="spacingAndGlyphs">DOMAIN</text>
+<text class="sub" x="78" y="343" textLength="192.3" lengthAdjust="spacingAndGlyphs">bounded context · aggregate ·</text>
+<text class="sub" x="78" y="362" textLength="191.0" lengthAdjust="spacingAndGlyphs">entity · value object · invariant</text>
+<rect x="62" y="548" width="792" height="80" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="78" y="574" textLength="77.1" lengthAdjust="spacingAndGlyphs">STORY MAP</text>
+<text class="sub" x="78" y="595" textLength="117.3" lengthAdjust="spacingAndGlyphs">epic · flow · story ·</text>
+<text class="sub" x="78" y="614" textLength="131.5" lengthAdjust="spacingAndGlyphs">acceptance criterion</text>
+<rect x="62" y="660" width="792" height="80" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="78" y="686" textLength="18.1" lengthAdjust="spacingAndGlyphs">UX</text>
+<text class="sub" x="78" y="707" textLength="130.1" lengthAdjust="spacingAndGlyphs">screen · interaction ·</text>
+<text class="sub" x="78" y="726" textLength="86.7" lengthAdjust="spacingAndGlyphs">UX constraint</text>
+<rect x="62" y="792" width="792" height="64" rx="3" fill="#e4e2dd" stroke="#585858" stroke-width="1"/>
+<text class="bx" x="78" y="818" textLength="105.3" lengthAdjust="spacingAndGlyphs">SYSTEM DESIGN</text>
+<text class="sub" x="78" y="839" textLength="350.1" lengthAdjust="spacingAndGlyphs">container · component · interface · system requirement</text>
+<rect x="748" y="119" width="90" height="34" rx="3" fill="#fbe6ea" stroke="#c43a50" stroke-width="1.5"/>
+<text class="chip" x="793" y="141.2" textLength="34.6" lengthAdjust="spacingAndGlyphs">TERM</text>
+<path class="ln rail" d="M838 136 H886 V824"/>
+<path class="ln rail" d="M886 232 H857" marker-end="url(#a-cut)"/>
+<path class="ln rail" d="M886 386 H857" marker-end="url(#a-cut)"/>
+<path class="ln rail" d="M886 588 H857" marker-end="url(#a-cut)"/>
+<path class="ln rail" d="M886 700 H857" marker-end="url(#a-cut)"/>
+<path class="ln rail" d="M886 824 H857" marker-end="url(#a-cut)"/>
+<circle cx="886" cy="176" r="11" fill="#c43a50"/>
+<text class="bdg" x="886" y="180.7" textLength="5.8" lengthAdjust="spacingAndGlyphs">1</text>
+<rect x="664" y="304" width="182" height="164" rx="3" fill="#fbe6ea" stroke="#c43a50" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="676" y="312" width="158" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="686" y="330" textLength="39.1" lengthAdjust="spacingAndGlyphs">ENTITY</text>
+<text class="sub" x="686" y="348" textLength="26.8" lengthAdjust="spacingAndGlyphs">Line</text>
+<rect x="676" y="364" width="158" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="686" y="382" textLength="82.2" lengthAdjust="spacingAndGlyphs">VALUE OBJECT</text>
+<text class="sub" x="686" y="400" textLength="52.8" lengthAdjust="spacingAndGlyphs">Address</text>
+<rect x="676" y="416" width="158" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="686" y="434" textLength="62.2" lengthAdjust="spacingAndGlyphs">INVARIANT</text>
+<text class="sub" x="686" y="452" textLength="99.8" lengthAdjust="spacingAndGlyphs">At most 10 lines</text>
+<rect x="330" y="416" width="130" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="340" y="434" textLength="110.7" lengthAdjust="spacingAndGlyphs">BOUNDED CONTEXT</text>
+<text class="sub" x="340" y="452" textLength="56.1" lengthAdjust="spacingAndGlyphs">Ordering</text>
+<rect x="496" y="416" width="132" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="506" y="434" textLength="67.0" lengthAdjust="spacingAndGlyphs">AGGREGATE</text>
+<text class="sub" x="506" y="452" textLength="36.4" lengthAdjust="spacingAndGlyphs">Order</text>
+<path class="ln ink" d="M460 438 H495" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M628 438 H663" marker-end="url(#a-ink)"/>
+<circle cx="664" cy="304" r="11" fill="#c43a50"/>
+<text class="bdg" x="664" y="308.7" textLength="8.7" lengthAdjust="spacingAndGlyphs">3</text>
+<rect x="330" y="566" width="130" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="340" y="584" textLength="26.6" lengthAdjust="spacingAndGlyphs">EPIC</text>
+<text class="sub" x="340" y="602" textLength="104.0" lengthAdjust="spacingAndGlyphs">Placing an order</text>
+<rect x="496" y="566" width="112" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="506" y="584" textLength="37.3" lengthAdjust="spacingAndGlyphs">STORY</text>
+<text class="sub" x="506" y="602" textLength="90.6" lengthAdjust="spacingAndGlyphs">Add a product</text>
+<rect x="676" y="566" width="126" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="686" y="584" textLength="62.5" lengthAdjust="spacingAndGlyphs">CRITERION</text>
+<text class="sub" x="686" y="602" textLength="85.3" lengthAdjust="spacingAndGlyphs">Refuse line 11</text>
+<path class="ln ink" d="M460 588 H495" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M608 588 H675" marker-end="url(#a-ink)"/>
+<rect x="496" y="678" width="146" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="506" y="696" textLength="44.5" lengthAdjust="spacingAndGlyphs">SCREEN</text>
+<text class="sub" x="506" y="714" textLength="72.3" lengthAdjust="spacingAndGlyphs">Order page</text>
+<rect x="676" y="678" width="158" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text class="ck" x="686" y="696" textLength="76.3" lengthAdjust="spacingAndGlyphs">INTERACTION</text>
+<text class="sub" x="686" y="714" textLength="95.0" lengthAdjust="spacingAndGlyphs">Add is off at 10</text>
+<path class="ln dep" d="M395 566 V462" marker-end="url(#a-ink)"/>
+<path class="ln dep" d="M552 566 V462" marker-end="url(#a-ink)"/>
+<path class="ln dep" d="M739 566 V462" marker-end="url(#a-ink)"/>
+<path class="ln dep" d="M622 678 V462" marker-end="url(#a-ink)"/>
+<path class="ln dep" d="M820 678 V462" marker-end="url(#a-ink)"/>
+<circle cx="395" cy="512" r="11" fill="#c43a50"/>
+<text class="bdg" x="395" y="516.7" textLength="8.5" lengthAdjust="spacingAndGlyphs">2</text>
+<circle cx="89" cy="512" r="11" fill="#c43a50"/>
+<text class="bdg" x="89" y="516.7" textLength="9.1" lengthAdjust="spacingAndGlyphs">4</text>
+<text class="lab" x="108" y="508" textLength="135.0" lengthAdjust="spacingAndGlyphs">nothing derives here,</text>
+<text class="lab" x="108" y="527" textLength="142.8" lengthAdjust="spacingAndGlyphs">the lower tiers depend</text>
+<path class="ln ink" d="M150 168 V199" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M150 264 V295" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M150 628 V659" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M150 740 V791" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M62 232 H48 V588 H61" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M62 386 H30 V824 H61" marker-end="url(#a-ink)"/>
+<circle cx="935" cy="115" r="11" fill="#c43a50"/>
+<text class="bdg" x="935" y="119.7" textLength="5.8" lengthAdjust="spacingAndGlyphs">1</text>
+<text class="nh" x="954" y="120" textLength="68.8" lengthAdjust="spacingAndGlyphs">THE TERMS</text>
+<text class="nt" x="924" y="144" textLength="269.3" lengthAdjust="spacingAndGlyphs">A term binds every item whose title or text</text>
+<text class="nt" x="924" y="163" textLength="282.3" lengthAdjust="spacingAndGlyphs">says one of its words, at every tier. This part</text>
+<text class="nt" x="924" y="182" textLength="93.6" lengthAdjust="spacingAndGlyphs">of D54 stands.</text>
+<circle cx="935" cy="231" r="11" fill="#c43a50"/>
+<text class="bdg" x="935" y="235.7" textLength="8.5" lengthAdjust="spacingAndGlyphs">2</text>
+<text class="nh" x="954" y="236" textLength="120.3" lengthAdjust="spacingAndGlyphs">THE DEPENDENCIES</text>
+<text class="nt" x="924" y="260" textLength="304.1" lengthAdjust="spacingAndGlyphs">A story-map or UX item depends on the domain</text>
+<text class="nt" x="924" y="279" textLength="290.6" lengthAdjust="spacingAndGlyphs">items it relies on. When one of these changes</text>
+<text class="nt" x="924" y="298" textLength="315.3" lengthAdjust="spacingAndGlyphs">its meaning, the dependent and everything below</text>
+<text class="nt" x="924" y="317" textLength="135.9" lengthAdjust="spacingAndGlyphs">it are reviewed again.</text>
+<circle cx="935" cy="366" r="11" fill="#c43a50"/>
+<text class="bdg" x="935" y="370.7" textLength="8.7" lengthAdjust="spacingAndGlyphs">3</text>
+<text class="nh" x="954" y="371" textLength="152.2" lengthAdjust="spacingAndGlyphs">THE COVERED CHILDREN</text>
+<text class="nt" x="924" y="395" textLength="265.6" lengthAdjust="spacingAndGlyphs">A dependency on an aggregate covers its</text>
+<text class="nt" x="924" y="414" textLength="303.2" lengthAdjust="spacingAndGlyphs">children. When one of them arrives, changes or</text>
+<text class="nt" x="924" y="433" textLength="285.8" lengthAdjust="spacingAndGlyphs">leaves, the story is reviewed again. What lies</text>
+<text class="nt" x="924" y="452" textLength="140.9" lengthAdjust="spacingAndGlyphs">below the story is not.</text>
+<circle cx="935" cy="501" r="11" fill="#c43a50"/>
+<text class="bdg" x="935" y="505.7" textLength="9.1" lengthAdjust="spacingAndGlyphs">4</text>
+<text class="nh" x="954" y="506" textLength="96.6" lengthAdjust="spacingAndGlyphs">ONE DIRECTION</text>
+<text class="nt" x="924" y="530" textLength="308.4" lengthAdjust="spacingAndGlyphs">No domain item derives from a story or depends</text>
+<text class="nt" x="924" y="549" textLength="290.4" lengthAdjust="spacingAndGlyphs">on one. What a story shows the model to lack</text>
+<text class="nt" x="924" y="568" textLength="262.6" lengthAdjust="spacingAndGlyphs">goes up to the product tier as a proposal.</text>
+<text class="nh" x="924" y="634" textLength="255.1" lengthAdjust="spacingAndGlyphs">REVIEWS THAT RUN AGAIN, OF 116 ITEMS</text>
+<text class="kick end" x="1122" y="660" textLength="46.3" lengthAdjust="spacingAndGlyphs">BEFORE</text>
+<text class="kick end" x="1184" y="660" textLength="24.2" lengthAdjust="spacingAndGlyphs">D54</text>
+<text class="kick end" x="1248" y="660" textLength="24.1" lengthAdjust="spacingAndGlyphs">D55</text>
+<path d="M924 670 H1248" stroke="#6e6a62" fill="none"/>
+<text class="nt" x="924" y="692" textLength="95.6" lengthAdjust="spacingAndGlyphs">A rule changes</text>
+<text class="num end" x="1122" y="692" textLength="8.7" lengthAdjust="spacingAndGlyphs">2</text>
+<text class="num end" x="1184" y="692" textLength="8.7" lengthAdjust="spacingAndGlyphs">1</text>
+<text class="num end" x="1248" y="692" textLength="17.5" lengthAdjust="spacingAndGlyphs">18</text>
+<text class="lab" x="936" y="714" textLength="126.3" lengthAdjust="spacingAndGlyphs">wrong items caught</text>
+<text class="lab end" x="1122" y="714" textLength="37.4" lengthAdjust="spacingAndGlyphs">0 of 2</text>
+<text class="lab end" x="1184" y="714" textLength="37.4" lengthAdjust="spacingAndGlyphs">0 of 2</text>
+<text class="lab end" x="1248" y="714" textLength="37.2" lengthAdjust="spacingAndGlyphs">2 of 2</text>
+<text class="nt" x="924" y="736" textLength="139.7" lengthAdjust="spacingAndGlyphs">A new rule on the hub</text>
+<text class="num end" x="1122" y="736" textLength="8.7" lengthAdjust="spacingAndGlyphs">1</text>
+<text class="num end" x="1184" y="736" textLength="8.7" lengthAdjust="spacingAndGlyphs">1</text>
+<text class="num end" x="1248" y="736" textLength="17.5" lengthAdjust="spacingAndGlyphs">15</text>
+<text class="lab" x="936" y="758" textLength="126.3" lengthAdjust="spacingAndGlyphs">wrong items caught</text>
+<text class="lab end" x="1122" y="758" textLength="37.4" lengthAdjust="spacingAndGlyphs">0 of 2</text>
+<text class="lab end" x="1184" y="758" textLength="37.4" lengthAdjust="spacingAndGlyphs">0 of 2</text>
+<text class="lab end" x="1248" y="758" textLength="34.4" lengthAdjust="spacingAndGlyphs">1 of 2</text>
+<text class="nt" x="924" y="780" textLength="76.0" lengthAdjust="spacingAndGlyphs">A new story</text>
+<text class="num end" x="1122" y="780" textLength="17.5" lengthAdjust="spacingAndGlyphs">29</text>
+<text class="num end" x="1184" y="780" textLength="8.7" lengthAdjust="spacingAndGlyphs">1</text>
+<text class="num end" x="1248" y="780" textLength="8.7" lengthAdjust="spacingAndGlyphs">1</text>
+<text class="lab" x="924" y="812" textLength="314.6" lengthAdjust="spacingAndGlyphs">One synthetic project. Before is commit 6b2104c,</text>
+<text class="lab" x="924" y="831" textLength="304.0" lengthAdjust="spacingAndGlyphs">which has no place for its 10 terms. The second</text>
+<text class="lab" x="924" y="850" textLength="285.2" lengthAdjust="spacingAndGlyphs">wrong item of the new rule is a criterion. The</text>
+<text class="lab" x="924" y="869" textLength="266.6" lengthAdjust="spacingAndGlyphs">review of its story runs again and reads it.</text>
+<path d="M32 892 H1248" stroke="#e6e4e0" fill="none"/>
+<path class="ln ink" d="M32 920 H70" marker-end="url(#a-ink)"/>
+<text class="lab" x="80" y="924" textLength="239.6" lengthAdjust="spacingAndGlyphs">the lower item derives from the upper</text>
+<path class="ln dep" d="M340 920 H378" marker-end="url(#a-ink)"/>
+<text class="lab" x="388" y="924" textLength="243.9" lengthAdjust="spacingAndGlyphs">depends on, points at the domain item</text>
+<rect x="650" y="911" width="38" height="18" rx="3" fill="#fbe6ea" stroke="#c43a50" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text class="lab" x="698" y="924" textLength="254.5" lengthAdjust="spacingAndGlyphs">covered by a dependency on the parent</text>
+<path class="ln rail" d="M968 920 H1006" marker-end="url(#a-cut)"/>
+<text class="lab" x="1016" y="924" textLength="213.5" lengthAdjust="spacingAndGlyphs">binds the items that use its words</text>
+<text class="lab" x="32" y="952" textLength="953.8" lengthAdjust="spacingAndGlyphs">Main lines only. M3 of the methodology holds every kind, its permitted parents and what it may depend on. The items shown are from the test project.</text>
+</svg>

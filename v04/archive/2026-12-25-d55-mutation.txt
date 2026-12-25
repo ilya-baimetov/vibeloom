@@ -1,0 +1,42 @@
+Sweeps of the D55 text (v04/vibeloom-implementation.md at 48cc4c4) under v04/archive/2026-12-25-d54-fixtures.py, 2026-12-25.
+Written by v04/archive/2026-12-25-d55-sweep.py. An edit listed as TIMEOUT never ends and counts as failing a case.
+
+== Named, token, node and harness edits, hash seed 1
+358 cases pass on the text as written, slowest 6.3s, sum 28s, seed 1
+EXCUSED   token pack_for line 487: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+TIMEOUT   token equivalent line 413: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+EXCUSED   token generate line 950: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_a_covered_child_reworded_ends_no_review]
+EXCUSED   node capture line 381: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node equivalent line 412: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+SURVIVES  node generate line 958: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node lineage line 1124: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+EXCUSED   node first_generation line 1140: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+EXCUSED   node first_generation line 1138: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+EXCUSED   node owes line 1366: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+SURVIVES  node walk line 1406: only the rest of `projections()`   | for g in projections():
+named 303 edits: {'assertion': 297, 'crash': 6}
+token 610 edits: {'crash': 153, 'assertion': 452, 'excused': 2, 'timeout': 3}
+node 720 edits: {'assertion': 626, 'crash': 86, 'excused': 5, 'survives': 3}
+harness 159 edits: {'assertion': 149, 'crash': 10}
+
+== The same, hash seed 2
+358 cases pass on the text as written, slowest 6.3s, sum 28s, seed 2
+EXCUSED   token pack_for line 487: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+TIMEOUT   token equivalent line 413: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+EXCUSED   token generate line 950: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_a_covered_child_reworded_ends_no_review]
+SURVIVES  node equivalent line 412: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+EXCUSED   node capture line 381: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node generate line 958: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node lineage line 1124: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+EXCUSED   node first_generation line 1138: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+EXCUSED   node first_generation line 1140: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+EXCUSED   node owes line 1366: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+SURVIVES  node walk line 1406: only the rest of `projections()`   | for g in projections():
+named 303 edits: {'assertion': 297, 'crash': 6}
+token 610 edits: {'crash': 153, 'assertion': 452, 'excused': 2, 'timeout': 3}
+node 720 edits: {'assertion': 626, 'crash': 86, 'survives': 3, 'excused': 5}
+harness 159 edits: {'assertion': 149, 'crash': 10}

@@ -9,7 +9,7 @@ screens and UX constraints. The same draw serves every arrangement. Four changes
 the first script. For each: the reviews that no longer stand apart from the changed item's own (`ended`), the
 items that must change and lost their review (`caught`), and two counts over all items that truly rely on the
 changed item, linked or not: those that lost their review (`own`) and those that some review that has to run
-again reads together with the changed item (`read`).
+again reads together with the changed item (`read`, and `must_read` over the items that must change).
 
 signatures: every aggregate, entity and value object of the test project has declared Rust signatures, written
 for this run and accepted with one submission. The bytes of the signature part of three packs follow, on the
@@ -64,7 +64,8 @@ def omit(name, share, seed):
         rely = {k for k, ms in RELY.items() if at in ms} | (set(must) if label == "C2" else set())
         shown = [set(size(e, ns["review_pack"](ns["current"](k)))["ids"]) for k in ended]
         out[label] = dict(ended=len(ended), must=len(must), caught=len(set(must) & ended), rely=len(rely),
-                          own=len(rely & ended), read=len({k for k in rely if any({k, at} <= ids for ids in shown)}))
+                          own=len(rely & ended), read=len({k for k in rely if any({k, at} <= ids for ids in shown)}),
+                          must_read=len({k for k in must if any({k, at} <= ids for ids in shown)}))
     return dict(arrangement=sim.name, share=share, seed=seed, links=len(links), left_out=len(gone), changes=out)
 
 
