@@ -124,6 +124,8 @@ the reviewed item, and what its dependencies expose, as written. Ilya has ruled 
 
 ## The settled text (79c3870) and the trial `direct-review`, 25 December, 19:40 UTC
 
+The runs of this section (db1428f) still had one test file per component. The next section replaces that.
+
 79c3870 is D57 with one implied clause cut. The driver now runs on it, with the roles that Ilya chose for the run: Claude Opus 5.6 writes the contract, the design
 and the code, Gemini 4 Neon reviews and writes the tests. `direct-review` (`v04/archive/2026-12-25-d57-trials.py`) is a trial and no canon: the review of an item rests on what its
 reviewer reads, one step away, plus the terms those items use. Both texts ran on the same commit, so that every prompt holds the same methodology.
@@ -183,8 +185,40 @@ because the pass after the answer replaced only a review still waiting, or the r
 | Reviews after the first delivery | 2,670 | 2,344 |
 | Model calls | 6,203 | 5,681 |
 
-- One answer to a gap on a requirement costs a third of what it did. A whole troubled run costs only a tenth less: 8% of the calls and 12% of the reviews. In the 16 runs per text at 16% gaps, answers on requirements ended 679 reviews on 79c3870 and 261 on the trial, and deliveries ended 400 and 556. A delivery ends the reviews of the items right above the code on either text. On 79c3870 an answer had often ended those already, so the trial moves part of the bill to the next delivery. The rest is gaps at other places and different dice.
-- The trial saves most in C1 and C5, where a requirement changes and most of what stands below it stays as it was. It saves little in C6 and nothing in C3 and D1.
+- One answer to a gap on a requirement costs a third of what it did. A whole troubled run costs only a tenth less: 8% of the calls and 12% of the reviews. In the 16 runs per text at 16% gaps, answers on requirements ended 679 reviews on 79c3870 and 261 on the trial, and deliveries ended 400 and 556, the first delivery of each project included. A delivery ends the reviews of the items right above the code on either text. On 79c3870 an answer had often ended those already, so the trial moves part of the bill to the next delivery. The rest is gaps at other places and different dice.
+- The trial saves most in C1 and C5, where a requirement changes and most of what stands below it stays as it was. It saves little in C6 and nothing in C3 and D1. For C6 and C3 that was the driver's doing, see the next section.
 - 24 and 26 of 28 say nothing about a difference in settling. The four and two unsettled runs all had 16% gaps and had grown to between 55 and 60 items when they were stopped. A gap on an item without children adds one, and the rate does not fall as the contract fills up. A real reviewer should find fewer gaps over time, so 16% for ever is a hard case and not a forecast.
 - Leaving out links hurts an item's own review on the trial, by nine of 84 pairs. Nearly all of these pairs still come before a reviewer who reads both items. That reviewer is asked about another item, though. Whether a model then speaks up about the neighbour is not shown here, and stand-ins cannot show it.
 - The dry-run project is small. One epic and one bounded context hang from all its functional requirements.
+
+## What a delivery costs, 25 December, 20:40 UTC
+
+Which reviews the later deliveries ended, in the 16 runs per text at 16% gaps of the section above. The first delivery of each project is left out. It ends 12 or 13
+reviews on either text, because the items get their first tests.
+
+| | 79c3870 | `direct-review` |
+|---|---|---|
+| Later deliveries, reviews they ended | 42, 200 | 40, 356 |
+| Old items whose test file was rewritten for a new story | 23 | 95 |
+| New items that got their first test | 80 | 80 |
+| Items on the code side: components, items that a changed signature realizes, the item with a code contract in the changed file | 97 | 181 |
+
+The first row of causes was no fault of the canon. A review rests on the artifacts that realize its item, and a test file counts as one artifact. The driver kept all
+tests of a component in one file, so a new story ended the review of every old item in that file. Now each completion criterion has its own test
+file, `mod.rs` only declares them, and an answer can delete a file. The canon did not change.
+
+| One change end to end, 37 items: reviews, model calls | 79c3870, shared file | 79c3870, own files | `direct-review`, shared file | `direct-review`, own files |
+|---|---|---|---|---|
+| C1, a requirement reworded with a new meaning | 34, 44 | 33, 42 | 17, 27 | 11, 20 |
+| C5, a right hot-fix and its amendment | 32, 44 | 33, 43 | 10, 20 | 11, 22 |
+| C6, a requirement removed | 35, 49 | 34, 45 | 31, 44 | 19, 30 |
+| C3, a story added | 42, 57 | 29, 45 | 43, 56 | 27, 42 |
+| All four, model calls | 194 | 175 | 147 | 114 |
+
+- With own files the trial saves a third of the calls of these four changes, where it saved a quarter with shared files. The two add up, because a shared file ended reviews that the trial had spared.
+- On the project of 35 items the baseline still takes 102 calls. The twelve events take 163 where they took 183, and C3 takes 38 where it took 56. F6, the emptied test, reopens 2 items where it reopened 9. Every event ends as before.
+- All 16 baselines of 35 items settle on 79c3870 at 4, 8 and 16% gaps. On the trial 7 of 8 do at 16%, the only rate tried there. The runs at 16% on the project with system requirements were not repeated.
+- The stand-in tester used to write a test from the item's ID alone, so a revised item left the test file as it was in 32 of 40 later deliveries on the trial. It now marks each test with the text of its item. With shared files a real tester would have cost more than the table above shows.
+- The code side remains on both texts: four or five reviews per delivery here, since each delivery rewrites the one code file of a component.
+- Every handoff of the driver governs every item whose tests run on the files it changes, 20 to 36 items here (row 3). These runs therefore cannot show what a narrower rule for deliveries would save.
+- A helper file without tests names no item. A change in it ends no review, though it can change what the tests assert. The tests run again all the same.
