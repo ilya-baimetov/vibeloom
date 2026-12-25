@@ -151,9 +151,11 @@ def answer(prompt):
 def review(prompt, p, form):
     x = next(iter(items(p["Targets"]).values()))
     told = "# Answer of the author" in prompt
-    no = not told and hits("dissent", prompt)
-    has_children = any(x["id"] in i.get("derives_from", []) for i in items(p.get("Near")).values())
-    gap = "One duty has no child." if has_children and not no and hits("gap", prompt) else None
+    # A reviewer judges the same item the same way each time: the dice see the item, and for a gap also its children.
+    said = x["id"] + x["text"]
+    kids = sorted(i["id"] + i["text"] for i in items(p.get("Near")).values() if x["id"] in i.get("derives_from", []))
+    no = not told and hits("dissent", said)
+    gap = "One duty has no child." if kids and not no and hits("gap", said + " ".join(kids)) else None
     based = '"same_meaning": true or false' in form
     tiers = re.findall(r"`(\w+)`", form.split("then names one tier:")[1].split("\n")[0])
     return "```json\n" + json.dumps({"agrees": not no, "same_meaning": (not hits("meaning", prompt)) if based else None, "gap": gap, "gap_tier": tiers[0] if gap else None,
@@ -183,9 +185,16 @@ def draft(prompt, p, task):
             if box:                             # a further screen joins the unit that runs the others
                 out[box["id"]] = box | {"derives_from": [*box["derives_from"], m.group(1)]}
                 continue
-            for k in range({"acceptance_criterion": 2, "story": 3, "interaction": 2}.get(kind, 1)):
+            twice = kind == "functional_requirement" and m.group(1) == "INT-003"       # C6 removes one, and the intent item keeps the other
+            for k in range({"acceptance_criterion": 2, "story": 3, "interaction": 2}.get(kind, 1 + twice)):
                 add("component" if kind == "component" else kind, m.group(1), k)
         elif m := re.search(r"Derive the items of the kinds? (.+?) that", line):
+            late = re.findall(r"([A-Z]+-\d+)@\d+(?= (?:[A-Z]+-\d+@\d+ )*came after the others)", wanted)
+            box = next((i for i in pool.values() if i["kind"] == "container" == m.group(1) and late and pool[late[0]]["kind"] in
+                        {pool[q]["kind"] for q in i["derives_from"] if q in pool}), None)
+            if box:
+                out[box["id"]] = box | {"derives_from": [*box["derives_from"], *late]}
+                continue
             for kind in m.group(1).split(", "):
                 for k in range(2 if kind == "invariant" else 1):
                     add(kind, roots[0], k)
@@ -193,8 +202,10 @@ def draft(prompt, p, task):
             kids = [i for i in pool.values() if m.group(1) in i["derives_from"]
                     and i["id"].startswith(PREFIX[re.search(r"tier: (\w+)", task).group(1)])]
             prefix = PREFIX[re.search(r"tier: (\w+)", task).group(1)]
-            add(kids[0]["kind"] if kids else next(k for k, need in NEED.items() if TIER[k] == prefix and pool[m.group(1)]["kind"] in set().union(*need)),
-                m.group(1), 5)
+            if kids:
+                out[kids[0]["id"]] = kids[0] | {"text": narrower(kids[0]["text"], n)}
+            else:
+                add(next(k for k, need in NEED.items() if TIER[k] == prefix and pool[m.group(1)]["kind"] in set().union(*need)), m.group(1), 5)
         elif m := re.search(r"([A-Z]+-\d+)@\d+ is new in its present meaning", line):
             tier = re.search(r"tier: (\w+)", task).group(1)
             prefix = PREFIX[tier]

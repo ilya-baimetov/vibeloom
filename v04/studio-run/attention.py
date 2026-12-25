@@ -116,6 +116,8 @@ def page(view):
             for r in x["reviews"]:
                 if r["latest"]:
                     out.append(f"- review by {r['model']}: {'agrees' if r['agrees'] else 'DISSENTS'}. {r['note'] or ''}" + (f" Gap: {r['gap']}" if r["gap"] else ""))
+            if q["type"] == "dispute" and x["tier"] == "system" and x["lifecycle"] == "pending":
+                out.append("- an accept cannot lift this dissent, because the item belongs to the system design: reject it, or edit it")
         why = [r for r in q["reasons"] if "/reviews/" not in r]
         out.append((f"\nWhy it waits: {'; '.join(why)}\n" if why else "") + f"\nReaches {len(q['impact'])} item(s).\n")
     return "\n".join(out)

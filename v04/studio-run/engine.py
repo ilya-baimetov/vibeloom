@@ -176,7 +176,10 @@ class Project:
         self.live, self.event, self.notes = False, None, []
         ns["draft"], ns["round_reply"] = self.draft, self.round_reply
         fx.use_pass(e)                      # the real I9 pass, in place of the harness's stub
-        self.still = hold_reads(ns) if not self.strict else contextlib.nullcontext
+        self.still = contextlib.nullcontext
+        if not self.strict:
+            self.still = hold_reads(e, ns)
+            hold_reads(e, ns["reconcile_pass"].__globals__)     # `use_pass` runs the pass in a namespace of its own
         ns["init"](ns["config"], ns["seed"](c.get("seed", ""), list(c.get("seed_paths", []))))
         self.spans = [(0, 1)]               # the change lines each event wrote: spans[n + 1] for event n
         for n, ev in enumerate(self.events):

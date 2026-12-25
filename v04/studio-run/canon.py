@@ -1,7 +1,7 @@
 """The canon at one commit: its three files, its harness, and the `# Method` text of a pack.
 
 The run pins a commit. The files are read from git, so the text a run used can always be read again."""
-import contextlib, functools, importlib.util, pathlib, re, subprocess, unicodedata
+import collections, contextlib, functools, importlib.util, pathlib, re, subprocess, unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
 TIER_NAME = {"intent": "Intent", "prd": "Product", "usm": "Story map", "domain": "Domain", "ux": "UX",
@@ -211,16 +211,28 @@ def quicken(fx):
         return out | {"accepted": accepted}
     fx.Engine.primitives = faster
 
-    slow_equal, by_key = fx.Rec.__eq__, fx.Rec.__hash__
-    fx.Rec.__eq__ = lambda a, b: a is b or slow_equal(a, b)
+    plain = (*atoms, type(None))
+
+    def equal(a, b):                            # field by field, so that records with different IDs differ at once
+        if a is b or type(a) is not type(b):
+            return a is b
+        for f, _ in a._spec:
+            v, w = getattr(a, f), getattr(b, f)
+            if v is not w and (type(v) in plain and type(w) in plain and v != w or freeze(v) != freeze(w)):
+                return False
+        return True
+    by_key = fx.Rec.__hash__
+    fx.Rec.__eq__ = equal
     fx.Rec.__hash__ = by_key                    # a class that sets __eq__ alone would lose its hash
     return fx
 
 
-def hold_reads(ns):
+def hold_reads(e, ns):
     """Within `still()`, `live_graph()`, `context(x)`, `latest_review(x)` and `findings_about(x)` are computed once per
-    argument. The caller promises that nothing changes meanwhile. `outstanding` runs so by itself."""
-    kept, depth = {}, [0]
+    argument. The caller promises that nothing changes meanwhile. `outstanding` runs so by itself, and keeps for every
+    request whether it still matches until something changes that I8 `matches` reads: the lines of the log, the states of the
+    revisions, the records, the work, or the requests about the same item."""
+    kept, depth, known, last = {}, [0], {}, [None, 0]
 
     @contextlib.contextmanager
     def still():
@@ -243,11 +255,27 @@ def hold_reads(ns):
         return fast
     for name in ("live_graph", "context", "latest_review", "findings_about"):
         ns[name] = once(name, ns[name])
-    slow_outstanding = ns["outstanding"]
+    lists = ("answers", "reviews", "decisions", "items", "promoted", "checks")
+
+    def mark():
+        c = e.log[-1]
+        return (len(e.log), ns["config"].mode, len(e.records), tuple(sorted(e.files)), [id(i) for i in e.files.values()],
+                [len(getattr(c, n)) for n in lists], [(g.outcome, len(g.outputs), g.work_id) for g in c.generations],
+                [(q.id, len(q.reasons)) for q in c.attention], [(id(w), getattr(w, "verdict", None)) for w in e.work],
+                [(x.lifecycle, x.rounds, x.round_start, x.approved_by) for _, x in e.store.values()])
 
     def outstanding():
+        now = mark() if e.log else None
+        if now != last[0]:
+            last[:] = [now, last[1] + 1]
+        done, asked = {a.id for a in ns["history"]("answers")}, ns["history"]("requests")
+        about = collections.Counter(u.ref for q in asked for u in q.subjects)
         with still():
-            return slow_outstanding()
+            for q in asked:
+                state = (last[1], sum(about[u.ref] for u in q.subjects))
+                if q.id not in done and known.get(q.id, (None,))[0] != state:
+                    known[q.id] = (state, ns["matches"](q))
+        return [q for q in asked if q.id not in done and known[q.id][1]]
     ns["outstanding"] = outstanding
     return still
 

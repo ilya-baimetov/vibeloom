@@ -173,14 +173,21 @@ class Loop:
     def apart(self, rows, g):
         """The generations that can go together. One that would write an item which an earlier one writes waits for the next turn,
         so an item never has two pending revisions of the same batch. A derivation goes before a repair of the same item,
-        because it may put the fault right."""
-        ns, taken, out = self.pj.ns, set(), []
-        for w in sorted(rows, key=lambda w: (self.rank(w[2]), w[1] != "derive")):
+        because it may put the fault right. Nothing is derived from an item that another generation is about to write: what it
+        gave would rest on a superseded source, and each such item would need an accept of its own."""
+        ns = self.pj.ns
+        def writes(w):
             x = self.pj.state(w[3][0])
-            writes = {c.id for c in ns["children"](x, g) if ns["tier"](c.id) == w[2]} if w[0].startswith("derive ") else {x.id} if w[1] != "derive" else set()
-            if not writes & taken:
+            if w[0].startswith("derive "):
+                return {c.id for c in ns["children"](x, g) if ns["tier"](c.id) == w[2]}
+            return {x.id} if w[1] != "derive" else set()
+        rows = [(w, writes(w)) for w in sorted(rows, key=lambda w: (self.rank(w[2]), w[1] != "derive"))]
+        taken, out = set(), []
+        for w, mine in rows:
+            above = {r.split("@")[0] for r in w[3]}
+            if not mine & taken and not any(above & theirs for other, theirs in rows if other is not w):
                 out.append(w)
-            taken |= writes
+            taken |= mine
         return out
 
     def parked(self):
@@ -230,6 +237,11 @@ class Loop:
 
     def tried(self, key):
         return [ev for ev in self.pj.events if ev.get("for") == key]
+
+    def stands(self, n):
+        "Whether event `n` is a generation of which something is left: a human or a later revision may have retired all it wrote."
+        made = [t for c in self.pj.e.log[slice(*self.pj.spans[n + 1])] for u in c.generations if u.outcome == "ok" for t in u.outputs]
+        return any(self.pj.ns["state"](t).lifecycle != "retired" for t in made)
 
     def generate(self, key, task, tier, roots, answers, brief=None):
         "One generation, with what earlier attempts and rejections said. After three attempts the matter goes to a human."
@@ -306,8 +318,7 @@ class Loop:
             of = lambda ks: [f"{k}@{ns['current'](k).revision}" for k in sorted(live) if live[k].kind in ks]
             if "all" in step:                   # once for all roots, and again when roots arrive that no earlier attempt had
                 name += " from all " + " ".join(step["all"])
-                had = {r.split("@")[0] for ev in pj.events if (ev.get("for") or "").startswith(name) and ev.get("drafts") and ev["drafts"][0]["ok"]
-                       for r in ev["roots"]}
+                had = {r.split("@")[0] for n, ev in enumerate(pj.events) if (ev.get("for") or "").startswith(name) and self.stands(n) for r in ev["roots"]}
                 roots = of(step["all"])
                 new = [r for r in roots if r.split("@")[0] not in had]
                 rows = [(f"{name}: {' '.join(new)}", new + [r for r in roots if r not in new])] if new else []
@@ -320,7 +331,7 @@ class Loop:
                 brief += (f" {' '.join(new)} came after the others. Return an existing item with it among the parents where that item now serves it "
                           "too, and add an item only where none does.")
             rows = [(key, "derive", step["tier"], roots, [], brief) for key, roots in rows
-                    if not any(ev["drafts"][0]["ok"] for ev in self.tried(key) if ev.get("drafts"))]
+                    if not any(ev.get("for") == key and self.stands(n) for n, ev in enumerate(pj.events))]
             self.ahead(rows)
             did = self.all_of(rows)
             if did:

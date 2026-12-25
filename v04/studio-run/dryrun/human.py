@@ -15,7 +15,9 @@ def human(loop, reject=0):
         if q["type"] in ("approval", "proposal") and pick < reject:
             x = pj.item_of(pj.ns["ref"](pj.state(q["targets"][0])))
             d |= {"action": "reject", "reason": "Too broad for this slice.", "redirect": list(x.derives_from[:1]) or [x.id]}
-        if q["type"] == "held":
+        x = pj.state(q["targets"][0]) if q["targets"] else None
+        if q["type"] == "held" or q["type"] == "dispute" and x.lifecycle == "pending" and pj.ns["tier"](x.id) == "system":
+            # nothing lifts a dissent on a design item that is not yet in force: it is replaced (canon, I9 `holds`)
             x = pj.item_of(pj.ns["ref"](pj.state(q["targets"][0])))
             d |= {"action": "reject", "reason": "Settle what holds it.", "redirect": list(x.derives_from[:1]) or [x.id]}
         rows.append(d)
