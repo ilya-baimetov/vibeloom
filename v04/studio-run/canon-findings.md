@@ -279,4 +279,23 @@ The repaired case was built on the dry-run project. The test of PRD-001 was made
 None of the twelve events reaches this case. A failure counts only where the submission changed nothing of what was run, and every rejected submission of the run changes the
 code or the test. An unstable test could reach it.
 
+## One-step reviews in the canon, D59 at fe691af, 25 December, 23:35 UTC
+
+D59 takes the trial `direct-review` into the canon. The driver runs on it without a change: the baseline is accepted, both harnesses agree (49 events, trace 917bc780),
+and the port note's rules for decisions hold in all 480 single decisions and 529 pairs. All twelve events end as the protocol describes.
+
+| Event | 79c3870: reviews, model calls | fe691af: reviews, model calls |
+|---|---|---|
+| C1, a requirement gets a new meaning | 30, 40 | 10, 17 |
+| C5, a fault found in the code changes the requirement | 30, 39 | 10, 19 |
+| C6, a requirement is removed | 31, 41 | 20, 31 |
+| C3, a story is added | 25, 38 | 25, 39 |
+| The other eight together | 2, 5 | 3, 5 |
+| All twelve | 118, 163 | 68, 111 |
+
+- A third of the calls goes, all of it in the three events that change or remove a requirement. An added story costs the same.
+- Another commit changes every prompt and so the stand-ins' dice. The baseline here had ten dissents where the pinned text had none, which is why it takes 119 calls and 18 human decisions in place of 102 and 14. C6 and C3 had dissents on fe691af only. The table is therefore one throw per text, and the comparison on equal dice in the section on `direct-review` is the better measure.
+- D59 keeps a failure until the test, the code it runs or the item changes. The driver was given such a failure in a rerun of unchanged code. It delivered the repair once, and nothing was owed afterwards.
+- The open fixture must be written again for this text. Three entries (`ATT-008`, `ATT-009`, `ATT-016`) list fewer items under `impact`, and that moves two of them down the list.
+
 The pin stays at 79c3870 until the last of the decided changes (D59, D60) is in. Then it moves once, with the whole chain of checks.
