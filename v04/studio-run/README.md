@@ -39,6 +39,7 @@ python3 dryrun/dry.py /tmp/dry                       # a made-up project from it
 python3 dryrun/changes.py /tmp/dry /tmp/events       # the six changes and six faults, each on its own copy, four at a time
 python3 dryrun/settle.py OUT CANON 8/4 1,2,3,4       # whether it settles when reviewers change their minds, about two minutes
 python3 dryrun/reach.py CANON TEXT TEXT ...          # how far one change reaches in the larger project of the D55 simulation, under several texts
+python3 dryrun/stories.py OUT CANON --more 5 --renew  # what a handoff governs, answers for and holds, story after story
 python3 run.py verify /tmp/dry                       # one trace on both harnesses. Slow: a minute for 40 events, over ten for 67
 python3 fixtures.py COMMIT HARNESS                   # writes inputs/fixtures again
 python3 dryrun/port.py COMMIT HARNESS                # the port note's rules for decisions against the specification

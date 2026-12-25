@@ -222,3 +222,43 @@ file, `mod.rs` only declares them, and an answer can delete a file. The canon di
 - The code side remains on both texts: four or five reviews per delivery here, since each delivery rewrites the one code file of a component.
 - Every handoff of the driver governs every item whose tests run on the files it changes, 20 to 36 items here (row 3). These runs therefore cannot show what a narrower rule for deliveries would save.
 - A helper file without tests names no item. A change in it ends no review, though it can change what the tests assert. The tests run again all the same.
+
+## Stories delivered alone: the trial `story-delivery`, 25 December, 22:40 UTC
+
+The trial (`v04/archive/2026-12-25-d57-story-delivery.md` at 957103b, no canon) lets a story's handoff govern the story alone. The delivery runs the accepted tests of other
+items again without governing them, and evidence counts only from a delivery that answered for the item. It was tried on the dry-run project with a real Rust crate,
+declared signatures and `cargo test` (`dryrun/stories.py`, no dice). The project starts with three stories. Then the human adds five more, one after another. Each brings
+two criteria and two interactions.
+
+**One delivery for everything that is owed after each change**, as the run does it:
+
+| Delivery | 79c3870: governs, answers for, reads | `story-delivery`: governs, answers for, reads |
+|---|---|---|
+| The first three stories and all above them | 20, 15, 35 of 35 items | 18, 15, 35 of 35 |
+| Added story 1 | 25, 19, 41 of 41 | 5, 5, 25 of 41 |
+| Added story 3 | 35, 27, 53 of 53 | 5, 5, 27 of 53 |
+| Added story 5 | 45, 35, 65 of 65 | 5, 5, 29 of 65 |
+| All six handoffs, items read | 300 | 170 |
+
+**One delivery per story, then one for the rest:**
+
+| | 79c3870 | `story-delivery` |
+|---|---|---|
+| Stories 1, 2, 3: governs | 9, 14, 16 | 1, 1, 1 |
+| Stories 1, 2, 3: answers for | 9, 11, 13 | 5, 3, 3 |
+| Stories 1, 2, 3: reads, of 35 | 32, 32, 35 | 22, 20, 20 |
+| The rest, mostly product requirements: governs, answers for, reads | 17, 15, 34 | 6, 15, 34 |
+| Added stories 1 to 5: governs | 22 rising to 38 | 1 |
+| Added stories 1 to 5: reads | 41 rising to 65 | 22 rising to 26 |
+| All 14 handoffs, items read | 663 | 371 |
+| Model calls of the whole project | 335 | 337 |
+| Reviews that the deliveries ended | 53 | 53 |
+
+- The trial does what it says on a second project of another shape. For an added story the developer reads two fifths to more than half fewer items, and the gap grows with the project. It saves reading and no calls, and it ends as many reviews.
+- An added story ends all evidence of the project on both texts, because its screen gives the application container a further parent, and every story rests on that container. On 79c3870 the next delivery governs everything and so brings the evidence back by itself. On the trial nothing does. A driver that answers each request for evidence with a delivery then builds every old story again: 39 deliveries where 14 are needed.
+- One direct submission that changes nothing and runs the accepted tests again closes that hole on both texts, without a model. The driver can now do so (`"renew": true`, off in the run's settings). The figures above include it.
+- **That rerun can prove too much, on both texts.** PRD-001 was given another meaning and accepted, and the code and tests stayed as they were. A direct submission that changed nothing was accepted, and PRD-001 counted as proven again by the test of its old wording, which still passed. No check compares the revision a test was written for with the current one. The driver therefore delivers a statement with a new revision first and runs the other tests again afterwards. The canon could say the same in one rule: a test that stood for an earlier meaning counts again only from a submission that rewrites it or whose tester confirms it.
+- **A story alone can be blocked by a requirement it does not govern.** On the trial, a delivery must run every accepted test on the code it changes. When PRD-001 went from an "If … then" statement to a "When" statement, its old test still carried `negative:PRD-001`. A story delivered alone was then refused three times in a row (`coverage`, tags). By the rule the same holds for every story that changes this component, and none of them may touch that test. The requirement has to be delivered first. The driver now keeps that order, and one delivery and one rerun repair the project of 65 items: the delivery that PRD-001 governs alone answers for 30 of 35 statements and reads 58 of 65 items. On 79c3870 one delivery repairs it, answers for all 35 and reads 64. The calls differ by one at most. So the trial makes added stories cheap to read, and a changed requirement near the top stays as wide as before.
+- A story alone reaches domain code only through a declared dependency between components. Where the application component does not name the domain component under `depends_on`, the write scope of the story leaves out `src/core/`. No check says that the dependency is missing. In these runs it was declared.
+- The added interactions hang from the first story here, so its deliveries answer for 7 rising to 15 statements in the runs per story. That is the stand-in's doing.
+- Per story costs more than all at once on both texts: 14 handoffs instead of 6. For the three stories of the run, one handoff stays the cheaper choice.

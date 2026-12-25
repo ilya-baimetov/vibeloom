@@ -253,7 +253,7 @@ class Delivery:
                 wrong = [k for _, k in tags if k not in g or not ns["is_ears"](g[k])]
                 if wrong:
                     raise Malformed(f"the test {name} names {', '.join(wrong)}, which is no EARS item of the contract")
-        faults = []
+        faults = [f"no test may name `negative:{k}`: {k} has no `If` clause" for k in sorted(rows.get("negative", set())) if not (ns["ears"](g[k]) or ("", False))[1]]
         for k in self.h.criteria:
             if g[k].untestable_reason:
                 continue
@@ -317,7 +317,7 @@ class Delivery:
         "Send a failure to the one who can put it right, and take their files."
         at = re.findall(r"--> (src/\S+?):\d+", scan["output"] or "") if not scan["built"] else []
         tests_only = bool(at) and all("/tests/" in p for p in at)
-        lacking = scan["built"] and any(f.check == "coverage" and f.detail == "tests" for f in found)
+        lacking = scan["built"] and any(f.check == "coverage" and f.detail in ("tests", "tags") for f in found)
         said = self.words(scan, found)
         if scan["built"]:
             want = {d["path"]: d["sig"] for d in self.declared}

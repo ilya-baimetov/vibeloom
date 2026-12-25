@@ -340,7 +340,8 @@ class Loop:
         return [(q, x) for q, x in self.item_requests() if x.lifecycle == "current" and q.kind in ("evidence", "code")]
 
     def deliver(self):
-        "One delivery for all evidence and code that is owed: a handoff, declarations, tests, code, runs and a submission."
+        """One delivery: a handoff, declarations, tests, code, runs and a submission. It serves all evidence and code that is owed,
+        or with `"deliver": "story"` one story after another and then the rest."""
         if not self.cfg.get("deliver", True):
             return None
         pj, ns = self.pj, self.pj.ns
@@ -351,25 +352,71 @@ class Loop:
         lost = [n for n in self.cfg.get("root_files", ROOT_FILES) if len(ns["owners"](n, g)) != 1]
         if lost:
             return self.report("root files", f"no single component owns {' and '.join(lost)}, so no code can be delivered", [])
-        ids = sorted({x.id for _, x in owed})
+        ids, roots = sorted({x.id for _, x in owed}), None
+        reworded = self.reworded(g)
+        if self.cfg.get("renew") and not reworded and (said := self.renew(ids)):
+            return said
+        if self.cfg.get("deliver") == "story":
+            below = lambda s: {s, *ns["closure"]({s}, lambda k: {c.id for c in ns["children"](g[k], g) if ns["tier"](c.id) != "system"})} & set(ids)
+            own = {s: below(s) for s in sorted(g) if g[s].kind == "story" and below(s)}
+            first = [s for s in own if own[s] & reworded] or [s for s in own if not reworded]
+            if first:
+                ids, roots = sorted(own[first[0]]), first[:1]
+            elif reworded & set(ids):
+                ids = sorted(reworded & set(ids))
         key = "deliver " + " ".join(f"{k}@{ns['current'](k).revision}" for k in ids) + " on " + str(len([w for w in pj.e.work if w._name == "submission" and w.verdict == "accept"]))
         fails = [ev for ev in pj.events if ev["t"] in ("submit", "note") and ev.get("for") == key]
         if len(fails) >= TRIES:
             return self.report(key, f"{TRIES} deliveries failed for {' '.join(ids)}", ids)
         from delivery import Delivery
-        return Delivery(self, key, self.governing(ids, g), ids, fails).run()
+        return Delivery(self, key, self.governing(ids, g, roots), ids, fails).run()
 
-    def governing(self, ids, g):
+    def reworded(self, g):
+        """The statements with a new revision since a submission last answered for them. Their tests were written for the old wording.
+        The canon takes such a test as evidence for the new wording when it passes, so the driver has to see to it that
+        the statement is delivered before its test runs again."""
+        ns = self.pj.ns
+        answered = lambda w: w.criteria if "kept" in ns else {k for x in w.tests for k in ns["tags"](x, "ears")}
+        had = {(t.id, t.revision) for w in self.pj.e.work if w._name == "submission" and w.verdict == "accept" and w.basis
+               for t in w.basis.items if t.id in answered(w)}
+        return {k for t in ns["accepted"]().tests for k in ns["tags"](t, "ears") if k in g and (k, ns["current"](k).revision) not in had}
+
+    def renew(self, ids):
+        """Evidence that ended although the statements it stood for kept their wording: the accepted tests run again in one direct
+        submission, without a model."""
+        import crate
+        pj, ns = self.pj, self.pj.ns
+        tested = {k for t in ns["accepted"]().tests for k in ns["tags"](t, "ears")}
+        again = [k for k in ids if k in tested]
+        if not again:
+            return None
+        work = pj.dir / "work" / "renew"
+        crate.copy_tree(pj.root, work)
+        who, scan = (lambda k: [self.cfg["roles"][k]["model"], self.cfg["roles"][k]["family"]]), crate.report(work, pj.dir / "target")
+        ev = {"t": "submit", "under": None, "by": who("developer"), "tester": who("tester"), "planner": who("author"), "declared": None,
+              "for": "renew " + " ".join(again), "log": [], "calls": [], "scan": {k: scan[k] for k in ("files", "tests", "extracted", "plans", "results", "ci_evidence")}}
+        if pj.judge(ev)[0].verdict != "accept":
+            return None
+        out = pj.do(ev | {"answers": pj.answers_for(ev)})
+        return f"submission {out['work']}: {out['verdict']}, the evidence of {len(again)} statement(s) renewed without a model"
+
+    def governing(self, ids, g, story=None):
         """The governing items: the stories first, then what is owed, the contexts of the domain components and the owners of the
         crate's root files, so that the write scope reaches every file the work touches. The items that the accepted tests of
         those files name join them: a submission that changes such a file answers for them too (canon, I8 `impact`), and the
-        handoff would not hold them otherwise."""
+        handoff would not hold them otherwise. A trial text whose submissions run the tests of other items again without
+        governing them (`kept`) needs none of that: there the story governs alone, with the owners of the root files."""
         ns = self.pj.ns
         up = ns["closure"](set(ids), lambda k: set(g[k].derives_from) & g.keys())
         stories = [k for k in sorted(up) if g[k].kind == "story"]
         contexts = [k for k in sorted(g) if g[k].kind == "bounded_context" and any(ns["hosts"](c, k, g) for c in g.values())]
         roots = [c.id for n in (*ROOT_FILES, "src/main.rs") for c in ns["owners"](n, g)]
         a, out = ns["accepted"](), list(dict.fromkeys(stories + ids + contexts + roots))
+        if "kept" in ns:
+            out = story or ids
+            scope = ns["scope_paths"](ns["generation_basis"]("handoff", None, [ns["ref"](ns["current"](k)) for k in out], g, a))
+            out = out + [k for k in roots if k not in out and any(k in [c.id for c in ns["owners"](n, g)] and not ns["inside"](n, scope) for n in ROOT_FILES)]
+            return [f"{k}@{ns['current'](k).revision}" for k in out]
         while True:
             scope = ns["scope_paths"](ns["generation_basis"]("handoff", None, [ns["ref"](ns["current"](k)) for k in out], g, a))
             more = sorted({k for t in a.tests if any(ns["inside"](p, scope) for p in [t.artifact, *t.exercises]) for k in ns["tags"](t, "ears")

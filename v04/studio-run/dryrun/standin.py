@@ -285,7 +285,8 @@ def make(kind, first, pool, roots, n, k):
         i["text"] = f"The {w} unit runs on the computer of the person as one process."
     elif kind == "component":
         i["owns"] = ["src/core/"] if layer == "domain" else ["src/lib.rs", "src/shell/", "Cargo.toml", "Cargo.lock"]
-        i["depends_on"] = []
+        i["depends_on"] = [] if layer == "domain" or not os.environ.get("STANDIN_LINKED") else [
+            q["id"] for q in pool.values() if q["kind"] == "component" and "src/core/" in q["owns"]]
         i["text"] = f"It holds the code for the {w}."
     else:
         i["text"] = f"It covers the {w} for the person."
@@ -336,11 +337,12 @@ def tests(prompt, p, again):
         rows = rows[:-1]
     stands = dict(re.findall(r"^`(src/\S+?/tests/\w+\.rs)`\n\n````\n(.*?)\n````$", p.get("Your", "") or p.get("Existing", ""), re.M | re.S))
     gone = set(re.findall(r"^- `t_(\w+)` in ", p.get("Tests", ""), re.M))
-    for n, f in enumerate(fs):
+    homes = {q.split("/")[-1][:-3]: q.split("/")[1] for q in stands}
+    for f in fs:
         home, body = f"src/{f}/tests/", {}
         for m, (k, neg) in enumerate(rows):
             name = k.lower().replace("-", "_")
-            if m % len(fs) == n and not any(q.endswith(f"/{name}.rs") and not q.startswith(home) for q in stands):
+            if homes.get(name, fs[m % len(fs)]) == f:
                 stamp = hashlib.sha256(pool.get(k, {}).get("text", "").encode()).hexdigest()[:12]
                 body[name] = f"//! Written for {stamp}.\nuse super::super::holds;\n\n// ears:{k}{f' negative:{k}' if neg else ''}\n#[test]\nfn t_{name}() {{\n    assert!(holds(\"{k}\"));\n}}\n"
         names = {q[len(home):-3] for q in stands if q.startswith(home)} - {"mod"}
@@ -357,7 +359,7 @@ def code(prompt, p, again):
     if not again and hits("badcode", prompt):
         ids = ids[1:]
     out = ['=== FILE Cargo.toml\n[package]\nname = "reading"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\ncontracts = "0.6"\n=== END',
-           "=== FILE src/lib.rs\n" + "\n".join(f"pub mod {f};" for f in fs) + "\n=== END"]
+           "=== FILE src/lib.rs\n" + "\n".join(f"pub mod {f};" for f in sorted({*fs, *re.findall(r"^pub mod (\w+);", p.get("Existing", ""), re.M)})) + "\n=== END"]
     for f in fs:
         known = ", ".join(f'"{k}"' for k in ids)
         out.append(f"=== FILE src/{f}/mod.rs\n//! Written for {stamp}.\n#[cfg(test)]\nmod tests;\n\nconst KNOWN: &[&str] = &[{known}];\n\n"
