@@ -30,13 +30,14 @@ def linked(i,g,a):
     """def says(i,g):
     m = closure({i.id},lambda k: [d for d in g[k].depends_on if d in g] + [
         p.id for p in g.values() if p.kind == "term" and uses(g[k],p)])
-    return capture(m,g,code_snapshot([],[],[],[]),i)
+    return [(g[k],[(p,uses(g[k],g[p])) for p in sorted(m) if g[p].kind == "term"]) for k in sorted(m)]
 
 def shown(s,i,g):
-    now = says(i,g)
-    ids = ids_of(now.items)
-    return same(snapshot([k for k in s.basis.items if k.id in ids],[r for r in s.basis.records if r in now.records],
-                         [],[u for u in s.basis.uses if u.item in ids]),now)
+    at = {k.id:k for k in next(c for c in lines() if c.id == s.change_id).checks[0].inputs}
+    if i.id not in at or not equivalent(at[i.id],ref(i)): return False
+    then = {k:revision_view(v) for k,v in at.items()}
+    was,now = says(then[i.id],then),says(i,g)
+    return len(was) == len(now) and all(equivalent(ref(a),ref(b)) and u == v for (a,u),(b,v) in zip(was,now))
 
 def linked(i,g,a):
     code,held = code_snapshot([],[],[],[]),[]
@@ -45,9 +46,10 @@ def linked(i,g,a):
         b = overlay(code,s)
         held = [t for t in held if not reaches(changed(code,b),t,g)]
         code = b
-        if shown(s,i,g):
-            held += [t for t in s.tests if i.id in tags(t,"ears")
-                     and any(r.test_id == t.id and r.outcome == "pass" for r in s.valid_runs)]
+        mine = [t for t in s.tests if i.id in tags(t,"ears")
+                and any(r.test_id == t.id and r.outcome == "pass" for r in s.valid_runs)]
+        if mine and shown(s,i,g):
+            held += mine
     return [t for t in held if t in a.tests and not reaches(changed(code,a),t,g)]
 """,
 )]
