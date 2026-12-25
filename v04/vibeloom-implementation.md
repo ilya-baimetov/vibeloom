@@ -316,7 +316,7 @@ def init(config,seed):
 
 Slices include tests exercising selected code and all code those tests exercise. A tag by itself selects the test file. Reviews use direct links and component ownership.
 
-Item slices descend by system edges. Delegation crosses intervening tiers. Opening scope covers potential binders, committed outputs select actual ones. A dependency exposes its interfaces and, where it is a domain item, its children in the domain tier: near items hold them and a review covers them.
+Item slices descend by system edges. Delegation crosses intervening tiers. Opening scope covers potential binders, committed outputs select actual ones. A dependency exposes its interfaces and, where it is a domain item, its children in the domain tier: near items hold them and a review covers them. A basis follows what an item rests on and never what rests on the item, with one addition: each system-design item in it brings its child interfaces and system requirements, as written.
 
 ```pseudo
 def ids_of(xs):
@@ -349,11 +349,12 @@ def binders(t,g,i=None):
     return out
 
 def inputs(i,g):
-    return (set(relatives(i)) & g.keys()) | binders(tier(i.id),g,i) | {
-        j.id for j in children(i,g) if j.kind in ("interface","system_requirement")}
+    return (set(relatives(i)) & g.keys()) | binders(tier(i.id),g,i)
 
 def basis(ids,g):
-    return closure(set(ids) & g.keys(),lambda k: inputs(g[k],g))
+    up = closure(set(ids) & g.keys(),lambda k: inputs(g[k],g))
+    return up | {j.id for k in up if tier(k) == "system" for j in children(g[k],g)
+                 if j.kind in ("interface","system_requirement")}
 
 def exposed(i,g):
     return {j.id for j in g.values() if (j.kind == "interface" or tier(j.id) == "domain")

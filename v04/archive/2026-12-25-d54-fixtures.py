@@ -7157,20 +7157,58 @@ def case_a_pass_asks_for_the_reviews_a_new_rule_ends(e):
     assert asked(c, "review") == reached | {"INT-002"} == set(ids(c.items))
 
 
-def case_a_system_requirement_on_an_aggregate_stands_in_the_basis_of_its_stories(e):
-    """D55 with M2 Basis: a system requirement stands in the basis of each of its parents, and so in that of
-    everything that depends on them. One that names an aggregate and the component it holds for brings the
-    component, and the system design that component rests on, into the basis of a story that depends on the
-    aggregate. A change of its meaning, or of the component's, ends the review of the story."""
+def case_a_system_requirement_stays_below_the_contract_it_serves(e):
+    """D57 with M2 Basis: nothing in system design stands in the basis of a contract item. A system requirement
+    that names an aggregate and the component it holds for stands in the basis of the component and of the
+    component's interface, and in no basis of the aggregate or of a story that depends on it. A change of its
+    meaning ends the review of the aggregate, which covers its children, and no review of the story, its criterion
+    or its screen. Neither does a change of the component. Until D57 either change ended all four."""
     ns = e.ns
     _modelled(e)
     system = lambda k: {j for j in ns["basis"]({k}, ns["live_graph"]()) if ns["tier"](j) == "system"}
-    assert not system("USM-002") and not system("DOM-002")
     e.add("SYS-005", "system_requirement", ["SYS-002", "DOM-002"], "The component shall store each unit whole.")
-    assert system("DOM-002") == system("USM-002") == {"SYS-001", "SYS-002", "SYS-003", "SYS-004", "SYS-005"}
-    assert "SYS-005" in ids(ns["review_pack"](ns["current"]("USM-002")).near)
-    for k, says in (("SYS-005", "The component shall store each unit in one row."), ("SYS-002", "Another component.")):
-        assert {"DOM-002", "USM-002", "USM-003", "UX-001"} <= _lost(e, lambda: e.change(k, says)), k
+    assert not any(system(k) for k in ns["live_graph"]() if ns["tier"](k) != "system"), "no contract item rests on the design"
+    assert "SYS-005" in system("SYS-002") and "SYS-005" in system("SYS-003")
+    assert "SYS-005" not in ids(ns["review_pack"](ns["current"]("USM-002")).near)
+    lost = _lost(e, lambda: e.change("SYS-005", "The component shall store each unit in one row."))
+    assert {"DOM-002", "SYS-002", "SYS-003"} <= lost and not lost & {"USM-002", "USM-003", "UX-001"}, lost
+    lost = _lost(e, lambda: e.change("SYS-002", "Another component."))
+    assert "SYS-003" in lost and not lost & {"USM-002", "USM-003", "UX-001"}, lost
+
+
+def case_a_design_item_brings_its_requirements_as_written(e):
+    """D57 with M2 Basis: each system-design item in a basis brings its child interfaces and system requirements, as
+    written. A component that depends on another has that one's system requirement in its basis, and neither the
+    product requirement behind it nor a sibling component. When the product requirement changes its meaning, the
+    review of the system requirement ends and that of the dependent component stands. It ends once the system
+    requirement is written anew. A delivery to the dependent component answers for the system requirement, which
+    is EARS, and no longer for the product requirement behind it."""
+    ns = e.ns
+    e.add("SYS-005", "system_requirement", ["SYS-004", "PRD-002"], "The component shall export contacts nightly.")
+    basis = lambda k: ns["basis"]({k}, ns["live_graph"]())
+    assert {"SYS-005", "SYS-003"} <= basis("SYS-002") and not {"PRD-002", "INT-002"} & basis("SYS-002")
+    assert {"PRD-002", "INT-002", "SYS-004"} <= basis("SYS-005") and "SYS-002" not in basis("SYS-004")
+    assert {k for k in basis("SYS-002") if ns["is_ears"](ns["live_graph"]()[k])} == {"PRD-001", "SYS-005"}
+    lost = _lost(e, lambda: e.change("PRD-002", "The system shall export contacts and notes."))
+    assert "SYS-005" in lost and not lost & {"SYS-002", "SYS-003"}, lost
+    lost = _lost(e, lambda: e.change("SYS-005", "The component shall export contacts and notes nightly."))
+    assert {"SYS-002", "SYS-003"} <= lost, lost
+
+
+def case_a_design_change_reaches_no_pending_contract_derivation(e):
+    """D57: a product requirement has a system requirement of one component below it. That requirement stands in no
+    basis of another component under the same product requirement, so a delivery to that one owes it no test. A
+    story derived while it stands records no design item among its sources, and keeps its upstream accept when
+    the component changes."""
+    ns = e.ns
+    e.add("SYS-005", "system_requirement", ["SYS-002", "PRD-001"], "The component shall store each contact once.")
+    assert "SYS-005" not in ns["basis"]({"SYS-004"}, ns["live_graph"]())
+    story = e.item("USM-010", "story", ["USM-001"], "A user exports a contact.")
+    u, _ = e.generate("derive", "usm", [rev(e, "USM-001")], [story])
+    x = ns["state"](u.outputs[0])
+    assert ns["cascade"](x) and not any(ns["tier"](k.id) == "system" for k in x.sources.items)
+    e.change("SYS-002", "Another component.")
+    assert ns["cascade"](x), "the design is no source of a contract revision"
 
 
 def case_a_rewrite_after_a_rule_changed_waits_for_a_direct_accept(e):
@@ -7399,6 +7437,28 @@ def run(source, stop=False, limit=0):
 
 # label -> (text in the implementation file, replacement)
 NAMED = {
+    'D57: a contract item brings the system requirements below it': (
+        'return up | {j.id for k in up if tier(k) == "system" for j in children(g[k],g)\n',
+        'return up | {j.id for k in up for j in children(g[k],g)\n'),
+    'D57: the basis goes on through a child requirement': (
+        '    up = closure(set(ids) & g.keys(),lambda k: inputs(g[k],g))\n'
+        '    return up | {j.id for k in up if tier(k) == "system" for j in children(g[k],g)\n'
+        '                 if j.kind in ("interface","system_requirement")}\n',
+        '    return closure(set(ids) & g.keys(),lambda k: inputs(g[k],g) | {\n'
+        '        j.id for j in children(g[k],g) if tier(k) == "system" and j.kind in ("interface","system_requirement")})\n'),
+    'D57: a design item brings no child with it': (
+        '    return up | {j.id for k in up if tier(k) == "system" for j in children(g[k],g)\n'
+        '                 if j.kind in ("interface","system_requirement")}\n',
+        '    return up\n'),
+    'D57: a design item brings every child with it': (
+        ' for j in children(g[k],g)\n                 if j.kind in ("interface","system_requirement")}\n',
+        ' for j in children(g[k],g)}\n'),
+    'D57: a design item brings its interfaces alone': (
+        '                 if j.kind in ("interface","system_requirement")}\n',
+        '                 if j.kind in ("interface",)}\n'),
+    'D57: a design item brings its system requirements alone': (
+        '                 if j.kind in ("interface","system_requirement")}\n',
+        '                 if j.kind in ("system_requirement",)}\n'),
     'D56: what a generation wrote ends its own accept again': (
         'g,a = unwritten(u,live_graph()),accepted()',
         'g,a = live_graph(),accepted()'),

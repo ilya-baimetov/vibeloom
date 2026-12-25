@@ -22,6 +22,10 @@ Each trial text runs on the harness of the canon as the canon does:
 
 On the canon of D56 they hold 366, 361, 367 and 322 of 367 cases. The cases that fail state the rule
 each trial changes.
+
+The pairs fit the implementation of D56 (`git show 32d2360:v04/vibeloom-implementation.md`). The narrow
+basis became D57 in a stricter form, and the other three are rebuilt on that canon in
+`2026-12-25-d57-trials.py`.
 """
 import pathlib
 import sys

@@ -25,7 +25,7 @@ None of these is applied. Each changes who approves what, or what one delivery m
 | 4 | How is an item parked that this release does not serve? | It asks for its realization without end. Removing a child by hand brings the request back (rows 6, 8). The run kept a list of its own outside the canon | A stated reason why an item is not realized yet stands in for its realization, as a stated reason stands in for the tests of an untestable item. The review judges the reason | He plans a full intent, a fairly complete product tier and a story map built out step by step (08:03Z). That plan leaves most product items without an epic for a long time. Open since D53 as "release slices" | One optional field and one clause in I7 `realization` |
 | 5 | Under which accept does the rewrite of a dependent take force after a model change? (open since D55) | An agent's rewrite of a story, criterion or screen is a proposal and waits for a direct accept in every mode | It rides on the accept of the model change, once an independent review agrees, as a re-derived child does | Same rule for everything whose basis a human-approved change has moved. The checks found that half of it exists: a derivation from the story already rewrites its criterion under the story's accept, and no pass asks for one | I9 `cascade` and `owes`, I8 `admissible` |
 
-Questions 1 and 5 turned out to be one rule, and behind them stands a gap older than both. Section 8 has it. Order if all five are taken: 1 with 5, then 3, 4, and 2 last.
+Questions 1 and 5 turned out to be one rule, and behind them stands a gap older than both. Section 8 has it. Questions 3 and 4 have each a trial and a probe since D57: sections 9 and 10. Order if all five are taken: 1 with 5, then 3, 4, and 2 last.
 
 ## 3. What was fixed
 
@@ -70,17 +70,19 @@ What the rerun measured, on a project of 35 items with stand-in reviewers that d
 |---|---|
 | Baselines that settle | 23 of 24 on this text, after at most four more human decisions. 8 of 9 finished runs on D55, so the repairs of section 3 are not the cause |
 | Reviews ended by the first delivery | 13 of 35 |
-| Reviews ended by a later delivery | 2 to 15 where gaps were answered by revising a child, 19 to 26 where they were answered by adding one |
-| Reviews ended by one answer to a gap on a requirement | The whole project: 40 reviews ended or needed anew. Answers lower in the graph cost 1 to 28 |
+| Reviews ended by a later delivery | 1 to 13 where gaps were answered by revising a child, 19 to 26 where they were answered by adding one |
+| Reviews ended by one answer to a gap on a requirement | 28 of 35 ended or replaced at once where the answer revised a child, 1 where it added one |
 | The four repairs the run can exercise (rows 1, 14, 15, 16) | All work. The change of the plan that cost two extra decisions costs one |
+
+The two rows on later deliveries and on gaps were corrected a second time, from the simulation thread's file at 8ff3507: its stand-in reviewer had called every item that was derived again a change of meaning, also where it came back word for word. "The whole project" in the first form of the last row came from that and from the shape of its project, where one epic and one bounded context hang from every functional requirement.
 
 So at this size the project settles, and k is set first by how far a change of the contract reaches below one requirement, and only second by the files a delivery touches.
 
 | Factor | What sets it today | Lever |
 |---|---|---|
-| k, reviews ended by one change of the contract | A review's context takes each child of the item with that child's whole basis, so a change below an item ends the reviews above it | Take the child as itself. Tried on top of the row below: 6 of 367 cases state today's rule, one of them an earlier explicit decision. Not applied |
-| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, finding 3) | Take the child requirement as itself. Tried: 366 of 367 cases hold, and the one that fails states the leak. Not applied |
-| | D55's covered children: a changed rule ends 15 to 18 reviews where exact dependencies end 1 to 5 | The price of catching the items a model change makes wrong. Known when chosen |
+| k, reviews ended by one change of the contract | A review's context takes each child of the item with that child's whole basis, so a change below an item ends the reviews above it | Take the child as itself. Tried on top of the row below: 6 of 367 cases state today's rule, one of them an earlier explicit decision. Not applied. Measured since: section 4 of the [D57 note](2026-12-25-d57-design-stays-below-the-contract.md) |
+| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, finding 3) | Take the child requirement as itself. Tried: 366 of 367 cases hold, and the one that fails states the leak. Repaired since, in a stricter form, as D57: with five system requirements in the test project one changed invariant ended 86 of 120 reviews, and ends 20 now |
+| | D55's covered children: a changed rule ends 15 to 18 reviews where exact dependencies end 1 to 5. Measured on a project without system requirements. With them the figure holds only since D57 | The price of catching the items a model change makes wrong. Known when chosen |
 | k, reviews ended by one delivery | A review holds the fingerprints of every file its item owns or links to, so one delivery ends the review of every item with a test in a file it touched | Fingerprint the linked elements and not the files. At the build |
 | p, the chance a rerun review raises something | A review starts from nothing each time and does not see the last one | When only evidence inputs changed, renew the review on the Evidence criterion alone and let the earlier judgment stand on the others. A proposal, not run |
 | | A human's ruling binds one review, and the next reviewer does not know of it | Decision records, said in the text now |
@@ -97,7 +99,7 @@ Numbered as in section 11 of the [D55 note](2026-12-25-d55-order-and-dependencie
 |---|---|
 | 1. A derivation from the story rewrites its criterion under the story's accept. No pass asks for one after a model change | Accepted. It narrows question 5: the approval path exists for children, and what is missing is the request and the same path for a dependent |
 | 2. The write scope follows the dependencies among components | Accepted as a fact. It is what lets one story be delivered through every layer. It belongs to question 2: keep the reach, say it, and narrow what must be proven and read |
-| 3. A system requirement on a component and a domain item brings the component's design into the bases of the stories | A leak from design into the contract. Section 5 |
+| 3. A system requirement on a component and a domain item brings the component's design into the bases of the stories | A leak from design into the contract. Section 5. Repaired as D57 |
 | 4. An imported story whose domain candidate was turned down counts as ready | Fixed here, fix 5 |
 | 5. A decision record on a covered child ends the review of the child, its aggregate and the dependents | As the text says. A cost to know |
 | 6. The interface half of `exposed` changes only the pack | No defect, as the checks say |
@@ -111,7 +113,7 @@ Numbered as in section 11 of the [D55 note](2026-12-25-d55-order-and-dependencie
 | Named edits for the changed lines | 21, each fails a case. Four older ones that aimed at rewritten lines are aimed again or still find their line |
 | Probes | Seven, each run before and after on the same text: the defect shows before and is gone after |
 | Sweeps, harness self-check, the other 303 named edits | Not run on this text. Asked of the checks thread. `unwritten` and `pending_below` are added to the swept functions |
-| The two trials of section 5 | `2026-12-25-d56-trials.py` writes both trial texts from the implementation. Cases only: what each does to the number of reviews ended per change is not measured yet |
+| The two trials of section 5 | `2026-12-25-d56-trials.py` writes both trial texts from the implementation. Cases only here. Measured since by the checks thread ([its report](2026-12-25-d56-checks.md)), and the first became D57 |
 | Rerun of the simulation on this text (by its own thread) | Its twelve events end as the method describes, and the four repairs it can exercise work. The settling figures of section 5 are its measurements, not rerun here |
 | Review by another model | None |
 
@@ -167,5 +169,75 @@ Put shortly: a human decides each birth in the tiers they own, the consequences 
 | The dispute entry | It stays open while the alternative is written and reviewed. Holding it back until the limit is a further change, not in the trial |
 | Sweeps, named edits, another model | None. A trial, not a canon text |
 
-**A defect found on the way, not yet fixed.** A derivation from a removed item that removes its orphaned child should take the accept of the removal (M6: "or removes its item"). It never does: `generate` records the revision's sources on the graph with its roots, and `cascade` compares them on the graph without, so a removed root is missing on one side. Comparing on the same graph is one line (the `orphan-removal.md` trial): the probe's row then takes force, and 367 of 367 cases hold. I have left the canon as it is until the ruling, since the same function changes if the trial rule is taken, and the sweeps of the checks thread are running on the present text.
+**A defect found on the way, not yet fixed.** A derivation from a removed item that removes its orphaned child should take the accept of the removal (M6: "or removes its item"). It never does: `generate` records the revision's sources on the graph with its roots, and `cascade` compares them on the graph without, so a removed root is missing on one side. Comparing on the same graph is one line (the `orphan-removal.md` trial): the probe's row then takes force, and 367 of 367 cases hold. I have left the canon as it is until the ruling, since the same function changes if the trial rule is taken. On the canon of D57 the one-line trial holds 381 of 381 cases (`2026-12-25-d57-trials.py`).
 
+## 9. When a human's rewording takes force (question 3)
+
+Written after D57. A trial and a probe, nothing applied.
+
+**Today.** A direct accept makes a revision eligible at once, and the pass that reads the accept promotes it. The editorial class is recorded at promotion, and only where a review of that revision already says the meaning is the same. So the order of two events decides the class. M5 files "every change whose class is unsettled" as a change of meaning, and a human who edits and accepts in one go always lands there.
+
+**The trial rule.** A directly accepted revision that keeps the structure of the current one takes force with its review. One function is new and one gains a clause (the `rewording.md` trial of [`2026-12-25-d57-trials.py`](2026-12-25-d57-trials.py)):
+
+```pseudo
+def rewording(x):
+    old = current(x.id)
+    return bool(old and fields(revision_view(old)) == fields(revision_view(x)))
+
+def approved(x):
+    return (x.lifecycle == "pending" and eligibility(x)[0]
+            and (latest_review(x) is not None or not rewording(x)))
+```
+
+[`2026-12-25-d57-rewording-and-parking-probe.py`](2026-12-25-d57-rewording-and-parking-probe.py) rewords an aggregate of the standard project that twelve other items rest on. Reviews of other items ended:
+
+| The reviewer says | Order | Canon of D57 | Trial |
+|---|---|---|---|
+| The meaning is unchanged | The review comes before the accept | Editorial, 0 | Editorial, 0 |
+| The meaning is unchanged | The edit and the accept arrive together | Change of meaning, 12 | Waits for its review, then editorial, 0 |
+| The meaning changed | Either | Change of meaning, 12 | Change of meaning, 12 |
+
+As the methodology would say it (M5 Change classes): a revision that keeps the structure of the current one takes force with its review, as editorial where the review confirms the meaning and as a change of meaning otherwise.
+
+| Point | State |
+|---|---|
+| What waits | Only a revision of an existing item that keeps its relations and kind. A new item, a removal and a change of structure take force on their accept as today |
+| Price | A human's rewording takes effect one review later |
+| Liveness | The revision waits until a review of it exists. With no reviewer at hand it waits. The alternative keeps today's order: the revision takes force at once and what rests on it waits for its review. That needs a state the canon does not have, and is not built |
+| A concept that goes | No structure-keeping revision takes force unreviewed, so the "unsettled class" of M5 has no case left |
+| Cases | 313 of 381 hold. The 68 that fail state today's order, most of them in the harness helper that promotes a text-only change on its accept alone. On the D56 harness, 52 of the 54 such cases passed once the helper filed the review first, and 11 others run the real pass with an edit and an accept in one go. Restating is mechanical and not done |
+| Sweeps, named edits, another model | None. A trial, not a canon text |
+
+## 10. Parking an item this release does not serve (question 4)
+
+Written after D57. Three forms were tried on the same field, `unrealized_reason`, which an item may carry as it may carry `untestable_reason`. All three hold every case.
+
+| Form | What a stated reason does | Parking a requirement | Parking a story that has children |
+|---|---|---|---|
+| A. Leaf, and the reason is structure | Stands in for the realization of that item. Stating it is a change of meaning | Ends 1 review | Ends 8 reviews and asks for a derivation |
+| B. Leaf, and the reason is wording | The same, and a review that confirms the meaning leaves every other review standing | Ends none | Ends none, and what is below the story goes on asking |
+| **C. Reaching, and the reason is wording** | Stands in for the realization, the plan entry and the tests of the item and of every item whose parents are all parked, at submission as well. No upstream accept covers a revision that states, changes or withdraws a reason | Ends none | Ends none, and what is below falls silent |
+
+Form C is the one I recommend (the `parking.md` trial, with the harness copy the script writes). The probe parks the requirement `PRD-001` of the standard project with a model, a story, a criterion, a screen and a design below it, nothing built yet:
+
+| Moment | Items not `ok` | Requests | Reviews of other items ended |
+|---|---|---|---|
+| Before | 8 of 17 | 9, of 8 items | |
+| The reason is stated and a review confirms the meaning | 2: the intent constraint and the second requirement, which do not hang from it | 3, of 2 items | 0 |
+| A hot-fix to the code below it, without a test | Accepted | | 0 |
+| The reason is withdrawn | 8 of 17 | 9, of 8 items | 0 |
+| An agent derives a new story that states a reason, and a review agrees | It waits for a direct accept | | |
+
+As the methodology would say it (M3, beside the untestable reason): an item may state why it is not realized yet. The reason stands in for its realization, its plan entry and its tests, and for those of every item that descends from such items alone. A revision that states, changes or withdraws a reason takes a direct accept, and the review judges the reason.
+
+In the engine: one optional field, one name in I6 `uses` so that a term still binds the reason, one name left out of I5 `fields`, a function `unrealized(g)` of six lines, one clause in I7 `realization`, one in `submission_findings` and one in I9 `cascade`.
+
+| Point | State |
+|---|---|
+| What the board shows | A parked item shows `ok`, because nothing is owed for it. The board should name it as parked, with its reason. I would add no fourth status: the status says what is owed, and the reason says why nothing is. Not written |
+| A parked child of a live parent | It keeps its place, so a parent that is no requirement in EARS form shows `ok` with every child parked. Left to the review of the parent, which reads the children |
+| A live item that depends on a parked one | Nothing mechanical. The review of the dependent reads the reason |
+| The alternative without a field | An accepted decision record about the item could park it. Records are human-written already and stand in the basis of reviews. It saves the field and costs a rule for which records park. Not built |
+| Release slices | The question open since D53. A slice would be the set of items without a reason. Nothing in the trial names a release |
+| Cases | 381 of 381 on the harness copy, which differs in the one primitive that leaves the field out of the structure. No case states the new rule yet |
+| Sweeps, named edits, another model | None. A trial, not a canon text |

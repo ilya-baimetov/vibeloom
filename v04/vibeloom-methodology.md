@@ -43,7 +43,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Live | An item whose current revision exists and is not a removal. |
 | Graph | All live items and their relations. |
 | Provenance | Unchecked material that informs the project or its items, including seed prose, exemplars, mockups, decision records and import evidence. |
-| Basis | Everything an item's meaning depends on: transitively, its parents, the items it depends on, departs from or separates, the items that bind it, and its child interfaces and system requirements. |
+| Basis | Everything an item's meaning depends on: transitively, its parents, the items it depends on, departs from or separates and the items that bind it. Each system-design item among these, the item itself included, brings its child interfaces and system requirements as written: what those rest on does not follow. So nothing in system design stands in the basis of a contract item. |
 
 **Change**
 
