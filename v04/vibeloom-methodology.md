@@ -91,8 +91,10 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Evidence input | Allowed differences |
 |---|---|
 | Applicable items, including bindings | Editorial revisions only, with identical membership and identical uses of each term's words. |
-| Relevant decision records | Only the review’s own design justification may be added. A change to decision records alone leaves a confirmed failure decisive. |
+| Relevant decision records | Only the review’s own design justification may be added. |
 | Accepted code | Identical relevant paths, contents, roles, authorship and links. Reviews use only directly linked tests, signatures and code contracts plus a component’s own paths. Plan edits preserve slices and executable evidence. |
+
+A confirmed failure rests on less: its item and what was run. A test runs its own file, the code it exercises and the code within the basis of the components that own that code. A runner runs the code under it that the basis of the failed submission owns. A failing outcome counts against accepted code where its submission changed none of this. It stays decisive until the item changes meaning or accepted work changes any of it.
 
 **Human control**
 
@@ -320,7 +322,7 @@ Attention entries track pending decisions separately from status.
 | Concern | Invariant |
 |---|---|
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
-| Conflict with code | Each decision that upholds a revision cites the current independent review and binds that review alone. A decision record about the item carries its point to later reviews (M4). Once that revision is current and has code, a code repair the decision names stays due after later agreement. A confirmed test failure on accepted code remains decisive until relevant code or contract inputs change. |
+| Conflict with code | Each decision that upholds a revision cites the current independent review and binds that review alone. A decision record about the item carries its point to later reviews (M4). Once that revision is current and has code, a code repair the decision names stays due after later agreement. A confirmed failure on accepted code remains decisive until its item changes meaning or accepted work changes what was run (M2). |
 | Model rounds | Gaps and dissent share a limit per revision, three unless configured otherwise. The count resets on gap-free agreement and on a human decision on that revision. Dissent on changed inputs starts it again, while gaps count on, since every answer to a gap changes them. Unresolved cases go to a human at the limit. An alternative, or a reply to dissent that fails or times out, goes to a human at once. A failed response to a gap leaves the gap open and counts no round. |
 
 **One direction per resolution.** Upholding upstream is the default. Either other direction takes a direct human accept.

@@ -5915,7 +5915,9 @@ def case_one_path_listed_twice_is_refused(e):
 
 
 def case_expired_runner_failure_is_recomputed(e):
-    "Codex 5, E5: when an input of a failed runner changes, the pass revisits every item of the failure's basis."
+    """Codex 5, E5, restated by D58: when an input of a failed runner changes, the pass revisits every item of
+    the failure's basis, and the failure stays, since the runner was not run again. It ends when accepted work
+    changes code under the runner that the basis owns, and the pass of that work recomputes the item."""
     case_runner_drift(e)
     o = e.others[0]
     ns = o.ns
@@ -5935,7 +5937,87 @@ def case_expired_runner_failure_is_recomputed(e):
     assert x.status == "drift" and ns["failures"](x)
     o.files["INT-002"] = o.item("INT-002", "capability", text="A changed capability")
     c = full_pass(o, decisions=[o.decision("accept", ["INT-002"])])
-    assert not ns["failures"](x) and "SYS-002" in ids(c.items) and x.status == ns["status"](x, []) == "ok"
+    assert ns["failures"](x) and "SYS-002" in ids(c.items) and x.status == ns["status"](x, []) == "drift"
+    use_pass(o)
+    o.submit({path: "c"}, declared=[sig])
+    x = ns["current"]("SYS-002")
+    assert not ns["failures"](x) and x.status == ns["status"](x, ns["findings_about"](x)) != "drift"
+
+
+def case_a_failed_test_outlives_what_it_did_not_run(e):
+    """D58, I7 `failures`: a test that fails on accepted code keeps its item's failure while another item of the
+    failed submission's basis changes its meaning and while accepted work changes code the test does not run.
+    An earlier pass that still stands does not outvote it. It ends when accepted work changes the code the test
+    exercises."""
+    ns = e.ns
+    a, c = "src/a/lib.rs", "src/c/far.rs"
+    e.submit({a: "v"}, tests=verifies(a, "PRD-001"))
+    e.add("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/c"], depends_on=[])
+    both = {**verifies(a, "PRD-001"), **verifies(c, "PRD-002", id="t2")}
+    e.submit({c: "v"}, tests=both)
+    f = e.submit({}, failing=["t1"], expect="reject")
+    x, key = ns["current"]("PRD-001"), [(f.change_id, "t1")]
+    assert ns["failures"](x) == key and not ns["failures"](ns["current"]("PRD-002"))
+    e.change("PRD-002", "The system shall export contacts as a file.")
+    assert ns["failures"](x) == key, "another requirement of the failed run's basis changed its meaning"
+    assert ns["linked"](x, ns["live_graph"](), ns["accepted"]()), "the first delivery's pass stands beside it"
+    e.submit({c: "w"}, tests=both)
+    assert ns["failures"](x) == key, "accepted work changed code the test does not run"
+    e.submit({a: "w"}, tests=both)
+    assert not ns["failures"](x), "accepted work changed the code under the test, which ran again to be accepted"
+
+
+def case_a_failed_test_ends_with_its_item(e):
+    """D58, I7 `failures`: a failed run counts against accepted code where its submission changed none of what
+    was run. The failure stays through an editorial revision of its item and ends when the item changes its
+    meaning."""
+    ns = e.ns
+    a = "src/a/lib.rs"
+    e.submit({a: "v"}, tests=verifies(a, "PRD-001"))
+    e.submit({a: "w"}, tests=verifies(a, "PRD-001"), failing=["t1"], expect="reject")
+    assert not ns["failures"](ns["current"]("PRD-001")), "the run was on code that was never accepted"
+    f = e.submit({}, failing=["t1"], expect="reject")
+    key = [(f.change_id, "t1")]
+    assert ns["failures"](ns["current"]("PRD-001")) == key
+    e.change("PRD-001", "The system shall store all contacts.", editorial=True)
+    assert ns["failures"](ns["current"]("PRD-001")) == key, "the same meaning in other words"
+    e.change("PRD-001", "The system shall store every contact twice.")
+    assert not ns["failures"](ns["current"]("PRD-001")), "the test spoke about another statement"
+
+
+def case_a_failed_test_ends_with_the_code_it_rests_on(e):
+    """D58, I7 `reaches`: what a test runs is its own file, the paths it names and the code owned within the
+    basis of their owners. A failed run counts where its submission changed none of that, and the failure ends
+    when accepted work changes any of it: here the component that `src/a` depends on, then the test's own file,
+    which lies with another component."""
+    ns = e.ns
+    a, b, c, t = "src/a/lib.rs", "src/b/lib.rs", "src/c/far.rs", "src/c/tests/it.rs"
+    e.add("SYS-005", "component", ["SYS-001", "PRD-002"], owns=["src/c"], depends_on=[])
+    both = {t: [("t1", [a], ["ears:PRD-001"])], **verifies(c, "PRD-002", id="t2")}
+    e.submit({a: "v", b: "v", c: "v"}, tests=both)
+    failed = lambda: ns["failures"](ns["current"]("PRD-001"))
+    e.submit({b: "w"}, tests=both, failing=["t1"], expect="reject")
+    assert not failed(), "the submission changed the component that `src/a` depends on"
+    f = e.submit({c: "w"}, tests=both, failing=["t1"], expect="reject")
+    assert failed() == [(f.change_id, "t1")], "the submission changed nothing that the test runs"
+    e.submit({b: "w"}, tests=both)
+    assert not failed(), "accepted work changed the component that `src/a` depends on"
+    f = e.submit({}, tests=both, failing=["t1"], expect="reject")
+    assert failed() == [(f.change_id, "t1")]
+    e.submit({t: "w"}, tests=both)
+    assert not failed(), "accepted work wrote the test's file again"
+
+
+def case_a_removed_criterion_leaves_the_handoff_to_be_drawn_again(e):
+    "D58, I7 `scope`: work under a handoff whose completion criterion has been removed since is refused with `refresh`."
+    e.add("SYS-005", "system_requirement", ["SYS-002"], "The store shall log each write.")
+    handoff(e, "SYS-002")
+    h = e.work[-1]
+    assert "SYS-005" in h.criteria
+    e.change("SYS-005", "gone", removed=True)
+    lib = "src/a/lib.rs"
+    e.submit({lib: "h1"}, under=h, tests=verifies(lib, "PRD-001"), expect="reject")
+    assert [(f.check, f.detail) for f in e.log[-1].checks[0].findings] == [("graph", "refresh")]
 
 
 def case_second_redirect_moves_the_deferral(e):
@@ -8477,8 +8559,33 @@ NAMED = {
         '    elif not missing and normalized(actual) != normalized(b.declared):',
         '    elif False:'),
     'Codex 5, V12: a decision record clears a confirmed failure': (
-        '        b.records = s.basis.records\n',
-        '        pass\n'),
+        '        if any(equivalent(i,ref(x)) for i in c.checks[0].inputs if i.id == x.id):\n',
+        '        if applicable(s,g,a):\n'),
+    'D58: a removed criterion is still asked of the work': (
+        '        need |= set(h.criteria) & g.keys()\n',
+        '        need |= set(h.criteria)\n'),
+    'D58: a failed run counts whatever its submission changed': (
+        '            failed += [(s,k) for k in seen if not touches(paths,s,k,g)]\n',
+        '            failed += [(s,k) for k in seen]\n'),
+    'D58: a failure outlives a change of its own item': (
+        '        if any(equivalent(i,ref(x)) for i in c.checks[0].inputs if i.id == x.id):\n',
+        '        if True:\n'),
+    'D58: a failure ends with any accepted change of code': (
+        '            failed = [(p,k) for p,k in failed if not touches(paths,p,k,g)]\n',
+        '            failed = [(p,k) for p,k in failed if not paths]\n'),
+    'D58: a failure outlives a change of what was run': (
+        '            failed = [(p,k) for p,k in failed if not touches(paths,p,k,g)]\n',
+        '            failed = list(failed)\n'),
+    'D58: a failed test rests on the paths it names alone': (
+        '                or hit & basis({c.id for p in t.exercises for c in owners(p,g)},g))\n',
+        '                )\n'),
+    'D58: a failed test does not rest on its own file': (
+        '    return bool(paths.intersection([t.artifact] + t.exercises)\n',
+        '    return bool(paths.intersection(t.exercises)\n'),
+    'D58: a runner failure outlives a change of the code under it': (
+        '    return any(covers(r,[p]) and ids_of(owners(p,g)) & ids_of(s.basis.items)\n'
+        '               for r in config.runners if r.id == k[2] for p in paths)\n',
+        '    return False\n'),
     'Codex 5, V13: a store may hold a revision twice': (
         'require(unique(keys) and set(keys)',
         'require(set(keys)'),

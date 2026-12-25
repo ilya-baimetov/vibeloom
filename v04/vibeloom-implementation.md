@@ -711,7 +711,7 @@ def scope(s,h,a,b,g,replan):
         return ids,need,None
     if h:
         expected = h.slice.items
-        need |= set(h.criteria)
+        need |= set(h.criteria) & g.keys()
         linked = {k for d in h.signatures for k in d.realizes}
         shown = h.pack.near + h.pack.common + h.pack.targets
         allowed = ids_of(expected) | {t.id for t in shown if t.id in linked and in_force([t])}
@@ -857,39 +857,48 @@ def submission_findings(s):
 
 ```
 
-Evidence follows the whole submission basis. Failures survive record changes and expire on displacement of code or meaning.
+Evidence follows the whole submission basis. A failure follows less: its item and what was run. It counts where its own submission changed none of what was run, and it lasts until accepted work does or the item changes its meaning.
 
 ```pseudo
-def applicable(s,g,a,failure=False):
+def applicable(s,g,a):
     if not s.basis or not ids_of(s.basis.items) <= g.keys(): return False
-    b = capture(ids_of(s.basis.items),g,a)
-    if failure:
-        b.records = s.basis.records
-    return same(s.basis,b)
+    return same(s.basis,capture(ids_of(s.basis.items),g,a))
 
 def linked(i,g,a):
     return [t for s in work().values() if s.verdict == "accept" and applicable(s,g,a)
             for t in s.tests if i.id in tags(t,"ears") and t in a.tests
             and any(r.test_id == t.id and r.outcome == "pass" for r in s.valid_runs)]
 
+def reaches(paths,t,g):
+    hit = {c.id for p in paths for c in owners(p,g)}
+    return bool(paths.intersection([t.artifact] + t.exercises)
+                or hit & basis({c.id for p in t.exercises for c in owners(p,g)},g))
+
+def touches(paths,s,k,g):
+    if len(k) == 2:
+        return any(reaches(paths,t,g) for t in s.tests if t.id == k[1])
+    return any(covers(r,[p]) and ids_of(owners(p,g)) & ids_of(s.basis.items)
+               for r in config.runners if r.id == k[2] for p in paths)
+
 def failures(x):
-    g,a = live_graph(x),code_snapshot([],[],[],[])
-    failed = []
+    g,a,failed = live_graph(x),code_snapshot([],[],[],[]),[]
     for s in work().values():
+        if not s.basis: continue
+        b = overlay(a,s)
+        paths = changed(a,b)
         if s.verdict == "accept":
-            a = overlay(a,s)
-            failed = [(p,k) for p,k in failed if applicable(p,g,a,True)]
-        elif applicable(s,g,a,True):
-            for r in s.valid_runs:
-                if r.outcome == "fail" and any(
-                        t.id == r.test_id and x.id in tags(t,"ears") for t in s.tests):
-                    failed.append((s,(s.change_id,r.test_id)))
-            if x.id in ids_of(s.basis.items):
-                c = next(c for c in lines() if c.id == s.change_id)
-                failed.extend((s,(c.id,"runner",f.subjects[-1].ref))
-                              for f in c.checks[0].findings if f.detail == "runner failed"
-                              and any(r.id == f.subjects[-1].ref and covers(r,revision_view(x).owns)
-                                      for r in config.runners))
+            failed = [(p,k) for p,k in failed if not touches(paths,p,k,g)]
+            a = b
+            continue
+        c = next(c for c in lines() if c.id == s.change_id)
+        seen = [(c.id,r.test_id) for r in s.valid_runs if r.outcome == "fail" and any(
+                    t.id == r.test_id and x.id in tags(t,"ears") for t in s.tests)]
+        if x.id in ids_of(s.basis.items):
+            seen += [(c.id,"runner",f.subjects[-1].ref) for f in c.checks[0].findings
+                     if f.detail == "runner failed" and any(
+                         r.id == f.subjects[-1].ref and covers(r,revision_view(x).owns) for r in config.runners)]
+        if any(equivalent(i,ref(x)) for i in c.checks[0].inputs if i.id == x.id):
+            failed += [(s,k) for k in seen if not touches(paths,s,k,g)]
     return [k for p,k in failed if not fulfilled(x,"code",k)]
 ```
 
