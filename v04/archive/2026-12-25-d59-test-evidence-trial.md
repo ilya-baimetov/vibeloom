@@ -31,7 +31,7 @@ As the methodology would say it (M2, in place of the paragraph of D58):
 
 > A test's outcome, passing or failing, rests on what its item says and on what was run. An item says what it says together with the items it depends on and the terms these use. A test runs its own file, the code it exercises and the code within the basis of the components that own that code. A passing outcome counts until one of these changes. A failing outcome counts against accepted code where its submission changed none of what was run, and stays decisive until its item changes meaning or accepted work changes what was run.
 
-In the engine I7 `applicable` goes. `says` and `shown` are new, nine lines, and `linked` walks the accepted work in order as `failures` does (the script's one pair, 683 bytes more).
+In the engine I7 `applicable` goes. `says` and `shown` are new, nine lines, and `linked` walks the accepted work in order as `failures` does (the script's one pair, 651 bytes more).
 
 What an item says leaves out its parents on purpose. A criterion states its own behaviour. When its story changes, the criterion is reviewed again (D59), and it either stands as written, in which case its test still shows what it showed, or it is revised, and then its evidence ends. A dependency is different: a criterion speaks of the invariant by reference, so a change of the invariant changes what the criterion says without touching its text. A term works the same way.
 
