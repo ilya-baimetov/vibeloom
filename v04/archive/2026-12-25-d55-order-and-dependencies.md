@@ -65,7 +65,7 @@ Script: [`2026-12-25-d55-simulation.py`](2026-12-25-d55-simulation.py). Results:
 
 Added the same day by the checks of section 11. Script for the second and third: [`2026-12-25-d55-simulation-extra.py`](2026-12-25-d55-simulation-extra.py), results: [`2026-12-25-d55-simulation-extra-results.json`](2026-12-25-d55-simulation-extra-results.json).
 
-**The canon before D54** (commit 6b2104c, on its own harness, arrangement B0 of the first script). A model item takes as parents the stories that rely on it, where the kinds table of that canon allows it. The 14 intent items include no term there, since terms stood in the domain tier and bound nothing.
+**The canon before D54** (commit 6b2104c, on its own harness, arrangement B0 of the first script). A model item takes as parents the stories that rely on it, where the kinds table of that canon allows it, so a new story becomes one more parent of the three model items it relies on. The 10 terms of the project are left out, since terms stood in the domain tier there and bound nothing. That leaves 106 items.
 
 | | C1 | C2 | C3 | C10 | C4 | C9 | C6 | A new story (C7) | Review pack of the hub, items | True dependencies readable at review |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -197,7 +197,7 @@ From memory, not fetched, no quotation: Rosenberg and Stephens (ICONIX), where a
 | Token sweep, seeds 1 and 2 | 608 of 610 fail a case, 2 are excused, none survives. Run on several cores by [`2026-12-25-d55-sweep.py`](2026-12-25-d55-sweep.py), output in [`2026-12-25-d55-mutation.txt`](2026-12-25-d55-mutation.txt) |
 | Node sweep, seeds 1 and 2 | 712 of 720 fail a case, 5 are excused, 3 survive and are argued below |
 | Harness self-check | 159 of 159 fail a case |
-| What is swept | The 43 functions of before with `exposed` and `walk`. `structural` is not among them: named edits hold its changed line. Its older lines were swept once, and their survivors are listed at the end of the same output |
+| What is swept | The 43 functions of before with `exposed` and `walk`. `structural` is not among them: named edits hold its changed line. The whole function was swept once: 51 of 372 edits survive, listed at the end of the same output. 27 of them change only the name or the severity of a finding. Among the rest are older rules that no case holds: the number of bounded contexts a domain component has, the upper limit on parents of a kind, and four conditions on decision records. A follow-up, and no defect of the text |
 | Probes of D52 and the word that moves between terms | The same output as on the D54 text |
 | Probe of D54, a criterion against an invariant | It assumed the peers and now runs twice. With no dependency declared, its output is that of D54. With the dependencies declared, a changed invariant ends the criterion's review as well as its evidence, and a delivery that keeps the criterion's test passing leaves the criterion `unverified` until a review reads it against the new rule. On D54 it was `ok` |
 | Random edits | 75 changes drawn at random (three seeds, 25 each) on a project of two aggregates and what rests on them: no review ended that the pass did not reach and ask for again ([`2026-12-25-d55-reach-probe.py`](2026-12-25-d55-reach-probe.py)). With the second branch of `walk` taken out, the same draws miss 6 of 25 on seed 1 |
