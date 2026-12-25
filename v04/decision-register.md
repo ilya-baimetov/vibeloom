@@ -251,6 +251,9 @@ Trim (Ilya, 2026-12-15)
   - **Consequences.** A delivery owes tests for a requirement of a component it depends on, and no longer for the contract item behind that requirement. A pending contract derivation keeps its upstream accept when a design item changes. A contract review still ends when a system requirement among its own children changes, through the context of the review.
   - **Put to Ilya, not applied** (note, section 4). A review's context that takes the children as written: 18 reviews for the changed invariant, 1 contract review for a changed component, at the price of 2 of 18 direct catches where a quarter of the fine links is left out (the checks' run). And the larger question both other threads raise: whether a review should rest only on what its item reads directly.
   - **Runs.** 381 of 381 cases: one restated, which had stated the leak as the rule, and two new. The three fail on the text of D56. Six named edits each fail a case. The D55 simulation on the project without system requirements gives every count as before. Not run on this text: the sweeps, the harness self-check, the other named edits. No model reviewed it.
+  - **Checks of D57, taken in** (the checks thread, `archive/2026-12-25-d57-checks.md`, commit 80f5d31). No defect, and every figure of the note confirmed. 382 of 382 cases with one case added, 330 of 330 named edits, 159 of 159 harness edits, no token edit of 702 survives, 6 node edits of 828 survive. Three of the six sat in the clause of I7 `realization` that asked whether a component under a bounded context is hosted by it. `structural` already refuses a component with a bounded-context parent unless that parent is its only one and the component stands in the domain layer, so the clause was true whenever it was read (the report, section 3). The clause is cut; `hosts` stays for `structural`. 382 of 382 cases after the cut, and each of the 330 named edits still finds its one place.
+  - **A price the note did not show** (the same report, section 4). On the project with system requirements and half of the fine links left out, D57 catches 9 of 18 wrong items directly where D56 caught 13. No stated link carried the four. The method leans on the links being stated.
+  - **Trial after D57, not applied: a review rests on what its reviewer reads** (`archive/2026-12-25-d57-direct-review.md`; trial text `direct-review.md` of `archive/2026-12-25-d57-trials.py`). The item, what it relates to and what binds it, its children and boundaries, what its dependencies cover, each read with the terms it uses; nothing those items rest on. For thirteen changes followed to their end 205 reviews run where D57 runs 443, they read 0.59 MB of item text where D57 reads 1.88 MB, and the same eleven wrong items are caught. With half of the fine links left out the own review of 24 of 33 wrong items runs again, of 27 under D57. 372 of 382 cases; the ten that fail state the transitive rule. Stand-in reviewers, one synthetic project, no sweep. Ilya's choice.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -312,7 +315,7 @@ Trim (Ilya, 2026-12-15)
 | D54 | `codæ.md` §3; M1–M6; I3, I5–I7, I9 |
 | D55 | M2–M6; I2, I3, I6, I7, I9 |
 | D56 | M2–M6, M8; I7–I9 |
-| D57 | M2; I6 |
+| D57 | M2; I6; I7 |
 
 ## 2. Proposed items (P1–P34)
 

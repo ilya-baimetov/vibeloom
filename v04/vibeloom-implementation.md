@@ -604,9 +604,7 @@ def realization(g,a,blocks,ids):
         if i.kind == "story" and i.id not in stories:
             emit("coverage","incomplete","plan",i)
         for part in parts(i):
-            if not any(c.kind in part and stands(c)
-                       and (i.kind != "bounded_context" or c.kind != "component"
-                            or hosts(c,i.id,g)) for c in children(i,g)):
+            if not any(c.kind in part and stands(c) for c in children(i,g)):
                 emit("coverage","incomplete",("uncovered",part),i)
         if is_ears(i) and not covered(i,linked(i,g,a),a):
             emit("coverage","incomplete","tests",i)

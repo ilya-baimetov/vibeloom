@@ -4,7 +4,14 @@ Usage, from the repository root:
 
     python3 v04/archive/2026-12-25-d57-trials.py v04/vibeloom-implementation.md {out_dir}
 
-It writes five trial texts of the implementation into {out_dir}, and one copy of the harness:
+It writes six trial texts of the implementation into {out_dir}, and one copy of the harness:
+
+    direct-review.md      a review rests on what its reviewer reads: the item, what it relates to and what
+                          binds it, its children and boundaries and what its dependencies cover. A system-design
+                          item among the relations and binders brings its child interfaces and system
+                          requirements, and every item read brings the terms it uses. What those items rest on
+                          does not follow. A change reaches the items whose review rests on it
+                          (note `2026-12-25-d57-direct-review.md`)
 
     narrow-context.md     a review's context takes the children and boundaries of its item, and what its
                           dependencies expose, as written: without the basis of each
@@ -26,8 +33,8 @@ Each trial text runs on the harness of the canon as the canon does, the parking 
     python3 v04/archive/2026-12-25-d54-fixtures.py {out_dir}/rewording.md
     python3 {out_dir}/parking-fixtures.py {out_dir}/parking.md
 
-On the canon of D57 they hold 376, 381, 335, 313 and 381 of 381 cases. The cases that fail state the rule each
-trial changes. The narrow context is measured in section 4 of the D57 note.
+On the canon of D57 they hold 372, 377, 382, 336, 314 and 382 of 382 cases. The cases that fail state the rule each trial changes. The narrow
+context is measured in section 4 of the D57 note, the direct review in its own note.
 The trials of D56 on the canon of D56 are in `2026-12-25-d56-trials.py`. Its first trial, the narrow basis,
 became D57 in a stricter form.
 """
@@ -40,6 +47,36 @@ CONTEXT = [(
 ), (
     "    return capture({x.id} | below | exposed(g[x.id],g),g,accepted(),x)\n",
     "    return capture({x.id},g,accepted(),x,below | exposed(g[x.id],g))\n",
+)]
+
+DIRECT = [(
+    "def capture(ids,g,a,target=None):\n    members = basis(ids,g)\n",
+    """def rests(i,g):
+    near = {i.id} | inputs(i,g)
+    read = near | exposed(i,g) | {j.id for j in g.values() if i.id in j.derives_from + j.separates} | {
+        j.id for k in near if tier(k) == "system" for j in children(g[k],g)
+        if j.kind in ("interface","system_requirement")}
+    return closure(read,lambda k: [p.id for p in g.values() if p.kind == "term" and uses(g[k],p)])
+
+def capture(ids,g,a,target=None):
+    members = set(ids) if target else basis(ids,g)
+""",
+), (
+    """    below = {i.id for i in g.values() if x.id in i.derives_from + i.separates}
+    return capture({x.id} | below | exposed(g[x.id],g),g,accepted(),x)
+""",
+    """    return capture(rests(g[x.id],g),g,accepted(),x)
+""",
+), (
+    """        hit = {i.id for i in g.values() if basis({i.id},g) & ids}
+        for i in g.values():
+            if i.id in hit:
+                out.update([i.id] + i.derives_from + i.separates)
+            elif exposed(i,g) & hit:
+                out.add(i.id)
+""",
+    """        out.update(i.id for i in g.values() if rests(i,g) & ids)
+""",
 )]
 
 ORPHAN = [(
@@ -169,6 +206,7 @@ def main(source, out_dir):
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     text = pathlib.Path(source).read_text(encoding="utf-8")
+    (out / "direct-review.md").write_text(apply(text, DIRECT), encoding="utf-8")
     (out / "narrow-context.md").write_text(apply(text, CONTEXT), encoding="utf-8")
     orphan = apply(text, ORPHAN)
     (out / "orphan-removal.md").write_text(orphan, encoding="utf-8")

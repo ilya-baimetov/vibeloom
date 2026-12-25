@@ -79,16 +79,19 @@ Cases: `case_a_system_requirement_stays_below_the_contract_it_serves` (restated:
 
 It holds 376 of 381 cases, and the five that fail state today's rule. Its price, by the checks' own run on the project without system requirements: with a quarter of the fine links left out it catches 11 of 18 wrong items directly where today catches 13, and with half of them 8 where today catches 9. It is a choice, and Ilya's.
 
-**The larger lever.** After both trials, what a changed requirement still ends is its descendants, and they end because the basis is transitive. The simulation thread measured a text in which a review rests only on what its item reads directly: 5 reviews for a changed requirement where today has 80, and 8 items in a review pack where today has 30, at the price of about ten more missed reliances of 84 when half of the fine links are left out (`v04/studio-run/canon-findings.md` on its branch, commit 8ff3507; not rerun here). That question goes to Ilya on its own.
+**A price of D57 that this note did not show.** The checks thread ran the forgotten links on the project with the five system requirements (`2026-12-25-d57-checks.md`, section 4). With half of the fine links left out D57 catches 9 of 18 wrong items directly, where D56 caught 13. With a quarter left out both catch 13. The four extra catches of D56 were the two wrong items of C1 in two draws, and D56 had them by ending 84 and 86 of 120 reviews for one changed rule, whatever the rule touched. No stated link carried them. D57 stands, and the figure says where the method now leans: on the links being stated.
+
+**The larger lever.** After both trials, what a changed requirement still ends is its descendants, and they end because the basis is transitive. The trial `direct-review` lets a review rest on what its reviewer reads, one step away. It is built, measured and written up in `2026-12-25-d57-direct-review.md`: for the same thirteen changes 205 reviews run where D57 runs 443, and the same eleven wrong items are caught. It is a choice, and Ilya's.
 
 ## 5. Runs and limits
 
 | Run | Result |
 |---|---|
-| Cases on the D57 text | 381 of 381 |
+| Cases on the D57 text | 381 of 381 when written. 382 of 382 with the case the checks added |
 | Named edits of D57 | 6 of 6 caught, no older entry lost its line |
 | `2026-12-25-d56-trials-measure.py design` and `one` on D56, on forms B and C, and on B and C with the narrow context | The tables above. Form A: the checks' figures, of which `one` was rerun here (20 and 27) |
 | `2026-12-25-d55-simulation.py D55` on the D57 text, the project without system requirements | Every count as on the D56 text: C1 to C10, the review packs and the three handoffs |
-| Trials of `2026-12-25-d57-trials.py` on the D57 text | narrow context 376, orphan removal 381, authority 335, rewording 313, parking 381 of 381 |
+| Trials of `2026-12-25-d57-trials.py` on the D57 text | direct review 372, narrow context 377, orphan removal 382, authority 336, rewording 314, parking 382 of 382 |
+| Checks of D57 by the checks thread (`2026-12-25-d57-checks.md`) | No defect. Every figure above confirmed. 330 of 330 named edits, 159 of 159 harness edits, 702 token edits of which none survives, 828 node edits of which 6 survive: three argued in the D55 note, three in a clause of I7 `realization` that `structural` implies and that is now cut |
 
-Not run on this text: the full named set, the token and node sweeps, the harness self-check. They go to the checks thread. One synthetic project of 121 items, written by the checks thread before any trial ran. Its five system requirements each have a design parent and a contract parent, which is the pattern that leaked. A stand-in reviewer agrees with everything, so "ended" counts reviews that run again and says nothing of what a real reviewer would then find.
+The named set, the sweeps and the harness self-check were run by the checks thread, as the last row says. One synthetic project of 121 items, written by the checks thread before any trial ran. Its five system requirements each have a design parent and a contract parent, which is the pattern that leaked. A stand-in reviewer agrees with everything, so "ended" counts reviews that run again and says nothing of what a real reviewer would then find.
