@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 812" width="1280" height="812" role="img" aria-labelledby="t d">
+    <title id="t">One story at a time: what each delivery answers for, reads and leaves proven</title>
+    <desc id="d">Three line charts over thirteen stories delivered one after another on a test project of 121 items. Under today's rules with one code file per component, the items a story's handoff answers for grow from 19 to 49 and the items it reads from 64 to 109. With a file per story the handoff stays small but only 17 of 52 items keep their evidence. In the trial a story answers for 1 to 7 items, reads 45 to 57 and 37 items have evidence at the end.</desc>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&amp;display=swap');
+    text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#1a1a1a;font-feature-settings:"cv08"}
+    .ttl{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;fill:#0a0a0a}
+    .kick{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:13.5px;letter-spacing:.08em;fill:#5a5a5a}
+    .ph{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:16px;letter-spacing:.06em;fill:#1a1a1a}
+    .mut{fill:#5a5a5a}
+    .num{font-weight:600;font-variant-numeric:tabular-nums}
+    .ax{fill:#5a5a5a;font-variant-numeric:tabular-nums}
+    .end{text-anchor:end}
+    .mid{text-anchor:middle}
+    </style>
+    <rect width="1280" height="812" fill="#ffffff"/>
+    <text class="kick" x="40" y="42">D57 TRIAL · NOT APPLIED</text>
+    <text class="ttl" x="40" y="74">ONE STORY AT A TIME</text>
+    <text class="mut" x="40" y="98">Thirteen stories delivered one after another on the test project (121 items, 52 of them testable statements). Each point is one delivery.</text>
+<path d="M40 128 h34" stroke="#3d3d3d" stroke-width="2" fill="none"/>
+<circle cx="57" cy="128" r="4" fill="#3d3d3d" stroke="#fff" stroke-width="2"/>
+<text x="84" y="132">Today, one code file per component</text>
+<path d="M364.8 128 h34" stroke="#8f8b84" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+<circle cx="381.8" cy="128" r="4" fill="#8f8b84" stroke="#fff" stroke-width="2"/>
+<text x="408.8" y="132">Today, a file per story</text>
+<path d="M610.4 128 h34" stroke="#e84057" stroke-width="3" fill="none"/>
+<circle cx="627.4" cy="128" r="4" fill="#e84057" stroke="#fff" stroke-width="2"/>
+<text x="654.4" y="132">Trial: a delivery answers for its own slice and keeps the rest passing</text>
+<text class="ph" x="40" y="166">WHAT A STORY'S HANDOFF ANSWERS FOR</text>
+<text class="mut" x="40" y="186">statements it must prove, of 52. Dotted: its own</text>
+<path d="M76 610.0 h344" stroke="#b9b5ad" stroke-width="1"/>
+<text class="ax end" x="66" y="614.5">0</text>
+<path d="M76 510.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="66" y="514.5">13</text>
+<path d="M76 410.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="66" y="414.5">26</text>
+<path d="M76 310.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="66" y="314.5">39</text>
+<path d="M76 210.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="66" y="214.5">52</text>
+<text class="ax mid" x="76.0" y="632">1</text>
+<text class="ax mid" x="162.0" y="632">4</text>
+<text class="ax mid" x="248.0" y="632">7</text>
+<text class="ax mid" x="334.0" y="632">10</text>
+<text class="ax mid" x="420.0" y="632">13</text>
+<text class="mut mid" x="248.0" y="654">delivery</text>
+<polyline points="76.0,571.5 104.7,579.2 133.3,586.9 162.0,594.6 190.7,594.6 219.3,602.3 248.0,602.3 276.7,602.3 305.3,594.6 334.0,602.3 362.7,602.3 391.3,586.9 420.0,586.9" fill="none" stroke="#b9b5ad" stroke-width="1.5" stroke-dasharray="2 4"/>
+<polyline points="76.0,463.8 104.7,417.7 133.3,379.2 162.0,363.8 190.7,348.5 219.3,340.8 248.0,333.1 276.7,325.4 305.3,302.3 334.0,294.6 362.7,286.9 391.3,263.8 420.0,233.1" fill="none" stroke="#3d3d3d" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="76.0" cy="463.8" r="4" fill="#3d3d3d" stroke="#fff" stroke-width="2"/>
+<circle cx="104.7" cy="417.7" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="133.3" cy="379.2" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="162.0" cy="363.8" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="190.7" cy="348.5" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="219.3" cy="340.8" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="248.0" cy="333.1" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="276.7" cy="325.4" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="305.3" cy="302.3" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="334.0" cy="294.6" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="362.7" cy="286.9" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="391.3" cy="263.8" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="420.0" cy="233.1" r="4" fill="#3d3d3d" stroke="#fff" stroke-width="2"/>
+<polyline points="76.0,463.8 104.7,463.8 133.3,471.5 162.0,486.9 190.7,486.9 219.3,486.9 248.0,494.6 276.7,494.6 305.3,479.2 334.0,494.6 362.7,494.6 391.3,486.9 420.0,479.2" fill="none" stroke="#8f8b84" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="76.0" cy="463.8" r="4" fill="#8f8b84" stroke="#fff" stroke-width="2"/>
+<circle cx="104.7" cy="463.8" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="133.3" cy="471.5" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="162.0" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="190.7" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="219.3" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="248.0" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="276.7" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="305.3" cy="479.2" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="334.0" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="362.7" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="391.3" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="420.0" cy="479.2" r="4" fill="#8f8b84" stroke="#fff" stroke-width="2"/>
+<polyline points="76.0,556.2 104.7,563.8 133.3,579.2 162.0,594.6 190.7,586.9 219.3,594.6 248.0,594.6 276.7,602.3 305.3,586.9 334.0,602.3 362.7,594.6 391.3,579.2 420.0,579.2" fill="none" stroke="#e84057" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="76.0" cy="556.2" r="4" fill="#e84057" stroke="#fff" stroke-width="2"/>
+<circle cx="104.7" cy="563.8" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="133.3" cy="579.2" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="162.0" cy="594.6" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="190.7" cy="586.9" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="219.3" cy="594.6" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="248.0" cy="594.6" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="276.7" cy="602.3" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="305.3" cy="586.9" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="334.0" cy="602.3" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="362.7" cy="594.6" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="391.3" cy="579.2" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="420.0" cy="579.2" r="4" fill="#e84057" stroke="#fff" stroke-width="2"/>
+<text class="num" x="86.0" y="453.8">19</text>
+<text class="num" x="430.0" y="237.6">49</text>
+<text class="num" x="430.0" y="483.7">17</text>
+<text class="num" x="430.0" y="573.2">4</text>
+<text class="num" x="86.0" y="546.2">7</text>
+<text class="ph" x="438" y="166">WHAT IT READS</text>
+<text class="mut" x="438" y="186">items in the handoff's pack, of 121</text>
+<path d="M474 610.0 h344" stroke="#b9b5ad" stroke-width="1"/>
+<text class="ax end" x="464" y="614.5">0</text>
+<path d="M474 510.8 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="464" y="515.3">30</text>
+<path d="M474 411.7 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="464" y="416.2">60</text>
+<path d="M474 312.5 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="464" y="317.0">90</text>
+<path d="M474 210.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="464" y="214.5">121</text>
+<text class="ax mid" x="474.0" y="632">1</text>
+<text class="ax mid" x="560.0" y="632">4</text>
+<text class="ax mid" x="646.0" y="632">7</text>
+<text class="ax mid" x="732.0" y="632">10</text>
+<text class="ax mid" x="818.0" y="632">13</text>
+<text class="mut mid" x="646.0" y="654">delivery</text>
+<polyline points="474.0,398.4 502.7,388.5 531.3,375.3 560.0,362.1 588.7,355.5 617.3,348.8 646.0,335.6 674.7,329.0 703.3,305.9 732.0,302.6 760.7,296.0 789.3,262.9 818.0,249.7" fill="none" stroke="#3d3d3d" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="474.0" cy="398.4" r="4" fill="#3d3d3d" stroke="#fff" stroke-width="2"/>
+<circle cx="502.7" cy="388.5" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="531.3" cy="375.3" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="560.0" cy="362.1" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="588.7" cy="355.5" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="617.3" cy="348.8" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="646.0" cy="335.6" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="674.7" cy="329.0" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="703.3" cy="305.9" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="732.0" cy="302.6" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="760.7" cy="296.0" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="789.3" cy="262.9" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="818.0" cy="249.7" r="4" fill="#3d3d3d" stroke="#fff" stroke-width="2"/>
+<polyline points="474.0,398.4 502.7,415.0 531.3,418.3 560.0,418.3 588.7,421.6 617.3,424.9 646.0,421.6 674.7,421.6 703.3,434.8 732.0,434.8 760.7,438.1 789.3,401.7 818.0,428.2" fill="none" stroke="#8f8b84" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="474.0" cy="398.4" r="4" fill="#8f8b84" stroke="#fff" stroke-width="2"/>
+<circle cx="502.7" cy="415.0" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="531.3" cy="418.3" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="560.0" cy="418.3" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="588.7" cy="421.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="617.3" cy="424.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="646.0" cy="421.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="674.7" cy="421.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="703.3" cy="434.8" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="732.0" cy="434.8" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="760.7" cy="438.1" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="789.3" cy="401.7" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="818.0" cy="428.2" r="4" fill="#8f8b84" stroke="#fff" stroke-width="2"/>
+<polyline points="474.0,421.6 502.7,438.1 531.3,441.4 560.0,441.4 588.7,444.7 617.3,448.0 646.0,444.7 674.7,444.7 703.3,457.9 732.0,457.9 760.7,461.2 789.3,424.9 818.0,451.3" fill="none" stroke="#e84057" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="474.0" cy="421.6" r="4" fill="#e84057" stroke="#fff" stroke-width="2"/>
+<circle cx="502.7" cy="438.1" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="531.3" cy="441.4" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="560.0" cy="441.4" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="588.7" cy="444.7" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="617.3" cy="448.0" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="646.0" cy="444.7" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="674.7" cy="444.7" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="703.3" cy="457.9" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="732.0" cy="457.9" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="760.7" cy="461.2" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="789.3" cy="424.9" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="818.0" cy="451.3" r="4" fill="#e84057" stroke="#fff" stroke-width="2"/>
+<text class="num" x="484.0" y="388.4">64</text>
+<text class="num" x="828.0" y="254.2">109</text>
+<text class="num" x="828.0" y="425.2">55</text>
+<text class="num" x="828.0" y="464.3">48</text>
+<text class="num" x="484.0" y="441.6">57</text>
+<text class="ph" x="836" y="166">WHAT STAYS PROVEN</text>
+<text class="mut" x="836" y="186">statements with evidence after the delivery, of 52</text>
+<path d="M872 610.0 h344" stroke="#b9b5ad" stroke-width="1"/>
+<text class="ax end" x="862" y="614.5">0</text>
+<path d="M872 510.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="862" y="514.5">13</text>
+<path d="M872 410.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="862" y="414.5">26</text>
+<path d="M872 310.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="862" y="314.5">39</text>
+<path d="M872 210.0 h344" stroke="#eeece8" stroke-width="1"/>
+<text class="ax end" x="862" y="214.5">52</text>
+<text class="ax mid" x="872.0" y="632">1</text>
+<text class="ax mid" x="958.0" y="632">4</text>
+<text class="ax mid" x="1044.0" y="632">7</text>
+<text class="ax mid" x="1130.0" y="632">10</text>
+<text class="ax mid" x="1216.0" y="632">13</text>
+<text class="mut mid" x="1044.0" y="654">delivery</text>
+<polyline points="872.0,463.8 900.7,417.7 929.3,379.2 958.0,363.8 986.7,348.5 1015.3,340.8 1044.0,333.1 1072.7,325.4 1101.3,302.3 1130.0,294.6 1158.7,286.9 1187.3,263.8 1216.0,233.1" fill="none" stroke="#3d3d3d" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="872.0" cy="463.8" r="4" fill="#3d3d3d" stroke="#fff" stroke-width="2"/>
+<circle cx="900.7" cy="417.7" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="929.3" cy="379.2" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="958.0" cy="363.8" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="986.7" cy="348.5" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1015.3" cy="340.8" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1044.0" cy="333.1" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1072.7" cy="325.4" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1101.3" cy="302.3" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1130.0" cy="294.6" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1158.7" cy="286.9" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1187.3" cy="263.8" r="2.5" fill="#3d3d3d" stroke="#fff" stroke-width="1"/>
+<circle cx="1216.0" cy="233.1" r="4" fill="#3d3d3d" stroke="#fff" stroke-width="2"/>
+<polyline points="872.0,463.8 900.7,463.8 929.3,471.5 958.0,486.9 986.7,486.9 1015.3,486.9 1044.0,494.6 1072.7,494.6 1101.3,479.2 1130.0,494.6 1158.7,494.6 1187.3,486.9 1216.0,479.2" fill="none" stroke="#8f8b84" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="872.0" cy="463.8" r="4" fill="#8f8b84" stroke="#fff" stroke-width="2"/>
+<circle cx="900.7" cy="463.8" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="929.3" cy="471.5" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="958.0" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="986.7" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1015.3" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1044.0" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1072.7" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1101.3" cy="479.2" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1130.0" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1158.7" cy="494.6" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1187.3" cy="486.9" r="2.5" fill="#8f8b84" stroke="#fff" stroke-width="1"/>
+<circle cx="1216.0" cy="479.2" r="4" fill="#8f8b84" stroke="#fff" stroke-width="2"/>
+<polyline points="872.0,556.2 900.7,510.0 929.3,479.2 958.0,463.8 986.7,448.5 1015.3,440.8 1044.0,433.1 1072.7,425.4 1101.3,402.3 1130.0,394.6 1158.7,386.9 1187.3,356.2 1216.0,325.4" fill="none" stroke="#e84057" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="872.0" cy="556.2" r="4" fill="#e84057" stroke="#fff" stroke-width="2"/>
+<circle cx="900.7" cy="510.0" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="929.3" cy="479.2" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="958.0" cy="463.8" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="986.7" cy="448.5" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1015.3" cy="440.8" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1044.0" cy="433.1" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1072.7" cy="425.4" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1101.3" cy="402.3" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1130.0" cy="394.6" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1158.7" cy="386.9" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1187.3" cy="356.2" r="2.5" fill="#e84057" stroke="#fff" stroke-width="1"/>
+<circle cx="1216.0" cy="325.4" r="4" fill="#e84057" stroke="#fff" stroke-width="2"/>
+<text class="num" x="1226.0" y="237.6">49</text>
+<text class="num" x="1226.0" y="483.7">17</text>
+<text class="num" x="1226.0" y="329.9">37</text>
+<path d="M40 674 H1240" stroke="#e6e4e0"/>
+<text class="" x="40" y="696">Today a story's handoff must answer for every testable statement above the components it touches. With one code file per component it must also govern</text>
+<text class="" x="40" y="718">its neighbours, and by the thirteenth story it reads 109 of 121 items. With a file per story the handoff stays small, and every delivery ends the evidence</text>
+<text class="" x="40" y="740">of the stories before it: 17 of 52 statements are proven at the end. A rerun of every test after each delivery brings it back from the third story on, as on the dark line.</text>
+<text class="" x="40" y="762">In the trial the 15 statements left at the end are the product and system requirements above the stories, one UX constraint and one rule no story depends on.</text>
+<text class="" x="40" y="784">Today the first story has to prove most of them before the product exists: its delivery writes 19 tests, 5 of them its own. In the trial a delivery that governs them does.</text>
+<text class="mut" x="40" y="806">Source: v04/archive/2026-12-25-d57-story-delivery-measure.py on the canon of D57 and on the trial text. One synthetic project. The harness plays the developer's tools.</text>
+</svg>

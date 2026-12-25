@@ -19,7 +19,7 @@ Measured on the D55 test project with five system requirements, 121 items, thirt
 
 The price shows only where authors leave links out. With half of the fine links missing, the own review of 24 of 33 wrong items runs again, and of 27 today. Both texts put the same 29 in front of some reviewer and both never show the same 4. With a quarter missing the two are equal at 31 of 33.
 
-These counts are contract changes followed on their own. Over whole simulated runs with deliveries the saving is far smaller: the simulation thread ran both texts through 28 runs and counts 2,344 reviews against 2,670 after the first delivery (12% fewer) and 5,681 model calls against 6,203 (8% fewer), because a delivery ends the reviews of the items right above the code on either text (section 4, the last block). The trial makes a contract change cheap. It does not make a delivery cheap.
+These counts are contract changes followed on their own. Over whole simulated runs with deliveries the saving is far smaller: the simulation thread ran both texts through 28 runs and counts 2,344 reviews against 2,670 after the first delivery (12% fewer) and 5,681 model calls against 6,203 (8% fewer), because a delivery ends the reviews of the items right above the code on either text (section 4, the last block). That count came from a driver that kept all tests of a component in one file. With a test file per completion criterion the same thread counts, for four contract changes followed end to end, 114 model calls on the trial against 175 on the canon, a third fewer. It did not repeat the 28 runs in that layout. The trial makes a contract change cheap. It does not make a delivery cheap: that is the trial of `2026-12-25-d57-story-delivery.md`.
 
 ## 2. The rule
 
@@ -162,6 +162,18 @@ The count "at once" is biased against any rule that works in rounds, which is wh
 
 Three things follow. Its reach and its count of lost catches agree with the ones above. It shows no difference in settling. And over a whole run the trial saves 12% of the reviews and 8% of the model calls, far less than the per-change counts suggest: on the canon an answer on a requirement had often ended the reviews right above the code already, and on the trial the next delivery ends them, so part of the bill moves from the change to the delivery. The thread's own caution: its dry-run project is small, one epic and one bounded context hang from all its requirements, and 16% gaps for ever is a hard case and no forecast.
 
+Later the thread found that part of this bill was its driver's and not the canon's (same file, commit 7fb6248, section "What a delivery costs"; read here, not rerun). A test file counts as one artifact, the driver kept all tests of a component in one file, and so a new story ended the review of every old item in that file: 23 old items on the canon and 95 on the trial in the 16 runs at 16% gaps. With a test file per completion criterion, on its project of 37 items, reviews and model calls for one change followed to the end:
+
+| Change | Canon, shared file | Canon, own files | Trial, shared file | Trial, own files |
+|---|---|---|---|---|
+| A requirement reworded with a new meaning | 34, 44 | 33, 42 | 17, 27 | 11, 20 |
+| A right hot-fix and its amendment | 32, 44 | 33, 43 | 10, 20 | 11, 22 |
+| A requirement removed | 35, 49 | 34, 45 | 31, 44 | 19, 30 |
+| A story added | 42, 57 | 29, 45 | 43, 56 | 27, 42 |
+| All four, model calls | 194 | 175 | 147 | 114 |
+
+With own files the trial saves a third of the calls of these four changes, where it saved a quarter with shared files. The 12% and 8% above came from the shared layout, and the 28 runs were not repeated with own files. On its project of 35 items at 16% gaps, 7 of 8 runs settle on the trial and 8 of 8 on the canon. In its message to this thread, and not in the file, it gives 1,819 calls against 1,927 for those eight seeds and says that chance decides more there than the text does: the trial's runs met 37 gaps and the others 54. Its handoffs govern every item whose tests run on the files a delivery changes, 20 to 36 items, so its runs cannot show what a narrower rule for deliveries would save. That is measured in `2026-12-25-d57-story-delivery.md`.
+
 Its first form of the idea (its trial 3, commit 2a55b9d) lacked the terms of the items read and is superseded by this measurement.
 
 ## 5. Whether a project settles
@@ -184,7 +196,7 @@ This is a threshold, not a forecast: revisions do not fall evenly and the review
 | `ok` is local while a change moves down | An item two steps below shows `ok` during the first round | The project asks for reconciliation until every status is `ok` | At most 3 rounds under both texts; C6 and C9 take 3 where today takes 2 |
 | A smaller pack may raise more gaps | Unknown | Unknown | Not measurable with stand-ins |
 | Two closures in the engine | `basis` stays for generations, slices and deliveries | Section 8 | 222 bytes |
-| Ten cases to restate, sweeps to run | On taking it | The checks thread | Not started |
+| Ten cases to restate, sweeps to run | On taking it | The checks thread | Done (section 10): 388 of 388 cases with the ten restated and six new, 343 of 343 named edits, one sweep edit of 129 survives and is argued |
 
 Proposed with it, to hold the first cost: **M4 Completeness** becomes "Children cover every obligation needing refinement and stay within what the item rests on." The reviewer between is then asked in so many words about the two-step chain it alone can see. A mechanical aid, a finding where an item names a model item it does not depend on, is an idea of the checks thread and is not built.
 
@@ -195,7 +207,7 @@ Proposed with it, to hold the first cost: **M4 Completeness** becomes "Children 
 | First (also the simulation thread's) | Nothing | A term used only by a constraint changes its meaning: 1 review ends, where the third form ends 11. Nothing the constraint binds is reviewed |
 | Second | Parents, dependencies and binders bring the terms they use | A child that uses the term: the review of its parent stands. A term behind a term: 2 reviews end, where the third form ends 7 |
 | Third | Every item read brings the terms it uses, to the end of the chain | None in what a review reads. One in what a pass visits, found by the checks thread: a removed bounded context leaves its component with a `hosting` finding, the container above that component is then uncovered, and the pass did not reach the container, so no realization was asked for it |
-| Third, and a change also reaches the other parents of its children: the trial | The same | None found. The checks thread's probe of 1,761 random changes on 30 random graphs misses nothing on it, and it ends no review that the third form leaves standing |
+| Third, and a change also reaches the other parents of its children: the trial | The same | None found. The checks thread's probe (`2026-12-25-d57-reach-of-a-change-probe.py`) makes 1,765 random changes on 30 random graphs: the third form misses an item in 19 of them, each the removal of a context or a container, and this form in none. It ends no review that the third form leaves standing: 10,067 on both |
 
 The reading rule that came out: an item's text means what its words mean, so the terms come with every item a reviewer reads. Parents do not come with it, because a confirmed text is what the item says.
 
@@ -215,9 +227,9 @@ If deliveries and authority follow, the transitive basis has no reader left amon
 
 Take it. The transitive rule buys a second look at each item below a change, and it buys it in the most expensive way there is: by re-running the whole cone before the level between has settled, with packs that hold items no criterion asks about. On this project that is 2.2 times the reviews and 3.2 times the reading for the same eleven catches. The one thing it buys back, three catches of 33 where half the fine links are missing, is better bought by the sharper Completeness criterion and by keeping links stated.
 
-The checks thread advises a check for missing links before the basis is narrowed any further (`2026-12-25-d57-checks.md`, section 5). I would not wait for it. M4 Dependencies already asks for every reliance as a relation, the trial loses nothing where a quarter of the fine links is missing, and a mechanical finding for a named model item is build work that helps under either rule.
+The checks thread advised a check for missing links before the basis is narrowed any further (`2026-12-25-d57-checks.md`, section 5), and withdrew that advice after checking this trial (`2026-12-25-d57-direct-review-checks.md`, section 6): followed to the end, the trial loses nothing where a quarter of the fine links is missing. Its advice stands where half are missing, and there it holds for the canon too. M4 Dependencies already asks for every reliance as a relation, and a mechanical finding for a named model item is build work that helps under either rule.
 
-Against my own recommendation, first: over whole runs with deliveries the simulation thread measures a saving of 12% of the reviews and 8% of the model calls, not a half. What stays is the reading per review (11.8 items against 24.3 in its count) and the cost of a contract change. The larger bill is the delivery, which this trial does not touch: the rule for it is the next trial.
+Against my own recommendation, first: over whole runs with deliveries the simulation thread measures a saving of 12% of the reviews and 8% of the model calls, not a half. Part of that gap was its driver's shared test files: with own files it counts a third fewer calls for four contract changes, and has no whole-run figure. So the honest range for a whole run is 8% to a third, and nearer the lower end while deliveries dominate. What stays in any case is the reading per review (11.8 items against 24.3 in its count) and the cost of a contract change. The larger bill is the delivery, which this trial does not touch: the rule for it is the next trial, `2026-12-25-d57-story-delivery.md`.
 
 Second: every figure here comes from stand-ins on one synthetic project. Whether a model judges better on a pack of 2.1 KB than on 3.2 KB is unknown, and so is how often a reviewer between misses a two-step conflict. The change is three places in the engine and ten cases, so it is cheap to take back if the first real project says otherwise. The simulation thread names the test that would settle the open risk: a few real calls that show whether a reviewer asked about one item speaks up about its neighbour.
 
@@ -234,4 +246,16 @@ Second: every figure here comes from stand-ins on one synthetic project. Whether
 | What a pass asks for | the same script with `pass` | 17 of 17 on both texts |
 | Totals | the same script with `sum`; both tables are in `2026-12-25-d57-direct-review-results.json` | Sections 1 and 4 |
 
-Not run: named edits and the token and node sweeps on the trial's three places; the restated cases; any real model; any project of another size. The reviewer of the runs agrees with everything, and an item counts as wrong because the scenario says so. The counts show which reviews run and what they are given, never how well a model judges it. The first two forms of section 7 were scratch texts and are not rebuilt by the committed script.
+**Checked by the checks thread** (`2026-12-25-d57-direct-review-checks.md`, its commit 5099678). Its figures, taken in. Of them I reran the 388 cases, on the merged trials script: 388 of 388. No defect beyond the one repaired in section 7.
+
+| Check | Result |
+|---|---|
+| Cases, on `direct-review-fixtures.py`, which the trials script writes from `2026-12-25-d57-direct-review-cases.py`: the ten restated, six new | 388 of 388 |
+| Named edits, two seeds | 343 of 343 fail a case |
+| Sweep of `rests`, `capture`, `context`, `walk`, two seeds | 37 token edits, none survives. 92 node edits, 2 excused, 1 survives: the first projection in `walk`, argued in the D55 note |
+| Links left out, first round only, caught directly of 18: D57, narrow context, this trial | A quarter: 13, 11, 11. Half: 9, 8, 8. The same wrong items come before some reviewer on all three |
+| The thirteen changes of section 4 on the repaired text | Its counts equal mine |
+
+One thing it found goes with the trial if it is taken: in I6 `pack_for` the clause `if task == "review": around |= ids_of(b.items)` decides nothing under this rule, because everything a review rests on is already a target, a common item or a near item (its section 4: none of 2,544 items on 60 random graphs rests on anything outside its pack, and the 388 cases hold without the clause). The two lines go, and in M2 Near items the sentence on what a review adds. They are still in the trial text, so that the text checked is the text measured.
+
+Not run: any real model; any project of another size; the second hash seed on the functions the trial leaves as they are. The reviewer of the runs agrees with everything, and an item counts as wrong because the scenario says so. The counts show which reviews run and what they are given, never how well a model judges it. The first two forms of section 7 were scratch texts and are not rebuilt by the committed script.

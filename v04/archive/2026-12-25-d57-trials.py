@@ -4,7 +4,7 @@ Usage, from the repository root:
 
     python3 v04/archive/2026-12-25-d57-trials.py v04/vibeloom-implementation.md {out_dir}
 
-It writes six trial texts of the implementation into {out_dir}, and one copy of the harness:
+It writes eight trial texts of the implementation into {out_dir}, and one copy of the harness:
 
     direct-review.md      a review rests on what its reviewer reads: the item, what it relates to and what
                           binds it, its children and boundaries and what its dependencies cover. A system-design
@@ -26,6 +26,13 @@ It writes six trial texts of the implementation into {out_dir}, and one copy of 
                           the tests and the plan entry of the item and of everything that descends from such items
                           alone. It counts as wording, and no upstream accept covers a revision that states,
                           changes or withdraws it (D56 note, section 10)
+    story-delivery.md     a delivery answers for what it governs, for what realizes that and for what those
+                          depend on, and for nothing above. It runs every accepted test again that runs on the
+                          code it changes. Evidence for an item comes from a delivery that answered for it and
+                          stands until the meaning of what that delivery rested on changes
+                          (note `2026-12-25-d57-story-delivery.md`)
+    direct-review-and-story-delivery.md
+                          the first and the last of these together
     parking-fixtures.py   the harness with the one primitive that the parking trial changes: I5 `fields` leaves
                           the reason out, as the trial text says in its I5 row
 
@@ -34,8 +41,8 @@ Each trial text runs on the harness of the canon as the canon does, the parking 
     python3 v04/archive/2026-12-25-d54-fixtures.py {out_dir}/rewording.md
     python3 {out_dir}/parking-fixtures.py {out_dir}/parking.md
 
-On the canon of D57 they hold 372, 377, 382, 336, 314 and 382 of 382 cases. The cases that fail state the rule each trial changes. The narrow
-context is measured in section 4 of the D57 note, the direct review in its own note.
+On the canon of D57 they hold 372, 377, 382, 336, 314, 382, 371 and 361 of 382 cases, in the order above. The cases that fail state the rule
+each trial changes. The narrow context is measured in section 4 of the D57 note, the direct review and the story delivery each in its own note.
 The trials of D56 on the canon of D56 are in `2026-12-25-d56-trials.py`. Its first trial, the narrow basis,
 became D57 in a stricter form.
 """
@@ -190,6 +197,100 @@ def realization(g,a,blocks,ids):
     "    g,a = unwritten(u,live_graph()),accepted()\n    roots = [ref(current(k.id)) for k in u.roots]\n",
 )]
 
+DELIVERY = [(
+    # I3: the engine records what an accepted delivery answered for
+    "           basis?: snapshot, valid_runs[]?, verdict?, follows?)\n",
+    "           basis?: snapshot, criteria[]?, valid_runs[]?, verdict?, follows?)\n",
+), (
+    "Engine sets `change_id`, `basis`, `valid_runs`, `verdict` (null awaits evidence)",
+    "Engine sets `change_id`, `basis`, `criteria` (the EARS items the work answers for), `valid_runs`, `verdict` (null awaits evidence)",
+), (
+    # I6: what a delivery proves
+    "def capture(ids,g,a,target=None):\n",
+    """def proves(ids,g):
+    def realizing(k):
+        kinds = {x for part in parts(g[k]) for x in part}
+        return [j.id for j in children(g[k],g) if j.kind in kinds or is_ears(j)]
+    below = closure(set(ids) & g.keys(),realizing)
+    return below | {d for k in below for d in g[k].depends_on if d in g}
+
+def capture(ids,g,a,target=None):
+""",
+), (
+    "    ids = design(ids_of(roots),g,task == \"handoff\")\n    if writes is None and task != \"handoff\":\n",
+    "    ids = design(ids_of(roots),g,task == \"handoff\")\n    if task == \"handoff\":\n        ids |= proves(ids_of(roots),g)\n    if writes is None and task != \"handoff\":\n",
+), (
+    "        around |= criteria(b) | {k for d in touched for k in d.realizes if k in g}\n",
+    "        around |= proves(ids_of(roots),g) | {k for d in touched for k in d.realizes if k in g}\n",
+), (
+    # I7: criteria, currency
+    "def criteria(b):\n    return {t.id for t in b.items if is_ears(revision_view(t))}\n",
+    "def criteria(ids,g):\n    return {k for k in proves(ids,g) if is_ears(g[k])}\n",
+), (
+    "same(h.slice,b) and criteria(b) == set(h.criteria)\n",
+    "same(h.slice,b) and criteria(ids_of(h.governing),g) == set(h.criteria)\n",
+), (
+    # I7: what a submission wrote, what it must keep, what it answers for
+    "def supplements(q,s):\n",
+    """def wrote(a,b):
+    paths = changed(a,b)
+    before,after = ({(z.source,z.path,z.target) for z in links(code)} for code in (a,b))
+    return {z[2] for z in before ^ after} | {
+        k for code in (a,b) for t in code.tests if t.artifact in paths for k in tags(t,"ears")}
+
+def kept(a,b,g):
+    paths = changed(a,b)
+    hit = {c.id for p in paths for c in owners(p,g)}
+    return [t for t in b.tests if t.artifact not in paths and (paths.intersection(t.exercises)
+            or hit & basis({c.id for p in t.exercises for c in owners(p,g)},g))]
+
+def supplements(q,s):
+""",
+), (
+    "    roots = ids | cited\n    actual = basis(roots,g)\n    need = {k for k in actual if is_ears(g[k])}\n",
+    "    mine = wrote(a,b) & g.keys()\n    told = mine | {k for t in s.tests for k in tags(t,\"ears\") if k in g}\n    need = set(h.criteria) if h else {k for k in told if is_ears(g[k])}\n",
+), (
+    """        expected = h.slice.items
+        need |= set(h.criteria)
+        linked = {k for d in h.signatures for k in d.realizes}
+        shown = h.pack.near + h.pack.common + h.pack.targets
+        allowed = ids_of(expected) | {t.id for t in shown if t.id in linked and in_force([t])}
+        if not slice_current(h,g,a) or not cited <= ids_of(expected) or not actual <= basis(allowed,g):
+""",
+    """        expected = h.slice.items
+        shown = h.pack.near + h.pack.common + h.pack.targets
+        allowed = need | {t.id for t in expected + shown if in_force([t]) and not is_ears(g[t.id])}
+        if not slice_current(h,g,a) or not cited <= ids_of(expected) or not mine <= allowed:
+""",
+), (
+    "        hot = slice(roots,g,a)\n        expected = hot.items\n        need |= criteria(hot)\n",
+    "        expected = slice(ids | cited,g,a).items\n",
+), (
+    "    return ids,need,capture(ids_of(expected) | actual,g,b)\n",
+    "    return ids,need,capture(ids_of(expected),g,b)\n",
+), (
+    # I7: every accepted test that runs on changed code runs again
+    "    for t in s.tests:\n        v = live_artifact(s,t.artifact)\n",
+    "    for t in kept(a,b,g):\n        if t not in s.tests:\n            emit(\"run\",\"block\",\"not run\",t)\n    for t in s.tests:\n        v = live_artifact(s,t.artifact)\n",
+), (
+    "    ids,need,s.basis = scope(s,h,a,b,g,replan)\n",
+    "    ids,s.criteria,s.basis = scope(s,h,a,b,g,replan)\n    need = s.criteria\n",
+), (
+    # I7: evidence stands on meaning; code is kept by every later delivery
+    "    if failure:\n        b.records = s.basis.records\n    return same(s.basis,b)\n",
+    "    if failure:\n        b.records = s.basis.records\n    else:\n        b.code = s.basis.code\n    return same(s.basis,b)\n",
+), (
+    "    return [t for s in work().values() if s.verdict == \"accept\" and applicable(s,g,a)\n",
+    "    return [t for s in work().values() if s.verdict == \"accept\" and i.id in s.criteria and applicable(s,g,a)\n",
+), (
+    # I8: a request for evidence is answered by a delivery that answers for the item
+    "        return (t in v.basis.items and (not is_ears(i) or covered(i,v.tests))\n",
+    "        return (t in v.basis.items and (not is_ears(i) or (t.id in v.criteria and covered(i,v.tests)))\n",
+), (
+    "z.goal,z.reasons,sorted(criteria(b)),scope,z.invariants)\n",
+    "z.goal,z.reasons,sorted(criteria(ids_of(roots),g)),scope,z.invariants)\n",
+)]
+
 HARNESS = [(
     'if whole or f not in ("title", "text", "aliases", "words")}',
     'if whole or f not in ("title", "text", "aliases", "words", "unrealized_reason")}',
@@ -215,6 +316,8 @@ def main(source, out_dir):
     (out / "authority.md").write_text(apply(orphan, AUTHORITY), encoding="utf-8")
     (out / "rewording.md").write_text(apply(text, REWORDING), encoding="utf-8")
     (out / "parking.md").write_text(apply(text, PARKING), encoding="utf-8")
+    (out / "story-delivery.md").write_text(apply(text, DELIVERY), encoding="utf-8")
+    (out / "direct-review-and-story-delivery.md").write_text(apply(apply(text, DIRECT), DELIVERY), encoding="utf-8")
     harness = pathlib.Path(__file__).with_name("2026-12-25-d54-fixtures.py").read_text(encoding="utf-8")
     (out / "parking-fixtures.py").write_text(apply(harness, HARNESS, first=True), encoding="utf-8")
 
