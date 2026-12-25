@@ -79,7 +79,7 @@ def cost(a):
     for role, r in rows.items():
         print(f"{role}: {r['calls']} calls, {r['seconds'] / 60:.1f} min, {r['tokens_in']:,} tokens in, {r['tokens_out']:,} out, ${r['usd']:.2f} by the tool's own count")
     if a.expect and calls:
-        share = {"author": .40, "reviewer": .56, "tester": .02, "developer": .02}
+        share = {"author": .23, "reviewer": .72, "tester": .02, "developer": .03}
         missing = [k for k in share if k not in rows]
         total = {k: sum(a.expect * share[x] * rows[x][k] / rows[x]["calls"] for x in share if x in rows) for k in ("seconds", "tokens_in", "tokens_out")}
         print(f"{a.expect} calls: about {total['seconds'] / 3600:.1f} hours of model time, {total['tokens_in']:,.0f} tokens in, {total['tokens_out']:,.0f} out"
@@ -147,7 +147,9 @@ def main():
     verb("edit", say(lambda a: events.edit(loop(a), a.label)), label)
     verb("park", say(lambda a: events.park(loop(a), a.ids, a.reason)), many, arg("--reason", required=True))
     verb("upward", say(lambda a: events.upward(loop(a), a.tier, a.ids, a.brief, a.label)), arg("tier"), many, arg("--brief", required=True), label)
-    verb("hotfix", hotfix, arg("--report"), arg("--files"), arg("--delete", action="append", default=[]), label)
+    verb("hotfix", hotfix, arg("--report", help="a file with the bug report, for a session that cannot see the contract"),
+         arg("--files", help="a folder with the changed files, under their paths in the project"),
+         arg("--delete", action="append", default=[], help="a path to delete"), label)
     verb("sheet", sheet, arg("label"), arg("--json", action="store_true"))
     verb("cost", cost, arg("--expect", type=int))
     verb("verify", checked)

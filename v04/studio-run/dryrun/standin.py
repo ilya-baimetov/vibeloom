@@ -120,6 +120,8 @@ def items(part):
 
 def answer(prompt):
     p = parts(prompt)
+    if "Answer" not in p:                       # the preflight asks what else the model was given
+        return "[]"
     form, again = p["Answer"], "# Correction" in prompt or "# Result of the last attempt" in prompt
     if not again and "FILE" not in form and hits("malformed", prompt):
         return "I am sorry, I cannot answer in that form."
