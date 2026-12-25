@@ -1,5 +1,7 @@
 """D57 trials: changes that were tried on the canon of D57 and are not canon. For measurement and for Ilya's ruling.
 
+D59 took `direct-review.md` into the canon. The pairs below apply to the canon as it stood from 79c3870 to 6186803.
+
 Usage, from the repository root:
 
     python3 v04/archive/2026-12-25-d57-trials.py v04/vibeloom-implementation.md {out_dir}

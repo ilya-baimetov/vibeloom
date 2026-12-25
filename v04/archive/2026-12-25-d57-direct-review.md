@@ -1,6 +1,6 @@
 # D57 trial: a review rests on what its reviewer reads (2026-12-25)
 
-Not applied. A choice for Ilya. My recommendation is to take it.
+Applied as D59 on Ilya's card answer of 2026-12-25 21:53Z ("Apply all, delivery after its checks"). What was added on taking it is in the register under D59. The text below is the trial as he read it.
 
 ![The cone today, the single step of the trial, and what was measured](2026-12-25-d57-direct-review.svg)
 

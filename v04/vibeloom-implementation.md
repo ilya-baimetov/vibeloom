@@ -298,7 +298,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 | Task | `method_text(task,tier)` | The I6 method content for a task and its tier |
 |  | `draft(task,tier,roots,p,seed,paths,requests)` | One attempt on pack `p` and the requested outcomes, decoded to I3 types. Timeout, failure or a decoding error gives `ok` false. I8 judges admissibility. The author receives only the requested outcomes, without the request snapshots |
 | Response | `round_reply(x,b)` | A review, “alternative” or timeout from one bounded exchange on the round and review packs, in fresh contexts on each call |
-|  | `send(q)` | Publish open requests on commit: a review request with its review pack, a gap request with the keyed review and its latest redirect |
+|  | `send(q)` | Publish open requests on commit: a review request with its review pack for a fresh context, a gap request with the keyed review and its latest redirect |
 
 ```pseudo
 def load(store):
@@ -316,7 +316,7 @@ def init(config,seed):
 
 Slices include tests exercising selected code and all code those tests exercise. A tag by itself selects the test file. Reviews use direct links and component ownership.
 
-Item slices descend by system edges. Delegation crosses intervening tiers. Opening scope covers potential binders, committed outputs select actual ones. A dependency exposes its interfaces and, where it is a domain item, its children in the domain tier: near items hold them and a review covers them. A basis follows what an item rests on and never what rests on the item, with one addition: each system-design item in it brings its child interfaces and system requirements, as written.
+Item slices descend by system edges. Delegation crosses intervening tiers. Opening scope covers potential binders, committed outputs select actual ones. A dependency exposes its interfaces and, where it is a domain item, its children in the domain tier: near items hold them and a review covers them. A basis follows what an item rests on and never what rests on the item, with one addition: each system-design item in it brings its child interfaces and system requirements, as written. A review rests on less: the items one step from its own, above and below, with what they bring (`rests`). It ends where an item it read changes and stands through changes further away.
 
 ```pseudo
 def ids_of(xs):
@@ -365,8 +365,15 @@ def design(ids,g,through=False):
         j.id for j in children(g[k],g) if through or tier(j.id) == "system"])
     return set(ids) | {k for k in reached if tier(k) == "system"}
 
+def rests(i,g):
+    near = {i.id} | inputs(i,g)
+    read = near | exposed(i,g) | {j.id for j in g.values() if i.id in j.derives_from + j.separates} | {
+        j.id for k in near if tier(k) == "system" for j in children(g[k],g)
+        if j.kind in ("interface","system_requirement")}
+    return closure(read,lambda k: [p.id for p in g.values() if p.kind == "term" and uses(g[k],p)])
+
 def capture(ids,g,a,target=None):
-    members = basis(ids,g)
+    members = set(ids) if target else basis(ids,g)
     focus = {target.id} if target else members
     owned = [p for k in focus for p in g[k].owns]
     paths = {v.ref for v in a.artifacts if v.role != "plan" and inside(v.ref,owned)}
@@ -385,8 +392,7 @@ def capture(ids,g,a,target=None):
 
 def context(x):
     g = live_graph() | {x.id:revision_view(x)}
-    below = {i.id for i in g.values() if x.id in i.derives_from + i.separates}
-    return capture({x.id} | below | exposed(g[x.id],g),g,accepted(),x)
+    return capture(rests(g[x.id],g),g,accepted(),x)
 
 def slice(ids,g,a):
     return capture(design(ids,g),g,a)
@@ -473,8 +479,6 @@ def pack_for(task,t,roots,b,live,a):
     if task == "handoff":
         touched = [d for d in a.declared if inside(d.artifact,scope_paths(b))]
         around |= criteria(b) | {k for d in touched for k in d.realizes if k in g}
-    if task == "review":
-        around |= ids_of(b.items)
     linked = targets if task == "review" else targets | {
         k for k in around if task == "handoff" or t == "system" or tier(k) == t}
     bases = [item_rev(x.id,x.base) for x in map(state,roots) if x.base is not None
@@ -663,9 +667,7 @@ def scope_paths(b):
 
 def slice_current(h,g,a):
     b = generation_basis("handoff",None,[ref(g[k.id]) for k in h.governing if k.id in g],g,a)
-    return (ids_of(h.governing) <= g.keys() and same(h.slice,b) and criteria(b) == set(h.criteria)
-            and scope_paths(b) == set(h.write_scope)
-            and [d for d in a.declared if inside(d.artifact,h.write_scope)] == h.signatures)
+    return same(h.slice,b)
 
 def changed(a,b):
     paths = {v.ref for v in a.artifacts + b.artifacts if v.role != "plan"}
@@ -861,7 +863,6 @@ Evidence follows the whole submission basis. A failure follows less: its item an
 
 ```pseudo
 def applicable(s,g,a):
-    if not s.basis or not ids_of(s.basis.items) <= g.keys(): return False
     return same(s.basis,capture(ids_of(s.basis.items),g,a))
 
 def linked(i,g,a):
@@ -897,9 +898,9 @@ def failures(x):
             seen += [(c.id,"runner",f.subjects[-1].ref) for f in c.checks[0].findings
                      if f.detail == "runner failed" and any(
                          r.id == f.subjects[-1].ref and covers(r,revision_view(x).owns) for r in config.runners)]
-        if any(equivalent(i,ref(x)) for i in c.checks[0].inputs if i.id == x.id):
+        if any(equivalent(i,ref(x)) for i in c.checks[0].inputs):
             failed += [(s,k) for k in seen if not touches(paths,s,k,g)]
-    return [k for p,k in failed if not fulfilled(x,"code",k)]
+    return [k for p,k in failed]
 ```
 
 **Rust binding**
@@ -1435,12 +1436,8 @@ def recommend_next(states):
 def walk(ids):
     out = set(ids)
     for g in projections():
-        hit = {i.id for i in g.values() if basis({i.id},g) & ids}
-        for i in g.values():
-            if i.id in hit:
-                out.update([i.id] + i.derives_from + i.separates)
-            elif exposed(i,g) & hit:
-                out.add(i.id)
+        out.update(i.id for i in g.values() if rests(i,g) & ids)
+        out.update(k for i in g.values() if ids.intersection(i.derives_from) for k in i.derives_from)
     return out
 
 def affected(ids):
