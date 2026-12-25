@@ -60,20 +60,34 @@ Not fixed, of the same kind: a child that carries a second violation besides the
 
 ## 5. Whether a project settles
 
-Row 13 holds the most important number of the run, and it is not a defect of one rule.
+Corrected on 25 December, after the simulation was rerun on this text. The first form of this section said that one accepted delivery ended 11 to 40 reviews and that the baseline never settled, and called that the main risk to the method in practice. Both figures were the simulation thread's own errors, which it has withdrawn (its findings file, row 13). The conclusion went with them. I had built it on one number that nobody had checked.
 
-Each review that runs again has some chance p of raising a new dissent or gap. Each answer to one changes inputs and so ends k other reviews. The work dies out only while p times k stays below one. In the run, an accepted delivery ended 11 to 40 reviews, the stand-in reviewers changed their mind in 8% of reviews by dissent and 4% by gap, and the baseline never settled.
+The frame stands. Each review that runs again has some chance p of raising a new dissent or gap. Each answer to one changes inputs and so ends k other reviews. The work dies out only while p times k stays below one.
+
+What the rerun measured, on a project of 35 items with stand-in reviewers that decide afresh whenever anything they read has changed (8% dissents, 1 to 16% gaps, four seeds for each pair of rates, the same seeds in every row):
+
+| Measure | Result |
+|---|---|
+| Baselines that settle | 23 of 24 on this text, after at most four more human decisions. 8 of 9 finished runs on D55, so the repairs of section 3 are not the cause |
+| Reviews ended by the first delivery | 13 of 35 |
+| Reviews ended by a later delivery | 2 to 15 where gaps were answered by revising a child, 19 to 26 where they were answered by adding one |
+| Reviews ended by one answer to a gap on a requirement | The whole project: 40 reviews ended or needed anew. Answers lower in the graph cost 1 to 28 |
+| The four repairs the run can exercise (rows 1, 14, 15, 16) | All work. The change of the plan that cost two extra decisions costs one |
+
+So at this size the project settles, and k is set first by how far a change of the contract reaches below one requirement, and only second by the files a delivery touches.
 
 | Factor | What sets it today | Lever |
 |---|---|---|
-| k, reviews ended by one change | A review holds the fingerprints of every file its item owns or links to, so one delivery ends the review of every item with a test in a file it touched | Fingerprint the linked elements and not the files. At the build |
-| | A review's context takes each child of the item with that child's whole basis | Take the child as itself. Tried on top of the row below: 6 of 367 cases state today's rule, one of them an earlier explicit decision. Not applied |
-| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, finding 3) | Take the child requirement as itself. Tried: 366 of 367 cases hold, and the one that fails states the leak. Not applied, measurement asked of the checks thread |
+| k, reviews ended by one change of the contract | A review's context takes each child of the item with that child's whole basis, so a change below an item ends the reviews above it | Take the child as itself. Tried on top of the row below: 6 of 367 cases state today's rule, one of them an earlier explicit decision. Not applied |
+| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, finding 3) | Take the child requirement as itself. Tried: 366 of 367 cases hold, and the one that fails states the leak. Not applied |
 | | D55's covered children: a changed rule ends 15 to 18 reviews where exact dependencies end 1 to 5 | The price of catching the items a model change makes wrong. Known when chosen |
+| k, reviews ended by one delivery | A review holds the fingerprints of every file its item owns or links to, so one delivery ends the review of every item with a test in a file it touched | Fingerprint the linked elements and not the files. At the build |
 | p, the chance a rerun review raises something | A review starts from nothing each time and does not see the last one | When only evidence inputs changed, renew the review on the Evidence criterion alone and let the earlier judgment stand on the others. A proposal, not run |
 | | A human's ruling binds one review, and the next reviewer does not know of it | Decision records, said in the text now |
 
-My reading: this is the main risk to VibeLoom in practice, ahead of any rule in sections 2 and 3. A method that asks a human to rule on the same point after every delivery will be switched off. I recommend that the next piece of canon work after the five questions is one decision on what ends a review, measured on the D55 project and the Studio run before and after.
+Limits that matter more than the result: the project is small and hangs on one epic, the rates are invented, and a contract with more below one requirement has more to review again after each answer. That such a contract still settles is not shown.
+
+My reading now: no rule needs to change on this evidence. The two trial narrowings are worth measuring with the simulation's settling script, which takes about two minutes for a text, and the question deserves one run on a contract several times this size before the build relies on it.
 
 ## 6. The checks' findings on D55
 
@@ -98,8 +112,10 @@ Numbered as in section 11 of the [D55 note](2026-12-25-d55-order-and-dependencie
 | Probes | Seven, each run before and after on the same text: the defect shows before and is gone after |
 | Sweeps, harness self-check, the other 303 named edits | Not run on this text. Asked of the checks thread. `unwritten` and `pending_below` are added to the swept functions |
 | The two trials of section 5 | `2026-12-25-d56-trials.py` writes both trial texts from the implementation. Cases only: what each does to the number of reviews ended per change is not measured yet |
+| Rerun of the simulation on this text (by its own thread) | Its twelve events end as the method describes, and the four repairs it can exercise work. The settling figures of section 5 are its measurements, not rerun here |
 | Review by another model | None |
 
 - The run used stand-in models. The frequencies in section 5 are the stand-ins' and measure no real reviewer.
+- The first form of section 5 rested on two figures that the simulation thread withdrew. The lesson is mine as well: a figure from another thread is a claim until its script has been read or rerun.
 - Rows 2, 3, 10 and 13 were read from the engine text and from the cases that pin them, not rebuilt as probes.
 - Fix 2 removes an option that could not work. Whether a human's accept should be able to uphold a downward design revision against dissent, with the human's reason as its justification, is a separate question and is not asked here.
