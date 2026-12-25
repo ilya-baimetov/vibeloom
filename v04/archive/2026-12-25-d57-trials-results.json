@@ -1,5 +1,5 @@
 {
- "about": "The canon of D57 (4105734) and its trial narrow-context.md on the D55 test project and on the same project with five system requirements. Scripts: 2026-12-25-d55-simulation.py D55, 2026-12-25-d55-simulation-extra.py omit D55, 2026-12-25-d56-trials-measure.py design, one, omit, delivery. The canon of D56 has only the new measure here, the rest is in 2026-12-25-d56-trials-results.json.",
+ "about": "The canon of D57 (4105734) and its trial narrow-context.md on the D55 test project and on the same project with five system requirements. Scripts: 2026-12-25-d55-simulation.py D55, 2026-12-25-d55-simulation-extra.py omit D55, 2026-12-25-d56-trials-measure.py design, one, omit, delivery. The canon of D56 has only the new measure here, the rest is in 2026-12-25-d56-trials-results.json. The direct review (edc2c49) has the measures design and omit here, the rest is in 2026-12-25-d57-direct-review-results.json.",
  "texts": {
   "canon of D56": {
    "links left out, with five system requirements": [
@@ -3077,6 +3077,671 @@
      }
     }
    ]
+  },
+  "D57 with the direct review": {
+   "links left out, with five system requirements": [
+    {
+     "arrangement": "D55 the canon as written",
+     "share": 0.0,
+     "seed": 1,
+     "links": 31,
+     "left_out": 0,
+     "changes": {
+      "C1": {
+       "ended": 18,
+       "must": 2,
+       "caught": 2,
+       "rely": 2,
+       "own": 2,
+       "read": 2,
+       "must_read": 2
+      },
+      "C2": {
+       "ended": 15,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C3": {
+       "ended": 22,
+       "must": 1,
+       "caught": 1,
+       "rely": 9,
+       "own": 9,
+       "read": 9,
+       "must_read": 1
+      },
+      "C10": {
+       "ended": 20,
+       "must": 1,
+       "caught": 1,
+       "rely": 10,
+       "own": 10,
+       "read": 10,
+       "must_read": 1
+      }
+     }
+    },
+    {
+     "arrangement": "D55 the canon as written",
+     "share": 0.25,
+     "seed": 1,
+     "links": 31,
+     "left_out": 8,
+     "changes": {
+      "C1": {
+       "ended": 17,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C2": {
+       "ended": 15,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C3": {
+       "ended": 21,
+       "must": 1,
+       "caught": 1,
+       "rely": 9,
+       "own": 8,
+       "read": 9,
+       "must_read": 1
+      },
+      "C10": {
+       "ended": 19,
+       "must": 1,
+       "caught": 0,
+       "rely": 10,
+       "own": 9,
+       "read": 9,
+       "must_read": 0
+      }
+     }
+    },
+    {
+     "arrangement": "D55 the canon as written",
+     "share": 0.25,
+     "seed": 2,
+     "links": 31,
+     "left_out": 8,
+     "changes": {
+      "C1": {
+       "ended": 17,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C2": {
+       "ended": 15,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C3": {
+       "ended": 21,
+       "must": 1,
+       "caught": 1,
+       "rely": 9,
+       "own": 8,
+       "read": 9,
+       "must_read": 1
+      },
+      "C10": {
+       "ended": 20,
+       "must": 1,
+       "caught": 1,
+       "rely": 10,
+       "own": 10,
+       "read": 10,
+       "must_read": 1
+      }
+     }
+    },
+    {
+     "arrangement": "D55 the canon as written",
+     "share": 0.25,
+     "seed": 3,
+     "links": 31,
+     "left_out": 8,
+     "changes": {
+      "C1": {
+       "ended": 18,
+       "must": 2,
+       "caught": 2,
+       "rely": 2,
+       "own": 2,
+       "read": 2,
+       "must_read": 2
+      },
+      "C2": {
+       "ended": 15,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C3": {
+       "ended": 21,
+       "must": 1,
+       "caught": 1,
+       "rely": 9,
+       "own": 8,
+       "read": 9,
+       "must_read": 1
+      },
+      "C10": {
+       "ended": 19,
+       "must": 1,
+       "caught": 0,
+       "rely": 10,
+       "own": 9,
+       "read": 9,
+       "must_read": 0
+      }
+     }
+    },
+    {
+     "arrangement": "D55 the canon as written",
+     "share": 0.5,
+     "seed": 1,
+     "links": 31,
+     "left_out": 16,
+     "changes": {
+      "C1": {
+       "ended": 16,
+       "must": 2,
+       "caught": 0,
+       "rely": 2,
+       "own": 0,
+       "read": 1,
+       "must_read": 1
+      },
+      "C2": {
+       "ended": 15,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C3": {
+       "ended": 20,
+       "must": 1,
+       "caught": 1,
+       "rely": 9,
+       "own": 7,
+       "read": 9,
+       "must_read": 1
+      },
+      "C10": {
+       "ended": 17,
+       "must": 1,
+       "caught": 0,
+       "rely": 10,
+       "own": 7,
+       "read": 8,
+       "must_read": 0
+      }
+     }
+    },
+    {
+     "arrangement": "D55 the canon as written",
+     "share": 0.5,
+     "seed": 2,
+     "links": 31,
+     "left_out": 16,
+     "changes": {
+      "C1": {
+       "ended": 16,
+       "must": 2,
+       "caught": 0,
+       "rely": 2,
+       "own": 0,
+       "read": 1,
+       "must_read": 1
+      },
+      "C2": {
+       "ended": 15,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C3": {
+       "ended": 19,
+       "must": 1,
+       "caught": 1,
+       "rely": 9,
+       "own": 6,
+       "read": 9,
+       "must_read": 1
+      },
+      "C10": {
+       "ended": 20,
+       "must": 1,
+       "caught": 1,
+       "rely": 10,
+       "own": 10,
+       "read": 10,
+       "must_read": 1
+      }
+     }
+    },
+    {
+     "arrangement": "D55 the canon as written",
+     "share": 0.5,
+     "seed": 3,
+     "links": 31,
+     "left_out": 16,
+     "changes": {
+      "C1": {
+       "ended": 17,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C2": {
+       "ended": 15,
+       "must": 2,
+       "caught": 1,
+       "rely": 2,
+       "own": 1,
+       "read": 2,
+       "must_read": 2
+      },
+      "C3": {
+       "ended": 20,
+       "must": 1,
+       "caught": 1,
+       "rely": 9,
+       "own": 7,
+       "read": 9,
+       "must_read": 1
+      },
+      "C10": {
+       "ended": 18,
+       "must": 1,
+       "caught": 0,
+       "rely": 10,
+       "own": 8,
+       "read": 9,
+       "must_read": 0
+      }
+     }
+    }
+   ],
+   "with five system requirements": {
+    "variant": "D55 the canon as written",
+    "scenarios": {
+     "C1 an invariant changes its number (10 to 20 lines)": {
+      "ended": 18,
+      "ids": "DOM-002 SYS-040 USM-002 USM-004 USM-006 USM-009 USM-012 USM-014 USM-016 USM-017 USM-021 USM-022 USM-023 USM-041 USM-043 UX-003 UX-004 UX-010",
+      "by_tier": {
+       "usm": 13,
+       "ux": 3,
+       "system": 1,
+       "domain": 1
+      },
+      "must": [
+       "USM-004",
+       "UX-003"
+      ],
+      "caught": [
+       "USM-004",
+       "UX-003"
+      ],
+      "missed": []
+     },
+     "C2 a new invariant arrives on the hub aggregate": {
+      "ended": 15,
+      "ids": "DOM-002 USM-002 USM-006 USM-009 USM-012 USM-014 USM-016 USM-017 USM-021 USM-022 USM-023 USM-041 USM-043 UX-004 UX-010",
+      "by_tier": {
+       "usm": 12,
+       "domain": 1,
+       "ux": 2
+      },
+      "must": [
+       "USM-017",
+       "USM-018"
+      ],
+      "caught": [
+       "USM-017"
+      ],
+      "missed": [
+       "USM-018"
+      ]
+     },
+     "C3 a value object gains a field (address gets a region)": {
+      "ended": 22,
+      "ids": "DOM-002 USM-002 USM-006 USM-009 USM-010 USM-011 USM-012 USM-013 USM-014 USM-016 USM-017 USM-018 USM-021 USM-022 USM-023 USM-041 USM-043 UX-004 UX-007 UX-008 UX-009 UX-010",
+      "by_tier": {
+       "usm": 16,
+       "ux": 5,
+       "domain": 1
+      },
+      "must": [
+       "UX-007"
+      ],
+      "caught": [
+       "UX-007"
+      ],
+      "missed": []
+     },
+     "C4 the hub aggregate changes its meaning": {
+      "ended": 24,
+      "ids": "DOM-001 DOM-003 DOM-004 DOM-005 DOM-006 DOM-007 DOM-008 DOM-009 USM-001 USM-002 USM-006 USM-009 USM-012 USM-014 USM-016 USM-017 USM-020 USM-021 USM-022 USM-023 USM-041 USM-043 UX-004 UX-010",
+      "by_tier": {
+       "usm": 14,
+       "domain": 8,
+       "ux": 2
+      },
+      "must": [],
+      "caught": [],
+      "missed": []
+     },
+     "C5 a bounded context is reworded, meaning unchanged": {
+      "ended": 0,
+      "ids": "",
+      "by_tier": {},
+      "must": [],
+      "caught": [],
+      "missed": []
+     },
+     "C6 a human changes a story against a rule of the model": {
+      "ended": 4,
+      "ids": "USM-001 USM-007 USM-008 UX-004",
+      "by_tier": {
+       "ux": 1,
+       "usm": 3
+      },
+      "must": [
+       "USM-008",
+       "UX-006"
+      ],
+      "caught": [
+       "USM-008"
+      ],
+      "missed": [
+       "UX-006"
+      ],
+      "sees": true
+     },
+     "C7 a new story arrives for the existing model": {
+      "ended": 1,
+      "ids": "USM-001",
+      "by_tier": {
+       "usm": 1
+      },
+      "must": [],
+      "caught": [],
+      "missed": [],
+      "derive_items": 38,
+      "derive_model": 17,
+      "derive_bytes": 6016,
+      "derive_sees": [
+       "DOM-002",
+       "DOM-003",
+       "DOM-021",
+       "DOM-024",
+       "DOM-006"
+      ],
+      "derive_needs": [
+       "DOM-002",
+       "DOM-003",
+       "DOM-021",
+       "DOM-024",
+       "DOM-006"
+      ]
+     },
+     "C8 a designer adds a field the model lacks": {
+      "ended": 2,
+      "ids": "SYS-033 USM-021",
+      "by_tier": {
+       "system": 1,
+       "usm": 1
+      },
+      "must": [],
+      "caught": [],
+      "missed": [],
+      "sees": true
+     },
+     "C9 a rule changes in the product tier": {
+      "ended": 4,
+      "ids": "DOM-001 DOM-007 INT-001 USM-001",
+      "by_tier": {
+       "intent": 1,
+       "domain": 2,
+       "usm": 1
+      },
+      "must": [
+       "DOM-007",
+       "USM-010"
+      ],
+      "caught": [
+       "DOM-007"
+      ],
+      "missed": [
+       "USM-010"
+      ]
+     },
+     "C10 a hub entity changes its meaning (a line follows the current price)": {
+      "ended": 20,
+      "ids": "DOM-002 USM-002 USM-003 USM-006 USM-009 USM-012 USM-014 USM-016 USM-017 USM-021 USM-022 USM-023 USM-024 USM-034 USM-041 USM-043 UX-002 UX-004 UX-010 UX-011",
+      "by_tier": {
+       "usm": 15,
+       "ux": 4,
+       "domain": 1
+      },
+      "must": [
+       "USM-034"
+      ],
+      "caught": [
+       "USM-034"
+      ],
+      "missed": []
+     },
+     "C11 a component is described anew": {
+      "ended": 6,
+      "ids": "DOM-001 SYS-003 SYS-011 SYS-014 SYS-020 SYS-040",
+      "by_tier": {
+       "domain": 1,
+       "system": 5
+      },
+      "must": [],
+      "caught": [],
+      "missed": []
+     },
+     "C12 a system requirement changes its meaning": {
+      "ended": 5,
+      "ids": "DOM-006 SYS-010 SYS-011 SYS-014 SYS-020",
+      "by_tier": {
+       "system": 4,
+       "domain": 1
+      },
+      "must": [
+       "DOM-006"
+      ],
+      "caught": [
+       "DOM-006"
+      ],
+      "missed": []
+     },
+     "C13 one more system requirement arrives": {
+      "ended": 6,
+      "ids": "DOM-009 SYS-010 SYS-011 SYS-014 SYS-020 SYS-040",
+      "by_tier": {
+       "domain": 1,
+       "system": 5
+      },
+      "must": [],
+      "caught": [],
+      "missed": []
+     }
+    },
+    "review_pack": {
+     "domain": {
+      "items": {
+       "median": 6.5,
+       "max": 10
+      },
+      "model": {
+       "median": 5.0,
+       "max": 10
+      },
+      "bytes": {
+       "median": 1821.5,
+       "max": 2246
+      }
+     },
+     "usm": {
+      "items": {
+       "median": 6,
+       "max": 23
+      },
+      "model": {
+       "median": 5,
+       "max": 15
+      },
+      "bytes": {
+       "median": 2133,
+       "max": 4064
+      }
+     },
+     "ux": {
+      "items": {
+       "median": 5.5,
+       "max": 14
+      },
+      "model": {
+       "median": 5.0,
+       "max": 11
+      },
+      "bytes": {
+       "median": 2092.0,
+       "max": 2973
+      }
+     },
+     "system": {
+      "items": {
+       "median": 1.0,
+       "max": 2
+      },
+      "model": {
+       "median": 3.0,
+       "max": 4
+      },
+      "bytes": {
+       "median": 3776.0,
+       "max": 3900
+      }
+     }
+    },
+    "readable": 1.0,
+    "in_basis": 1.0,
+    "hub_review_pack": {
+     "items": 10,
+     "bytes": 2239
+    },
+    "handoff_story": {
+     "scope": [
+      "src/api",
+      "src/billing",
+      "src/catalog",
+      "src/ordering",
+      "src/ui/product"
+     ],
+     "items": 25,
+     "model": 15,
+     "bytes": 6668,
+     "sees": [
+      "DOM-003",
+      "DOM-006",
+      "DOM-024",
+      "DOM-022"
+     ],
+     "needs": [
+      "DOM-003",
+      "DOM-006",
+      "DOM-024",
+      "DOM-022"
+     ]
+    },
+    "handoff_story_criteria": {
+     "scope": [
+      "src/api",
+      "src/billing",
+      "src/catalog",
+      "src/ordering",
+      "src/ui/product"
+     ],
+     "items": 27,
+     "model": 15,
+     "bytes": 6939,
+     "sees": [
+      "DOM-003",
+      "DOM-006",
+      "DOM-024",
+      "DOM-022"
+     ],
+     "needs": [
+      "DOM-003",
+      "DOM-006",
+      "DOM-024",
+      "DOM-022"
+     ]
+    },
+    "handoff_story_criteria_context": {
+     "scope": [
+      "src/api",
+      "src/billing",
+      "src/catalog",
+      "src/ordering",
+      "src/ui/product"
+     ],
+     "items": 28,
+     "model": 16,
+     "bytes": 7054,
+     "sees": [
+      "DOM-003",
+      "DOM-006",
+      "DOM-024",
+      "DOM-022"
+     ],
+     "needs": [
+      "DOM-003",
+      "DOM-006",
+      "DOM-024",
+      "DOM-022"
+     ]
+    },
+    "seconds": 61
+   }
   }
  }
 }
