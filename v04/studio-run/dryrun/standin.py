@@ -107,7 +107,7 @@ def main():
 
 def hits(what, text):
     "Whether the stand-in misbehaves here: a fixed share of all prompts, the same ones in every run."
-    return int(hashlib.sha256((what + text).encode()).hexdigest(), 16) % 100 < RATES[what]
+    return int(hashlib.sha256((what + os.environ.get("STANDIN_SEED", "") + text).encode()).hexdigest(), 16) % 100 < RATES[what]
 
 
 def parts(prompt):
@@ -156,8 +156,9 @@ def review(prompt, p, form):
     # A reviewer judges the same item the same way each time: the dice see the item, and for a gap also its children.
     said = x["id"] + x["text"]
     kids = sorted(i["id"] + i["text"] for i in items(p.get("Near")).values() if x["id"] in i.get("derives_from", []))
-    no = not told and hits("dissent", said)
-    gap = "One duty has no child." if kids and not no and hits("gap", said + " ".join(kids)) else None
+    fickle = bool(os.environ.get("STANDIN_FICKLE"))         # a reviewer who throws the dice again whenever anything in the message changed
+    no = not told and hits("dissent", prompt if fickle else said)
+    gap = "One duty has no child." if kids and not no and hits("gap", prompt if fickle else said + " ".join(kids)) else None
     based = '"same_meaning": true or false' in form
     tiers = re.findall(r"`(\w+)`", form.split("then names one tier:")[1].split("\n")[0])
     return "```json\n" + json.dumps({"agrees": not no, "same_meaning": (not hits("meaning", prompt)) if based else None, "gap": gap, "gap_tier": tiers[0] if gap else None,
@@ -204,7 +205,7 @@ def draft(prompt, p, task):
             kids = [i for i in pool.values() if m.group(1) in i["derives_from"]
                     and i["id"].startswith(PREFIX[re.search(r"tier: (\w+)", task).group(1)])]
             prefix = PREFIX[re.search(r"tier: (\w+)", task).group(1)]
-            if kids:
+            if kids and os.environ.get("STANDIN_GAPS") != "add":       # else every gap is answered with a new child
                 out[kids[0]["id"]] = kids[0] | {"text": narrower(kids[0]["text"], n)}
             else:
                 add(next(k for k, need in NEED.items() if TIER[k] == prefix and pool[m.group(1)]["kind"] in set().union(*need)), m.group(1), 5)

@@ -3,7 +3,7 @@
  "change": "CHG-028",
  "entries": [
   {
-   "id": "ATT-017",
+   "id": "ATT-016",
    "type": "report",
    "options": [
     "accept",
@@ -75,7 +75,7 @@
    ]
   },
   {
-   "id": "ATT-009",
+   "id": "ATT-008",
    "type": "dispute",
    "options": [
     "accept",
@@ -182,7 +182,7 @@
    ]
   },
   {
-   "id": "ATT-010",
+   "id": "ATT-009",
    "type": "gap",
    "options": [
     "accept",
@@ -289,7 +289,7 @@
    ]
   },
   {
-   "id": "ATT-016",
+   "id": "ATT-015",
    "type": "held",
    "options": [
     "reject",
@@ -372,7 +372,7 @@
    ]
   },
   {
-   "id": "ATT-014",
+   "id": "ATT-013",
    "type": "proposal",
    "options": [
     "accept",
@@ -447,7 +447,7 @@
    ]
   },
   {
-   "id": "ATT-013",
+   "id": "ATT-012",
    "type": "approval",
    "options": [
     "accept",
@@ -480,7 +480,7 @@
       "id": "DEC-008",
       "by": "human",
       "action": "defer",
-      "entry_id": "ATT-013",
+      "entry_id": "ATT-012",
       "redirect": [],
       "reason": "After the story map is settled."
      },
@@ -546,7 +546,7 @@
    ]
   },
   {
-   "id": "ATT-011",
+   "id": "ATT-010",
    "type": "approval",
    "options": [
     "accept",
@@ -632,7 +632,7 @@
    ]
   },
   {
-   "id": "ATT-012",
+   "id": "ATT-011",
    "type": "dispute",
    "options": [
     "accept",

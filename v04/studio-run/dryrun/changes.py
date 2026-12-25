@@ -50,7 +50,7 @@ def change(root, label):
         edited()
         settle()
     elif label == "C3":
-        write("usm.md", r"\Z", "\n## USM-090 \u2014 A fourth story\n\n```yaml\nkind: story\nderives_from: [USM-001, PRD-001]\n```\n\nA person sorts the shelf by hand.\n")
+        write("usm.md", r"\Z", "\n## USM-090 \u2014 A fourth story\n\n```yaml\nkind: story\nderives_from: [USM-001, PRD-001]\ndepends_on: [DOM-002]\n```\n\nA person sorts the shelf by hand.\n")
         edited()
         settle()
     elif label == "C4":

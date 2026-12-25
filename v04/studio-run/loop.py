@@ -141,13 +141,10 @@ class Loop:
                 out.append((f"derive {t} {q.detail}", "derive", q.detail, [t], [q.id]))
             elif q.kind == "realization" and isinstance(q.detail, str):
                 tier = self.gap_tier(t, ns["review_at"](q.detail).gap) or min((ns["tier"](k.id) for k in kids), key=self.rank, default=None)
-                if tier and not self.unsettled(t):
+                if tier:
                     out.append((f"gap {t} {q.detail}", "derive", tier, [t], [q.id]))
             elif q.kind == "realization":
                 kinds = q.detail.detail[1]
-                if any(s.lifecycle == "pending" and x.id in ns["revision_view"](s).derives_from and ns["revision_view"](s).kind in kinds
-                       for s in ns["active"]()):
-                    continue                     # a child waits for its review or its accept
                 tier = self.kind_tier[sorted(kinds)[0]]
                 if set(self.cfg.get("together", [])) & kinds:
                     together.setdefault((tier, tuple(sorted(kinds))), []).append((t, q.id))
@@ -186,9 +183,7 @@ class Loop:
         for w, mine in rows:
             above = {r.split("@")[0] for r in w[3]}
             theirs = set().union(*(t for other, t in rows if other is not w))
-            # A child that is about to be written again, for instance without a removed parent, may be all that is asked for.
-            comes = w[0].startswith("realize ") and any(g[k].kind in w[0].split() and above & set(g[k].derives_from) for k in theirs & g.keys())
-            if not mine & taken and not above & theirs and not comes:
+            if not mine & taken and not above & theirs:
                 out.append(w)
             taken |= mine
         return out
@@ -200,11 +195,6 @@ class Loop:
         for ev in self.pj.events:
             out = (out | set(ev.get("park", []))) - set(ev.get("unpark", []))
         return out
-
-    def unsettled(self, target):
-        """Whether the gaps of a revision were answered as often as the configuration allows. Each answer changes the basis of the
-        next review, so the canon's own count starts again with it and never brings such a gap to a human."""
-        return len([ev for ev in self.pj.events if ev["t"] == "generate" and (ev.get("for") or "").startswith(f"gap {target} ")]) >= self.cfg["max_rounds"]
 
     def gap_tier(self, target, gap):
         "The tier the reviewer named with a gap. The canon's review has no field for it, so it stands in the event alone."
@@ -289,15 +279,11 @@ class Loop:
         self.caller.ahead(asks)
 
     def derive(self):
-        ns = self.pj.ns
-        for q, x in self.item_requests():
-            t = self.pj.name(x)
-            if q.kind == "realization" and isinstance(q.detail, str) and self.unsettled(t):
-                said = self.report(f"gaps {t}", f"{t} still leaves an obligation open after {self.cfg['max_rounds']} answers: {ns['review_at'](q.detail).gap}", [x.id])
-                if said:
-                    return said
         rows = [w for w in self.due() if len(self.tried(w[0])) <= TRIES]
         if not rows:
+            return None
+        step = self.next_step()                 # a tier is built whole before the next one, which may depend on it
+        if step and self.rank(step[0]) < self.rank(rows[0][2]):
             return None
         first = [w + (None,) for w in rows if w[2] == rows[0][2]]
         self.ahead(first)
@@ -310,12 +296,21 @@ class Loop:
 
     # -- what a top-down build derives although no request asks for it
     def build_order(self):
+        step = self.next_step()
+        if not step:
+            return None
+        tier, rows = step
+        self.ahead(rows)
+        return self.all_of(rows)
+
+    def next_step(self):
+        "The tier and the generations of the first step of the build order that has something to do, if any."
         ns, pj = self.pj.ns, self.pj
         live = ns["live_graph"]()
         if any(s.lifecycle == "pending" for s in ns["active"]()):
             return None
         if not live and not self.tried("seed"):
-            return self.generate("seed", "agent", "intent", [], [], self.cfg.get("intent_brief"))
+            return "intent", [("seed", "agent", "intent", [], [], self.cfg.get("intent_brief"))]
         for step in self.cfg.get("build", []):
             kinds, name, new = set(step["kinds"]), f"step {step['tier']} {' '.join(step['kinds'])}", []
             of = lambda ks: [f"{k}@{ns['current'](k).revision}" for k in sorted(live) if live[k].kind in ks]
@@ -335,10 +330,9 @@ class Loop:
                           "too, and add an item only where none does.")
             rows = [(key, "derive", step["tier"], roots, [], brief) for key, roots in rows
                     if not any(ev.get("for") == key and self.stands(n) for n, ev in enumerate(pj.events))]
-            self.ahead(rows)
-            did = self.all_of(rows)
-            if did:
-                return did
+            rows = [w for w in rows if len(self.tried(w[0])) <= TRIES]
+            if rows:
+                return step["tier"], rows
         return None
 
     # -- code
