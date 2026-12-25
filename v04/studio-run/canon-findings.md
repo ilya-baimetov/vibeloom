@@ -38,15 +38,56 @@ The project has 35 items, and four seeds ran at each pair of rates. The seeds ar
 
 | Dissents, gaps (% of reviews) | A gap is answered by | Settled | Events until then | Reviews that a later delivery ended | Human decisions after the first delivery |
 |---|---|---|---|---|---|
-| 8, 4 | Revising a child | 4 of 4 | 47 to 66 | 2, 2, 5 | 0 to 3 |
-| 8, 8 | Revising a child | 4 of 4 | 47 to 72 | 2, 2, 5, 5 | 0 to 2 |
-| 8, 16 | Revising a child | 3 of 4, the fourth was stopped at 140 events | 52 to 82 | 2, 2, 2, 2, 5, 15 | 1 to 4 |
-| 8, 1 | Adding a child | 4 of 4 | 47 to 71 | 19, 20 | 0 to 3 |
-| 8, 2 | Adding a child | 4 of 4 | 47 to 72 | 19, 19, 20 | 1 to 3 |
-| 8, 4 | Adding a child | 4 of 4 | 47 to 90 | 19, 20, 26 | 1 to 3 |
+| 8, 4 | Revising a child | 4 of 4 | 47 to 65 | 1, 2, 5 | 1 |
+| 8, 8 | Revising a child | 4 of 4 | 47 to 65 | 1, 2, 5 | 1 to 4 |
+| 8, 16 | Revising a child | 3 of 4, the fourth was stopped at 141 events | 52 to 78 | 1 to 13, median 2 | 0 to 9 |
+| 8, 1 | Adding a child | 4 of 4 | 47 to 69 | 19, 20 | 0 to 3 |
+| 8, 2 | Adding a child | 4 of 4 | 47 to 70 | 19, 19, 20 | 1 to 3 |
+| 8, 4 | Adding a child | 4 of 4 | 47 to 86 | 19, 20, 26 | 1 to 3 |
 
+- **Corrected on 25 December, 16:15 UTC.** The table of 15:35 came from a stand-in reviewer that called every item derived again a change of meaning, also where the item had come back word for word. So each answer sent everything below it through derivation again. The reviewer now sees that nothing changed. How often a baseline settles stayed the same. The four contract changes of the dry run cost 177 calls in all, where they had cost 330.
 - The first delivery ended 13 of 35 reviews in every run. The first full round after it held 34 reviews, because contract items wait for a review after their children arrive, whether or not code exists.
-- What ends most reviews is the change of the contract before a delivery. One answer to a gap on a requirement sent the whole project through derivation and review again, 40 reviews ended or needed anew. Answers lower in the graph cost 1 to 28 per round.
-- On 48cc4c4 the same driver settled in 8 of 9 runs that finished. The ninth lost a model tool on the way. Three more broke off because the stand-in human no longer knows that canon. So D56 did not cause the change. The earlier figure came from a single, unfinished run of an older driver on 7153c98, and I read the reviews of a whole round as if the delivery had ended them.
-- The project is small and hangs on one epic. A larger contract below one requirement has more to review again after each answer. That it still settles there is not shown.
+- What ends most reviews is the change of the contract before a delivery. An answer to a gap on a requirement ended or replaced 28 of 35 reviews at once when it revised a child, and 1 when it added one. This project makes that number large: one epic and one bounded context hang from all four functional requirements, so a change of either touches nearly everything.
+- On 48cc4c4 the driver settled in 8 of 9 runs that finished, still with the old stand-in. The ninth lost a model tool on the way. Three more broke off because the stand-in human no longer knows that canon. The earlier "never" came from a single, unfinished run of an older driver on 7153c98, and I read the reviews of a whole round as if the delivery had ended them.
+- The project is small. A larger contract below one requirement has more to review again after each answer. That it still settles there is not shown.
 - The rates are made up. Only real calls can say how often a reviewer objects.
+
+## Three narrower texts on trial
+
+The ideation thread wrote two trial texts (`v04/archive/2026-12-25-d56-trials.py`). I added a third as a lower bound: the review of an item rests on its direct
+inputs, its children and what a dependency covers, and no longer on the inputs of its inputs. In the second trial text, the first line of `capture` becomes
+`members = basis(ids,g) if not target else ({target.id} | inputs(g[target.id],g) | set(beside)) & g.keys()`. None of the three is canon.
+
+**Reach**, on the shop of the D55 simulation with four system requirements added, 120 items (`dryrun/reach.py`). The shop as written has no system requirement,
+and there the first trial changes nothing. Each cell is a median and a maximum.
+
+| Text | Reviews that one changed requirement ends | Of these, items that neither derive from it nor rely on it | One gap on a requirement, one child revised | One changed design item | Items a review rests on, mean and maximum |
+|---|---|---|---|---|---|
+| Today | 80.5, 105 | 24, 33 | 34, 92 | 41, 74 | 30.0, 83 |
+| Trial 1, narrow basis | 66.5, 89 | 14, 15 | 34, 83 | 27, 48 | 24.7, 82 |
+| Trial 2, narrow basis and context | 53, 76 | 1, 1 | 30, 72 | 12, 29 | 19.7, 49 |
+| Trial 3, direct inputs | 5, 8 | 1, 1 | 5, 10 | 3, 11 | 8.1, 23 |
+
+**Wrong items caught**, same project: of the 84 pairs of a model item and an item that truly relies on it, those where a change of the first ends the review of the second.
+
+| Text | Every link stated | Half of the links below the aggregates left out, five draws | Mean |
+|---|---|---|---|
+| Today | 84 | 83, 78, 78, 73, 75 | 77.4 |
+| Trial 1 | 84 | 82, 77, 77, 73, 75 | 76.8 |
+| Trial 2 | 84 | 76, 74, 73, 71, 73 | 73.4 |
+| Trial 3 | 84 | 72, 69, 66, 65, 67 | 67.8 |
+
+**End to end**, on the dry-run project of 35 items, 24 runs per text with the seeds and rates of the table above.
+
+| Text | Settled | Reviews after the first delivery | One gap on a requirement, one child revised: reviews ended or replaced at once | The same, one child added |
+|---|---|---|---|---|
+| Today | 23 of 24 | 1,540 | 28 (11 answers), 43 (4) | 1 |
+| Trial 1 | Not repeated, see below | | | |
+| Trial 2 | 24 of 24 | 1,379 | 28 (5), 41 (3) | 1 |
+| Trial 3 | 24 of 24 | 1,193 | 9 (5), 10 (2) | 1 |
+
+- Trial 1 gave the same events as today's text in 12 of 12 runs, because the stand-ins never write a system requirement. Its effect shows only in the reach table.
+- 23 and 24 of 24 say nothing about a difference. Once two texts show the reviewer different messages, equal seeds throw different dice.
+- The twelve events of the protocol end the same way on today's text and on trial 2, each fault caught by the same check. They were compared before the stand-in was corrected. The twelve events do not run on the shop.
+- Trials 1 and 2 remove nearly all reviews of items beside or above a changed requirement. What remains are its descendants, and they stay because a basis is transitive. So the transitive basis is the lever for the first cost, and neither of the two trials moves it.
+- Trial 3 moves it, and pays with about ten more of the 84 pairs where authors leave out half of the links. It also trusts the chain: a grandchild is looked at again only if the child between them changed its meaning. 356 of 367 cases hold on it. I did not read the eleven that fail.

@@ -160,8 +160,11 @@ def review(prompt, p, form):
     no = not told and hits("dissent", prompt if fickle else said)
     gap = "One duty has no child." if kids and not no and hits("gap", prompt if fickle else said + " ".join(kids)) else None
     based = '"same_meaning": true or false' in form
+    base = next(iter(items(p.get("Bases")).values()), None)
+    duties = lambda i: {k: v for k, v in i.items() if k not in ("revision", "title")}
+    alike = base is not None and duties(base) == duties(x)         # derived again and come back as it was
     tiers = re.findall(r"`(\w+)`", form.split("then names one tier:")[1].split("\n")[0])
-    return "```json\n" + json.dumps({"agrees": not no, "same_meaning": (not hits("meaning", prompt)) if based else None, "gap": gap, "gap_tier": tiers[0] if gap else None,
+    return "```json\n" + json.dumps({"agrees": not no, "same_meaning": (alike or not hits("meaning", prompt)) if based else None, "gap": gap, "gap_tier": tiers[0] if gap else None,
                                      "note": "The item goes beyond its parents. A narrower text would settle it." if no else "It follows from its parents."}) + "\n```"
 
 

@@ -143,13 +143,15 @@ class Project:
         self.root = pathlib.Path(root)
         self.dir = self.root / ".run"
         self.cfg = json.loads((self.dir / "config.json").read_text(encoding="utf-8"))
-        self.canon = Canon(self.cfg["canon"], self.cfg["harness"])
+        trial = self.dir / "implementation.md"      # a text on trial, for experiments: it takes the place of the commit's
+        self.trial = trial.read_text(encoding="utf-8") if trial.exists() else None
+        self.canon = Canon(self.cfg["canon"], self.cfg["harness"], self.trial)
         self.oracle, self.strict = oracle, strict
         self.events = [json.loads(l) for l in (self.dir / "events.jsonl").read_text(encoding="utf-8").splitlines() if l]
         self.replay()
 
     @staticmethod
-    def init(root, config, seed_text, seed_paths=()):
+    def init(root, config, seed_text, seed_paths=(), trial=None):
         """Start a project. `config`: canon, harness, mode, max_rounds, families, runners [[id, family, scope]],
         roles and the build order the loop reads."""
         d = pathlib.Path(root) / ".run"
@@ -158,6 +160,8 @@ class Project:
         d.mkdir(parents=True, exist_ok=True)
         (d / "config.json").write_text(json.dumps(config | {"seed": seed_text, "seed_paths": list(seed_paths)},
                                                   indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        if trial:
+            (d / "implementation.md").write_text(trial, encoding="utf-8")
         (d / "events.jsonl").write_text("", encoding="utf-8")
         return Project(root)
 

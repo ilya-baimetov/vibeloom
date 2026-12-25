@@ -3,6 +3,7 @@ anything in its message changed, and the count of the reviews that every event e
 
     python3 dryrun/settle.py OUT CANON[,CANON...] RATE[,RATE...] SEED[,SEED...] [--events N]     runs all combinations, four at a time
 
+A CANON is a commit, or COMMIT+FILE for a trial text of the implementation that takes the place of the commit's.
 A RATE such as 8/4 says that 8% of the reviews dissent and 4% name a gap. The rates are made up. They say nothing about real reviewers."""
 import collections, concurrent.futures, itertools, json, os, pathlib, statistics, subprocess, sys
 
@@ -17,24 +18,32 @@ def standing(pj):
         return {(x.id, x.revision) for x in pj.ns["active"]() if x.lifecycle == "current" and pj.ns["latest_review"](x)}
 
 
-def one(root, canon, limit):
-    from human import human
-    from loop import Loop
-    rows, step = [], engine.Project.step
+def watch(rows):
+    "From here on every event of a project adds a row with what it did to the reviews."
+    step = engine.Project.step
 
     def watched(self, ev, n):
         before, had = standing(self), {x.id: x.revision for x in self.ns["active"]() if x.lifecycle == "current"}
         out = step(self, ev, n)
         now = {(x.id, x.revision) for x in self.ns["active"]() if x.lifecycle == "current"}
         subs = [w for w in self.e.work if w._name == "submission"]
-        rows.append({"t": ev["t"], "for": (ev.get("for") or "")[:60], "ended": len((before & now) - standing(self)), "current": len(now),
+        lost = sorted(k for k, _ in (before & now) - standing(self))
+        rows.append({"t": ev["t"], "for": (ev.get("for") or "")[:60], "ended": len(lost), "lost": lost, "current": len(now),
                      "replaced": sum(r > had.get(k, r) for k, r in now), "of_current": sum(r["target"] in {f"{k}@{v}" for k, v in had.items()} for r in ev.get("reviews", [])), "accepted": ev["t"] == "submit" and subs[-1].verdict == "accept",
                      "reviews": len(ev.get("reviews", [])), "gaps": sum(bool(r["gap"]) for r in ev.get("reviews", [])),
                      "dissents": sum(not r["agrees"] for r in ev.get("reviews", [])), "decisions": len(ev.get("decisions", []))})
         return out
     engine.Project.step = watched
-    cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8")) | {"canon": canon}
-    engine.Project.init(root, cfg, "A person keeps a reading list and wants to see what to read next.")
+
+
+def one(root, canon, limit):
+    from human import human
+    from loop import Loop
+    rows, (commit, _, trial) = [], canon.partition("+")
+    watch(rows)
+    cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8")) | {"canon": commit}
+    engine.Project.init(root, cfg, "A person keeps a reading list and wants to see what to read next.",
+                        trial=pathlib.Path(trial).read_text(encoding="utf-8") if trial else None)
     loop, why = Loop(root, say=lambda s: None), ""
     while len(loop.pj.events) < limit:
         why = loop.advance(1)
@@ -73,7 +82,7 @@ def main(out, canons, rates, seeds, limit):
 
     def run(job):
         canon, rate, seed = job
-        name = f"{canon}-{rate.replace('/', '-')}-{seed}"
+        name = f"{canon.replace(canon.partition('+')[2], pathlib.Path(canon).stem) if '+' in canon else canon}-{rate.replace('/', '-')}-{seed}"
         dissent, gap = rate.split("/")
         env = os.environ | {"PATH": f"{HERE / 'bin'}:{os.environ['PATH']}", "STANDIN_FICKLE": "1", "STANDIN_SEED": seed, "STANDIN_FAULTS": f"dissent={dissent},gap={gap}"}
         p = subprocess.run([sys.executable, __file__, "--one", str(out / name), canon, str(limit)], env=env, capture_output=True, text=True)

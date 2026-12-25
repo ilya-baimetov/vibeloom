@@ -10,11 +10,11 @@ ITEM_TASKS = ("derive", "agent", "upward", "repair", "round", "import")
 
 
 class Canon:
-    def __init__(self, commit, harness):
+    def __init__(self, commit, harness, trial=None):
         self.commit, self.harness_path = commit, harness
         self.codae = self.show("v04/cod\u00e6.md")
         self.methodology = self.show("v04/vibeloom-methodology.md")
-        self.implementation = self.show("v04/vibeloom-implementation.md")
+        self.implementation = trial or self.show("v04/vibeloom-implementation.md")
 
     def show(self, path):
         cached = HERE / ".canon" / self.commit / pathlib.Path(path).name

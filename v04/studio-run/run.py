@@ -33,7 +33,7 @@ def init(a):
     if a.fixtures:
         shutil.copytree(a.fixtures, root / "fixtures", dirs_exist_ok=True)
     pj = Project.init(root, json.loads(pathlib.Path(a.config).read_text(encoding="utf-8")), pathlib.Path(a.intent).read_text(encoding="utf-8").strip(), paths)
-    print(f"{root}: canon {pj.cfg['canon']}, trace {pj.trace_hash()}")
+    print(f"{root}: canon {pj.cfg['canon']}{' with an implementation text on trial' if pj.trial else ''}, trace {pj.trace_hash()}")
 
 
 def board(a):
