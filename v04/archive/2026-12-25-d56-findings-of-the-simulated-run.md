@@ -37,7 +37,7 @@ Five defects. In each the engine did something the methodology did not intend, a
 | 2 | 14 | A dispute on a pending downward design revision offered `accept` and took it. The revision turned held, and a second entry asked for a rejection or an edit | That dispute offers rejection and deferral. M6 already said that no accept lifts this hold. Every other dispute keeps its accept | M6 Held conditions; I9 `raise_entry` | `case_a_dissented_design_derivation_offers_no_accept` |
 | 3 | 1, and three found here | With a limit of one round, six gaps in a row were answered and none reached a human: each answer changed the review's inputs and the count began again. Separately, a request that had just been answered was issued again at once, while its answer awaited a decision. Seen for a gap, for a story without a criterion and for a blocked epic | The count goes on through answers. It starts again on gap-free agreement, on a human decision and on dissent over changed inputs. With a limit of three, three gaps are answered and the fourth goes to a human. A pending revision of an item stands in for a repair the item owes, and a pending derivation of the right kind for a realization. When that answer is rejected, the same pass asks again | M2 Request, M4 `reconciled`, M5 Model rounds; I8 `generate`, `match_answers`; I9 `sync_rounds`, `pending_below`, `owes`, `continue_work`, `reconcile_pass` | `case_three_answered_gaps_then_a_human`, `case_an_answer_in_draft_stands_in_for_its_request`, `case_a_removal_in_draft_answers_no_gap`, `case_a_draft_alone_keeps_the_pass_whole` |
 | 4 | 16 | An epic of four requirements lost one. The epic was blocked on the missing parent, a blocked child counted for nothing, and the three requirements that stayed asked for a second epic | A relation to a removed item leaves the child its place under the parents that stay and calls for the child's own repair. Any other violation still voids the place | M3 Kinds; I7 `realization` | `case_a_removed_parent_leaves_the_others_covered`, `case_only_a_lost_relation_leaves_a_child_its_place` |
-| 5 | Checks of D55, point 5 | An imported story whose domain candidate was turned down counted as ready. Another item written under the same ID released it, whatever it meant | An import candidate is held to the exact revisions of its parents and of the earlier-tier items it depends on. Candidates of its own tier may still depend on each other | M6 Held conditions, M8 Import; I9 `import_ready` | `case_an_imported_story_waits_for_the_model_it_depends_on` (restated), `case_imported_components_may_depend_on_each_other` |
+| 5 | Checks of D55, finding 4 | An imported story whose domain candidate was turned down counted as ready. Another item written under the same ID released it, whatever it meant | An import candidate is held to the exact revisions of its parents and of the earlier-tier items it depends on. Candidates of its own tier may still depend on each other | M6 Held conditions, M8 Import; I9 `import_ready` | `case_an_imported_story_waits_for_the_model_it_depends_on` (restated), `case_imported_components_may_depend_on_each_other` |
 
 Text only, for row 13: an accepted decision record about an item settles the point it decides (M4 review criteria), and a ruling binds the one review it cites while such a record carries its point to later reviews (M5 Conflict with code). The mechanism was there: a human's record about an item stands in the basis of its reviews. No sentence told the reviewer or the human.
 
@@ -68,7 +68,7 @@ Each review that runs again has some chance p of raising a new dissent or gap. E
 |---|---|---|
 | k, reviews ended by one change | A review holds the fingerprints of every file its item owns or links to, so one delivery ends the review of every item with a test in a file it touched | Fingerprint the linked elements and not the files. At the build |
 | | A review's context takes each child of the item with that child's whole basis | Take the child as itself. Tried on top of the row below: 6 of 367 cases state today's rule, one of them an earlier explicit decision. Not applied |
-| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, point 4) | Take the child requirement as itself. Tried: 366 of 367 cases hold, and the one that fails states the leak. Not applied, measurement asked of the checks thread |
+| | A system requirement under a contract item pulls in whatever else it hangs from, so a design change ends contract reviews (checks of D55, finding 3) | Take the child requirement as itself. Tried: 366 of 367 cases hold, and the one that fails states the leak. Not applied, measurement asked of the checks thread |
 | | D55's covered children: a changed rule ends 15 to 18 reviews where exact dependencies end 1 to 5 | The price of catching the items a model change makes wrong. Known when chosen |
 | p, the chance a rerun review raises something | A review starts from nothing each time and does not see the last one | When only evidence inputs changed, renew the review on the Evidence criterion alone and let the earlier judgment stand on the others. A proposal, not run |
 | | A human's ruling binds one review, and the next reviewer does not know of it | Decision records, said in the text now |
@@ -77,14 +77,17 @@ My reading: this is the main risk to VibeLoom in practice, ahead of any rule in 
 
 ## 6. The checks' findings on D55
 
-| Point | Judgment |
+Numbered as in section 11 of the [D55 note](2026-12-25-d55-order-and-dependencies.md).
+
+| Finding | Judgment |
 |---|---|
 | 1. A derivation from the story rewrites its criterion under the story's accept. No pass asks for one after a model change | Accepted. It narrows question 5: the approval path exists for children, and what is missing is the request and the same path for a dependent |
 | 2. The write scope follows the dependencies among components | Accepted as a fact. It is what lets one story be delivered through every layer. It belongs to question 2: keep the reach, say it, and narrow what must be proven and read |
-| 3. With half of the fine links left out, D55 and exact dependencies lose the same number of direct catches | Accepted. "Least hurt" was too strong and the note is corrected |
-| 4. A system requirement on a component and a domain item brings the component's design into the bases of the stories | A leak from design into the contract. Section 5 |
-| 5. An imported story whose domain candidate was turned down counts as ready | Fixed here, fix 5 |
-| 6. A decision record on a covered child ends the review of the child, its aggregate and the dependents | As the text says. A cost to know |
+| 3. A system requirement on a component and a domain item brings the component's design into the bases of the stories | A leak from design into the contract. Section 5 |
+| 4. An imported story whose domain candidate was turned down counts as ready | Fixed here, fix 5 |
+| 5. A decision record on a covered child ends the review of the child, its aggregate and the dependents | As the text says. A cost to know |
+| 6. The interface half of `exposed` changes only the pack | No defect, as the checks say |
+| Beside the table: with half of the fine links left out, D55 and exact dependencies lose the same number of direct catches | Accepted. "Least hurt" was too strong, and the D55 note now says so |
 
 ## 7. Runs and limits
 
