@@ -13,6 +13,7 @@ from engine import Malformed, Project, Refused
 from models import CallFailed, Caller
 
 TRIES = 3
+ROOT_FILES = ("Cargo.toml", "src/lib.rs")     # a run whose application is a command adds `src/main.rs` in its configuration
 
 
 class Loop:
@@ -49,6 +50,11 @@ class Loop:
             keep = ("goal", "reasons", "invariants")
             return forms.handoff_prompt(pj, p, brief), lambda t: {k: v for k, v in forms.read_handoff(t).items() if k in keep}
 
+        cap = self.cfg.get("caps", {}).get(tier)
+        if cap and task == "derive":
+            held = sum(ns_tier == tier for ns_tier in map(pj.ns["tier"], pj.ns["live_graph"]()))
+            brief = f"{brief or ''} This tier may hold at most {cap} items in this run and holds {held}. Add no more than the task needs.".strip()
+
         def read(text):
             items, reason = forms.read_items(pj, text, task, tier, roots, p)
             return {"items": items, "reason": reason}
@@ -62,7 +68,7 @@ class Loop:
             return {"kind": "alternative", "argument": said["argument"], "calls": calls}
         tier = pj.ns["tier"](x.id)
         r, more = self.caller.ask_until("reviewer", forms.review_prompt(pj, x, said["argument"]), f"round review {t}",
-                                        lambda text: forms.read_review(text, x, tier))
+                                        lambda text: forms.read_review(text, x, tier, forms.lower_tiers(pj, x)))
         return {"kind": "review", "argument": said["argument"], "calls": calls + more} | self.who("reviewer") | r
 
     # ------------------------------------------------------------ one turn after another
@@ -111,7 +117,7 @@ class Loop:
         reviews = []
         for (q, x), (role, prompt, what) in zip(asked, asks):
             tier = pj.ns["tier"](x.id)
-            r, calls = self.caller.ask_until(role, prompt, what, lambda text: forms.read_review(text, x, tier))
+            r, calls = self.caller.ask_until(role, prompt, what, lambda text: forms.read_review(text, x, tier, forms.lower_tiers(pj, x)))
             reviews.append({"target": pj.name(x), "answers": [q.id], "calls": calls} | self.who("reviewer") | r)
         out = pj.do({"t": "pass", "reviews": reviews})
         no = [r["target"] for r in reviews if not r["agrees"]]
@@ -126,15 +132,17 @@ class Loop:
     def due(self):
         "The generations the open requests call for: (key, task, tier, roots, request IDs)."
         pj, ns = self.pj, self.pj.ns
-        g, out, together = ns["live_graph"](), [], {}
+        g, out, together, parked = ns["live_graph"](), [], {}, self.parked()
         for q, x in self.item_requests():
+            if x.id in parked:
+                continue
             t, kids = pj.name(x), ns["children"](x, ns["live_graph"]())
             if q.kind == "derive":
                 out.append((f"derive {t} {q.detail}", "derive", q.detail, [t], [q.id]))
             elif q.kind == "realization" and isinstance(q.detail, str):
-                tiers = sorted({ns["tier"](k.id) for k in kids}, key=self.rank)
-                if tiers:
-                    out.append((f"gap {t} {q.detail}", "derive", tiers[0], [t], [q.id]))
+                tier = self.gap_tier(t, ns["review_at"](q.detail).gap) or min((ns["tier"](k.id) for k in kids), key=self.rank, default=None)
+                if tier and not self.unsettled(t):
+                    out.append((f"gap {t} {q.detail}", "derive", tier, [t], [q.id]))
             elif q.kind == "realization":
                 kinds = q.detail.detail[1]
                 if any(s.lifecycle == "pending" and x.id in ns["revision_view"](s).derives_from and ns["revision_view"](s).kind in kinds
@@ -160,7 +168,40 @@ class Loop:
             if not (w[0].startswith("realize ") and any(k[0].startswith("realize ") and k[2] == w[2] and k[3][0] in w[3] and w[3][0] in k[3]
                                                         and k[0].split(" ", 2)[2] == w[0].split(" ", 2)[2] for k in kept)):
                 kept.append(w)
-        return kept
+        return self.apart(kept, g)
+
+    def apart(self, rows, g):
+        """The generations that can go together. One that would write an item which an earlier one writes waits for the next turn,
+        so an item never has two pending revisions of the same batch. A derivation goes before a repair of the same item,
+        because it may put the fault right."""
+        ns, taken, out = self.pj.ns, set(), []
+        for w in sorted(rows, key=lambda w: (self.rank(w[2]), w[1] != "derive")):
+            x = self.pj.state(w[3][0])
+            writes = {c.id for c in ns["children"](x, g) if ns["tier"](c.id) == w[2]} if w[0].startswith("derive ") else {x.id} if w[1] != "derive" else set()
+            if not writes & taken:
+                out.append(w)
+            taken |= writes
+        return out
+
+    def parked(self):
+        """The items outside the slice: nothing is derived from them in this run. The operator's `note` events name them, so the
+        trace shows when an item was parked and why. Their coverage findings stay open."""
+        out = set()
+        for ev in self.pj.events:
+            out = (out | set(ev.get("park", []))) - set(ev.get("unpark", []))
+        return out
+
+    def unsettled(self, target):
+        """Whether the gaps of a revision were answered as often as the configuration allows. Each answer changes the basis of the
+        next review, so the canon's own count starts again with it and never brings such a gap to a human."""
+        return len([ev for ev in self.pj.events if ev["t"] == "generate" and (ev.get("for") or "").startswith(f"gap {target} ")]) >= self.cfg["max_rounds"]
+
+    def gap_tier(self, target, gap):
+        "The tier the reviewer named with a gap. The canon's review has no field for it, so it stands in the event alone."
+        for ev in reversed(self.pj.events):
+            for r in ev.get("reviews", []) + ev.get("rounds", []):
+                if r.get("gap") == gap and r.get("target", target) == target:
+                    return r.get("gap_tier")
 
     def companions(self, id, kinds, g):
         """Items the kinds asked for may or must also name as parents: those within two derivation steps of the root and, for a
@@ -233,6 +274,13 @@ class Loop:
         self.caller.ahead(asks)
 
     def derive(self):
+        ns = self.pj.ns
+        for q, x in self.item_requests():
+            t = self.pj.name(x)
+            if q.kind == "realization" and isinstance(q.detail, str) and self.unsettled(t):
+                said = self.report(f"gaps {t}", f"{t} still leaves an obligation open after {self.cfg['max_rounds']} answers: {ns['review_at'](q.detail).gap}", [x.id])
+                if said:
+                    return said
         rows = [w for w in self.due() if len(self.tried(w[0])) <= TRIES]
         if not rows:
             return None
@@ -253,28 +301,31 @@ class Loop:
             return None
         if not live and not self.tried("seed"):
             return self.generate("seed", "agent", "intent", [], [], self.cfg.get("intent_brief"))
-        for n, step in enumerate(self.cfg.get("build", [])):
-            kinds = set(step["kinds"])
+        for step in self.cfg.get("build", []):
+            kinds, name, new = set(step["kinds"]), f"step {step['tier']} {' '.join(step['kinds'])}", []
             of = lambda ks: [f"{k}@{ns['current'](k).revision}" for k in sorted(live) if live[k].kind in ks]
-            if "all" in step:
+            if "all" in step:                   # once for all roots, and again when roots arrive that no earlier attempt had
+                name += " from all " + " ".join(step["all"])
+                had = {r.split("@")[0] for ev in pj.events if (ev.get("for") or "").startswith(name) and ev.get("drafts") and ev["drafts"][0]["ok"]
+                       for r in ev["roots"]}
                 roots = of(step["all"])
-                made = any(c.kind in kinds for r in roots for c in ns["children"](live[r.split("@")[0]], live))
-                rows = [(f"step {n}", roots)] if roots and not made else []
+                new = [r for r in roots if r.split("@")[0] not in had]
+                rows = [(f"{name}: {' '.join(new)}", new + [r for r in roots if r not in new])] if new else []
+                new = new if had else []
             else:
-                rows = [(f"step {n} {t.split('@')[0]}", [t] + self.companions(t.split("@")[0], kinds, live)) for t in of([step["each"]])
+                rows = [(f"{name} from {t.split('@')[0]}", [t] + self.companions(t.split("@")[0], kinds, live)) for t in of([step["each"]])
                         if not any(c.kind in kinds for c in ns["children"](live[t.split("@")[0]], live))]
             brief = f"Derive the items of the kinds {', '.join(step['kinds'])} that the targets call for. {step.get('brief', '')}".strip()
+            if new:
+                brief += (f" {' '.join(new)} came after the others. Return an existing item with it among the parents where that item now serves it "
+                          "too, and add an item only where none does.")
             rows = [(key, "derive", step["tier"], roots, [], brief) for key, roots in rows
-                    if not any(ev["drafts"][0]["ok"] and self.took(ev) for ev in self.tried(key) if ev.get("drafts"))]
+                    if not any(ev["drafts"][0]["ok"] for ev in self.tried(key) if ev.get("drafts"))]
             self.ahead(rows)
             did = self.all_of(rows)
             if did:
                 return did
         return None
-
-    def took(self, ev):
-        "A step is done once its answer was admitted, also where a human then rejected what it wrote: the request that follows asks again."
-        return True
 
     # -- code
     def owed_code(self):
@@ -286,10 +337,10 @@ class Loop:
             return None
         pj, ns = self.pj, self.pj.ns
         owed = self.owed_code()
-        if not owed or any(q.kind == "realization" for q, _ in self.item_requests()):
+        if not owed:
             return None
         g = ns["live_graph"]()
-        lost = [n for n in ("Cargo.toml", "src/lib.rs") if len(ns["owners"](n, g)) != 1]
+        lost = [n for n in self.cfg.get("root_files", ROOT_FILES) if len(ns["owners"](n, g)) != 1]
         if lost:
             return self.report("root files", f"no single component owns {' and '.join(lost)}, so no code can be delivered", [])
         ids = sorted({x.id for _, x in owed})
@@ -302,14 +353,22 @@ class Loop:
 
     def governing(self, ids, g):
         """The governing items: the stories first, then what is owed, the contexts of the domain components and the owners of the
-        crate's root files, so that the write scope reaches every file the work touches."""
+        crate's root files, so that the write scope reaches every file the work touches. The items that the accepted tests of
+        those files name join them: a submission that changes such a file answers for them too (canon, I8 `impact`), and the
+        handoff would not hold them otherwise."""
         ns = self.pj.ns
         up = ns["closure"](set(ids), lambda k: set(g[k].derives_from) & g.keys())
         stories = [k for k in sorted(up) if g[k].kind == "story"]
         contexts = [k for k in sorted(g) if g[k].kind == "bounded_context" and any(ns["hosts"](c, k, g) for c in g.values())]
-        roots = [c.id for n in ("Cargo.toml", "src/lib.rs", "src/main.rs") for c in ns["owners"](n, g)]
-        out = list(dict.fromkeys(stories + ids + contexts + roots))
-        return [f"{k}@{ns['current'](k).revision}" for k in out]
+        roots = [c.id for n in (*ROOT_FILES, "src/main.rs") for c in ns["owners"](n, g)]
+        a, out = ns["accepted"](), list(dict.fromkeys(stories + ids + contexts + roots))
+        while True:
+            scope = ns["scope_paths"](ns["generation_basis"]("handoff", None, [ns["ref"](ns["current"](k)) for k in out], g, a))
+            more = sorted({k for t in a.tests if any(ns["inside"](p, scope) for p in [t.artifact, *t.exercises]) for k in ns["tags"](t, "ears")
+                           if k in g} - set(out))
+            if not more:
+                return [f"{k}@{ns['current'](k).revision}" for k in out]
+            out += more
 
 
 def scratch(root, work):

@@ -27,7 +27,8 @@ def change(root, label):
     def edited(accept=True):
         said = events.edit(loop, label)
         say(said)
-        if accept:
+        if accept:                          # the review comes first: only then can a rewording count as editorial (M5)
+            say(str(loop.review(pending=True)))
             ids = said.split(": ")[1].split(";")[0].split()
             say(events.decide(loop, [{"action": "accept", "targets": [k], "reason": "This is what I want."} for k in ids]))
 

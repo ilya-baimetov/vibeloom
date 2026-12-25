@@ -19,10 +19,10 @@ ITEM_FORM = """Answer with item sections as the paragraph "Item files" describes
 
 REVIEW_FORM = """Judge the one item under `# Targets` against the review criteria. Answer with one JSON object and nothing else:
 
-{"agrees": true or false, "same_meaning": %(same)s, "gap": null or "the obligation that the item's children leave unrefined", "note": "one to three sentences"}
+{"agrees": true or false, "same_meaning": %(same)s, "gap": null or "the obligation that the item's children leave unrefined", "gap_tier": null or "the tier the missing child belongs to", "note": "one to three sentences"}
 
 - `agrees` is false when any applicable criterion except Completeness fails. The note then names the criterion, what fails and what would settle it.
-- `gap` concerns Completeness alone. It is a string only where the item has children and they leave an obligation of the item open. An item without children has no gap: the coverage check reports it.
+- `gap` concerns Completeness alone. It is a string only where the item has children and they leave an obligation of the item open. An item without children has no gap: the coverage check reports it. `gap_tier` then names one tier: %(tiers)s.
 - %(meaning)s
 - The note is required for every dissent and for every item of the system tier."""
 
@@ -102,6 +102,11 @@ def item_prompt(pj, task, tier, p, seed, paths, requests, brief):
 def outcome(pj, q, tier):
     "One request in words: what its receipt asks for and what would answer it (I8 `matches`)."
     x, d = pj.name(pj.ns["item_rev"](q.subjects[0].ref, q.subjects[0].revision)), q.detail
+    if q.kind == "derive" and pj.item_of(pj.ns["item_rev"](q.subjects[0].ref, q.subjects[0].revision)).removed:
+        id = q.subjects[0].ref
+        return (f"{id} is removed from the contract. Return every existing child of {id} at this tier as a whole section and without {id} "
+                f"among its parents: changed where it loses something with {id}, unchanged where its other parents still call for it, and "
+                f"with `removed: true` where no other parent does.")
     if q.kind == "derive":
         return (f"{x} is new in its present meaning. Derive its children at this tier again. Return every existing child of {x} at "
                 f"this tier as a whole section: changed where {x} now requires it, unchanged where it still fits, and with "
@@ -109,7 +114,8 @@ def outcome(pj, q, tier):
     if q.kind == "realization" and isinstance(d, str):
         return f"A review found that the children of {x} leave an obligation open: {pj.ns['review_at'](d).gap} Add or revise children so that they cover it."
     if q.kind == "realization":
-        return f"{x} needs at least one child of the kind {' or '.join(sorted(d.detail[1]))}."
+        return (f"{x} needs at least one child of the kind {' or '.join(sorted(d.detail[1]))}. Where an existing item of that kind now serves {x} too, "
+                f"return that item with {x} added to its parents.")
     if q.kind == "repair" and d == "replacement":
         ruling = [r for r in pj.ns["rulings"]("dispute") if r.action == "reject" and any(t.id == q.subjects[0].ref for t in r.targets)]
         return f"A human asked to replace {x}: {ruling[-1].reason if ruling else 'see the dispute'}"
@@ -120,12 +126,18 @@ def outcome(pj, q, tier):
     return f"{q.kind} of {x}: {pj.detail(d)}"
 
 
+def lower_tiers(pj, x):
+    "The tiers whose kinds may take an item of this kind as a parent."
+    fx, kind = pj.fx, pj.item_of(pj.ns["ref"](x)).kind
+    return sorted({fx.KIND_TIER[k] for k, (groups, more) in fx.PARENTS.items() if kind in set(more).union(*(s for _, _, s in groups))})
+
+
 def review_prompt(pj, x, argument=None):
     ns = pj.ns
     p, b = ns["review_pack"](x), ns["context"](x)
     code = {row[0]: pj.read_code_file(row[0]) for row in b.code}
     based = x.base is not None
-    form = REVIEW_FORM % {"same": "true or false" if based else "null", "meaning": (
+    form = REVIEW_FORM % {"tiers": " or ".join(f"`{t}`" for t in lower_tiers(pj, x)) or "none, because nothing derives from this kind", "same": "true or false" if based else "null", "meaning": (
         "`same_meaning` is true only where the item under `# Targets` obliges exactly what its base under `# Bases` obliges."
         if based else "`same_meaning` is null, because this revision has no base.")}
     said = ("# Answer of the author\n\nAn earlier review dissented. The author answers:\n\n"
@@ -182,15 +194,17 @@ def words(v):
     return isinstance(v, str) and bool(v.strip())
 
 
-def read_review(text, x, tier):
+def read_review(text, x, tier, lower=()):
     d = json_answer(text, {"agrees": lambda v: isinstance(v, bool), "gap": lambda v: v is None or words(v)})
     d.setdefault("note", None)
     if not words(d["note"]) and (not d["agrees"] or tier == "system"):
         raise Malformed("this review needs a note")
+    if d["gap"] and lower and d.get("gap_tier") not in lower:
+        raise Malformed(f"`gap_tier` must name the tier the missing child belongs to: {' or '.join(lower)}")
     if x.base is not None and not isinstance(d.get("same_meaning"), bool):
         raise Malformed("`same_meaning` must be true or false, because the revision has a base")
     return {"agrees": d["agrees"], "same_meaning": d.get("same_meaning") if x.base is not None else None,
-            "gap": d["gap"], "note": d["note"]}
+            "gap": d["gap"], "gap_tier": d.get("gap_tier") if d["gap"] else None, "note": d["note"]}
 
 
 def read_round(text):
@@ -258,7 +272,8 @@ def structural_faults(pj, g, made):
     after = ns["structural"]({k: v for k, v in g.items() if k not in {i.id for i in made if i.removed}} | views, a)
     ids = set(views)
     said = [f"{f.check} finds {pj.plain(f.detail)} at {', '.join(s.ref for s in f.subjects)}" for f in after
-            if f not in before and any(s.type == "item" and s.ref in ids for s in f.subjects)]
+            if (f not in before or pj.plain(f.detail).startswith("missing"))
+            and any(s.type == "item" and s.ref in ids for s in f.subjects)]
     labels = {v: k for k, v in names.items()}
     return [re.sub(r"[A-Z]+-99\d{3}", lambda m: labels.get(m.group(0), m.group(0)), l) for l in said]
 

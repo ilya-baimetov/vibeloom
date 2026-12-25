@@ -155,7 +155,8 @@ def review(prompt, p, form):
     has_children = any(x["id"] in i.get("derives_from", []) for i in items(p.get("Near")).values())
     gap = "One duty has no child." if has_children and not no and hits("gap", prompt) else None
     based = '"same_meaning": true or false' in form
-    return "```json\n" + json.dumps({"agrees": not no, "same_meaning": (not hits("meaning", prompt)) if based else None, "gap": gap,
+    tiers = re.findall(r"`(\w+)`", form.split("then names one tier:")[1].split("\n")[0])
+    return "```json\n" + json.dumps({"agrees": not no, "same_meaning": (not hits("meaning", prompt)) if based else None, "gap": gap, "gap_tier": tiers[0] if gap else None,
                                      "note": "The item goes beyond its parents. A narrower text would settle it." if no else "It follows from its parents."}) + "\n```"
 
 
@@ -177,6 +178,11 @@ def draft(prompt, p, task):
             kind = m.group(2).split(" or ")[-1]
             if kind == "epic" and out:
                 continue
+            box = next((i for i in pool.values() if kind == "container" and i["kind"] == kind and not i["id"].startswith("SYS-c") and pool[m.group(1)]["kind"] in
+                        {pool[q]["kind"] for q in i["derives_from"] if q in pool}), None)
+            if box:                             # a further screen joins the unit that runs the others
+                out[box["id"]] = box | {"derives_from": [*box["derives_from"], m.group(1)]}
+                continue
             for k in range({"acceptance_criterion": 2, "story": 3, "interaction": 2}.get(kind, 1)):
                 add("component" if kind == "component" else kind, m.group(1), k)
         elif m := re.search(r"Derive the items of the kinds? (.+?) that", line):
@@ -186,20 +192,32 @@ def draft(prompt, p, task):
         elif m := re.search(r"children of ([A-Z]+-\d+)@\d+ leave an obligation open", line):
             kids = [i for i in pool.values() if m.group(1) in i["derives_from"]
                     and i["id"].startswith(PREFIX[re.search(r"tier: (\w+)", task).group(1)])]
-            add(kids[0]["kind"], m.group(1), 5)
+            prefix = PREFIX[re.search(r"tier: (\w+)", task).group(1)]
+            add(kids[0]["kind"] if kids else next(k for k, need in NEED.items() if TIER[k] == prefix and pool[m.group(1)]["kind"] in set().union(*need)),
+                m.group(1), 5)
         elif m := re.search(r"([A-Z]+-\d+)@\d+ is new in its present meaning", line):
             tier = re.search(r"tier: (\w+)", task).group(1)
             prefix = PREFIX[tier]
             for i in pool.values():
                 if m.group(1) in i["derives_from"] and i["id"].startswith(prefix + "-"):
                     out[i["id"]] = i
-        elif m := re.search(r"(?:revision of|replace|Repair) ([A-Z]+-\d+)@\d+", line):
-            out[m.group(1)] = pool[m.group(1)] | {"text": narrower(pool[m.group(1)]["text"], n)}
+        elif m := re.search(r"([A-Z]+-\d+) is removed from the contract", line):
+            for i in pool.values():
+                if m.group(1) in i["derives_from"] and i["id"].startswith(PREFIX[re.search(r"tier: (\w+)", task).group(1)] + "-"):
+                    out[i["id"]] = without(i, {m.group(1)})
+        elif m := re.search(r"(?:revision of|replace|Repair) ([A-Z]+-\d+)@\d+(.*)", line):
+            i = pool[m.group(1)]
+            out[i["id"]] = without(i, set(i["derives_from"]) - pool.keys()) if "missing" in m.group(2) else i | {"text": narrower(i["text"], n)}
     if not out:
         r = pool[roots[0]]
         out[r["id"]] = r | {"text": narrower(r["text"], n)}
     head = "" if name == "derive" else "Reason: The review asks for a narrower text.\n\n"
     return head + "\n".join(section(i) for i in out.values())
+
+
+def without(i, gone):
+    left = [q for q in i["derives_from"] if q not in gone]
+    return i | ({"derives_from": left} if left else {"removed": True})
 
 
 def narrower(text, n):

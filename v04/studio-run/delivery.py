@@ -34,7 +34,7 @@ Answer with the complete text of every test file you add or change:
 (the file)
 === END
 
-Write test files inside the write scope only (`<folder>/tests/`), and nothing outside the file blocks."""
+A file you write replaces the one that stands: keep in it the existing tests that still hold. Write test files inside the write scope only (`<folder>/tests/`), and nothing outside the file blocks."""
 
 CODE = """# Answer
 
@@ -46,7 +46,7 @@ Answer with the complete text of every file you add or change:
 (the file)
 === END
 
-Write files inside the write scope only, no test files and no `Cargo.lock`, and nothing outside the file blocks."""
+A file you write replaces the one that stands. Write files inside the write scope only, no test files and no `Cargo.lock`, and nothing outside the file blocks."""
 
 AGAIN = """# Result of the last attempt
 
@@ -283,7 +283,7 @@ class Delivery:
         "Send a failure to the one who can put it right, and take their files."
         at = re.findall(r"--> (src/\S+?):\d+", scan["output"] or "") if not scan["built"] else []
         tests_only = bool(at) and all("/tests/" in p for p in at)
-        lacking = scan["built"] and any(f.check == "coverage" for f in found) and not any(f.check in ("run", "signatures", "graph") for f in found)
+        lacking = scan["built"] and any(f.check == "coverage" and f.detail == "tests" for f in found)
         said = self.words(scan, found)
         if scan["built"]:
             want = {d["path"]: d["sig"] for d in self.declared}

@@ -34,9 +34,16 @@ def edit(loop, label=None):
     return f"{len(edits)} edit(s): {' '.join(sorted(edits))}; promoted {len(out['promoted'])}"
 
 
+def park(loop, ids, reason):
+    "Items the slice does not need. The loop derives nothing from them."
+    loop.pj.do({"t": "note", "park": list(ids), "text": reason})
+    return f"parked {' '.join(ids)}"
+
+
 def decide(loop, rows, label=None):
     """The human's decisions. A row: action, reason, and `entry` (ATT ID) or `targets` (a bare ID names the human's own edit).
-    `redirect` lists the items to revisit."""
+    `redirect` lists the items to revisit. A batch decides a revision once. Where a revision has a dispute among its open
+    entries, the decision goes through that one, because an accept there also upholds the revision (canon, M6)."""
     out = loop.pj.do({"t": "pass", "decisions": rows, "label": label})
     return f"{len(rows)} decision(s); promoted {' '.join(out['promoted']) or 'nothing'}" + (
         "; THE SPECIFICATION REFUSED THE BATCH" if out["refused_decisions"] else "")

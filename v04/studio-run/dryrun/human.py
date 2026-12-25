@@ -4,8 +4,11 @@ import collections, hashlib
 
 def human(loop, reject=0):
     "Answers every open entry: accepts, and now and then rejects a pending revision."
-    pj, rows = loop.pj, []
-    for q in pj.open_entries():
+    pj, rows, done = loop.pj, [], set()
+    for q in sorted(pj.open_entries(), key=lambda q: q["type"] != "dispute"):
+        if done & set(q["targets"]):            # a batch decides a revision once, and through its dispute where it has one (M6)
+            continue
+        done |= set(q["targets"])
         pick = int(hashlib.sha256((q["id"] + "".join(q["targets"])).encode()).hexdigest(), 16) % 100
         action = "accept" if "accept" in q["options"] else "defer"
         d = {"action": action, "entry": q["id"], "reason": "It says what I want."}

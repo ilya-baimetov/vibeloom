@@ -1,0 +1,16 @@
+{
+ "schema": "0.4.0",
+ "mode": "pm",
+ "max_rounds": 1,
+ "families": [
+  "family-a",
+  "family-b"
+ ],
+ "runners": [
+  {
+   "id": "unit",
+   "family": "tests",
+   "scope": "workspace"
+  }
+ ]
+}

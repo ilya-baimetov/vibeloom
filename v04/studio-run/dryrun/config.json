@@ -9,6 +9,7 @@
   "hotfixer": {"cli": "agy", "model": "gemini-4-neon-xhigh", "family": "google", "effort": "xhigh"}
  },
  "order": ["intent", "prd", "domain", "usm", "ux", "system"],
+ "caps": {"prd": 7, "domain": 7, "usm": 12, "ux": 3, "system": 6},
  "together": ["epic"],
  "build": [
   {"all": ["functional_requirement"], "kinds": ["bounded_context"], "tier": "domain"},

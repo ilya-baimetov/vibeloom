@@ -1,0 +1,727 @@
+{
+ "schema": "0.4.0",
+ "change": "CHG-028",
+ "entries": [
+  {
+   "id": "ATT-017",
+   "type": "report",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "The intent does not say who may change the limit of three books."
+   ],
+   "targets": [],
+   "refs": [
+    {
+     "id": "INT-004",
+     "revision": 1,
+     "tier": "intent",
+     "kind": "constraint",
+     "title": "Three books",
+     "text": "A member has at most three books at a time.",
+     "derives_from": [],
+     "lifecycle": "current",
+     "origin": "agent",
+     "removed": false,
+     "status": "unverified",
+     "base": null,
+     "decision": {
+      "id": "DEC-004",
+      "by": "human",
+      "action": "accept",
+      "entry_id": "ATT-004",
+      "redirect": [],
+      "reason": "This is the library I run."
+     },
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-006/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": null,
+       "note": "It follows from its parents.",
+       "latest": false
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "near": [
+    {
+     "id": "PRD-003",
+     "revision": 1,
+     "kind": "product_constraint",
+     "title": "Refuse a fourth loan",
+     "text": "If a member has three open loans, then the system shall refuse a further one."
+    }
+   ],
+   "impact": [
+    "DOM-001",
+    "INT-002",
+    "INT-003",
+    "INT-004",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "USM-001"
+   ]
+  },
+  {
+   "id": "ATT-009",
+   "type": "dispute",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "CHG-018/reviews/1"
+   ],
+   "targets": [
+    {
+     "id": "INT-003",
+     "revision": 1,
+     "tier": "intent",
+     "kind": "capability",
+     "title": "Return a book",
+     "text": "A member returns a book, and a late return is noticed.",
+     "derives_from": [],
+     "lifecycle": "current",
+     "origin": "agent",
+     "removed": false,
+     "status": "drift",
+     "base": null,
+     "decision": {
+      "id": "DEC-003",
+      "by": "human",
+      "action": "accept",
+      "entry_id": "ATT-003",
+      "redirect": [],
+      "reason": "This is the library I run."
+     },
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-005/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": null,
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-015/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": "A late return is noticed: no child says what happens then.",
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-018/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: showing the days late once does not make a late return noticed.",
+       "latest": false
+      },
+      {
+       "key": "CHG-018/reviews/1",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: a return is noticed later only when something keeps it.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "PRD-002",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Close a loan",
+     "text": "When a member returns a book, the system shall close the loan."
+    },
+    {
+     "id": "PRD-004",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Show a late return",
+     "text": "When a member returns a book after the day it is due, the system shall show how many days late it is."
+    }
+   ],
+   "impact": [
+    "DOM-001",
+    "INT-003",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "USM-001"
+   ]
+  },
+  {
+   "id": "ATT-010",
+   "type": "gap",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "CHG-018/reviews/1"
+   ],
+   "targets": [
+    {
+     "id": "INT-003",
+     "revision": 1,
+     "tier": "intent",
+     "kind": "capability",
+     "title": "Return a book",
+     "text": "A member returns a book, and a late return is noticed.",
+     "derives_from": [],
+     "lifecycle": "current",
+     "origin": "agent",
+     "removed": false,
+     "status": "drift",
+     "base": null,
+     "decision": {
+      "id": "DEC-003",
+      "by": "human",
+      "action": "accept",
+      "entry_id": "ATT-003",
+      "redirect": [],
+      "reason": "This is the library I run."
+     },
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-005/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": null,
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-015/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": "A late return is noticed: no child says what happens then.",
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-018/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: showing the days late once does not make a late return noticed.",
+       "latest": false
+      },
+      {
+       "key": "CHG-018/reviews/1",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: a return is noticed later only when something keeps it.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "PRD-002",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Close a loan",
+     "text": "When a member returns a book, the system shall close the loan."
+    },
+    {
+     "id": "PRD-004",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Show a late return",
+     "text": "When a member returns a book after the day it is due, the system shall show how many days late it is."
+    }
+   ],
+   "impact": [
+    "DOM-001",
+    "INT-003",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "USM-001"
+   ]
+  },
+  {
+   "id": "ATT-016",
+   "type": "held",
+   "options": [
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "ears-form: syntax"
+   ],
+   "targets": [
+    {
+     "id": "PRD-001",
+     "revision": 2,
+     "tier": "prd",
+     "kind": "functional_requirement",
+     "title": "Record a loan",
+     "text": "Loans should be recorded with the day they are due.",
+     "derives_from": [
+      "INT-002"
+     ],
+     "lifecycle": "pending",
+     "origin": "human",
+     "removed": false,
+     "status": "drift",
+     "base": {
+      "revision": 1,
+      "title": "Record a loan",
+      "text": "When a member borrows a book, the system shall record the loan with the day it is due."
+     },
+     "decision": {
+      "id": "DEC-009",
+      "by": "human",
+      "action": "accept",
+      "entry_id": null,
+      "redirect": [],
+      "reason": "Shorter."
+     },
+     "findings": [
+      {
+       "check": "ears-form",
+       "disposition": "block",
+       "detail": "syntax"
+      }
+     ],
+     "reviews": [],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "INT-001",
+     "revision": 1,
+     "kind": "term",
+     "title": "Loan",
+     "text": "The lending of one book to one member until the day it is due."
+    },
+    {
+     "id": "INT-002",
+     "revision": 1,
+     "kind": "capability",
+     "title": "Borrow a book",
+     "text": "A member borrows a book and knows when it is due."
+    },
+    {
+     "id": "INT-004",
+     "revision": 1,
+     "kind": "constraint",
+     "title": "Three books",
+     "text": "A member has at most three books at a time."
+    }
+   ],
+   "impact": [
+    "DOM-001",
+    "INT-002",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "USM-001"
+   ]
+  },
+  {
+   "id": "ATT-014",
+   "type": "proposal",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "The desk already refuses members with a late loan.",
+    "direct decision"
+   ],
+   "targets": [
+    {
+     "id": "PRD-003",
+     "revision": 2,
+     "tier": "prd",
+     "kind": "product_constraint",
+     "title": "Refuse a fourth loan",
+     "text": "If a member has three open loans or a late one, then the system shall refuse a further one.",
+     "derives_from": [
+      "INT-004"
+     ],
+     "lifecycle": "pending",
+     "origin": "upward",
+     "removed": false,
+     "status": "unverified",
+     "base": {
+      "revision": 1,
+      "title": "Refuse a fourth loan",
+      "text": "If a member has three open loans, then the system shall refuse a further one."
+     },
+     "decision": null,
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-025/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": false,
+       "gap": null,
+       "note": "The limit now also covers late loans.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "INT-001",
+     "revision": 1,
+     "kind": "term",
+     "title": "Loan",
+     "text": "The lending of one book to one member until the day it is due."
+    },
+    {
+     "id": "INT-004",
+     "revision": 1,
+     "kind": "constraint",
+     "title": "Three books",
+     "text": "A member has at most three books at a time."
+    }
+   ],
+   "impact": [
+    "DOM-001",
+    "INT-004",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003"
+   ]
+  },
+  {
+   "id": "ATT-013",
+   "type": "approval",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "direct decision"
+   ],
+   "targets": [
+    {
+     "id": "DOM-001",
+     "revision": 1,
+     "tier": "domain",
+     "kind": "bounded_context",
+     "title": "Lending",
+     "text": "Books, members and the loans between them.",
+     "derives_from": [
+      "PRD-001",
+      "PRD-002",
+      "PRD-003"
+     ],
+     "lifecycle": "pending",
+     "origin": "downward",
+     "removed": false,
+     "status": "unverified",
+     "base": null,
+     "decision": {
+      "id": "DEC-008",
+      "by": "human",
+      "action": "defer",
+      "entry_id": "ATT-013",
+      "redirect": [],
+      "reason": "After the story map is settled."
+     },
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-022/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": null,
+       "note": "It follows from its parents.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "INT-001",
+     "revision": 1,
+     "kind": "term",
+     "title": "Loan",
+     "text": "The lending of one book to one member until the day it is due."
+    },
+    {
+     "id": "INT-004",
+     "revision": 1,
+     "kind": "constraint",
+     "title": "Three books",
+     "text": "A member has at most three books at a time."
+    },
+    {
+     "id": "PRD-001",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Record a loan",
+     "text": "When a member borrows a book, the system shall record the loan with the day it is due."
+    },
+    {
+     "id": "PRD-002",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Close a loan",
+     "text": "When a member returns a book, the system shall close the loan."
+    },
+    {
+     "id": "PRD-003",
+     "revision": 1,
+     "kind": "product_constraint",
+     "title": "Refuse a fourth loan",
+     "text": "If a member has three open loans, then the system shall refuse a further one."
+    }
+   ],
+   "impact": [
+    "DOM-001",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003"
+   ]
+  },
+  {
+   "id": "ATT-011",
+   "type": "approval",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "direct decision"
+   ],
+   "targets": [
+    {
+     "id": "USM-001",
+     "revision": 1,
+     "tier": "usm",
+     "kind": "epic",
+     "title": "Lending at the desk",
+     "text": "Members borrow, return and reserve books at the desk.",
+     "derives_from": [
+      "PRD-001",
+      "PRD-002"
+     ],
+     "lifecycle": "pending",
+     "origin": "downward",
+     "removed": false,
+     "status": "drift",
+     "base": null,
+     "decision": null,
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-020/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": null,
+       "note": "Faithful refinement: the epic lets members reserve books, and no requirement does.",
+       "latest": false
+      },
+      {
+       "key": "CHG-020/reviews/1",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": null,
+       "note": "Faithful refinement: no requirement speaks of reserving a book.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "INT-004",
+     "revision": 1,
+     "kind": "constraint",
+     "title": "Three books",
+     "text": "A member has at most three books at a time."
+    },
+    {
+     "id": "PRD-001",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Record a loan",
+     "text": "When a member borrows a book, the system shall record the loan with the day it is due."
+    },
+    {
+     "id": "PRD-002",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Close a loan",
+     "text": "When a member returns a book, the system shall close the loan."
+    }
+   ],
+   "impact": [
+    "PRD-001",
+    "PRD-002",
+    "USM-001"
+   ]
+  },
+  {
+   "id": "ATT-012",
+   "type": "dispute",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "CHG-020/reviews/1"
+   ],
+   "targets": [
+    {
+     "id": "USM-001",
+     "revision": 1,
+     "tier": "usm",
+     "kind": "epic",
+     "title": "Lending at the desk",
+     "text": "Members borrow, return and reserve books at the desk.",
+     "derives_from": [
+      "PRD-001",
+      "PRD-002"
+     ],
+     "lifecycle": "pending",
+     "origin": "downward",
+     "removed": false,
+     "status": "drift",
+     "base": null,
+     "decision": null,
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-020/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": null,
+       "note": "Faithful refinement: the epic lets members reserve books, and no requirement does.",
+       "latest": false
+      },
+      {
+       "key": "CHG-020/reviews/1",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": null,
+       "note": "Faithful refinement: no requirement speaks of reserving a book.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "INT-004",
+     "revision": 1,
+     "kind": "constraint",
+     "title": "Three books",
+     "text": "A member has at most three books at a time."
+    },
+    {
+     "id": "PRD-001",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Record a loan",
+     "text": "When a member borrows a book, the system shall record the loan with the day it is due."
+    },
+    {
+     "id": "PRD-002",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Close a loan",
+     "text": "When a member returns a book, the system shall close the loan."
+    }
+   ],
+   "impact": [
+    "PRD-001",
+    "PRD-002",
+    "USM-001"
+   ]
+  }
+ ],
+ "pending": [
+  "USM-001@1",
+  "DOM-001@1",
+  "PRD-003@2",
+  "PRD-001@2"
+ ],
+ "held": [
+  "PRD-001@2"
+ ],
+ "unsubmitted": {},
+ "record_findings": [],
+ "digest": [
+  "PRD-004@1"
+ ]
+}
