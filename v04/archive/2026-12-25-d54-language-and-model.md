@@ -22,11 +22,12 @@ The question holds two things under one name. Split them and each has a clear pl
 | The model proper: bounded contexts, aggregates, entities, value objects, invariants | Beside the story map. Both derive from the product tier, neither from the other | The model says what the business is. The story map says in which slices users get it. A durable structure does not derive from a delivery slice, and a slice does not wait for the structure |
 | UX | Below the story map, as before | A screen exists to serve a story |
 
-They do feed each other, through three paths that form no cycle:
+They do feed each other, through four paths that form no cycle:
 
 1. **The terms.** A story and an aggregate that use the same word are bound by the same term. A change to its meaning reopens both.
 2. **The product tier.** What a story shows the product tier to lack goes up as a proposal, a human accepts it, and the model derives from it again. The same holds from the model to the story map.
-3. **Delegated work.** A handoff that delivers a story takes the model items whose code it changes among its governing items. Their tests then run against one body of code, and a criterion that contradicts an invariant fails there.
+3. **The rules of the model.** Story-map work reads every invariant of the model, and a review holds a story within them (criterion Model). An invariant stands in no story's basis, so a rule that changes later reopens no story.
+4. **Delegated work.** A handoff that delivers a story takes among its governing items the bounded contexts whose code it changes and the invariants that code shall keep. Their tests then run against one body of code, and a criterion that contradicts an invariant fails there.
 
 ```
                  intent   terms . capabilities . traits . constraints . scenarios
@@ -38,12 +39,13 @@ They do feed each other, through three paths that form no cycle:
             UX             |
               \            |
                system design  ->  code and tests
-        (a handoff is governed by stories and by the model items it changes)
+        (a handoff is governed by stories and by the model items it changes;
+         story-map work reads the invariants of the domain)
 ```
 
 The same as a figure, beside the arrangement it replaces (`2026-12-25-d54-language-and-model.svg`):
 
-![The tiers before and after D54: a term in the intent tier reaches every item that uses its words, the domain tier stands beside the story map, and a handoff takes stories and model items as governing items](2026-12-25-d54-language-and-model.svg)
+![The tiers before and after D54: a term in the intent tier reaches every item that uses its words, the domain tier stands beside the story map, story-map work reads the invariants of the domain, and a handoff takes stories and model items as governing items](2026-12-25-d54-language-and-model.svg)
 
 ## 3. What the canon did until today
 
@@ -100,7 +102,11 @@ None of these sources ranks stories above the model. They split between the mode
 
 **6.5 One language for each bounded context.** In DDD a word has its meaning inside a context. v04 has one language for the project and one term for each word. Two contexts that use one word for two things qualify it (`billing account`, `login account`). Scoping terms to contexts would need the contexts before the words, which reverses this decision. Left for v05.
 
-**6.6 Nothing ties a story's criterion to an invariant it contradicts.** This is the strongest case against the peer placement. Neither item stands in the other's basis, so a change to one reopens no review of the other. What ties them is delivery, and the tie is mechanical (I7 `impact` and `scope`, which this decision does not touch). Run on the changed text:
+**6.6 A story's criterion against an invariant it contradicts.** This is the strongest case against the peer placement, and Neon's second review pressed it. Neither item stands in the other's basis, so a change to one reopens no review of the other. Two things tie them.
+
+*Before code.* Story-map work reads the invariants of the model as common items, and the review criterion Model asks that a story-map revision hold within them. A story or a criterion is therefore written and reviewed with the rules in view. They are read and stand in no basis: an invariant that changes later ends no review in the story map. Binding them instead would end every story-map review at each change of a rule. On the 70-item project of section 8, with three invariants, the review pack of a story-map item grows from a median of 6 items to 9.
+
+*At delivery.* The tie is mechanical (I7 `impact` and `scope`, which this decision does not touch). Run on the changed text:
 
 | Step | Result |
 |---|---|
@@ -111,7 +117,7 @@ None of these sources ranks stories above the model. They split between the mode
 | The same handoff. The criterion's test passes | Accepted. The criterion is `ok` again |
 | A handoff of the model items alone, where the criterion's test exercises no code of the model | Accepted. The criterion still owes its evidence |
 
-Code that keeps the new rule and breaks the story does not land. Two things stay with reviewers: items that have no tests (an aggregate, an entity), and a criterion whose test exercises no code of the model. Rows 1, 2, 4 and 5 are `case_a_criterion_and_an_invariant_delivered_together_stand_together`. Rows 3 and 6 are probes with a developer's tool that lists only what it changed, because the harness's own tool lists every accepted test again and so asks for the refresh in both.
+Code that keeps the new rule and breaks the story does not land, where one handoff delivered both and the criterion's test exercises the model's code. Neon's second review named what the table leaves open, and it is right on each point: a model delivered before the story, under its own handoff, shares no submission with the criterion; a criterion's test that puts a stand-in in place of the model exercises no code of it; and nothing in the table runs before code. The reading rule above is the answer to the last. What stays with reviewers: an invariant changed after its stories were reviewed, items that have no tests (an aggregate, an entity), and a criterion whose test exercises no code of the model. Rows 1, 2, 4 and 5 are `case_a_criterion_and_an_invariant_delivered_together_stand_together`. Rows 3 and 6 are probes with a developer's tool that lists only what it changed, because the harness's own tool lists every accepted test again and so asks for the refresh in both.
 
 ## 7. The change
 
@@ -119,20 +125,20 @@ Code that keeps the new rule and breaks the story does not land. Two things stay
 |---|---|---|
 | `codæ.md` | §3 | New principle **One language**: the contract defines the words it is written in, each definition is an item, and it binds every item that uses its word |
 | Methodology | M1 | Row for the new principle |
-| | M2 | An item has an optional title. Common items are intent constraints and terms |
+| | M2 | An item has an optional title. Common items are intent constraints and terms, and story-map work also reads the invariants of the model. Evidence inputs: identical uses of each term's words |
 | | M3 layers | "Intent → product → the story map and, beside it, the domain. UX lies below the story map" |
 | | M3 kinds | `term` is a root kind of the intent tier with its words. The domain `term` row is gone. Bounded context: ≥1 product requirement. Aggregate and entity: no story parent. Invariant: may add product requirements |
-| | M3 | New paragraphs **Language** and **Model and story map**. New relation row `binds`: term → every other item that uses it |
-| | M4 | `graph` covers terms. The Naming criterion is stated on terms |
-| | M5 | A term's words count as wording for the editorial class. New projects start at intent with its terms |
+| | M3 | New paragraphs **Language** and **Model and story map**. New relation row `binds`: term → every other item that uses it as a whole word |
+| | M4 | `graph` covers terms. The Naming criterion is stated on terms. New criterion **Model**: a story-map revision holds within the invariants of the model |
+| | M5 | A term's words count as wording for the editorial class, and what rests on an item whose use of a word appears or disappears is established again. New projects start at intent with its terms |
 | | M6 | Intent is always human-owned, and with it every term |
-| Implementation | I3 | Item field `words[]`. A term requires them, each holding a letter or digit, distinct under `fold`, and only a term carries them |
-| | I5 | `fold(s)`, `whole(w,s)`. `fields` leaves out `words` beside title, aliases and text |
-| | I6 | `uses(i,p)`. `binders` adds every term an item uses, and every term before a draft is known |
+| Implementation | I3 | Item field `words[]`. A term requires them, each holding a letter or digit, distinct under `fold`, and only a term carries them. A snapshot gains `uses[]`: item, term and folded word |
+| | I5 | `fold(s)` (decomposed, case-folded, composed), `whole(w,s)` (no letter, combining mark, digit or underscore beside the word). `fields` leaves out `words` beside title, aliases and text |
+| | I6 | `uses(i,p)` gives the words of term `p` that item `i` says. `binders` adds every term an item uses, and every term before a draft is known. `capture` records the uses and `same` compares them. `pack_for`: story-map work reads the invariants |
 | | I7 | `structural`: two live terms that share a word give a blocking `graph` finding `word` |
 | | I9 | `import_ready`: the domain tier ranks with the story map |
 
-Unchanged: `pack_for`, `owes`, the modes, the tier names and ID prefixes, and every rule about parents, reviews and derivation that the paper thread measured (a parent's review ends when a child becomes current, and a derive draft is admitted one level at a time).
+Unchanged: `owes`, the modes, the tier names and ID prefixes, and every rule about parents, reviews and derivation that the paper thread measured (a parent's review ends when a child becomes current, and a derive draft is admitted one level at a time).
 
 ## 8. What it costs
 
@@ -150,13 +156,17 @@ Measured on the changed text.
 
 The reach follows the word. An intent constraint binds every item below intent, so a term it uses reaches them all. That was already the price of changing such a constraint. Terms add two ways to pay it: defining a word late, and redefining it.
 
+The language is opt-in by the word. With no terms nothing binds, and each term buys agreement on its word at the price of its reach.
+
 | Cost | What happens | How to keep it small |
 |---|---|---|
 | Late definition | A term for a word already in use ends the reviews that rest on its users | Write the terms with the first intent items. Add several terms in one change: the reviews end once |
 | Executable evidence | A requirement with accepted code and a passing test goes to `unverified` and owes its review and its evidence again. The old code and tests, run again, restore `ok` | None. A run is cheap |
 | Repairs after a redefinition | A bound item that a reviewer now finds wrong is repaired by an agent's proposal, which takes a direct human accept in every mode. A changed intent constraint already behaves so | Open question 4 |
-| Too much binding | `in order to` binds a term `order`. `bank account` binds both `account` and `bank account`. `account_id` binds `account` | None needed. It costs reviews when that term changes |
-| Too little binding | A form the term does not list (`contacts` beside `contact`, `accountId`) binds nothing | The Naming criterion asks every reviewer for it. Adding a form is editorial and reopens only the items that gain the binding |
+| Too much binding | `in order to` binds a term `order`. `bank account` binds both `account` and `bank account` | None needed. It costs reviews when that term changes |
+| Too little binding | A form the term does not list (`contacts` beside `contact`) binds nothing, and neither does an identifier (`accountId`, `account_id`) | The Naming criterion asks every reviewer for it. Adding a form is editorial and ends only what rests on an item that says the new form |
+| A reworded term | Reviews and evidence hold each use of a word. A confirmed rewording that drops or adds a word ends what rests on the items that say that word, and nothing else | None needed. Reordering the words, or adding a word nobody says, ends nothing |
+| Story-map packs | Every story-map task reads every invariant | One EARS sentence each. If a model grows hundreds of rules, read only those that share a term with the target |
 | One term per word | Two meanings for one word are refused | Qualify the word |
 | Handoffs | A handoff governed by a story alone may not write domain code | Name the bounded context among its governing items |
 | Imports | A UX candidate waits for pending domain candidates, a level above it, though it does not derive from them | None. Harmless |
@@ -164,7 +174,7 @@ The reach follows the word. An intent constraint binds every item below intent, 
 
 ## 9. Neon's review, finding by finding
 
-Two runs of `gemini-4-neon-xhigh` through `agy` 1.6.4 on the Mac, each in a fresh session with no access to the repository: a blind answer to the bare question (`2026-12-25-d54-neon-blind.md`), then an adversarial review of my conclusion and the first diff (`2026-12-25-d54-neon-review.md`).
+Three runs of `gemini-4-neon-xhigh` through `agy` 1.6.4 on the Mac, each in a fresh session with no access to the repository: a blind answer to the bare question (`2026-12-25-d54-neon-blind.md`), an adversarial review of my conclusion and the first diff (`2026-12-25-d54-neon-review.md`), and a second review of the second form (below). The first table is the first review.
 
 | Finding | Taken | What was done, or why not |
 |---|---|---|
@@ -187,25 +197,50 @@ Two runs of `gemini-4-neon-xhigh` through `agy` 1.6.4 on the Mac, each in a fres
 | Section 4: terms that define each other | Answered by a run | Allowed. Both become current in one pass and hold a review at once. Case `case_terms_may_define_each_other` |
 | Section 5: stop, the reach is global | Measured, section 8 | The reach follows the word. A change of words alone is now editorial, which removes the frequent case |
 
+**The second review** (`2026-12-25-d54-neon-review2.md`, of the conclusion and the diff of b30b0a1, with the first review's findings and what was done with them). It found one blocker, and the blocker was real. What follows it is the third form of the change.
+
+| Finding | Taken | What was done, or why not |
+|---|---|---|
+| Blocker: a word moves from one term to another through two confirmed rewordings and no review ends. Term A `[billing account, account]`, term B `[login]`, an item that says all three. A drops `account`, then B takes it. Evidence followed terms and not words | Yes | Reproduced on b30b0a1: both revisions were editorial and the reviews of the item and of its child stood. My own check of this point before the push had missed an item bound to both terms. Every snapshot now holds each use of a term's word as item, term and folded word (I3, I6 `capture`), and two snapshots are the same only when these are equal (I6 `same`). So the basis of a review, of a submission's evidence, of a request, a handoff's slice and a generation's inputs all end when a use appears or disappears. Cases `case_a_word_that_moves_between_terms_ends_what_read_it`, `case_a_term_reworded_where_no_item_reads_it_ends_nothing`, `case_a_use_that_changes_ends_executable_evidence_too`. Putting `words` back among the fields was the smaller repair. It would have made each added plural a change of meaning, and reopened every item the term binds |
+| Major: `fold` normalized before folding the case, and a combining mark did not continue a word, so `i` was a whole word in `İ` | Yes | `fold` decomposes, folds the case and composes, which is the canonical caseless key of the Unicode Standard (section 3.13). A whole word has no letter, combining mark, digit or underscore beside it. Up to U+2FFF, 66 pairs of written forms of one letter that the old order told apart now fold together, and none the other way. Case `case_a_word_is_read_whatever_its_case_or_normal_form` |
+| The underscore continues a word | Yes | This reverses my answer to the first review. `account_id` binds nothing, like `accountId` |
+| Major: the Naming criterion banned a qualified phrase beside another term's bare word | Yes | Reworded: inside a longer phrase of another term the word carries that term's meaning. Both terms still bind the item |
+| Major: the sentence on what a handoff names | Yes | "the bounded contexts whose code it changes and the invariants that code shall keep" |
+| Major: the methodology does not say that a term has a word | Yes | The kinds row says at least one. That a word holds a letter or digit stays in I3 with the other shapes |
+| Major: the review of a reworded term cannot see the items the term binds | No | After the repair it is not needed for soundness: each item whose use changes is reviewed again. As a view for the human it belongs to the build |
+| Minor: codæ says "every item" | Yes | "every other item" |
+| Minor: "at every tier" claims the code; a term's own words are not scanned for other terms' words | No | Items exist in the contract and the system design, and the tier definition says so. A phrase is its own meaning, and the Naming criterion now says it |
+| Not taken before, argued again: a reviewed list on an item of the words that are no terms there, in place of markers | No, open question 2 | It would stop a word such as `order` in "in order to" from binding. It is additive, so it can come later, once a real project shows how often a word binds by accident |
+| Not taken before, argued again: `binders` without an item returns every term | No | The author of a draft reads every term, so a draft in flight rests on every term until its items are known. Only generations in flight pay for it |
+| Not taken before, argued again: the reach of a term through an intent constraint | No | Neon would let a term reach the items a constraint binds only when the constraint itself is revised. A term that changes its meaning changes what the constraint says with no revision of the constraint, and those items would never be read again |
+| Attack on the peer placement: it loses the view between stories and invariants before code, the detection of a model that no story needs, and the descent of write scope | Half | Story-map work now reads the invariants (section 6.6). A model item is justified by its product requirement and outlives a story. A handoff names the bounded context |
+| Stop: a late change to the language stops the project. One namespace forces renames as contexts emerge, the reach is 20 to 100 percent, and each repair takes a direct human accept in every mode | No | The reach ends model reviews and asks for test runs again. A human decides only where a reviewer dissents and an item has to change. A rename no longer slips through as wording, and a reworded term ends only what rests on the items that say the changed word. Delegating the accept of such repairs is open question 4 |
+
 ## 10. Checks
+
+On the third form, unless a row says otherwise.
 
 | Check | Result |
 |---|---|
-| Cases on the changed text (`2026-12-25-d54-fixtures.py`) | 330 of 330: the 306 of D53, 14 of them adapted to a base project whose bounded context hangs from a product requirement, and 24 new ones |
-| Named edits to the lines this decision wrote | 17 of 17 fail a case: 14 edits of the lines this decision wrote, and 3 older edits of the import order aimed again at its new line |
-| Edits to the harness's own new code | 152 of 152 fail a case, 11 of them new |
-| Sweep of `uses` and `binders` | Token edits 43 of 43. Node edits 43 of 43, 32 by an assertion and 11 by an error. No survivor |
-| Full sweep, two seeds | Running at this commit |
-| Probes of this decision (`2026-12-25-d54-probes.py`): reach, and a criterion against an invariant | Sections 8 and 6.6 |
-| Probes of D52 on the changed text | Same verdicts as on 6b2104c. One difference: a product requirement that changes its meaning now also asks for the domain derivation, because the base project's bounded context hangs from it |
-| Cases on the Mac | Asked for at this commit |
+| Cases (`2026-12-25-d54-fixtures.py`) | 335 of 335: the 306 of D53, 14 of them adapted to a base project whose bounded context hangs from a product requirement, and 29 new ones |
+| Named edits to the lines this decision wrote | 25 of 25 fail a case: 22 edits of its lines, and 3 older edits of the import order aimed again at its new line |
+| Edits to the harness's own code | 155 of 155 fail a case, 14 of them new |
+| Sweep of the five functions the third form changed (`uses`, `binders`, `capture`, `same`, `pack_for`) | Token edits 126 of 126. Node edits 184 of 184, 156 by an assertion and 28 by an error. No survivor |
+| Full sweep, two seeds, on the second form (b30b0a1) | Named edits 263 of 263 and token edits 581 of 581 on both seeds. I stopped the node edits unfinished when the third form replaced the text |
+| Full sweep, two seeds, on the third form | Running at this commit |
+| The blocker of the second review (`2026-12-25-d54-flip-probe.py`) | On the second form both rewordings are editorial and both reviews stand through both. On the third form each rewording ends them. The sequence is also a case |
+| Probes of this decision (`2026-12-25-d54-probes.py`): reach, and a criterion against an invariant | Sections 8 and 6.6. The same output on the second and third forms |
+| Probes of D52 | The same verdicts as on 6b2104c, on both forms. One difference: a product requirement that changes its meaning now also asks for the domain derivation, because the base project's bounded context hangs from it |
+| Cases on the Mac (Python 3.15.3) | 330 of 330 on the second form. Asked for again at this commit |
 
-Not done: no review by Codex (it comes once, after Ilya's hand review). Neon reviewed the first diff. Its review of the final diff was asked for at this commit.
+Not done: no review by Codex (it comes once, after Ilya's hand review). Neon reviewed the first and second forms. A short review of the repair was asked for at this commit.
 
 ## 11. Open for Ilya
 
-1. **The peer placement.** I recommend it. To restore the optional story parent, four cells of the kinds table change back and one case flips.
-2. **Use by words alone.** I recommend it over markers and links.
-3. **One language for the project.** I recommend it for v04 and would look at per-context terms for v05.
-4. **Repairs after a term changes its meaning.** Today they take a direct accept in every mode, like repairs after a constraint changes. The alternative is to have the parents derive the bound items again under their own accept. I would leave it until a real project shows the cost.
-5. **Release slices** (open since D53): whether a plan entry may carry a named slice with a target outcome.
+1. **The peer placement.** I recommend it. To restore the optional story parent, four cells of the kinds table change back, with the case that refuses a story parent.
+2. **What story-map work reads of the model.** New in the third form, and separable: one clause of I6 `pack_for`, one sentence each in M2 and M3, and the review criterion Model. Every story-map task reads every invariant, in no basis. I recommend it. It is what lets a fairly complete model shape the stories that come after it, which is the scenario of the question. The alternatives: nothing (the second form); only the invariants that share a term with the target, which keeps packs small and works only where terms are defined; or binding in place of reading, which ends every story-map review at each change of a rule.
+3. **Use by words alone.** I recommend it over markers and links. Neon's second review asks for a reviewed list on an item of the words that are no terms there. It is additive, and I would add it when a real project shows a word that binds by accident and costs something.
+4. **One language for the project.** I recommend it for v04 and would look at per-context terms for v05.
+5. **Repairs after a term changes its meaning.** Today they take a direct accept in every mode, like repairs after a constraint changes. Neon's stop objection rests on this. The alternative is to let the accept of the term's new meaning stand for the repairs a reviewer then agrees to. I would leave it until a real project shows the cost.
+6. **Release slices** (open since D53): whether a plan entry may carry a named slice with a target outcome.
+7. **Must every aggregate and entity be named by a term?** It would make the glossary cover the model mechanically, and close the defect that The Anatomy of Requirements names: a word in use with no entry. I would not for v04. Terms stay opt-in, and the Naming criterion already asks reviewers for it.

@@ -90,7 +90,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 | Evidence input | Allowed differences |
 |---|---|
-| Applicable items, including bindings | Editorial revisions only, with identical membership. |
+| Applicable items, including bindings | Editorial revisions only, with identical membership and identical uses of each term's words. |
 | Relevant decision records | Only the review’s own design justification may be added. A change to decision records alone leaves a confirmed failure decisive. |
 | Accepted code | Identical relevant paths, contents, roles, authorship and links. Reviews use only directly linked tests, signatures and code contracts plus a component’s own paths. Plan edits preserve slices and executable evidence. |
 
@@ -129,7 +129,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Pack part | Holds |
 |---|---|
 | Method | What the method requires of the task at its tier. |
-| Common items | The items every task of the tier reads: intent constraints and terms, or the whole intent tier for intent work. System-design work also reads the system design, the non-functional requirements, the product constraints and the bounded contexts. |
+| Common items | The items every task of the tier reads: intent constraints and terms, or the whole intent tier for intent work. Story-map work also reads the invariants. System-design work also reads the system design, the non-functional requirements, the product constraints and the bounded contexts. |
 | Targets | The task's governing items in their order, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design items that descend from them. A round adds the review it answers. |
 | Near items | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces, the defaults it departs from, the containers it separates and the items that bind it. A review adds the revision's basis. A handoff adds its completion criteria and the items that the signatures in its write scope realize. |
 | Decision records | The accepted decision records about any item in the pack. |
@@ -165,7 +165,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 | Tier | Kind | Meaning | Form | Parents | Realized by |
 |---|---|---|---|---|---|
-| Intent | term | One meaning in the ubiquitous language, the vocabulary of every tier | structured, with every word or phrase that carries the meaning | root | — |
+| Intent | term | One meaning in the ubiquitous language, the vocabulary of every tier | structured, with every word or phrase that carries the meaning, at least one | root | — |
 | Intent | capability | Something the product lets its users do | structured | root | functional requirement |
 | Intent | trait | A differentiating quality the product must have | structured | root | any product kind |
 | Intent | constraint | A hard limit, a default or a stack mandate | structured, typed as one of the three | root | product constraint or non-functional requirement |
@@ -197,9 +197,9 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 
 Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table.
 
-**Language.** A term gives one meaning to its words, and each word belongs to one term. A term binds every other item that uses one of its words, at every tier, intent included, and so belongs to the basis of each. Its words are naming data: a revision that changes only them is editorial once its meaning is confirmed unchanged (M5), and the term then binds the items that use its words as they stand.
+**Language.** A term gives one meaning to its words, and each word belongs to one term. A term binds every other item that uses one of its words, at every tier, intent included, and so belongs to the basis of each. Its words are naming data: a revision that changes only them is editorial once its meaning is confirmed unchanged (M5), and the term then binds the items that use its words as they stand. Reviews and evidence hold each use of a word by the items they rest on (M2), and they end where such a use appears or disappears.
 
-**Model and story map.** The domain tier holds the model: what the business is, whatever the order of delivery. The story map holds what users do, slice by slice. Both derive from the product tier and share the terms, and neither derives from the other. What one of them shows the product tier to lack reaches the other through it, as an upward proposal and then a derivation. They meet in delegated work: a handoff that delivers a story takes the domain items whose code it changes among its governing items.
+**Model and story map.** The domain tier holds the model: what the business is, whatever the order of delivery. The story map holds what users do, slice by slice. Both derive from the product tier and share the terms, and neither derives from the other. Story-map work reads the invariants of the model, so each story is written and reviewed within the rules of the business. What one of them shows the product tier to lack reaches the other through it, as an upward proposal and then a derivation. They meet in delegated work: a handoff that delivers a story takes among its governing items the bounded contexts whose code it changes and the invariants that code shall keep.
 
 **Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. Only a structurally valid component supplies this realization. An architecture decision record keeps the stack choice for each container layer left open by stack mandates.
 
@@ -215,7 +215,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
-| binds | term → every other item that uses it | An item uses a term when its title or text contains one of the term's words with no letter or digit beside it. Case is ignored, and each run of whitespace reads as one space. Each word belongs to one live term. |
+| binds | term → every other item that uses it | An item uses a term when its title or text contains one of the term's words as a whole word, with no letter, combining mark, digit or underscore beside it. Case and Unicode normal form are ignored, and each run of whitespace reads as one space. Each word belongs to one live term. |
 | binds | intent constraint → every item below intent | Limits and mandates always apply. A default applies except at an explicit departure. |
 | binds | product constraint scoped to a container layer → container and component | Applies throughout that container layer. |
 | binds | system requirement with subject "the system" → container and component | Applies throughout the system. |
@@ -256,8 +256,9 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Tier boundary | Each item holds only its tier's detail and refers to items of other tiers through relations. |
 | Completeness | Children cover every obligation needing refinement. Any shortfall is a gap, which keeps the revision `unverified` until resolved. |
 | Dependencies | All dependencies appear as parents or relations. A decision record explains each departure from a default. |
-| Naming | Each use of a meaning that a term defines is written in one of the term's words, each use of such a word for a concept of the domain carries that meaning, and names stay consistent across tiers. |
+| Naming | Each use of a meaning that a term defines is written in one of the term's words. Each use of such a word for a concept of the domain carries that meaning, and where the word stands inside a longer phrase of another term it carries that term's meaning. Names stay consistent across tiers. |
 | EARS subject | The subject of an EARS item names something that exists at its tier. |
+| Model | A story-map revision holds within the invariants of the model. |
 | Product and UX | Product items, UX items and the mockups they draw on agree, and the mockups' obligations appear as items. |
 | Platform | The revision fits the constraints and stack mandates that bind it. |
 | Design alignment | System design satisfies the items it serves, and those items support its claims. |
@@ -294,7 +295,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 | Class | Covers | Effect below |
 |---|---|---|
-| editorial | Typos, formatting and wording with unchanged meaning. A term's words count as wording | Tests, runs and reviews below stay current without re-derivation. |
+| editorial | Typos, formatting and wording with unchanged meaning. A term's words count as wording | Tests, runs and reviews below stay current without re-derivation. Those that rest on an item whose use of a term's word appears or disappears are established again. |
 | meaning | Any change of behaviour, kind or attributes, and every change whose class is unsettled | Children are re-derived. Evidence below becomes unverified. |
 | relation | A changed parent or other relation of an item | The former and new endpoints and their dependents are affected. |
 | addition | A new item | The item's parents gain an obligation. The item stays uncovered until its realization exists. |

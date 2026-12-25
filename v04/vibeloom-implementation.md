@@ -101,7 +101,7 @@ change(id, schema, at, continues[], entry_tier?, settings?: config, mode?, seed?
        attention[]: attention_entry(id,type,targets[]: item_rev,refs[],reasons[]: str,options[]),
        requests[]: request(id,kind,subjects[]: subject,basis: snapshot,detail),
        answers[]: answer(id,result), rounds?, cost?: cost(tokens_in,tokens_out,wall_ms))
-snapshot(items[]: item_rev, records[], code[])
+snapshot(items[]: item_rev, records[], code[], uses[]: use(item,term,word))
 pack(task, tier, roots[]: item_rev, common[]: item_rev, near[]: item_rev, records[],
      signatures[]: sig, bases[]: item_rev, targets[]: item_rev, review?)
 generation(task,tier,roots[]: item_rev,inputs: snapshot,outputs[]: item_rev,model,family,
@@ -126,7 +126,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 | `draft_result` | The result of a generation: whole I3 items with distinct IDs, each the exact ID of an item of the pack or the I2 label of a new item, at the task's tier, related as M2 Generation allows. A derived item names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its items. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no items |
 | `problem_report` | A nonblank reason and the IDs of the items it concerns, possibly none |
-| `snapshot` | Item refs in ID order, the IDs of the accepted decision records about them and the I5 `fingerprints` of their code |
+| `snapshot` | Item refs in ID order, the IDs of the accepted decision records about them, the I5 `fingerprints` of their code and each use of a term's word by one of the items, as item ID, term ID and folded word (I6 `uses`) |
 
 | `pack` field | Holds |
 |---|---|
@@ -272,8 +272,8 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 | Graph | `closure(ids,edges)` | The IDs reachable from the seeds, seeds included, each expanded once |
 |  | `container_layer(i,g)` | The layer of a container, or of a component's sole parent container, else None |
 | Form | `ears(i)` | (subject, whether an unwanted clause is present) on a whole I4 parse, else None |
-|  | `fold(s)` | `s` in Unicode normalization form C and case-folded, with each run of whitespace as one space and none at its ends |
-|  | `whole(w,s)` | `fold(w)` occurs in `fold(s)` with no letter or digit adjoining it |
+|  | `fold(s)` | `s` decomposed (Unicode normalization form D), case-folded and composed (form C), with each run of whitespace as one space and none at its ends |
+|  | `whole(w,s)` | `fold(w)` occurs in `fold(s)` with no letter, combining mark, digit or underscore adjoining it |
 |  | `valid_shape(i)` | The local I2 to I4 schema holds: section uniqueness, tier, closed kind and typed fields |
 |  | `parts(i,parents=False)` | The M3 realization kind sets, tests and plan excluded. With `parents`: (groups of minimum, optional maximum and kinds, optional kinds) |
 | Evaluation | `emit(check,disposition,detail,*xs)` | Add an I3 finding to the innermost collection, one per fault and offending edge or position |
@@ -329,7 +329,7 @@ def relatives(i):
     return i.derives_from + i.depends_on + list(i.departs_from) + i.separates
 
 def uses(i,p):
-    return p.id != i.id and any(whole(w,s) for w in p.words for s in (i.title,i.text) if s)
+    return sorted(fold(w) for w in p.words if p.id != i.id and any(whole(w,s) for s in (i.title,i.text) if s))
 
 def binders(t,g,i=None):
     layer = container_layer(i,g) if i else None
@@ -373,7 +373,9 @@ def capture(ids,g,a,target=None):
     else:
         tests = [t for t in a.tests if paths.intersection(t.exercises)]
         paths.update(p for t in tests for p in [t.artifact] + t.exercises)
-    return snapshot(sorted(ref(g[k]) for k in members),why,fingerprints(a,paths))
+    said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+            for w in uses(g[k],g[p])]
+    return snapshot(sorted(ref(g[k]) for k in members),why,fingerprints(a,paths),said)
 
 def context(x):
     g = live_graph() | {x.id:revision_view(x)}
@@ -395,7 +397,7 @@ def generation_basis(task,t,roots,g,a,writes=None):
     return capture(ids,g,a)
 ```
 
-Promotion records editorial confirmation as a review evaluation. The justification it appends is provenance of that promotion, and no snapshot holds it (M8).
+Promotion records editorial confirmation as a review evaluation. The justification it appends is provenance of that promotion, and no snapshot holds it (M8). A snapshot holds each use of a term's word by its items, so two snapshots are the same only while every such use stands.
 
 ```pseudo
 def editorial(x):
@@ -407,7 +409,7 @@ def equivalent(a,b):
     return b == a
 
 def same(old,new):
-    return (old.code == new.code and len(old.items) == len(new.items)
+    return (old.code == new.code and old.uses == new.uses and len(old.items) == len(new.items)
             and all(equivalent(a,b) for a,b in zip(old.items,new.items)) and old.records == new.records)
 
 def latest_review(x):
@@ -458,6 +460,7 @@ def pack_for(task,t,roots,b,live,a):
         targets = design(targets,g,True)
     common = {i.id for i in live.values() if
               (tier(i.id) == "intent" if t == "intent" else i.kind in ("constraint","term"))
+              or (t == "usm" and i.kind == "invariant")
               or (t == "system" and (tier(i.id) == "system" or i.kind in
                   ("bounded_context","non_functional_requirement","product_constraint")))}
     around = near(targets,t,g)
@@ -1490,7 +1493,7 @@ def reconcile_pass(c,ids,allow_promotion):
     c.checks.append(final)
     for f in final.findings:
         if f.disposition == "block" and not any(u.type in ("item","record") for u in f.subjects):
-            ask(c,"repair",f.subjects,snapshot([],[],[]),f)
+            ask(c,"repair",f.subjects,snapshot([],[],[],[]),f)
     touched = [x for x in active() if x.id in scope]
     for x in touched:
         if x.lifecycle == "pending":

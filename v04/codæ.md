@@ -33,7 +33,7 @@ codæ is the discipline of building and maintaining software through coding agen
 |---|---|
 | Explicit obligations | Each tier states explicit, checked obligations to the work it governs. |
 | Live contract | One contract governs the whole system for its whole life. It stays current, and it outlives every conversation, session and agent as the memory the next agent inherits. |
-| One language | The contract defines the words it is written in. Each definition is an item, and it binds every item that uses its word, at every tier. |
+| One language | The contract defines the words it is written in. Each definition is an item, and it binds every other item that uses its word, at every tier. |
 | Contract as eval | The same items govern generation and verification. |
 | Bounded human surface | A human governs any change through a bounded set of items. Everything else stays accessible. |
 | Traceability by ID | Every item has a permanent ID and an explicit derivation, so all governed work traces to the intent it serves. |

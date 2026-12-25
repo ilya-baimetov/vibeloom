@@ -365,17 +365,23 @@ _ITEM_ID = re.compile(r"([A-Z]+)-[0-9]{3,}")
 
 
 def _fold(s):
-    "I5 `fold`: normalization form C, case-folded, each run of whitespace one space, none at the ends."
-    return " ".join(unicodedata.normalize("NFC", s).casefold().split())
+    """I5 `fold`: decomposed, case-folded and composed, each run of whitespace one space, none at the ends.
+    This is the canonical caseless key of the Unicode Standard (section 3.13, definition D145), composed."""
+    return " ".join(unicodedata.normalize("NFC", unicodedata.normalize("NFD", s).casefold()).split())
+
+
+def _wordly(c):
+    "A letter, a combining mark, a digit or an underscore: what a word is made of."
+    return c == "_" or unicodedata.category(c)[:1] in ("L", "M", "N") if c else False
 
 
 def _whole(w, s):
-    "I5 `whole`: `fold(w)` occurs in `fold(s)` with no letter or digit adjoining it."
+    "I5 `whole`: `fold(w)` occurs in `fold(s)` with no letter, combining mark, digit or underscore adjoining it."
     w, s = _fold(w), _fold(s)
     at = s.find(w)
     while w and at >= 0:
         before, after = s[at - 1:at], s[at + len(w):at + len(w) + 1]
-        if not before.isalnum() and not after.isalnum():
+        if not _wordly(before) and not _wordly(after):
             return True
         at = s.find(w, at + 1)
     return False
@@ -6168,8 +6174,8 @@ def case_a_handoff_reaches_the_model_through_its_governing_items(e):
 
 def case_binding_errs_on_the_side_of_use(e):
     """D54 (Neon's review, counterexample 2): use is decided on the words alone, so it errs on the side of
-    binding. A phrase and a word inside it both bind, an idiom binds like a domain use, and so does a name
-    joined by an underscore. A word run together with letters does not."""
+    binding. A phrase and a word inside it both bind, and an idiom binds like a domain use. A word run together
+    with letters, or joined to them by an underscore as in an identifier, is another word and does not."""
     ns = e.ns
     login = e.item("INT-004", "term", text="A user's login identity.", words=["account", "accounts"])
     bank = e.item("INT-005", "term", text="Where a payout goes.", words=["bank account", "bank accounts"])
@@ -6181,8 +6187,10 @@ def case_binding_errs_on_the_side_of_use(e):
     assert uses(pays, bank) and uses(pays, login), "the phrase and the word inside it"
     assert uses("The system shall take fees into account.", login), "an idiom"
     assert uses("The system shall sort entries in order to list them.", order)
-    assert uses("The system shall log the account_id on retry.", login), "an underscore is no letter"
-    assert not uses("The system shall log the accountId on retry.", login) and not uses(pays, order)
+    assert uses("The system shall log the account-id and the account's owner.", login), "a hyphen, an apostrophe"
+    for name in ("account_id", "accountId", "_account", "account_"):
+        assert not uses("The system shall log the %s on retry." % name, login), name
+    assert not uses(pays, order)
     for k in (login, bank):
         e.files[k.id] = k
     e.reconcile("intent", decisions=[e.decision("accept", ["INT-004", "INT-005"])])
@@ -6221,6 +6229,135 @@ def case_a_term_ends_executable_evidence_too(e):
     full_pass(e, replies=[(e.reply(rev(e, "PRD-001")), [])])
     assert status() == "unverified" and owed() == ["evidence"]
     assert e.submit({}).verdict == "accept" and status() == "ok" and owed() == []
+
+
+def case_a_word_is_read_whatever_its_case_or_normal_form(e):
+    """D54 (Neon's second review, major 2): a word is folded by decomposing it, folding its case and composing
+    it, so one word reads the same in any case and either normal form. Capital iota with dialytika and tonos
+    has no single code point, and its case folding is a sequence the small letter's folding composes to. A
+    combining mark continues a word, so `x` is no whole word in the mean written as x with a macron."""
+    ns = e.ns
+    feed = e.item("INT-004", "term", text="To give an animal its food.", words=["\u03c4\u03b1\u0390\u03b6\u03c9"])
+    x = e.item("INT-005", "term", text="One observed value.", words=["x"])
+
+    def uses(text, t):
+        return bool(ns["uses"](e.item("PRD-009", "functional_requirement", ["INT-001"], text), t))
+    small, capital = "\u03c4\u03b1\u0390\u03b6\u03c9", "\u03a4\u0391\u03aa\u0301\u0396\u03a9"
+    assert unicodedata.normalize("NFC", small.upper()) == capital, "the capitals of the word, composed"
+    for written in (small, capital, small.upper(), unicodedata.normalize("NFD", small)):
+        assert uses("The system shall log each %s." % written, feed), [hex(ord(c)) for c in written]
+    assert uses("The system shall plot x for each sample.", x) and uses("The system shall plot (X).", x)
+    assert not uses("The system shall plot x\u0304 for each sample.", x), "a combining mark continues the word"
+    assert not uses("The system shall plot \u0130 for each sample.",
+                    e.item("INT-006", "term", words=["i"])), "the dotted capital folds to i and a combining dot"
+
+
+def case_a_word_that_moves_between_terms_ends_what_read_it(e):
+    """D54 (Neon's second review, section 4): a snapshot holds each use of a term's word. A requirement says
+    `account` and `billing account`, both words of the ledger term, and `login`, a word of the identity term.
+    The ledger term drops `account` and then the identity term takes it, each a confirmed rewording. Each time
+    the review of the requirement ends, and so does the review of the epic below it, which says none of the
+    words, though both terms stand in the basis of each throughout. A requirement that says only `ledger`
+    keeps its review."""
+    ns = e.ns
+    ledger, identity = "A ledger of what a customer owes.", "An identity a person signs in with."
+    e.add("INT-004", "term", text=ledger, words=["billing account", "account", "ledger"])
+    e.add("INT-005", "term", text=identity, words=["login"])
+    e.add("PRD-003", "functional_requirement", ["INT-002"],
+          "When a login fails three times, the system shall lock the account on the billing account.")
+    e.add("USM-003", "epic", ["PRD-003"], "The user lifts the lock.")
+    e.add("PRD-004", "functional_requirement", ["INT-002"], "The system shall close each ledger monthly.")
+    read, apart = ("PRD-003", "USM-003"), "PRD-004"
+    kept = lambda k: bool(ns["latest_review"](ns["current"](k)))
+    terms = lambda k: ns["basis"]({k}, ns["live_graph"]()) & {"INT-004", "INT-005"}
+    said = lambda k: [(u.item, u.term, u.word) for u in ns["context"](ns["current"](k)).uses]
+    for k in read + (apart,):
+        e.review(rev(e, k))
+    assert all(map(kept, read + (apart,)))
+    assert said("USM-003") == [("PRD-003", "INT-004", "account"), ("PRD-003", "INT-004", "billing account"),
+                               ("PRD-003", "INT-005", "login")], "the uses in its basis, none its own"
+    t = e.change("INT-004", ledger, editorial=True, words=["billing account", "ledger"])
+    assert ns["editorial"](ns["state"](t)), "a confirmed rewording"
+    assert all(terms(k) == {"INT-004", "INT-005"} for k in read), "both terms still stand in each basis"
+    assert not kept("PRD-003") and not kept("USM-003") and kept(apart)
+    for k in read:
+        e.review(rev(e, k))
+    t = e.change("INT-005", identity, editorial=True, words=["login", "account"])
+    assert ns["editorial"](ns["state"](t)) and all(terms(k) == {"INT-004", "INT-005"} for k in read)
+    assert not kept("PRD-003") and not kept("USM-003") and kept(apart)
+    assert ("PRD-003", "INT-005", "account") in said("PRD-003"), "the word now carries the other meaning"
+
+
+def case_a_term_reworded_where_no_item_reads_it_ends_nothing(e):
+    """D54: the uses a snapshot holds are the words an item reads, whatever their order in the term. A confirmed
+    rewording that reorders a term's words, or adds a word that no item says, ends no review. One that drops a
+    word an item says ends that item's review."""
+    ns = e.ns
+    text = "A person the user keeps details of."
+    e.add("INT-004", "term", text=text, words=["contact", "contacts"])
+    e.add("PRD-003", "functional_requirement", ["INT-002"], "The system shall list the contacts of each contact.")
+    e.review(rev(e, "PRD-003"))
+    kept = lambda: bool(ns["latest_review"](ns["current"]("PRD-003")))
+    for words in (["contacts", "contact"], ["Contacts", "CONTACT"], ["contacts", "acquaintance", "contact"]):
+        t = e.change("INT-004", text, editorial=True, words=words)
+        assert ns["editorial"](ns["state"](t)) and kept(), words
+    t = e.change("INT-004", text, editorial=True, words=["contact", "acquaintance"])
+    assert ns["editorial"](ns["state"](t)) and not kept(), "the requirement said `contacts`"
+
+
+def case_a_use_that_changes_ends_executable_evidence_too(e):
+    """D54 (Neon's second review, section 4): evidence follows the same snapshots. A requirement with accepted
+    code and a passing test is `ok`. Its term drops the word the requirement says and keeps another, a
+    confirmed rewording, and the requirement is `unverified` and owes a review and its evidence again. The
+    review and the old code and test, run again, make it `ok`."""
+    ns, lib, text = e.ns, "src/a/lib.rs", "A person the user keeps details of."
+    e.add("INT-004", "term", text=text, words=["contact", "contacts"])
+    e.submit({lib: "h1"}, tests=verifies(lib, "PRD-001"))
+    e.review(rev(e, "PRD-001"))
+    full_pass(e, ["PRD-001"])
+    status = lambda: ns["status"](ns["current"]("PRD-001"), ns["findings_about"](ns["current"]("PRD-001")))
+    owed = lambda: sorted({q.kind for q in ns["outstanding"]() if q.subjects[0].ref == "PRD-001"})
+    proven = lambda: bool(ns["linked"](ns["live_graph"]()["PRD-001"], ns["live_graph"](), ns["accepted"]()))
+    assert status() == "ok" and owed() == [] and proven()
+    t = e.change("INT-004", text, editorial=True, words=["contact"])
+    assert ns["editorial"](ns["state"](t)) and not proven(), "the requirement said `contacts`"
+    full_pass(e, ["PRD-001"])
+    assert status() == "unverified" and owed() == ["evidence", "review"]
+    use_pass(e)
+    full_pass(e, replies=[(e.reply(rev(e, "PRD-001")), [])])
+    assert status() == "unverified" and owed() == ["evidence"]
+    assert e.submit({}).verdict == "accept" and status() == "ok" and owed() == []
+
+
+def case_story_map_work_reads_the_invariants_of_the_model(e):
+    """D54 (Neon's second review, section 3): the model and the story map stand in no basis of each other, and
+    story-map work reads the invariants of the model as common items. The review pack of a story holds each
+    invariant and no other item of the model, and so does the pack that derives stories. The packs of a
+    requirement, a screen and an aggregate hold none through this rule, and an invariant's pack holds no story.
+    A new meaning of the invariant ends no review in the story map."""
+    ns = e.ns
+    e.add("DOM-002", "aggregate", ["DOM-001"], "Changed as one unit.")
+    e.add("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold at least one address.")
+    e.add("DOM-004", "invariant", ["DOM-002"], "The aggregate shall keep its number.")
+    e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user saves, the system shall confirm it.")
+    read = lambda p: {r.id for r in p.common + p.near + p.targets}
+    pack = lambda k: read(ns["review_pack"](ns["current"](k)))
+    model = {k for k, i in ns["live_graph"]().items() if ns["tier"](k) == "domain"}
+    for k in ("USM-001", "USM-002", "USM-003"):
+        assert pack(k) & model == {"DOM-003", "DOM-004"}, k
+        assert not {"DOM-003", "DOM-004"} & ns["basis"]({k}, ns["live_graph"]()), k
+    assert {r.id for r in ns["review_pack"](ns["current"]("USM-002")).common} >= {"DOM-003", "DOM-004", "INT-003"}
+    g, a = ns["live_graph"](), ns["accepted"]()
+    derive = ns["pack_for"]("derive", "usm", [rev(e, "PRD-001")], ns["capture"]({"PRD-001"}, g, a), g, a)
+    assert read(derive) & model >= {"DOM-003", "DOM-004"}, "stories are written within the rules too"
+    assert not {r.id for r in ns["review_pack"](ns["current"]("PRD-001")).common} & model
+    assert not {r.id for r in ns["review_pack"](ns["current"]("UX-001")).common} & model
+    assert not {r.id for r in ns["review_pack"](ns["current"]("DOM-002")).common} & model
+    assert not {k for k in pack("DOM-003") if ns["tier"](k) == "usm"}, "the model reads no story"
+    for k in ("USM-002", "USM-003"):
+        e.review(rev(e, k))
+    e.change("DOM-003", "The aggregate shall hold at least two addresses.")
+    assert all(ns["latest_review"](ns["current"](k)) for k in ("USM-002", "USM-003")), "read, in no basis"
 
 
 def case_a_criterion_and_an_invariant_delivered_together_stand_together(e):
@@ -6298,11 +6435,35 @@ NAMED = {
         'if p.kind == "term" and (not i or uses(i,p)):',
         'if p.kind == "term":'),
     'D54: a term binds itself': (
-        'return p.id != i.id and any(whole(w,s)',
-        'return any(whole(w,s)'),
+        'for w in p.words if p.id != i.id and any(',
+        'for w in p.words if any('),
     'D54: a term binds by its first word alone': (
-        'any(whole(w,s) for w in p.words for s in (i.title,i.text) if s)',
-        'any(whole(p.words[0],s) for s in (i.title,i.text) if s)'),
+        'return sorted(fold(w) for w in p.words if',
+        'return sorted(fold(w) for w in p.words[:1] if'),
+    'D54: story-map work reads no invariant': (
+        'or (t == "usm" and i.kind == "invariant")',
+        'or (t == "usm" and i.kind == "no such kind")'),
+    'D54: every tier reads the invariants': (
+        'or (t == "usm" and i.kind == "invariant")',
+        'or (i.kind == "invariant")'),
+    'D54: story-map work reads the whole model': (
+        'or (t == "usm" and i.kind == "invariant")',
+        'or (t == "usm" and tier(i.id) == "domain")'),
+    'D54: the uses of a word left out when two snapshots are compared': (
+        'old.code == new.code and old.uses == new.uses and',
+        'old.code == new.code and'),
+    'D54: a snapshot holds the uses of its target alone': (
+        'for k in sorted(members) for p in sorted(members) if g[p].kind == "term"',
+        'for k in sorted(focus) for p in sorted(members) if g[p].kind == "term"'),
+    'D54: a snapshot holds no use': (
+        ',fingerprints(a,paths),said)',
+        ',fingerprints(a,paths),[])'),
+    'D54: a snapshot holds the uses in the order the term lists its words': (
+        'return sorted(fold(w) for w in p.words if',
+        'return list(fold(w) for w in p.words if'),
+    'D54: a snapshot holds each use as the term writes the word': (
+        'return sorted(fold(w) for w in p.words if',
+        'return sorted(w for w in p.words if'),
     'D54: any two terms clash': (
         'if p.id < q.id and {fold(w) for w in p.words} & {fold(w) for w in q.words}:',
         'if p.id < q.id:'),
@@ -7153,8 +7314,15 @@ UNPINNED = {
 # label -> (text of this harness above the mutations section, replacement): each must make a case fail
 HARNESS = {
     "the harness folds a word without normalizing it (D54)": (
-        'return " ".join(unicodedata.normalize("NFC", s).casefold().split())',
+        'return " ".join(unicodedata.normalize("NFC", unicodedata.normalize("NFD", s).casefold()).split())',
         'return " ".join(s.casefold().split())'),
+    "the harness folds a word in form C before the case and not after (D54)": (
+        'return " ".join(unicodedata.normalize("NFC", unicodedata.normalize("NFD", s).casefold()).split())',
+        'return " ".join(unicodedata.normalize("NFC", s).casefold().split())'),
+    "the harness reads a word that a combining mark continues (D54)": (
+        'unicodedata.category(c)[:1] in ("L", "M", "N")', 'unicodedata.category(c)[:1] in ("L", "N")'),
+    "the harness reads a word that an underscore continues (D54)": (
+        'return c == "_" or unicodedata.category(c)', 'return unicodedata.category(c)'),
     "the harness takes a word of punctuation alone (D54)": (
         'or not all(any(c.isalnum() for c in w) for w in folded)):',
         'or "" in folded):'),
@@ -7162,7 +7330,7 @@ HARNESS = {
         'if ((i.kind == "term") != bool(i.words) or folded is None',
         'if ((i.kind != "term" and bool(i.words)) or folded is None'),
     "the harness reads a word inside a longer word (D54)": (
-        '        if not before.isalnum() and not after.isalnum():\n',
+        '        if not _wordly(before) and not _wordly(after):\n',
         '        if True:\n'),
     "the harness counts a term's words as structure (D54)": (
         'if whole or f not in ("title", "text", "aliases", "words")}',
