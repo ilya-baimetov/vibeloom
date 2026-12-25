@@ -262,3 +262,21 @@ two criteria and two interactions.
 - A story alone reaches domain code only through a declared dependency between components. Where the application component does not name the domain component under `depends_on`, the write scope of the story leaves out `src/core/`. No check says that the dependency is missing. In these runs it was declared.
 - The added interactions hang from the first story here, so its deliveries answer for 7 rising to 15 statements in the runs per story. That is the stand-in's doing.
 - Per story costs more than all at once on both texts: 14 handoffs instead of 6. For the three stories of the run, one handoff stays the cheaper choice.
+
+## The next text, D58 at b95e4e7, 25 December, 23:20 UTC
+
+D58 lets a confirmed failure rest on its item and on what was run. The driver runs on it without a change: the baseline has the same 46 events, both harnesses agree
+(trace 4f886252), the twelve events end with the same sheets, the open fixture is the same byte for byte, and the port note's rules for decisions hold in all 480 single
+decisions and 529 pairs.
+
+The repaired case was built on the dry-run project. The test of PRD-001 was made to fail in a rerun of unchanged code, and then PRD-003 got a new meaning.
+
+| | 79c3870 | b95e4e7 |
+|---|---|---|
+| After the failing rerun | PRD-001 has one confirmed failure, code is due | The same |
+| After PRD-003 changed | The failure is gone, PRD-001 only needs evidence | The failure stands, code is still due |
+
+None of the twelve events reaches this case. A failure counts only where the submission changed nothing of what was run, and every rejected submission of the run changes the
+code or the test. An unstable test could reach it.
+
+The pin stays at 79c3870 until the last of the decided changes (D59, D60) is in. Then it moves once, with the whole chain of checks.
