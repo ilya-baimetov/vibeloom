@@ -282,7 +282,8 @@ FILE = re.compile(r"^=== FILE (\S+)\s*$")
 
 
 def read_files(text, allowed):
-    "The files of an answer: `=== FILE path`, its lines, `=== END`. Also the disputes about tests it raises."
+    """The files of an answer: `=== FILE path`, its lines, `=== END`, and None for the path of a `=== DELETE path` line. Also the
+    disputes about tests it raises."""
     out, disputes, lines, i = {}, [], text.split("\n"), 0
     while i < len(lines):
         m = FILE.match(lines[i])
@@ -299,6 +300,11 @@ def read_files(text, allowed):
             if body and body[0].startswith("```") and body[-1].startswith("```"):
                 body = body[1:-1]
             out[path] = "\n".join(body).rstrip("\n") + "\n"
+        elif lines[i].startswith("=== DELETE "):
+            path = lines[i][11:].strip()
+            if not allowed(path):
+                raise Malformed(f"the path {path} lies outside what this task may delete")
+            out[path] = None
         elif lines[i].startswith("=== DISPUTE "):
             disputes.append(lines[i][12:].strip())
         i += 1

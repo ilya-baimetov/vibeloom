@@ -84,7 +84,7 @@ class Caller:
     def pieces(prompt):
         "The prompt cut before each top-level heading, so that a section many prompts share is stored once."
         return [p for p in re.split(r"(?m)^(?=# (?:Method|Common|Task|Near|Decisions|Signatures|Bases|Targets|Seed|Provenance|Code|"
-                                    r"Requested outcomes|Answer|Handoff|Conventions|Declared signatures|Existing|Correction|"
+                                    r"Requested outcomes|Answer|Handoff|Conventions|Declared signatures|Existing|Tests of removed items|Correction|"
                                     r"Result of the last attempt|Your files as they stand)\b)", prompt) if p]
 
     def key(self, role, prompt):

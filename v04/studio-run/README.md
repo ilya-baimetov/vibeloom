@@ -27,7 +27,8 @@ The protocol of the run is a separate document. Nothing here is frozen yet.
 2. The specification alone computes findings, statuses, requests, entries and verdicts. The loop chooses the order of the work.
 3. A model sees one prompt in an empty folder, with the tools, the memory and the project files of its command-line tool switched off. `run.py preflight` checks what still leaks in.
 4. An answer that cannot be decoded goes back to its author with the faults, twice. Three attempts that do not settle a matter bring it to the human as a report.
-5. `scenarios.py` prints counts and hashes. It never prints what a hidden scenario says or how it ended before `open` is called for scoring.
+5. Each completion criterion has its own test file, and an answer can delete a file. A review rests on the files whose tests name its item, so one shared test file would end the reviews of every item in it whenever a story is added.
+6. `scenarios.py` prints counts and hashes. It never prints what a hidden scenario says or how it ended before `open` is called for scoring.
 
 The harness iterates over sets, so a trace depends on Python's hash seed. Every entry point starts again with `PYTHONHASHSEED=0`.
 

@@ -329,14 +329,24 @@ def declare(p):
 
 
 def tests(prompt, p, again):
-    fs, out = folders(p), []
+    "One file per criterion, only those that are new or changed, and a line for each file whose item has left the contract."
+    fs, out, pool = folders(p), [], shown(p)
     rows = criteria(p)
     if not again and hits("badtest", prompt):
         rows = rows[:-1]
+    stands = dict(re.findall(r"^`(src/\S+?/tests/\w+\.rs)`\n\n````\n(.*?)\n````$", p.get("Your", "") or p.get("Existing", ""), re.M | re.S))
+    gone = set(re.findall(r"^- `t_(\w+)` in ", p.get("Tests", ""), re.M))
     for n, f in enumerate(fs):
-        body = "".join(f"\n// ears:{k}{f' negative:{k}' if neg else ''}\n#[test]\nfn t_{k.lower().replace('-', '_')}() {{\n    assert!(holds(\"{k}\"));\n}}\n"
-                       for m, (k, neg) in enumerate(rows) if m % len(fs) == n)
-        out.append(f"=== FILE src/{f}/tests/mod.rs\nuse super::holds;\n{body}=== END")
+        home, body = f"src/{f}/tests/", {}
+        for m, (k, neg) in enumerate(rows):
+            name = k.lower().replace("-", "_")
+            if m % len(fs) == n and not any(q.endswith(f"/{name}.rs") and not q.startswith(home) for q in stands):
+                stamp = hashlib.sha256(pool.get(k, {}).get("text", "").encode()).hexdigest()[:12]
+                body[name] = f"//! Written for {stamp}.\nuse super::super::holds;\n\n// ears:{k}{f' negative:{k}' if neg else ''}\n#[test]\nfn t_{name}() {{\n    assert!(holds(\"{k}\"));\n}}\n"
+        names = {q[len(home):-3] for q in stands if q.startswith(home)} - {"mod"}
+        out += [f"=== DELETE {home}{k}.rs" for k in sorted(names & gone)]
+        out.append(f"=== FILE {home}mod.rs\n" + "".join(f"mod {k};\n" for k in sorted((names | set(body)) - gone)) + "=== END")
+        out += [f"=== FILE {home}{k}.rs\n{t}=== END" for k, t in body.items() if stands.get(f"{home}{k}.rs") != t.rstrip()]
     return "\n".join(out)
 
 

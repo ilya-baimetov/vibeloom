@@ -40,6 +40,7 @@ def change(root, label):
                 return
             human(loop)
     code = lambda p: (pj.root / p).read_text(encoding="utf-8")
+    tested = sorted(p.stem for p in (pj.root / "src/core/tests").glob("*.rs") if p.stem != "mod")
     first = r"(## PRD-001.*?```\n\n)[^\n]+"
     if label == "C1":
         write("prd.md", first, r"\1When a person opens the shelf, the system shall show the newest work first.")
@@ -71,18 +72,18 @@ def change(root, label):
         write("domain.md", r"(## DOM-003.*?derives_from: )\[[^\]]*\]", r"\1[DOM-077]")
         edited(accept=False)
     elif label == "F3":
-        text = code("src/core/tests/mod.rs")
-        say(events.hotfix(loop, files={"src/core/tests/mod.rs": re.sub(r"\n// ears:.*?\n}\n", "\n", text, count=1, flags=re.S)}, label=label))
+        home, name = "src/core/tests/", tested[0]
+        say(events.hotfix(loop, files={home + name + ".rs": None, home + "mod.rs": code(home + "mod.rs").replace(f"mod {name};\n", "")}, label=label))
     elif label == "F4":
-        say(events.hotfix(loop, files={"src/core/mod.rs": code("src/core/mod.rs").replace("holds(id: &str)", "holds(id: &str, _strict: Option<bool>)"),
-                                       "src/core/tests/mod.rs": re.sub(r"holds\((\"[^\"]+\")\)", r"holds(\1, None)", code("src/core/tests/mod.rs"))}, label=label))
+        say(events.hotfix(loop, files={"src/core/mod.rs": code("src/core/mod.rs").replace("holds(id: &str)", "holds(id: &str, _strict: Option<bool>)")} | {
+            p: re.sub(r"holds\((\"[^\"]+\")\)", r"holds(\1, None)", code(p)) for p in (f"src/core/tests/{n}.rs" for n in tested)}, label=label))
     elif label == "F5":
         write("ux.md", r"(## UX-002.*?```\n\n)([^\n]+)", r"\1When a person selects the shelf, the system shall hide the rule of the shelf.")
         edited(accept=False)
         say(str(loop.review(pending=True)))
     elif label == "F6":
-        text = code("src/core/tests/mod.rs")
-        say(events.hotfix(loop, files={"src/core/tests/mod.rs": re.sub(r"assert!\(.*?\);", "", text, count=1)}, label=label))
+        path = f"src/core/tests/{tested[0]}.rs"
+        say(events.hotfix(loop, files={path: re.sub(r"assert!\(.*?\);", "", code(path), count=1)}, label=label))
     elif label == "D1":                     # not in the protocol: a component is described anew
         write("system.md", r"(## SYS-002.*?```\n\n)([^\n]+)", r"\1It holds the rules of the shelf and nothing else.")
         edited()

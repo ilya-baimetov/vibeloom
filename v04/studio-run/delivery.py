@@ -30,11 +30,11 @@ You are the tester. Write the tests of this work from the handoff and the declar
 
 Answer with the complete text of every test file you add or change:
 
-=== FILE src/module/tests/mod.rs
+=== FILE src/module/tests/prd_001.rs
 (the file)
 === END
 
-A file you write replaces the one that stands: keep in it the existing tests that still hold. Write test files inside the write scope only (`<folder>/tests/`), and nothing outside the file blocks."""
+A file you write replaces the one that stands. Leave out every file whose tests still hold: it stays as it is, and so do the reviews that rest on it. The line `=== DELETE path` removes a file. Keep the `mod` lines of `mod.rs` in step with the files. Write test files inside the write scope only (`<folder>/tests/`), and nothing outside the file blocks."""
 
 CODE = """# Answer
 
@@ -46,7 +46,7 @@ Answer with the complete text of every file you add or change:
 (the file)
 === END
 
-A file you write replaces the one that stands. Write files inside the write scope only, no test files and no `Cargo.lock`, and nothing outside the file blocks."""
+A file you write replaces the one that stands, and the line `=== DELETE path` removes one. Write files inside the write scope only, no test files and no `Cargo.lock`, and nothing outside the file blocks."""
 
 AGAIN = """# Result of the last attempt
 
@@ -86,7 +86,7 @@ class Delivery:
             shown = "# Declared signatures\n\n" + "\n".join(
                 f"- `{d['path']}` in `{d['artifact']}`: `{d['shown']}`, realizes {', '.join(d['realizes'])}. {d.get('doc') or ''}".rstrip()
                 for d in self.declared) + "\n"
-            self.tests_prompt = "\n".join([self.base, shown, self.existing("Existing tests", True), TESTS + "\n"])
+            self.tests_prompt = "\n".join([self.base, shown, self.existing("Existing tests", True), self.stale(), TESTS + "\n"])
             self.code_prompt = "\n".join([self.base, shown, self.existing("Existing code", False), CODE + "\n"])
             self.caller.ahead([("tester", self.tests_prompt, f"tests {self.h.work_id}"), ("developer", self.code_prompt, f"code {self.h.work_id}")])
             self.write(self.ask("tester", self.tests_prompt, "tests", self.read_tests)[0])
@@ -200,10 +200,33 @@ class Delivery:
         mine = {p: t for p, t in files.items() if self.pj.ns["inside"](p, self.h.write_scope) and ("/tests/" in p) == tests}
         return forms.in_place(title, mine)
 
+    def stale(self):
+        "Existing tests that name an item which has left the contract. Their author is told, because the handoff no longer shows it."
+        g, rows = self.pj.ns["live_graph"](), []
+        kept = {p: t for p, t in self.disk().items() if "/tests/" in p and self.pj.ns["inside"](p, self.h.write_scope)}
+        for p, x in self.extracted(kept).items():
+            for name, lead in x["tests"]:
+                gone = sorted({k for _, k in self.tags(lead) if k not in g})
+                if gone:
+                    rows.append(f"- `{name.split('::')[-1]}` in `{p}` names {', '.join(gone)}")
+        return "# Tests of removed items\n\nThese items have left the contract. Remove the tests, or the tags where a test still serves another item.\n\n" + \
+            "\n".join(rows) + "\n" if rows else ""
+
+    def extracted(self, files):
+        return crate.extract({p: {"module": crate.module_of(p), "text": t} for p, t in files.items()})["files"] if files else {}
+
+    def tags(self, lead):
+        return crate.TAG.findall("\n".join(l[l.index("//"):] for l in lead if "//" in l))
+
     def read_tests(self, text):
         files, _ = forms.read_files(text, lambda p: self.pj.ns["inside"](p, self.h.write_scope) and "/tests/" in p and p.endswith(".rs"))
-        got = crate.extract({p: {"module": crate.module_of(p), "text": t} for p, t in files.items()})["files"]
+        got = self.extracted({p: t for p, t in files.items() if t is not None})
         faults = [f"{p} does not parse: {x['error']}" for p, x in got.items() if x["error"]]
+        for p, x in got.items():
+            for name, lead in x["tests"]:
+                homes = sorted({k.lower().replace("-", "_") + ".rs" for _, k in self.tags(lead)})
+                if homes and pathlib.PurePosixPath(p).name not in homes:
+                    faults.append(f"the test {name} stands in {p}, and its place is {' or '.join(homes)}")
         if faults:
             raise Malformed("\n".join(faults))
         self.missing(files)
@@ -213,10 +236,16 @@ class Delivery:
         "Completion criteria that no test would name once these files are in place."
         ns, g = self.pj.ns, self.pj.ns["live_graph"]()
         rows = {}
-        kept = {p: t for p, t in self.disk().items() if "/tests/" in p} | files
-        for p, x in crate.extract({p: {"module": crate.module_of(p), "text": t} for p, t in kept.items()})["files"].items():
+        kept = {p: t for p, t in ({p: t for p, t in self.disk().items() if "/tests/" in p} | files).items() if t is not None}
+        for folder in sorted({p.split("/tests/")[0] + "/tests/" for p in kept}):
+            there = {p[len(folder):-3] for p in kept if p.startswith(folder) and p.count("/") == folder.count("/")} - {"mod"}
+            said = set(re.findall(r"(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;", kept.get(folder + "mod.rs", "")))
+            if there != said:
+                raise Malformed(f"`{folder}mod.rs` must declare the files that stand beside it: " + "; ".join(
+                    ([f"not declared: {', '.join(sorted(there - said))}"] if there - said else []) + ([f"declared and missing: {', '.join(sorted(said - there))}"] if said - there else [])))
+        for p, x in self.extracted(kept).items():
             for name, lead in x["tests"]:
-                tags = crate.TAG.findall("\n".join(l[l.index("//"):] for l in lead if "//" in l))
+                tags = self.tags(lead)
                 for kind, k in tags:
                     rows.setdefault(kind, set()).add(k)
                 if not tags:
@@ -241,6 +270,8 @@ class Delivery:
     def read_code(self, text):
         files, disputes = forms.read_files(text, lambda p: self.pj.ns["inside"](p, self.h.write_scope) and "/tests/" not in p and p != "Cargo.lock")
         if "Cargo.toml" in files:
+            if files["Cargo.toml"] is None:
+                raise Malformed("the manifest cannot be deleted")
             deps = re.findall(r"(?m)^\s*([A-Za-z0-9_-]+)\s*=", "\n".join(re.findall(r"(?ms)^\[(?:dev-|build-)?dependencies\]\n(.*?)(?=^\[|\Z)", files["Cargo.toml"])))
             bad = sorted(set(deps) - set(crate.CRATES))
             if bad:
@@ -249,6 +280,9 @@ class Delivery:
 
     def write(self, files):
         for p, t in files.items():
+            if t is None:
+                (self.work / p).unlink(missing_ok=True)
+                continue
             (self.work / p).parent.mkdir(parents=True, exist_ok=True)
             (self.work / p).write_text(t, encoding="utf-8")
 
