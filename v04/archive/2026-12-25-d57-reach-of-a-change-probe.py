@@ -6,7 +6,8 @@ text does; it is no case.
 It builds random lawful graphs from the kinds table of the harness, some 45 items each, on the standard project
 with a model. Each change is made to the graph as it was built: an item is removed, reworded, given other relations,
 or a new one arrives. A change that puts a blocking finding on the graph is held back, as I7 `guards` would, unless
-it is a removal. For every other item the probe then compares two things before and after the change:
+it is a removal. Where the text has the field (D60), one item in eight states why it is not realized yet, and a
+change may also state or withdraw such a reason. For every other item the probe then compares two things before and after the change:
 
     review    what the item's review context holds, as written
     status    what I7 `structural` and `realization` say of the item
@@ -37,6 +38,7 @@ KINDS = ["constraint", "term", "functional_requirement", "functional_requirement
          "invariant", "value_object", "screen", "interaction", "container", "container", "component", "component",
          "component", "interface", "system_requirement", "trust_boundary"]
 WORDS = ["ledger", "parcel", "tariff"]
+PARKS = "unrealized_reason" in open(TEXT, encoding="utf-8").read()
 STANDS = ("'missing'", "'hosting'", "'target'")     # what a removal may leave behind
 
 e = h.project(open(TEXT, encoding="utf-8").read())
@@ -83,6 +85,8 @@ def made(k, kind, g, n):
         rest["container_layer"] = "domain"
     word = r.choice(WORDS + ["notes", "dates"])
     subject = r.choice(["The system", "The component"]) if kind == "system_requirement" else "The system"
+    if PARKS and r.random() < .125:
+        rest["unrealized_reason"] = f"It waits for the {word}."
     text = f"{subject} shall keep {word} number {n}." if kind in EARS else f"About {word}, number {n}."
     return view(e.item(k, kind, sorted(set(parents)), text, **rest), n)
 
@@ -117,7 +121,7 @@ def context(k, g):
     else:
         near = {k} | {i.id for i in g.values() if k in i.derives_from + i.separates} | ns["exposed"](g[k], g)
         members = ns["basis"](near, g)
-    return {(j, g[j].text, g[j].container_layer, *map(tuple, (g[j].derives_from, g[j].depends_on, g[j].separates)))
+    return {(j, g[j].text, getattr(g[j], "unrealized_reason", None), g[j].container_layer, *map(tuple, (g[j].derives_from, g[j].depends_on, g[j].separates)))
             for j in members}
 
 
@@ -129,6 +133,7 @@ def reached(ids, graphs):
         ns["projections"] = kept
 
 
+ACTS = ["remove", "remove", "text", "relations", "new"] + ["reason", "reason"] * PARKS
 for _ in range(GRAPHS):
     g, n = dict(base), 20
     for kind in KINDS + r.sample(KINDS, 6):
@@ -141,13 +146,16 @@ for _ in range(GRAPHS):
     before, held = said(g), blocks(g)
     read = {k: context(k, g) for k in g}
     for _ in range(CHANGES):
-        k, act, n = r.choice(sorted(g)), r.choice(["remove", "remove", "text", "relations", "new"]), n + 1
+        k, act, n = r.choice(sorted(g)), r.choice(ACTS), n + 1
         if act == "remove":
             after = {j: i for j, i in g.items() if j != k}
         else:
             if act == "text":
                 i = copy.deepcopy(g[k])
                 i.text = i.text.rstrip(".") + f" and {r.choice(WORDS)}."
+            elif act == "reason":
+                i = copy.deepcopy(g[k])
+                i.unrealized_reason = None if i.unrealized_reason else f"It waits for the {r.choice(WORDS)}."
             elif act == "relations":
                 i = made(k, g[k].kind, g, n)
             else:

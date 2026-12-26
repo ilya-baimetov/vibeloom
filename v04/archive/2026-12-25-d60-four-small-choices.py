@@ -2,12 +2,10 @@
 
     python3 -B v04/archive/2026-12-25-d60-four-small-choices.py {repository root} {out}
 
-It writes `implementation.md`, `methodology.md` and `fixtures.py` into {out}: the two canon files with the lines of
-D60, and the harness with the one primitive that leaves the new field out of an item's structure.
+It writes `implementation.md` and `methodology.md` into {out}: the two canon files with the lines of D60. The harness
+beside this script, `2026-12-25-d54-fixtures.py`, states the rules of D60:
 
-    python3 -B {out}/fixtures.py {out}/implementation.md
-
-The cases of the harness state the rules of D59. Those that D60 changes fail until they are restated.
+    python3 -B v04/archive/2026-12-25-d54-fixtures.py {out}/implementation.md
 
 What Ilya chose (card answer, 2026-12-25 21:53Z: "One-step reviews and the four small D56 choices go into the canon
 now"), with the sections of `2026-12-25-d56-findings-of-the-simulated-run.md` that hold each rule and its probe:
@@ -22,17 +20,62 @@ now"), with the sections of `2026-12-25-d56-findings-of-the-simulated-run.md` th
 4. Parking (section 10, form C). An item may state why it is not realized yet. The reason stands in for its
    realization, its plan entry and its tests, and for those of every item whose parents are all parked.
 
-The pairs of 1 to 4 are those of `2026-12-25-d57-trials.py`, which apply to the canon of D59 unchanged. One pair is
-new. Under D59 a change reaches the items one step away, and a reason reaches further: stated on a requirement, it
+The checks found three defects in the rule of 1 as first written, all in `sources`. SOURCES repairs them, and drops
+two conditions on a new item that I8 `admissible` implies:
+
+- A mere rewording above counted as the change. So a draft lost its accept when the item above it was reworded, and
+  an agent's rewrite took force under the accept of a rewording. The accept that counts is the one that gave the
+  item above its present meaning (`meant`).
+- What a rewrite newly related to counted as upstream. An agent could change any item a human owns by relating it to
+  whatever was accepted last. In a tier the human owns only what stood above the replaced revision counts. In the
+  other tiers a new relation counts too, as it does for a new item.
+
+The other pairs of 1 to 4 are those of `2026-12-25-d57-trials.py`, which apply to the canon of D59 unchanged. One pair
+is new. Under D59 a change reaches the items one step away, and a reason reaches further: stated on a requirement, it
 parks everything that hangs from that requirement alone. On the canon of D59 with the parking pairs alone those items
 kept the status they had (`2026-12-25-d57-rewording-and-parking-probe.py`: 6 items not `ok` where 2 are owed
 something). `walk` now adds every item that is parked in one projection of the pass and not in another.
+
+The checks found one more gap in 4, and GAP closes it: a review of a parked item may name a missing part, and that part
+was asked for all the same. It is owed once the item is freed.
 """
 import importlib.util
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+
+SOURCES = [(
+    """def sources(x):
+    u,i = generation_of(x),revision_view(x)
+    if x.origin not in ("downward","agent"):
+        return []
+    if x.base is None:
+        s = state(u.roots[0]) if u.roots else None
+        return [s] if s and x.origin == "downward" and s.id in i.derives_from else []
+""",
+    """def meant(x):
+    while editorial(x):
+        x = state(item_rev(x.id,x.base))
+    return x
+
+def sources(x):
+    u,i = generation_of(x),revision_view(x)
+    if x.base is None:
+        return [state(u.roots[0])] if x.origin == "downward" else []
+    if x.origin not in ("downward","agent"):
+        return []
+""",
+), (
+    """    ups = [current(k) for k in set(relatives(i) + relatives(revision_view(old)))
+           | binders(tier(x.id),g,i) | exposed(i,g)]
+    return sorted((s for s in ups if s and at[ref(s)] > at[old]
+""",
+    """    views = [revision_view(old)] + ([] if human_owned(tier(x.id)) else [i])
+    ups = [current(k) for k in {k for v in views for k in set(relatives(v)) | binders(tier(x.id),g,v) | exposed(v,g)}]
+    return sorted((meant(s) for s in ups if s and at[ref(meant(s))] > at[old]
+""",
+)]
 
 WALK = [(
     """def walk(ids):
@@ -48,6 +91,14 @@ WALK = [(
         out.update(i.id for i in g.values() if rests(i,g) & ids)
         out.update(k for i in g.values() if ids.intersection(i.derives_from) for k in i.derives_from)
     return out | (set().union(*quiet) - set.intersection(*quiet))
+""",
+)]
+
+GAP = [(
+    """    if k == "dispute" and replacing(state(r.target)): return False
+""",
+    """    if k == "dispute" and replacing(state(r.target)): return False
+    if k == "gap" and r.target.id in unrealized(live_graph()): return False
 """,
 )]
 
@@ -120,13 +171,11 @@ def main(repo, out):
     repo, out = pathlib.Path(repo), pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     text = (repo / "v04/vibeloom-implementation.md").read_text(encoding="utf-8")
-    for pairs in (trials.ORPHAN, trials.AUTHORITY, trials.REWORDING, trials.PARKING, WALK):
+    for pairs in (trials.ORPHAN, trials.AUTHORITY, SOURCES, trials.REWORDING, trials.PARKING, WALK, GAP):
         text = trials.apply(text, pairs)
     (out / "implementation.md").write_text(text, encoding="utf-8")
     method = (repo / "v04/vibeloom-methodology.md").read_text(encoding="utf-8")
     (out / "methodology.md").write_text(trials.apply(method, METHODOLOGY), encoding="utf-8")
-    harness = (HERE / "2026-12-25-d54-fixtures.py").read_text(encoding="utf-8")
-    (out / "fixtures.py").write_text(trials.apply(harness, trials.HARNESS, first=True), encoding="utf-8")
 
 
 if __name__ == "__main__":

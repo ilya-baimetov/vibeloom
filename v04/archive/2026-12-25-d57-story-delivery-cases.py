@@ -3,7 +3,7 @@
 `2026-12-25-d58-story-delivery-trial.py` puts them into a copy of `2026-12-25-d54-fixtures.py` and writes it as
 `story-delivery-fixtures.py`. A function that bears the name of a case of the harness stands in its place, and the
 others are new. EDITS changes single lines of the harness, DROPPED names its edits of lines that the trial rewrites,
-NAMED holds the edits of the lines the trial writes.
+NAMED holds the edits of the lines the trial writes, and SWEPT the functions it adds or makes its own.
 
 Eleven cases of the harness state the canon's rule: a handoff answers for every EARS item in its slice, and a
 submission for every one that its files touch. They are restated here for the rule of the trial: a handoff answers
@@ -187,8 +187,7 @@ def case_a_criterion_and_an_invariant_delivered_together_stand_together(e):
         e.review(rev(e, k))
     full_pass(e, both)
     assert status("USM-003") == "ok" and status("DOM-003") == "ok"
-    e.files["DOM-003"] = e.item("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold exactly one address.")
-    full_pass(e, decisions=[e.decision("accept", ["DOM-003"])])
+    _accepted(e, e.item("DOM-003", "invariant", ["DOM-002"], "The aggregate shall hold exactly one address."))
     assert status("USM-003") == "unverified" and owed("USM-003") == ["evidence"], "the criterion's evidence went with it"
     e.submit({d: "h2"}, under=_hand(e, *model), tests=rule("t_invariant2"), failing=("t_criterion",), expect="reject")
     assert _refused(e) == ["test failed"], "the criterion's test runs on the code the model items change"
@@ -556,6 +555,8 @@ def case_a_test_that_is_only_kept_has_to_pass_and_no_more(e):
 
 
 # ------------------------------------------------------------------ edits
+
+SWEPT = ("proves", "criteria", "wrote", "kept", "guard")
 
 DROPPED = (
     "a handoff stores reasons and invariants swapped",

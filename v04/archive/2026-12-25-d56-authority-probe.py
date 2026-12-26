@@ -8,6 +8,10 @@ It builds eleven small situations on the standard project of the harness, lets a
 with each revision an agent wrote, runs the real pass, and prints for each revision whether it took force
 under an upstream accept or waits for a direct one. Run it on the canon and on a trial text of
 `2026-12-25-d56-trials.py` to see the two side by side.
+
+Restated for D60, where a human's rewording takes force with its review: the edits a human makes here change the
+meaning, and a review says so before the accept. The harness beside it runs the text of its own day: use the
+commit of an earlier text to run the probe on that text.
 """
 import importlib.util
 import pathlib
@@ -44,9 +48,13 @@ def main(text):
         return e
 
     def accept(e, id, item):
-        "A human rewrites or removes an item and accepts the edit."
+        "A human rewrites or removes an item and accepts the edit, once a review found the meaning changed."
         e.files[id] = item
-        h.full_pass(e, decisions=[e.decision("accept", [id])])
+        h.full_pass(e)
+        said = [(e.reply(e.edit(id), True, None if item is None else False), [])]
+        h.full_pass(e, replies=said, decisions=[e.decision("accept", [id])])
+        assert e.ns["revision_view"](e.ns["current"](id)).removed if item is None else (
+            e.ns["revision_view"](e.ns["current"](id)).text == item.text), "the edit took force"
 
     def reviewed(e, refs):
         "Independent reviews agree with every pending revision, and passes run until nothing moves."

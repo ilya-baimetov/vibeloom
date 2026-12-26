@@ -1,4 +1,4 @@
-"""The story-by-story delivery on the canon of D58: a trial, not canon.
+"""The story-by-story delivery on the text of D60: a trial, not canon.
 
     python3 -B v04/archive/2026-12-25-d58-story-delivery-trial.py v04/vibeloom-implementation.md {out}
 
@@ -43,15 +43,9 @@ def capture(ids,g,a,target=None):
     "        around |= criteria(b) | {k for d in touched for k in d.realizes if k in g}\n",
     "        around |= proves(ids_of(roots),g) | {k for d in touched for k in d.realizes if k in g}\n",
 ), (
-    # I7: criteria, currency. What a handoff asks for follows from its slice
+    # I7: criteria
     "def criteria(b):\n    return {t.id for t in b.items if is_ears(revision_view(t))}\n",
     "def criteria(ids,g):\n    return {k for k in proves(ids,g) if is_ears(g[k])}\n",
-), (
-    """    return (ids_of(h.governing) <= g.keys() and same(h.slice,b) and criteria(b) == set(h.criteria)
-            and scope_paths(b) == set(h.write_scope)
-            and [d for d in a.declared if inside(d.artifact,h.write_scope)] == h.signatures)
-""",
-    "    return same(h.slice,b)\n",
 ), (
     # I7: what a submission wrote, what it must run again, what it only keeps
     "def supplements(q,s):\n",
@@ -124,10 +118,6 @@ def supplements(q,s):
     "    return [t for s in work().values() if s.verdict == \"accept\" and i.id in s.criteria and applicable(s,g,a)\n"
     "            for t in s.tests if i.id in tags(t,\"ears\") and t in a.tests\n"
     "            and live_artifact(s,t.artifact) in a.artifacts\n",
-), (
-    # I7, for the canon as well: an answered request does not end a failure that nothing has ended
-    "    return [k for p,k in failed if not fulfilled(x,\"code\",k)]\n",
-    "    return [k for p,k in failed]\n",
 ), (
     # I8: a refused story asks for a handoff that the story alone can answer
     "        roots = ids_of(s.input_revisions) if s.verdict is None else impact(s,a,overlay(a,s),g)\n        ask(",
