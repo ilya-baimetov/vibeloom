@@ -318,13 +318,36 @@ def case_a_term_that_gains_a_word_asks_for_a_delivery_of_what_says_it(e):
 
 
 def case_each_word_of_a_term_that_a_statement_uses_is_part_of_it(e):
-    """Evidence rule: a requirement uses one word of a term and says another that the term does not hold yet. The term
-    gains it, a confirmed rewording. The requirement now uses the term twice, so its evidence ends."""
+    """Evidence rule: a requirement and an invariant use one word of a term and say another that the term does not hold
+    yet. The term gains it, a confirmed rewording. Both now use the term twice, so their evidence ends, and with it
+    that of the criterion that depends on the invariant."""
     e.add("INT-004", "term", text="A person the user keeps details of.", words=["contact"])
     e.change("PRD-001", "The system shall store contacts by the name of the contact.")
     _statements(e)
+    e.change("DOM-003", "The aggregate shall hold contacts under the name of the contact.")
+    e.submit({}, under=_hand(e, "USM-003"))
+    assert _ended(e) == set()
     e.change("INT-004", "A person the user keeps details of.", editorial=True, words=["contact", "contacts"])
-    assert _ended(e) == {"PRD-001"}
+    assert _ended(e) == {"PRD-001", "DOM-003", "USM-003"}
+
+
+def case_a_term_counts_where_it_is_the_first_item_of_the_project(e):
+    """Evidence rule: the project begins with a term, which a requirement uses. A confirmed rewording of the term leaves
+    the evidence of the requirement, and a new meaning ends it."""
+    o = Engine(e.source)
+    e.others.append(o)
+    o.start()
+    o.add("INT-001", "term", text="A person the user knows.", words=["contact"])
+    o.add("INT-002", "capability")
+    o.add("PRD-001", "functional_requirement", ["INT-002"], "The system shall store each contact.")
+    o.add("SYS-001", "container", ["PRD-001"], container_layer="application")
+    o.add("SYS-002", "component", ["SYS-001", "PRD-001"], owns=["src/a"])
+    o.submit({"src/a/lib.rs": "1"}, tests=verifies("src/a/lib.rs", "PRD-001"))
+    assert next(iter(o.ns["live_graph"]())) == "INT-001" and _evidence(o, "PRD-001") == ["t1"]
+    o.change("INT-001", "Somebody the user knows.", editorial=True)
+    assert _evidence(o, "PRD-001") == ["t1"]
+    o.change("INT-001", "A person or a company.")
+    assert _evidence(o, "PRD-001") == []
 
 
 def case_evidence_ends_when_what_a_statement_speaks_of_is_gone(e):
@@ -403,6 +426,8 @@ def case_the_test_of_a_removed_criterion_has_to_go_first(e):
         o.change("USM-003", "gone", removed=True)
         o.submit({_LIB: "2"}, under=_hand(o, "USM-004"), tests=_T_TWO, expect="reject")
         assert _refused(o) == ["target"]
+        o.submit({"src/a/lib.rs": "1"}, rerun=[], expect="reject")
+        assert _refused(o) == ["target"]
         if shared:
             o.submit({_LIB: "2"}, under=_hand(o, "USM-004"), tests={_ONE: [six], **_T_TWO}, expect="reject")
             assert _refused(o) == ["refresh"]
@@ -425,13 +450,14 @@ def case_evidence_stands_while_a_later_delivery_lists_its_code_unchanged(e):
 def case_a_broken_criterion_holds_up_its_own_story_and_not_the_one_next_door(e):
     """Joined trial: a criterion loses the rule it depends on, so the graph check blocks it. The story next door, whose
     code reaches the criterion's test, runs that test again and is accepted. The criterion's own story and a direct fix
-    to the code under its test are refused with the finding, and a direct fix elsewhere is not."""
+    to the code under its test are refused with the finding, and a direct fix elsewhere or a change of the plan is not."""
     broken = ("missing", "DOM-003")
     for tag, files, governing, refused in (("the story next door", {_LIB: "2"}, "USM-002", False),
                                            ("its own story", {_LIB: "2"}, "USM-004", True),
                                            ("its own story, with nothing changed", {}, "USM-004", True),
                                            ("a direct fix", {_LIB: "2"}, None, True),
-                                           ("a direct fix elsewhere", {"src/a/lib.rs": "1"}, None, False)):
+                                           ("a direct fix elsewhere", {"src/a/lib.rs": "1"}, None, False),
+                                           ("a change of the plan", {"plan.md": "1"}, None, False)):
         o = project(e.source)
         e.others.append(o)
         _two_stories(o, two=True)
@@ -440,8 +466,12 @@ def case_a_broken_criterion_holds_up_its_own_story_and_not_the_one_next_door(e):
         o.change("USM-005", "When a user deletes a contact, the system shall ask once.", depends_on=["DOM-003"])
         o.change("DOM-003", "gone", removed=True)
         o.submit(files, under=governing and _hand(o, governing), rerun=[] if files and _LIB not in files else None,
+                 plan={"plan.md": ["Deliver USM-001"]} if "plan.md" in files else None,
                  expect="reject" if refused else "accept")
         assert (broken in [f.detail for f in o.log[-1].checks[0].findings]) is refused, tag
+    o.submit({"src/a/lib.rs": "2"}, input_revisions=[o.ns["item_rev"]("USM-999", 1)], expect="reject")
+    found = [f.detail for f in o.log[-1].checks[0].findings]
+    assert "governing revisions" in found and broken not in found, "nor does work that names an item nobody knows meet it"
 
 
 def case_a_broken_item_in_the_slice_holds_up_the_story(e):
@@ -542,21 +572,80 @@ def case_a_plan_counts_only_in_work_that_changes_it(e):
         assert "USM-006" not in {k.id for k in s.input_revisions}
 
 
-def case_a_direct_fix_answers_for_every_item_its_test_names(e):
-    """Joined trial: a direct fix writes one test of two criteria and answers for both."""
+def case_a_plan_entry_lists_every_item_it_cites(e):
+    """I7 `scope`, in the canon as well: an entry cites two stories. Work under the handoff of the first cannot write it,
+    and a direct fix that writes it lists both stories."""
     _two_stories(e, one=False)
-    s = e.submit({_LIB: "1"}, tests={_REQ: [("t_both", [_LIB], ["ears:USM-003", "ears:USM-005"])]})
-    assert s.criteria == ["USM-003", "USM-005"]
+    e.add("USM-006", "story", ["USM-001"])
+    given = dict(plan={"plan.md": ["Deliver USM-002 and USM-006"]})
+    e.submit({"plan.md": "p"}, under=_hand(e, "USM-002"), expect="reject", **given)
+    assert "refresh" in _refused(e)
+    s = e.submit({"plan.md": "p"}, **given)
+    assert {"USM-002", "USM-006"} <= {k.id for k in s.input_revisions}
+
+
+def case_what_is_wrong_with_the_work_as_such_blocks_as_a_fault_of_the_graph(e):
+    """I7 `scope`, in the canon as well: an empty plan, a file listed twice, a role that changed, a file outside the
+    handoff, a second name for the work, an item that the handoff does not show and a false list of governing items
+    are each a finding of the check `graph` that blocks."""
+    lib = "src/a/lib.rs"
+    _two_stories(e, one=False)
+    e.submit({lib: "1"}, tests=verifies(lib, "PRD-001"))
+    check, live = e.log[-1].checks[0], e.ns["live_graph"]()
+    assert check.checks == ["graph", "ears-form", "coverage", "run", "signatures"]
+    assert check.inputs == sorted(map(e.ns["ref"], live.values())) and len(live) > 2
+    row = lambda role, rev="2": e.ns["artifact"](lib, rev, role, "astra", "gpt")
+    for detail, files, work in (
+            ("plan", {"plan.md": "p"}, dict(plan={"plan.md": []})),
+            ("inventory", {}, dict(artifacts=[row("code"), row("code", None)])),
+            ("changed role", {}, dict(artifacts=[row("test")])),
+            (("write scope", lib), {lib: "2"}, dict(under=_hand(e, "UX-002"))),
+            ("work identity", {lib: "2"}, dict(work=" ")),
+            ("refresh", {_LIB: "2"}, dict(under=_hand(e, "USM-002"), tests=_T_TWO)),
+            ("governing revisions", {lib: "2"}, dict(input_revisions=[])),
+            ("governing revisions", {lib: "2"}, dict(input_revisions=[e.ns["item_rev"]("USM-999", 1)]))):
+        e.submit(files, expect="reject", **work)
+        found = {(f.check, f.disposition) for f in e.log[-1].checks[0].findings if f.detail == detail}
+        assert found == {("graph", "block")}, (detail, found)
+
+
+def case_a_component_is_delivered_with_the_interface_it_exposes(e):
+    """Joined trial: the handoff of a component holds its interface, and the work's signatures may realize it."""
+    e.add("SYS-005", "interface", ["SYS-002"])
+    path = "src/a/list.rs"
+    e.submit({path: "1"}, under=_hand(e, "SYS-002"),
+             declared=[e.ns["sig"]("a::list", path, "pub fn list()", ["SYS-005"])])
+
+
+def case_a_supplement_answers_the_request_of_its_work_among_others(e):
+    """I7 `scope`, in the canon as well: two works wait for their runs. The supplement of the later one names the request
+    of its own work, which is not the first that is outstanding."""
+    works = [e.submit({p: "1"}, runs=None, expect=None) for p in ("src/a/lib.rs", "src/b/lib.rs")]
+    assert [q.subjects[0].ref for q in e.ns["outstanding"]()] == [s.work_id for s in works]
+    e.supply(works[1].work_id, runs=[])
+
+
+def case_a_direct_fix_answers_for_every_item_its_test_names(e):
+    """Joined trial: a direct fix writes one test of two criteria and answers for both. So does one that rewrites the
+    test under the same tags."""
+    _two_stories(e, one=False)
+    for n in "12":
+        s = e.submit({_LIB: "1", _REQ: n}, tests={_REQ: [("t_both", [_LIB], ["ears:USM-003", "ears:USM-005"])]})
+        assert s.criteria == ["USM-003", "USM-005"]
 
 
 def case_a_submission_says_which_work_it_is(e):
     """I7 `scope`, in the canon as well: work is a direct fix or has a handoff, and it names its work ID. A direct fix
-    under the ID of a handoff, delegated work without one and a blank ID are each refused."""
+    under the ID of a handoff, delegated work without one and a blank ID are each refused, and no request for a repair
+    follows, whatever else is wrong with them."""
     lib = "src/a/lib.rs"
     h = _hand(e, "PRD-001")
     for work, over in ((None, dict(hotfix=False)), (" ", {}), (h.work_id, {})):
         e.submit({lib: "1"}, tests=verifies(lib, "PRD-001"), work=work, expect="reject", **over)
         assert "work identity" in _refused(e), (work, over)
+        e.submit({lib: "1", "plan.md": "p"}, plan={"plan.md": []}, work=work, expect="reject", **{**over, "runs": None})
+        assert e.log[-1].checks[0].findings[0].detail == "plan"
+        assert not [q for c in e.log for q in c.requests if q.subjects[0].type == "submission"]
     e.submit({lib: "1"}, tests=verifies(lib, "PRD-001"))
 
 
@@ -664,11 +753,12 @@ def case_a_request_is_answered_by_accepted_work_and_by_the_review_it_names(e):
 
 def case_a_story_out_of_the_plan_is_answered_by_a_plan_that_names_it(e):
     """I8 `matches`, in the canon as well: the pass asks for the plan entry of a story. A plan that names another story
-    does not answer it, and a plan that names the story does."""
+    does not answer it, nor does the story's delivery, and a plan that names the story does."""
     ns = e.ns
-    e.add("USM-004", "story", ["USM-001"])
+    _two_stories(e, one=False)
     full_pass(e, ["USM-002", "USM-004"])
     q, = [q for q in ns["outstanding"]() if q.subjects[0].ref == "USM-004" and getattr(q.detail, "detail", "") == "plan"]
+    assert not ns["matches"](q, e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO))
     for n, stories in enumerate((["USM-002"], ["USM-002", "USM-004"])):
         e.submit({"plan.md": str(n)}, plan={"plan.md": [f"Deliver {k}" for k in stories]}, answers=[q.id])
         assert [a.id for a in e.log[-1].answers] == [q.id] * n
@@ -689,7 +779,7 @@ def case_a_realization_is_answered_by_a_derivation_from_its_item(e):
     ran = lambda roots, *items: e.generate("derive", "usm", roots, items)[0]
     u = ran([t], epic("PRD-005"))
     for v, answers in ((u, True), (ran([t, other], epic("PRD-005"), story), True), (ran([t, other], story), False),
-                       (ran([other, t], epic("PRD-001")), False)):
+                       (ran([t, other], story, epic("PRD-005")), True), (ran([other, t], epic("PRD-001")), False)):
         assert v.outcome == "ok" and ns["matches"](q, v) is answers
     for v in (_but(u, outcome="failed"), _but(u, roots=[other]), _but(u, task="repair"), s):
         assert not ns["matches"](q, v)
@@ -715,6 +805,104 @@ def case_a_derivation_is_answered_by_one_that_writes_every_child_anew(e):
     assert v.outcome == "ok" and len(v.outputs) == 2 and not ns["matches"](q, v), "one of them is no EARS statement"
 
 
+def case_a_derivation_into_one_tier_owes_every_child_there_and_no_other(e):
+    """I8 `matches`, in the canon as well: a requirement with two epics, a context and components changes its meaning. The
+    derivation of its epics is answered by one that writes both, and not by one that leaves out either."""
+    ns = e.ns
+    e.add("USM-004", "epic", ["PRD-001"])
+    c = _accepted(e, e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store everything."))
+    q, = [q for q in c.requests if q.kind == "derive" and q.detail == "usm"]
+    epic = lambda id: e.item(id, "epic", ["PRD-001"], "Everything anew.")
+    for written, answers in ((["USM-001"], False), (["USM-004"], False), (["USM-001", "USM-004"], True)):
+        u, _ = e.generate("derive", "usm", [_now(e, "PRD-001")], [epic(k) for k in written])
+        assert u.outcome == "ok" and ns["matches"](q, u) is answers, written
+
+
+def case_a_refused_delivery_is_answered_by_a_new_handoff_that_governs_its_items(e):
+    """I8 `matches`, in the canon as well: the request that follows a refused delivery is answered by a new handoff that
+    governs its story, alone or with others. The old handoff, one of a requirement above the story, one whose slice
+    has changed since and work do not answer it. A change of the story's criterion ends the request."""
+    ns = e.ns
+    _two_stories(e, one=False)
+    old = _hand(e, "USM-002")
+    s = e.submit({_LIB: "1"}, under=old, tests=_T_ONE, failing=("t_one",), expect="reject")
+    q, = e.log[-1].requests
+    assert q.kind == "handoff" and q in ns["outstanding"]()
+    new, both = _hand(e, "USM-002"), _hand(e, "USM-002", "USM-004")
+    for v, answers in ((new, True), (both, True), (old, False), (_hand(e, "PRD-001"), False), (_hand(e, "USM-004"), False),
+                       (s, False), (e.submit({"src/a/lib.rs": "1"}), False)):
+        assert ns["matches"](q, v) is answers
+    e.change("USM-003", "When a user saves a contact, the system shall show it first.")
+    assert not ns["matches"](q, new) and ns["matches"](q, _hand(e, "USM-002")) and q not in ns["outstanding"]()
+
+
+def case_missing_runs_are_answered_by_a_supplement_alone(e):
+    """I8 `matches`, in the canon as well: the request for the runs of a waiting delivery is not answered by a handoff or
+    by another work."""
+    ns = e.ns
+    _two_stories(e, one=False)
+    e.submit({_LIB: "1"}, under=_hand(e, "USM-002"), tests=_T_ONE, runs=None, expect=None)
+    q, = e.log[-1].requests
+    assert not ns["matches"](q, _hand(e, "USM-002")) and not ns["matches"](q, e.submit({"src/a/lib.rs": "1"}))
+
+
+def case_a_refused_direct_fix_is_answered_by_another_that_covers_it(e):
+    """I8 `matches`, in the canon as well: the request that follows a refused direct fix is answered by an accepted direct
+    fix, another work, that rests on the same items and lists the same files. Nothing less answers."""
+    ns, lib = e.ns, "src/a/lib.rs"
+    given = dict(tests=verifies(lib, "PRD-001"))
+    old = e.submit({lib: "1"}, failing=("t1",), expect="reject", **given)
+    q, = e.log[-1].requests
+    s = e.submit({lib: "2"}, **given)
+    assert q.kind == "evidence" and ns["matches"](q, s)
+    fewer = _but(s.basis, items=[k for k in s.basis.items if k.id != "PRD-001"])
+    for tag, fields in {"under a handoff": dict(hotfix=False), "refused": dict(verdict="reject"),
+                        "waiting": dict(verdict=None), "the same work": dict(work_id=old.work_id),
+                        "fewer files": dict(artifacts=s.artifacts[1:]), "fewer items": dict(basis=fewer)}.items():
+        assert not ns["matches"](q, _but(s, **fields)), tag
+
+
+def case_a_request_for_code_is_answered_by_work_that_rests_on_the_item(e):
+    """I8 `matches`, in the canon as well: code is asked for an aggregate. The work that first realizes it answers. After
+    that, a story's work that changes the file and does not rest on the aggregate leaves such a request open, and a
+    direct fix to the file answers it. No work answers a request for a review."""
+    ns = e.ns
+    _two_stories(e, one=False)
+    e.add("DOM-002", "aggregate", ["DOM-001"])
+    line = e.line()
+    for kind, detail in (("code", "asked for"), ("review", "independent judgment")):
+        ns["need"](line, ns["current"]("DOM-002"), kind, detail)
+    code, review = line.requests
+    accepted = ns["accepted"]
+    for n, work, answers in (("1", dict(declared=[ns["sig"]("b::Entry", _LIB, "pub struct Entry", ["DOM-002"])]), True),
+                             ("2", dict(tests=_T_ONE), False), ("3", {}, True)):
+        before = accepted()
+        s = e.submit({_LIB: n}, under=None if answers else _hand(e, "USM-002"), **work)
+        ns["accepted"] = lambda: before                     # an answer is judged before the work counts as accepted
+        assert ("DOM-002" in {k.id for k in s.basis.items}) is answers
+        assert bool(ns["matches"](code, s)) is answers and not ns["matches"](review, s)
+        ns["accepted"] = accepted
+
+
+def case_a_request_for_code_is_answered_by_work_that_runs_the_items_tests(e):
+    """I8 `matches`, in the canon as well: a requirement has an assertion in one component and its test in another. Work
+    under its handoff that changes the asserting code without that test is accepted, since the test stands, and leaves a
+    request for the requirement's code open. The same work with the test answers it."""
+    ns, a = e.ns, "src/a/lib.rs"
+    given = dict(asserts={a: [(3, "PRD-001")]})
+    e.submit({a: "1", _LIB: "1"}, tests=verifies(_LIB, "PRD-001"), **given)
+    line = e.line()
+    ns["need"](line, ns["current"]("PRD-001"), "code", "asked again")
+    q, = line.requests
+    accepted = ns["accepted"]
+    for n, rerun in (("2", []), ("3", ["t1"])):
+        before = accepted()
+        s = e.submit({a: n}, under=_hand(e, "PRD-001"), rerun=rerun, **given)
+        ns["accepted"] = lambda: before                     # an answer is judged before the work counts as accepted
+        assert s.criteria == ["PRD-001"] and bool(ns["matches"](q, s)) is bool(rerun)
+        ns["accepted"] = accepted
+
+
 def case_a_replacement_is_answered_by_a_repair_that_writes_the_item(e):
     """I8 `matches`, in the canon as well: a human turns a requirement down and asks for it anew. A repair that writes
     the requirement answers. One that writes another item, or a derivation that writes the requirement, does not."""
@@ -732,6 +920,8 @@ def case_a_replacement_is_answered_by_a_repair_that_writes_the_item(e):
     assert u.outcome == "ok" and ns["matches"](q, u)
     for v in (_but(u, outputs=[]), _but(u, outputs=[rev(e, "PRD-001")]), _but(u, task="derive"), _but(u, task="round")):
         assert not ns["matches"](q, v)
+    alternative = _but(q, detail="reviewed alternative")
+    assert ns["matches"](alternative, _but(u, task="round")) and not ns["matches"](alternative, u), "that is a round's"
 
 
 def case_an_accepted_test_runs_again_where_its_component_depends_on_the_changed_one(e):
@@ -746,8 +936,92 @@ def case_an_accepted_test_runs_again_where_its_component_depends_on_the_changed_
     for path, reached in ((b, ["t_a", "t_b", "t_c"]), (a, ["t_a", "t_c"]), (c, ["t_c"])):
         e.submit({path: "2"}, rerun=[], expect="reject")
         assert sorted(owed(e)) == reached and _refused(e) == ["not run"], path
+        assert {f.check for f in e.log[-1].checks[0].findings if f.detail == "not run"} == {"run"}
     e.submit({b: "3"}, rerun=["t_a", "t_b"], expect="reject")
     assert owed(e) == ["t_c"]
+
+
+def case_the_runs_of_work_that_does_not_say_what_it_is_count_for_nothing(e):
+    """I7 `run`, in the canon as well: work with a false list of governing items or a file listed twice is refused, and
+    none of its runs is valid. A test whose tags name no item has no valid run either. So none of them fails a test."""
+    more = "src/a/more.rs"
+    listed = lambda s: dict(input_revisions=[])
+    twice = _with("artifacts", lambda vs: [_but(v, rev=None) for v in vs if v.ref == more] + vs)
+    untold = _with("tests", lambda ts: [ts[0], _but(ts[1], tags=[])])
+    for spoil, runs, found, left in ((lambda s: {}, "accept", set(), ["t1", "t2"]), (listed, "reject", set(), []),
+                                     (twice, "reject", {_INVALID}, []), (untold, "reject", set(), ["t1"])):
+        assert _spoiled(e, spoil, runs, more=(more,)) == found
+        assert [r.test_id for r in e.others[-1].work[-1].valid_runs] == left
+        fails = {_FAILED} if runs == "accept" else set()
+        assert _spoiled(e, spoil, failing=("t2",), more=(more,)) == found | fails
+
+
+def case_a_kept_test_has_to_pass_though_its_tags_no_longer_fit(e):
+    """Joined trial: a criterion loses its unwanted condition, which its test still names. The story next door has to run
+    the test again: it is refused while the test fails and accepted when it passes."""
+    _two_stories(e, one=False)
+    e.change("USM-003", "If saving fails, then the system shall say so.")
+    e.submit({_LIB: "one"}, under=_hand(e, "USM-002"), tests={
+        _ONE: [("t_one", [_LIB], ["ears:USM-003", "negative:USM-003"])]})
+    e.change("USM-003", "The system shall save.")
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO, failing=("t_one",), expect="reject")
+    assert _refused(e) == ["test failed"]
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO)
+
+
+def case_a_criterion_written_after_a_delivery_begins_without_evidence(e):
+    """Joined trial: a test cannot name a criterion that is not written yet, whoever delivers it. Once it is written, the
+    earlier deliveries say nothing of it, and its evidence begins with a delivery of its own."""
+    _two_stories(e)
+    early = {_REQ: [("t_early", [_LIB], ["ears:USM-007"])]}
+    for under in (None, _hand(e, "USM-004")):
+        e.submit({_LIB: "two"}, under=under, tests={**early, **_T_TWO}, expect="reject")
+        assert {"tags", "target"} <= set(_refused(e))
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO)
+    e.add("USM-007", "acceptance_criterion", ["USM-004"], "When a user closes a contact, the system shall keep it.")
+    assert _evidence(e, "USM-007") == [] and _evidence(e, "USM-005") == ["t_two"]
+    e.submit({_LIB: "three"}, under=_hand(e, "USM-004"), tests=early)
+    assert _evidence(e, "USM-007") == ["t_early"]
+
+
+def case_every_test_of_an_item_is_its_evidence(e):
+    """Joined trial: a criterion has two tests. A later delivery that reaches neither leaves both as its evidence, and
+    so does one that runs both again."""
+    _two_stories(e, one=False)
+    both = _T_ONE[_ONE] + [("t_more", [_LIB], ["ears:USM-003"])]
+    e.submit({_LIB: "one"}, under=_hand(e, "USM-002"), tests={_ONE: both})
+    assert e.log[-1].requests == [], "accepted work is asked for nothing"
+    for files, rerun in (({"src/a/lib.rs": "1"}, []), ({_LIB: "two"}, ["t_one", "t_more"])):
+        e.submit(files, rerun=rerun)
+        assert _evidence(e, "USM-003") == ["t_more", "t_one"], files
+
+
+def case_refused_work_is_asked_for_a_handoff_of_what_it_governed_wrote_and_changed(e):
+    """Joined trial: work under the handoff of a story that no component serves changes the code of a component and writes
+    a neighbour's test in another, which does not depend on the first. The request for a new handoff names the story,
+    the neighbour's criterion and both components."""
+    _two_stories(e, one=False)
+    e.add("USM-006", "story", ["USM-001"])
+    e.add("SYS-005", "component", ["SYS-001", "PRD-001"], owns=["src/c"])
+    e.submit({_LIB: "1"}, under=_hand(e, "USM-006"), tests={"src/c/tests/two.rs": _T_TWO[_TWO]}, expect="reject")
+    q, = e.log[-1].requests
+    assert q.kind == "handoff" and {"USM-006", "USM-005", "SYS-004", "SYS-005"} <= {k.id for k in q.basis.items}
+
+
+def case_work_that_waits_is_asked_on_all_it_rests_on(e):
+    """I8 `check_submission`, in the canon as well: the request for the missing runs of a delivery rests on the slice of
+    its handoff, also on a criterion that no test can cover, and that of a changed plan on the items the plan cites, also
+    on a story that no component serves."""
+    _two_stories(e, one=False)
+    e.add("USM-007", "acceptance_criterion", ["USM-002"], "The system shall please.", untestable_reason="taste")
+    e.add("USM-006", "story", ["USM-001"])
+    waits = dict(runs=None, runner_outcomes=[], expect=None)
+    works = [e.submit({_LIB: "one"}, under=_hand(e, "USM-002"), tests=_T_ONE, **waits),
+             e.submit({"src/a/lib.rs": "1", "plan.md": "1"}, plan={"plan.md": ["Deliver USM-006"]}, **waits)]
+    for s, c in zip(works, e.log[-2:]):
+        q, = c.requests
+        assert q.basis.items == s.basis.items and c.entry_tier == "code"
+    assert "USM-007" in {k.id for k in works[0].basis.items} and "USM-006" in {k.id for k in works[1].basis.items}
 
 
 def case_a_failed_runner_marks_what_its_work_rests_on(e):
@@ -761,6 +1035,9 @@ def case_a_failed_runner_marks_what_its_work_rests_on(e):
     bad = work("SYS-002", "src/a/x.rs", "reject", lint="fail")
     assert {f.detail for f in o.log[-1].checks[0].findings} == {"runner failed", "build"}
     assert set(ids(bad.basis.items)) <= set(ids(o.log[-1].items)) and o.ns["current"]("SYS-002").status == "drift"
+    worse = work("SYS-002", "src/a/x.rs", "reject", other="pass", lint="fail")
+    assert [f.detail for f in o.log[-1].checks[0].findings][:2] == ["invalid_evidence", "runner failed"]
+    assert set(ids(worse.basis.items)) <= set(ids(o.log[-1].items)), "whatever else is wrong with it"
     named = dict(artifacts=bad.artifacts, input_revisions=bad.input_revisions)
     digest = o.ns["inputs_digest"](o.ns["submission"]("0.4.0", " ", True, **named))
     s = o.submit({}, work=" ", expect="reject", **named, runner_outcomes=[
@@ -788,13 +1065,13 @@ def case_a_changed_plan_has_the_pass_look_at_the_stories_it_names_or_drops(e):
 def _spoiled(e, spoil=lambda s: {}, verdict="reject", lint=False, more=(), **work):
     """What the submission check says of the run of a direct fix with one fault, as pairs of disposition and detail.
     `spoil` gives the fields of the finished work that are at fault, and the runs that named what went in name it as
-    it is with them. The first test also runs the files in `more`."""
+    it is with them. The first test also runs the files in `more`. `lint` adds a runner, of that family where it names one."""
     o = project(e.source)
     e.others.append(o)
     ns, lib = o.ns, "src/a/lib.rs"
     if lint:
         ns["config"] = type(ns["config"])("0.4.0", runners=[
-            ns["runner"]("lint", "lint", "src"), ns["runner"]("unit", "tests", "workspace")])
+            ns["runner"]("lint", "lint" if lint is True else lint, "src"), ns["runner"]("unit", "tests", "workspace")])
     check = ns["check_submission"]
 
     def judged(s):
@@ -819,6 +1096,7 @@ def case_a_runner_reports_once_on_what_was_submitted(e):
     assert _spoiled(e, reports(lambda rs: rs[1:]), None, lint=True) == {("incomplete", "runner")}
     for tag, change in {
             "a runner that nobody configured": lambda rs: rs + [_but(rs[0], runner="other")],
+            "such a runner before the others": lambda rs: [_but(rs[0], runner="other")] + rs,
             "two reports of one runner": lambda rs: rs + rs,
             "two reports, the second on something else": lambda rs: rs + [_but(rs[0], inputs="0")],
             "a report on something else": lambda rs: [_but(rs[0], inputs="0")],
@@ -826,6 +1104,8 @@ def case_a_runner_reports_once_on_what_was_submitted(e):
             "it fails and no test does": lambda rs: [_but(rs[0], outcome="fail")]}.items():
         assert _spoiled(e, reports(change)) == {_INVALID}, tag
     assert _spoiled(e, reports(lambda rs: [_but(rs[0], outcome="pass")]), failing=("t2",)) == {_INVALID}
+    second = reports(lambda rs: [rs[0], _but(rs[1], outcome="pass")])
+    assert _spoiled(e, second, failing=("t2",), lint="tests") == {_FAILED}, "each of two test runners says what its own do"
     first = lambda **fields: reports(lambda rs: [_but(rs[0], **fields)] + rs[1:])
     assert _spoiled(e, first(outcome="fail"), lint=True) == {("block", "runner failed")}
     assert _spoiled(e, first(outcome="skipped"), lint=True) == {_INVALID}
@@ -848,6 +1128,8 @@ def case_a_run_belongs_to_a_test_and_to_what_was_submitted(e):
     assert _spoiled(e, runs(lambda rs: [_but(rs[0], runner="lint"), rs[1]]), lint=True) == {_INVALID}
     waiting = {("incomplete", "runs")}
     assert _spoiled(e, runs(lambda rs: None), None) == _spoiled(e, runs(lambda rs: None), None, tests={}) == waiting
+    bare = lambda s: dict(artifacts=[], runs=None)
+    assert _spoiled(e, bare) == {_INVALID} | waiting, "tests alone wait for their runs, and name files that are not there"
     e.submit({"plan.md": "p"}, plan={"plan.md": ["Deliver USM-002"]}, runs=None)
     e.submit({"plan.md": "q", "src/a/lib.rs": "1"}, plan={"plan.md": ["Deliver USM-002 first"]}, runs=None, expect=None)
 
@@ -866,14 +1148,21 @@ def case_a_test_names_itself_its_file_and_the_code_it_runs(e):
     for tag, spoil in {
             "a test without code": tests(exercises=[]),
             "code that was not submitted": tests(exercises=[lib, "src/a/more.rs"]),
+            "code that was not submitted, named first": tests(exercises=["src/a/more.rs", lib]),
             "a test that runs a test file": tests(exercises=[lib, at]),
             "a test file that was not submitted": tests(artifact="src/a/tests/more.rs"),
             "a test file submitted as code": rows(role=(at, "code"))}.items():
         assert _INVALID in _spoiled(e, spoil), tag
 
+    more = "src/a/tests/more.rs"
+    other = _with("artifacts", lambda vs: [_but(v, model="astra", family="gpt") if v.ref == more else v for v in vs])
+    assert _spoiled(e, other, more=(more,)) == {_INVALID}, "a test that runs a test file of another family"
+
     def named(id):
         return lambda s: dict(tests=[_but(s.tests[0], id=id), s.tests[1]], runs=[_but(s.runs[0], test_id=id), s.runs[1]])
     assert _spoiled(e, named(" ")) == _spoiled(e, named("t2")) == {_INVALID}
+    twice = lambda s: {**named("t2")(s), "runs": None}
+    assert _spoiled(e, twice) == {_INVALID, ("incomplete", "runs")}, "also before they have run"
     assert _spoiled(e, tester=("astra", "gpt")) == {_INVALID}
     assert _spoiled(e, tester=("astra", "claude"), verdict="accept") == set()
     other = "src/a/more.rs"
@@ -893,30 +1182,40 @@ def case_work_by_an_unknown_author_waits_for_the_name(e):
 
 def case_code_waits_for_its_build(e):
     """I7 `run`, in the canon as well: work that lists code of a component needs a build that ran the assertions. Without
-    the report it waits, and a build that left them out refuses it. A file that is deleted and a plan need none."""
+    the report it waits, and a build that left them out refuses it. A file that is deleted, a test file and a plan need
+    none."""
     lib, build = "src/a/lib.rs", ("incomplete", "build")
     assert _spoiled(e, verdict=None, ci_evidence=None) == _spoiled(e, verdict=None, tests={}, ci_evidence=None) == {build}
     assert _spoiled(e, ci_evidence=False) == {("block", "inactive assertions")}
     e.submit({lib: "1"}, tests={})
+    e.submit({"src/a/notes.txt": "1", lib: "2"}, ci_evidence=None, expect=None)
     e.submit({lib: None}, ci_evidence=None)
+    e.submit({"src/a/tests/lib.rs": "1"}, ci_evidence=None)
     e.submit({"plan.md": "p"}, plan={"plan.md": ["Deliver USM-002"]}, ci_evidence=None)
 
 
 def case_a_changed_build_file_waits_for_a_build_of_the_code_beside_it(e):
     """I7 `run`, in the canon as well: work that changes a build file, alone or with another file, waits for a build
     where the accepted work holds code of the binding, whatever else it holds. Where it holds none, no build is asked."""
-    for held, waits in ((["src/a/lib.rs"], True), (["src/a/lib.rs", "src/a/notes.txt"], True), (["src/a/notes.txt"], False)):
-        for more in ({}, {"src/a/other.txt": "1"}):
+    for held, waits in ((["src/a/lib.rs"], True), (["src/a/lib.rs", "src/a/notes.txt"], True),
+                        (["src/a/notes.txt", "src/a/lib.rs"], True), (["src/a/notes.txt"], False),
+                        (["src/a/tests/lib.rs"], False)):
+        for more in ({}, {f"src/a/other{n}.txt": "1" for n in range(9)}):
             o = project(e.source)
             e.others.append(o)
             o.submit({p: "1" for p in held})
             o.submit({"src/a/Cargo.toml": "1", **more}, ci_evidence=None, expect=None if waits else "accept")
             assert ("build" in [f.detail for f in o.log[-1].checks[0].findings]) is waits, (held, more)
+    e.submit({"src/a/lib.rs": "1"})
+    for name in ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", "build.rs"):
+        assert e.submit({f"src/a/{name}": "1"}, ci_evidence=None, expect=None).verdict is None
 
 
 SWEPT = ("says", "shown", "scope", "run", "submission_findings", "matches", "check_submission")
 
 DROPPED = (
+    "story delivery: a handoff proves its governing items alone",
+    "story delivery: a story may realize what its slice holds and not what its pack shows",
     "story delivery: a handoff proves one step down",
     "story delivery: a kept test may stay away",
     "story delivery: every accepted test has to run again",
@@ -939,6 +1238,10 @@ NAMED = {
     "joined trial: work under a handoff answers for what it writes as well": (
         "    need = set(h.criteria) & g.keys() if h else {k for k in mine if is_ears(g[k])}\n",
         "    need = {k for k in mine if is_ears(g[k])} | (set(h.criteria) & g.keys() if h else set())\n"),
+    "joined trial: a story may realize what its slice holds and not what its pack shows": (
+        "for t in expected + h.pack.near if in_force([t])", "for t in expected if in_force([t])"),
+    "joined trial: a handoff proves its governing items alone": (
+        "    below = closure(ids,realizing)\n", "    below = set(ids)\n"),
     "joined trial: a handoff proves one step down": (
         "    below = closure(ids,realizing)\n", "    below = set(ids)\n    below |= {j for k in below for j in realizing(k)}\n"),
     "joined trial: a test that the work reaches may stay away": (
@@ -958,8 +1261,8 @@ NAMED = {
     "joined trial: evidence holds for a test that is gone": (
         "    return [t for t in held if t in a.tests]\n", "    return held\n"),
     "joined trial: a statement says its own words alone": (
-        "    m = closure({i.id},lambda k: [p.id for p in g.values() if (p.kind == \"term\" and uses(g[k],p)) or (\n",
-        "    m = {i.id} and closure({i.id},lambda k: [p.id for p in g.values() if False and (\n"),
+        "    m = closure({i.id},lambda k: [p.id for p in g.values() if uses(g[k],p) or (\n",
+        "    m = closure({i.id},lambda k: [p.id for p in g.values() if False and (\n"),
     "joined trial: a statement brings every parent": (
         "p.id in g[k].derives_from\n                           and p.kind in (\"aggregate\",\"screen\",\"container\",\"component\"))",
         "p.id in g[k].derives_from)"),
@@ -971,6 +1274,4 @@ NAMED = {
         "p.id in g[k].depends_on or p.id in g[k].derives_from\n", "p.id in g[k].depends_on and p.id in g[k].depends_on\n"),
     "joined trial: a word that no term defines any more goes unseen": (
         "all(equivalent(ref(a),ref(b)) and u == v for", "all(equivalent(ref(a),ref(b)) for"),
-    "joined trial: a statement that says more is taken for the same": (
-        "    return len(was) == len(now) and all(", "    return all("),
 }

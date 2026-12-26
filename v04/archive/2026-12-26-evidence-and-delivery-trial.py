@@ -65,6 +65,14 @@ DIRECT = [(
 # Conditions that decide nothing here. I7 `linked`, the last line: a test that accepted work reaches is run again by
 # that work or the work is refused (`run`), and one that the work drops is gone from its tests
 CUT = [(
+    # `says`: only a term has words that an item can use
+    "[p.id for p in g.values() if (p.kind == \"term\" and uses(g[k],p)) or (\n",
+    "[p.id for p in g.values() if uses(g[k],p) or (\n",
+), (
+    # `says`: the comparison below goes item by item, and an item without words has none that is used
+    "    return [(g[k],[(p,uses(g[k],g[p])) for p in sorted(m) if g[p].kind == \"term\"]) for k in sorted(m)]\n",
+    "    return [(g[k],[uses(g[k],g[p]) for p in sorted(m)]) for k in sorted(m)]\n",
+), (
     "    return [t for t in held if t in a.tests and not reaches(changed(code,a),t,g)]\n",
     "    return [t for t in held if t in a.tests]\n",
 ), (
@@ -75,6 +83,9 @@ CUT = [(
     "    then = {k:revision_view(v) for k,v in at.items()}\n",
     "    c = next(c for c in lines() if c.id == s.change_id)\n"
     "    then = {k.id:revision_view(k) for k in c.checks[0].inputs}\n",
+), (
+    # Each row of `says` has one entry for every item it holds, so rows of a statement that says more or less differ
+    "    return len(was) == len(now) and all(equivalent(", "    return all(equivalent(",
 ), (
     # `linked`: every test of accepted work has one run, and it passed (`run`)
     "        mine = [t for t in s.tests if i.id in tags(t,\"ears\")\n"
@@ -93,9 +104,11 @@ CUT = [(
     "    below = closure(set(ids) & g.keys(),realizing)\n",
     "    below = closure(ids,realizing)\n",
 ), (
-    # `scope`: the items that a handoff's pack targets are in its slice (`generation_basis`)
-    "        shown = h.pack.near + h.pack.common + h.pack.targets\n",
-    "        shown = h.pack.near + h.pack.common\n",
+    # `scope`: the items that a handoff's pack targets are in its slice (`generation_basis`), and what a handoff's pack
+    # holds in common is terms and constraints, which no signature realizes
+    "        shown = h.pack.near + h.pack.common + h.pack.targets\n"
+    "        allowed = need | {t.id for t in expected + shown if",
+    "        allowed = need | {t.id for t in expected + h.pack.near if",
 )]
 
 # I7 `submission_findings`: a finding that stood before the work counts against it where it names an item of the slice,
@@ -104,6 +117,21 @@ CUT = [(
 OWN = [(
     "    relevant = basis(ids | ids_of(s.input_revisions) | need,g)\n",
     "    relevant = ids_of(s.input_revisions) & g.keys()\n",
+), (
+    # An accepted file without exactly one owner is always the work's own doing: no item change may leave one (`guards`)
+    "any(u.type in (\"relation\",\"artifact\") or (replan", "any(u.type == \"relation\" or (replan",
+), (
+    # I8 `matches`: what is captured now holds no item that is gone, so it differs from the basis of the request
+    "            return (attempts(u.ref)[-1] == old and ids <= g.keys() and same(q.basis,capture(ids,g,a)))\n",
+    "            return attempts(u.ref)[-1] == old and same(q.basis,capture(ids,g,a))\n",
+), (
+    # A handoff is asked for work that had one: delegated work without a handoff is asked for nothing (`check_submission`)
+    "            return (isinstance(v,handoff) and v.work_id != u.ref and h is not None\n",
+    "            return (isinstance(v,handoff) and v.work_id != u.ref\n",
+), (
+    # The request for a plan entry is open while the plan has none, so only a changed plan can bring one
+    "            return plan_changed(v,a) and t.id in planned(g,b,[])\n",
+    "            return t.id in planned(g,b,[])\n",
 )]
 
 # The implementation's sentence above the functions

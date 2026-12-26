@@ -8,7 +8,7 @@ RESULT
 
 ## 2. Defects found
 
-Each was built as a state, reported to the ideation thread and repaired in the scripts. The first seven were found on the story delivery alone, the last two on the join.
+Each was built as a state, reported to the ideation thread and repaired in the scripts. The first seven were found on the story delivery alone, the last three on the join.
 
 | No. | State | What the text did | Repair |
 |---|---|---|---|
@@ -21,8 +21,24 @@ Each was built as a state, reported to the ideation thread and repaired in the s
 | 7 | Work answers the request for a repair and does not run the failing test | The failure was gone | It lasts until accepted work reaches the test (now D58) |
 | 8 | An item changes its meaning and a story next door runs its old test | The old test proved the new meaning | A run by another keeps evidence and creates none. Found and repaired by the simulation thread, two lines in `linked` |
 | 9 | An item changes its meaning, and a direct fix elsewhere runs the whole suite | The old test proved the new meaning, because repair 6 excused only the tests a fix has to run | A direct fix answers for the items whose tests or links it changes |
+| 10 | A criterion loses the rule it depends on. The story next door has code that the criterion's test runs on | The story next door was refused until the criterion was repaired, though it governs neither item. The check took the items of every test that the work ran as its own | A finding that stood before the work counts against it where it names an item of the work's slice. The criterion's own story and a direct fix on the shared code stay refused |
 
-One condition is cut. The last filter of `linked` asked again whether accepted work had reached the test. Work that reaches a test and leaves it out is refused, and a changed test file takes its tests from the submission, so the filter could change only the coverage of work that is refused anyway. A case holds that such work is refused, under a handoff and as a direct fix.
+These parts are cut, because no state can tell the text with them from the text without them. The sweeps found them: an edit that takes one away passed every case, and no case could be written that would catch it.
+
+| Function | Cut | Why it decided nothing |
+|---|---|---|
+| `linked` | The last filter, which asked again whether accepted work had reached the test | Work that reaches a test and leaves it out is refused, and a changed test file takes its tests from the submission. A case holds that such work is refused, under a handoff and as a direct fix |
+| `linked` | The search for a passing run of each test | Accepted work has exactly one run of each of its tests, and it passed (`run`) |
+| `shown` | The line that compared the item's own revision first | What an item says begins with the item, so the comparison below covers it |
+| `says` | Two conditions that name the kind `term` | Only a term has words that an item can use |
+| `shown` | The comparison of the two lengths | Each row of `says` now has one entry for every item it holds, so rows of a statement that says more or less differ |
+| `kept` | The whole function. `run` asks `reaches` itself | Its one condition beyond `reaches` left out the tests of a changed file, and those are the submission's own (`overlay`) |
+| `proves` | The restriction to live items | Every caller asks for live items |
+| `scope` | The pack's targets and common items among those a story may link to | The targets are in the slice, which is asked before. The common items are terms and constraints, which no signature realizes |
+| `submission_findings` | `artifact` among the types of finding that count whoever caused them | No item change may leave an accepted file without its one owner (`guards`), so such a finding is always new |
+| `matches` | The test that the items of a refused work are live, that its handoff exists, and that the plan changed | What is captured now holds no item that is gone. Delegated work without a handoff is asked for nothing. The request for a plan entry is open only while the plan has none |
+
+The last two rows are lines of the canon that the change itself does not need. They came up because the change rewrites `submission_findings` and leans on the requests of I8, so both were swept here for the first time, with `run` and `check_submission`. Most new cases are for these four functions.
 
 ## 3. What was attacked and holds
 
