@@ -1,6 +1,8 @@
 """D57 trials: changes that were tried on the canon of D57 and are not canon. For measurement and for Ilya's ruling.
 
 D59 took `direct-review.md` into the canon. The pairs below apply to the canon as it stood from 79c3870 to 6186803.
+D60 took ORPHAN, AUTHORITY, REWORDING and PARKING into the canon, through `2026-12-25-d60-four-small-choices.py`,
+where they applied to the canon of D59 (fe691af) unchanged.
 
 Usage, from the repository root:
 

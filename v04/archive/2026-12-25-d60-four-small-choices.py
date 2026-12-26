@@ -1,11 +1,12 @@
-"""D60, not yet canon: the four small choices of D56 on the canon of D59 (fe691af), as one text to check.
+"""D60: the four small choices of D56 on the canon of D59 (fe691af). Applied on 2026-12-26: the two canon files are
+what this script writes from the files of fe691af.
 
-    python3 -B v04/archive/2026-12-25-d60-four-small-choices.py {repository root} {out}
+    python3 -B v04/archive/2026-12-25-d60-four-small-choices.py {a checkout of fe691af} {out}
 
 It writes `implementation.md` and `methodology.md` into {out}: the two canon files with the lines of D60. The harness
 beside this script, `2026-12-25-d54-fixtures.py`, states the rules of D60:
 
-    python3 -B v04/archive/2026-12-25-d54-fixtures.py {out}/implementation.md
+    python3 -B v04/archive/2026-12-25-d54-fixtures.py v04/vibeloom-implementation.md
 
 What Ilya chose (card answer, 2026-12-25 21:53Z: "One-step reviews and the four small D56 choices go into the canon
 now"), with the sections of `2026-12-25-d56-findings-of-the-simulated-run.md` that hold each rule and its probe:
@@ -102,6 +103,13 @@ GAP = [(
 """,
 )]
 
+# I3: what the new field means
+PROSE = [(
+    "A supplied `untestable_reason` is nonblank and specific to EARS |",
+    "A supplied `untestable_reason` is nonblank and specific to EARS. A nonblank `unrealized_reason` parks its item "
+    "(`unrealized`) |",
+)]
+
 METHODOLOGY = [(
     # M3: a term binds a stated reason
     "its title, its text or its stated reason why it is untestable contains one of the term's words",
@@ -112,7 +120,7 @@ METHODOLOGY = [(
     "Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. |",
     "Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. "
     "An item that states why it is not realized yet is parked, and so is every item whose parents are all parked. "
-    "A parked item owes no realization, plan entry or test. |",
+    "A parked item owes no realization, plan entry or test, and a gap named for it waits while it is parked. |",
 ), (
     "every untestable reason holds, and the reviewer's pack sufficed to judge them. |",
     "every reason an item states, for being untestable or for not being realized yet, holds, and the reviewer's pack "
@@ -152,15 +160,20 @@ METHODOLOGY = [(
     "accept of the parent it was derived from. |\n"
     "| Any other new item an agent writes | A direct accept. |\n"
     "| A rewrite or a removal, by downward derivation or agent-initiated proposal | A direct accept, or the accept of "
-    "a change directly upstream of the item that no agreeing review of the replaced revision has met. |\n"
+    "a change of meaning directly upstream of the item that no agreeing review of the replaced revision has met. |\n"
     "| Upward proposal | A direct accept. Model agreement only proposes. |\n",
 ), (
     "An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes "
     "its item, with an agreeing current independent review and consistent executable evidence. It holds while",
     "An upstream accept applies only to a sole pending revision with an agreeing current independent review and "
-    "consistent executable evidence. Directly upstream of an item is what it relates to, what binds it and what its "
-    "dependencies cover, and for a rewrite also what the replaced revision related to. No upstream accept covers a "
-    "revision that states, changes or withdraws the reason why an item is not realized yet. It holds while",
+    "consistent executable evidence. Directly upstream of an item is what the replaced revision related to, what "
+    "bound it and what its dependencies covered. In a tier that is not human-owned, what the rewrite newly relates to "
+    "counts as well. No upstream accept covers a revision that states, changes or withdraws the reason why an item is "
+    "not realized yet. It holds while",
+), (
+    # M5, a sentence that D59 left behind: a review two steps below stands since D59
+    "Children are re-derived. Evidence below becomes unverified.",
+    "Children are re-derived. Evidence that rests on the item becomes unverified (M2).",
 )]
 
 
@@ -171,7 +184,7 @@ def main(repo, out):
     repo, out = pathlib.Path(repo), pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     text = (repo / "v04/vibeloom-implementation.md").read_text(encoding="utf-8")
-    for pairs in (trials.ORPHAN, trials.AUTHORITY, SOURCES, trials.REWORDING, trials.PARKING, WALK, GAP):
+    for pairs in (trials.ORPHAN, trials.AUTHORITY, SOURCES, trials.REWORDING, trials.PARKING, WALK, GAP, PROSE):
         text = trials.apply(text, pairs)
     (out / "implementation.md").write_text(text, encoding="utf-8")
     method = (repo / "v04/vibeloom-methodology.md").read_text(encoding="utf-8")

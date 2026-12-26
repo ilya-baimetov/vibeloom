@@ -217,7 +217,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Relation | From → to | Invariant |
 |---|---|---|
 | derives from | item → its parents | Parents follow the kinds table. Derivation is acyclic, and every item reaches an intent root through it. |
-| binds | term → every other item that uses it | An item uses a term when its title, its text or its stated reason why it is untestable contains one of the term's words as a whole word, with no letter, combining mark, number or underscore beside it. Case and Unicode normal form are ignored, and each run of whitespace reads as one space. Each word belongs to one live term. |
+| binds | term → every other item that uses it | An item uses a term when its title, its text or a reason it states, for being untestable or for not being realized yet, contains one of the term's words as a whole word, with no letter, combining mark, number or underscore beside it. Case and Unicode normal form are ignored, and each run of whitespace reads as one space. Each word belongs to one live term. |
 | binds | intent constraint → every item below intent | Limits and mandates always apply. A default applies except at an explicit departure. |
 | binds | product constraint scoped to a container layer → container and component | Applies throughout that container layer. |
 | binds | system requirement with subject "the system" → container and component | Applies throughout the system. |
@@ -245,7 +245,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|---|
 | `graph` | decidable | M3 holds for identity, form, terms, references, derivation, ownership and hosting. Delegated work answers one handoff on its governing revisions. Code, tests and declarations respect ownership and scope. A plan change leaves one valid plan. |
 | `ears-form` | decidable | Every item of an EARS kind is exactly one EARS statement. |
-| `coverage` | decidable | Each current item has its required realization. Each EARS item has a test naming it, including a negative test for an `If` clause, or states why it is untestable. Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. |
+| `coverage` | decidable | Each current item has its required realization. Each EARS item has a test naming it, including a negative test for an `If` clause, or states why it is untestable. Story coverage is `incomplete` unless the single valid accepted plan cites the story, its epic or its flow. An item that states why it is not realized yet is parked, and so is every item whose parents are all parked. A parked item owes no realization, plan entry or test, and a gap named for it waits while it is parked. |
 | `run` | mechanical | All tests naming an item run and pass on current revisions. All runners in scope pass. Tests meet M2 independence. Code contracts stay active in the tested build. |
 | `signatures` | mechanical | In a bound language, declared and extracted signatures match across all governed code. Signatures and code contracts satisfy M3. |
 | `review` | heuristic | An independent model judges each revision against the review criteria below. |
@@ -267,7 +267,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Binding decisions | A decision record that binds future work is restated as an item. |
 | Purpose | A root serves the product. A refinement serves a live parent. A removal addresses lost purpose. Purpose is judged independently of missing children. |
 | Measurable | A key result or metric states how it is measured. |
-| Evidence | Tests verify what they name, signatures fit the items they realize, every untestable reason holds, and the reviewer's pack sufficed to judge them. |
+| Evidence | Tests verify what they name, signatures fit the items they realize, every reason an item states, for being untestable or for not being realized yet, holds, and the reviewer's pack sufficed to judge them. |
 
 **Verdicts.** Only decidable and mechanical findings determine a submission's verdict, and only those the submission answers for: its scope, its test tags, tests for the EARS items it must verify, its runs, its signatures, every violation that it introduces or that names an item in the basis of the items whose code or tests it changes, whose tests it submits or that it cites as inputs, and every violation in the code references, the artifacts and, where it changes the plan, the plan entries of the code as it would stand. An item's other required realization and its plan citation count toward item status alone. A review's unresolved dissent causes `drift` (M5).
 
@@ -293,19 +293,19 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | A human mode change | A pass over every pending revision |
 | Initialization | The first change, holding the settings and any seed |
 
-**Change classes.** Editorial classification requires unchanged structure and independent confirmation of unchanged meaning before promotion.
+**Change classes.** Editorial classification requires unchanged structure and independent confirmation of unchanged meaning before promotion. A revision that keeps the structure of the current one takes force with its review: as editorial where the review confirms the meaning, as a change of meaning otherwise.
 
 | Class | Covers | Effect below |
 |---|---|---|
-| editorial | Typos, formatting and wording with unchanged meaning. A term's words count as wording | Tests, runs and reviews below stay current without re-derivation. Those that rest on an item whose use of a term's word appears or disappears are established again. |
-| meaning | Any change of behaviour, kind or attributes, and every change whose class is unsettled | Children are re-derived. Evidence below becomes unverified. |
+| editorial | Typos, formatting and wording with unchanged meaning. A term's words count as wording, and so does the reason why an item is not realized yet | Tests, runs and reviews below stay current without re-derivation. Those that rest on an item whose use of a term's word appears or disappears are established again. |
+| meaning | Any change of behaviour, kind or attributes, and every rewording whose review does not confirm the meaning | Children are re-derived. Evidence that rests on the item becomes unverified (M2). |
 | relation | A changed parent or other relation of an item | The former and new endpoints and their dependents are affected. |
 | addition | A new item | The item's parents gain an obligation. The item stays uncovered until its realization exists. |
 | removal | A deleted item | Everything that still cites the item fails its checks until it is re-derived or removed. Obsolete descendants are proposed for removal. |
 
 **Typical starts.** New projects start at intent with its terms, existing ones with import. Below the product tier the model comes first, then the story map, then UX. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
-**Propagation.** A change affects the changed items, every item whose review rests on one of them (M2) and the other parents of their children, whose realization is judged again. Where such a review leads to a revision of its item, that revision is a change in turn, so a change travels as far as it changes meaning. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
+**Propagation.** A change affects the changed items, every item whose review rests on one of them (M2) and the other parents of their children, whose realization is judged again. A reason that is stated or withdrawn also affects every item it parks or frees. Where such a review leads to a revision of its item, that revision is a change in turn, so a change travels as far as it changes meaning. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
 
 **Status.** Each evaluated revision has one status. The current revision sets the item's status.
 
@@ -347,18 +347,18 @@ Attention entries track pending decisions separately from status.
 
 `pm` is the default. A query for status reports the counts of components, of humans who have decided and of disputes, which inform a human's choice of a broader mode. A human mode change enters the trace and immediately re-evaluates pending approvals. Current revisions keep their authority.
 
-**Approval paths**
+**Approval paths.** A human decides each new item in the tiers they own. What follows from a change a human accepted takes force once an independent review agrees. Everything else an agent writes is a proposal.
 
 | Origin | Becomes current through |
 |---|---|
 | Human edit | A direct accept. |
-| Downward derivation in the first generation of a tier human-owned at promotion | A direct accept. First generation includes all revisions created before the tier’s first promotion. |
-| Any other downward derivation | A direct accept, or its upstream accept. |
+| Downward derivation of a new item in a tier that is not human-owned at promotion | A direct accept, or the accept of the parent it was derived from. |
+| Any other new item an agent writes | A direct accept. |
+| A rewrite or a removal, by downward derivation or agent-initiated proposal | A direct accept, or the accept of a change of meaning directly upstream of the item that no agreeing review of the replaced revision has met. |
 | Upward proposal | A direct accept. Model agreement only proposes. |
-| Agent-initiated proposal | A direct accept. |
 | Import candidate | A direct accept, top-down (M8). |
 
-An upstream accept applies only to a sole pending revision that keeps the accepted source as a parent or removes its item, with an agreeing current independent review and consistent executable evidence. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) or by revisions of that generation taking force, and each item it relates to that the same generation also revised is current at that revision.
+An upstream accept applies only to a sole pending revision with an agreeing current independent review and consistent executable evidence. Directly upstream of an item is what the replaced revision related to, what bound it and what its dependencies covered. In a tier that is not human-owned, what the rewrite newly relates to counts as well. No upstream accept covers a revision that states, changes or withdraws the reason why an item is not realized yet. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) or by revisions of that generation taking force, and each item it relates to that the same generation also revised is current at that revision.
 
 **Held conditions**
 
