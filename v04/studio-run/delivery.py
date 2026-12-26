@@ -248,12 +248,14 @@ class Delivery:
                 tags = self.tags(lead)
                 for kind, k in tags:
                     rows.setdefault(kind, set()).add(k)
+                if not ns["inside"](p, self.h.write_scope):         # not the tester's to change: the engine judges it
+                    continue
                 if not tags:
                     raise Malformed(f"the test {name} names no item in the comment lines directly above it")
                 wrong = [k for _, k in tags if k not in g or not ns["is_ears"](g[k])]
                 if wrong:
                     raise Malformed(f"the test {name} names {', '.join(wrong)}, which is no EARS item of the contract")
-        faults = [f"no test may name `negative:{k}`: {k} has no `If` clause" for k in sorted(rows.get("negative", set())) if not (ns["ears"](g[k]) or ("", False))[1]]
+        faults = [f"no test may name `negative:{k}`: {k} has no `If` clause" for k in sorted(rows.get("negative", set()) & set(self.h.criteria)) if not (ns["ears"](g[k]) or ("", False))[1]]
         for k in self.h.criteria:
             if g[k].untestable_reason:
                 continue

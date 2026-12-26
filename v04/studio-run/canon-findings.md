@@ -325,5 +325,14 @@ test ran. It answers the finding above that one added story ends all evidence. M
 
   With them PRD-001 stayed open after story 8, was delivered next and got a new test. The figures of the table are the same with and without the two lines. The canon's cases were not run on the joined text.
 - D59 and the evidence trial alone do not show the gap here: the handoff of story 8 governs PRD-001, and the tester rewrote its test.
+- **A story alone is no longer blocked by a requirement it does not govern.** The case of the section on story delivery was built again. The repair is in the story-delivery trial itself since 6186803: a test that is only kept has to pass, whatever its tags say. In each row story 8 got a new criterion in the same step and was delivered first.
+
+| What happens to the neighbour | Story delivery alone on D59 | Joined text with the two lines |
+|---|---|---|
+| PRD-001 goes from "If" to "When", its test keeps `negative:PRD-001` | Accepted. PRD-001 stays open and gets a new test in its own delivery. 3 deliveries | The same. 2 deliveries |
+| PRD-002 is removed, its test still stands | Accepted, and the delivery removes the test. 9 deliveries in all, because all evidence had ended | Accepted, the test is removed. 1 delivery, and everything is proven |
+
+- The first try was refused in both columns, by my driver and not by the text: it held the tester to tags of tests that the handoff does not answer for. It now checks the handoff's own criteria and the files inside the write scope, and leaves the rest to the engine.
+- A baseline built after 25 December 22:03 UTC has another trace (4f886252 in place of 38ef9239 on 79c3870) with the same 46 events. One dependency of `contracts` published a new version in that hour, and `Cargo.lock` is part of the recorded scan. In the run the lock file is written by the first delivery and stands from then on.
 
 The pin stays at 79c3870 until the last of the decided changes (D59, D60) is in. Then it moves once, with the whole chain of checks.
