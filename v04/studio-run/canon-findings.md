@@ -298,4 +298,32 @@ and the port note's rules for decisions hold in all 480 single decisions and 529
 - D59 keeps a failure until the test, the code it runs or the item changes. The driver was given such a failure in a rerun of unchanged code. It delivered the repair once, and nothing was owed afterwards.
 - The open fixture must be written again for this text. Three entries (`ATT-008`, `ATT-009`, `ATT-016`) list fewer items under `impact`, and that moves two of them down the list.
 
+## Evidence that rests on what an item says, a trial on D59, 26 December, 00:10 UTC
+
+The trial (`v04/archive/2026-12-25-d59-test-evidence-trial.py` at 88b24a6, no canon) lets a passing test count while its item says the same and no accepted work has changed what the
+test ran. It answers the finding above that one added story ends all evidence. Measured with `dryrun/stories.py`, one delivery per story, no reruns without a model
+(`renew` off): three stories, then five more, 35 rising to 65 items. The story-delivery trial was carried over to D59 (`2026-12-25-d58-story-delivery-trial.py`), and the last row joins both.
+
+| Text | Unproven after a story is added | Deliveries | An added story governs | It reads, of 41 to 65 items | Items read in all handoffs | Model calls |
+|---|---|---|---|---|---|---|
+| D59 (fe691af) | All 19 to 35 statements | 14 | 22 rising to 38 | All | 663 | 333 |
+| With the evidence trial | The 4 new ones | 14 | 22 rising to 38 | All | 663 | 335 |
+| With the story-delivery trial | All | 39 | 1 | 22 to 26 | 1,111 | 459 |
+| With both | The 4 new ones | 14 | 1 | 22 to 26 | 371 | 331 to 333 |
+
+- The evidence trial does what it says: the old stories stay proven. Alone it narrows no handoff, because `scope` still asks a delivery to govern every item whose tests run on the code it changes. Each of the two trials is worth little without the other: delivery alone needs 39 deliveries, evidence alone reads the whole project.
+- With system requirements (`SETTLE_DESIGN=1`, 37 items, two requirements, one on each component) an added screen ended the evidence of neither. The container of the application gets the screen as a further parent. Its component is written again and keeps its meaning, so the requirement below it stands. A requirement directly on the container does not occur in this project, so the case in which its evidence should end was not seen.
+- A changed file whose neighbour's test is left out is refused on every text, on D59 and the evidence trial by `coverage`, with story delivery by `run` ("not run").
+- **Both trials together, joined as written, let a neighbour prove a reworded requirement.** PRD-001 and one criterion of story 8 got a new meaning. Story 8 was delivered first. It has to run the old test of PRD-001 again, and it does not answer for PRD-001. The test passed, and PRD-001 counted as proven in its new meaning. No delivery of PRD-001 was ever asked for, and its test file is still the one written for the old wording. This is the known gap of build item 54 made wider: there somebody has to run the old test for the item, here it happens with every story next door. The story-delivery trial alone does not have it, because evidence comes only from a delivery that answers for the item.
+- Two lines close it. A rerun by a delivery that does not answer for the item keeps evidence that stood just before and creates none:
+
+```pseudo
+        stood,held = held,[t for t in held if not reaches(changed(code,b),t,g)]
+        ...
+            held += [t for t in mine if i.id in s.criteria or t in stood]
+```
+
+  With them PRD-001 stayed open after story 8, was delivered next and got a new test. The figures of the table are the same with and without the two lines. The canon's cases were not run on the joined text.
+- D59 and the evidence trial alone do not show the gap here: the handoff of story 8 governs PRD-001, and the tester rewrote its test.
+
 The pin stays at 79c3870 until the last of the decided changes (D59, D60) is in. Then it moves once, with the whole chain of checks.
