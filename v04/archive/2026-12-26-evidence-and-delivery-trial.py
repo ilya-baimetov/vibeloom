@@ -62,11 +62,48 @@ DIRECT = [(
     "if h else {k for k in told if is_ears(g[k])}\n", "if h else {k for k in mine if is_ears(g[k])}\n",
 )]
 
-# I7 `linked`: its last condition decides nothing here. A test that accepted work reaches is run again by that work or
-# the work is refused (`kept`, `run`), and one that the work drops is gone from its tests
+# Conditions that decide nothing here. I7 `linked`, the last line: a test that accepted work reaches is run again by
+# that work or the work is refused (`run`), and one that the work drops is gone from its tests
 CUT = [(
     "    return [t for t in held if t in a.tests and not reaches(changed(code,a),t,g)]\n",
     "    return [t for t in held if t in a.tests]\n",
+), (
+    # `shown`: what an item says begins with the item itself, so its own revision is compared below, and a test counts
+    # in accepted work only where the items it names were live
+    "    at = {k.id:k for k in next(c for c in lines() if c.id == s.change_id).checks[0].inputs}\n"
+    "    if i.id not in at or not equivalent(at[i.id],ref(i)): return False\n"
+    "    then = {k:revision_view(v) for k,v in at.items()}\n",
+    "    c = next(c for c in lines() if c.id == s.change_id)\n"
+    "    then = {k.id:revision_view(k) for k in c.checks[0].inputs}\n",
+), (
+    # `linked`: every test of accepted work has one run, and it passed (`run`)
+    "        mine = [t for t in s.tests if i.id in tags(t,\"ears\")\n"
+    "                and any(r.test_id == t.id and r.outcome == \"pass\" for r in s.valid_runs)]\n",
+    "        mine = [t for t in s.tests if i.id in tags(t,\"ears\")]\n",
+), (
+    # `kept`: where a submission changes a test file, the accepted tests of that file are the submission's own (`overlay`)
+    "def kept(a,b,g):\n"
+    "    paths = changed(a,b)\n"
+    "    return [t for t in b.tests if t.artifact not in paths and reaches(paths,t,g)]\n\n", "",
+), (
+    "    for t in kept(a,b,g):\n        if t not in s.tests:\n",
+    "    for t in b.tests:\n        if t not in s.tests and reaches(changed(a,b),t,g):\n",
+), (
+    # `proves`: every caller asks for items of the graph
+    "    below = closure(set(ids) & g.keys(),realizing)\n",
+    "    below = closure(ids,realizing)\n",
+), (
+    # `scope`: the items that a handoff's pack targets are in its slice (`generation_basis`)
+    "        shown = h.pack.near + h.pack.common + h.pack.targets\n",
+    "        shown = h.pack.near + h.pack.common\n",
+)]
+
+# I7 `submission_findings`: a finding that stood before the work counts against it where it names an item of the slice,
+# and no longer where it names a neighbour's item whose test the work has to run again. A direct fix has the slice of
+# what it touched, so nothing changes for it
+OWN = [(
+    "    relevant = basis(ids | ids_of(s.input_revisions) | need,g)\n",
+    "    relevant = ids_of(s.input_revisions) & g.keys()\n",
 )]
 
 # The implementation's sentence above the functions
@@ -118,7 +155,7 @@ def methodology(text):
 
 def implementation(text, keep=True):
     pairs = [p for p in delivery.DELIVERY if p[0] not in REPLACED]
-    return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + DIRECT + CUT + PROSE)
+    return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + DIRECT + CUT + OWN + PROSE)
 
 
 def main(v04, out):
