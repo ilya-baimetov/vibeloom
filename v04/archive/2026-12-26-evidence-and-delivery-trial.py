@@ -62,6 +62,13 @@ DIRECT = [(
     "if h else {k for k in told if is_ears(g[k])}\n", "if h else {k for k in mine if is_ears(g[k])}\n",
 )]
 
+# I7 `linked`: its last condition decides nothing here. A test that accepted work reaches is run again by that work or
+# the work is refused (`kept`, `run`), and one that the work drops is gone from its tests
+CUT = [(
+    "    return [t for t in held if t in a.tests and not reaches(changed(code,a),t,g)]\n",
+    "    return [t for t in held if t in a.tests]\n",
+)]
+
 # The implementation's sentence above the functions
 PROSE = [(
     evidence.PROSE[0][0],
@@ -111,7 +118,7 @@ def methodology(text):
 
 def implementation(text, keep=True):
     pairs = [p for p in delivery.DELIVERY if p[0] not in REPLACED]
-    return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + DIRECT + PROSE)
+    return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + DIRECT + CUT + PROSE)
 
 
 def main(v04, out):

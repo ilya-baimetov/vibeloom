@@ -282,7 +282,8 @@ def case_a_story_is_delivered_alone(e):
 
 def case_a_handoff_proves_what_realizes_its_items_and_what_that_depends_on(e):
     """Story delivery: the criteria of a handoff are the EARS items among its governing items, what realizes them in
-    every part and at any depth, and every live rule that one of these depends on."""
+    every part and at any depth, and every live rule that one of these depends on. The requirement of the component
+    that serves the story's screen is not among the story's."""
     _modelled(e)
     e.add("DOM-005", "invariant", ["DOM-002"], "The aggregate shall have one owner.")
     e.add("USM-003", "acceptance_criterion", ["USM-002"], "When a user saves, the system shall confirm it at once.",
@@ -290,6 +291,7 @@ def case_a_handoff_proves_what_realizes_its_items_and_what_that_depends_on(e):
     e.add("SYS-005", "container", ["PRD-001"], container_layer="domain")
     e.add("SYS-006", "component", ["SYS-005", "DOM-001"], owns=["src/d"], depends_on=[])
     e.add("SYS-007", "system_requirement", ["SYS-006"], "The service shall log every write.")
+    e.add("SYS-008", "system_requirement", ["SYS-004"], "The component shall answer within a second.")
     criteria = lambda id: _hand(e, id).criteria
     assert criteria("USM-003") == criteria("USM-002") == ["DOM-003", "DOM-005", "USM-003"]
     assert criteria("DOM-001") == ["DOM-003", "DOM-005", "SYS-007"], "its aggregate's rules and its component's requirement"
