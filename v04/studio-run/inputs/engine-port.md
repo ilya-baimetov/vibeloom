@@ -1,6 +1,6 @@
 # Engine port of Studio
 
-Status: draft of 26 December 2026, for Ilya's approval before Freeze A. Canon commit: b43c2e9.
+Status: approved by Ilya on 26 December 2026. Canon commit: b43c2e9.
 
 No VibeLoom engine is built yet. This note says how Studio meets the engine in the simulated run: which files it reads, what it
 may write, and how a test calls it. It settles form alone. What Studio shows, asks and refuses beyond this note follows from the
