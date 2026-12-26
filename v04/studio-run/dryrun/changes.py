@@ -72,8 +72,9 @@ def change(root, label):
         write("domain.md", r"(## DOM-003.*?derives_from: )\[[^\]]*\]", r"\1[DOM-077]")
         edited(accept=False)
     elif label == "F3":
-        home, name = "src/core/tests/", tested[0]
-        say(events.hotfix(loop, files={home + name + ".rs": None, home + "mod.rs": code(home + "mod.rs").replace(f"mod {name};\n", "")}, label=label))
+        name = tested[0]                    # one item can have a test in several components, and all of them go
+        homes = sorted(p.parent.relative_to(pj.root).as_posix() + "/" for p in pj.root.glob(f"src/*/tests/{name}.rs"))
+        say(events.hotfix(loop, files={h + name + ".rs": None for h in homes} | {h + "mod.rs": code(h + "mod.rs").replace(f"mod {name};\n", "") for h in homes}, label=label))
     elif label == "F4":
         say(events.hotfix(loop, files={"src/core/mod.rs": code("src/core/mod.rs").replace("holds(id: &str)", "holds(id: &str, _strict: Option<bool>)")} | {
             p: re.sub(r"holds\((\"[^\"]+\")\)", r"holds(\1, None)", code(p)) for p in (f"src/core/tests/{n}.rs" for n in tested)}, label=label))

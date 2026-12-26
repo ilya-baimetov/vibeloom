@@ -193,7 +193,7 @@ because the pass after the answer replaced only a review still waiting, or the r
 
 ## What a delivery costs, 25 December, 20:40 UTC
 
-Which reviews the later deliveries ended, in the 16 runs per text at 16% gaps of the section above. The first delivery of each project is left out. It ends 12 or 13
+Which reviews the later deliveries ended, in the 16 runs per text at 16% gaps of the section above (one commit under both texts, dice on). The first delivery of each project is left out. It ends 12 or 13
 reviews on either text, because the items get their first tests.
 
 | | 79c3870 | `direct-review` |
@@ -265,7 +265,7 @@ two criteria and two interactions.
 
 ## The next text, D58 at b95e4e7, 25 December, 23:20 UTC
 
-D58 lets a confirmed failure rest on its item and on what was run. The driver runs on it without a change: the baseline has the same 46 events, both harnesses agree
+D58 lets a confirmed failure rest on its item and on what was run. The driver runs on it without a change, with the stand-ins' usual faults on: the baseline has the same 46 events, both harnesses agree
 (trace 4f886252), the twelve events end with the same sheets, the open fixture is the same byte for byte, and the port note's rules for decisions hold in all 480 single
 decisions and 529 pairs.
 
@@ -337,18 +337,21 @@ test ran. It answers the finding above that one added story ends all evidence. M
 
 ## On b43c2e9 (D59 and D60), the text the run is pinned to, 26 December, 00:45 UTC
 
-The pin moved once, from 79c3870 to b43c2e9, and the whole chain ran again: the port note's rules (480 single decisions and 529 pairs, 0 differences), the
+The pin moved once, from 79c3870 to b43c2e9, and the whole chain ran again with the stand-ins' usual faults on: the port note's rules (480 single decisions and 529 pairs, 0 differences), the
 baseline (75 events, accepted, 34 items all `ok`), the replay on the published harness (the same trace, 1166ca9c), the twelve events, and four seeds of a reviewer who
 changes their mind (4 of 4 settled after 53 to 64 events). Every event ends as the protocol describes it.
 
 | | 79c3870 (D57) | fe691af (D59) | b43c2e9 (D60) |
 |---|---|---|---|
-| Baseline: human decisions, in how many batches | 14, 5 | 18, 8 | 32, 14 |
-| Added story (C3): human decisions | 1 | 3 | 8 |
-| Removed requirement (C6): human decisions | 3 | 3 | 1 |
-| All twelve events: model calls | 163 | 111 | 108 |
+| Baseline without a dissent or a gap: human decisions, in how many batches | 14, 5 | 14, 5 | 29, 11 |
+| Added story (C3), disputes left out | 1 | 1 | 6, in 4 |
+| Removed requirement (C6), disputes left out | 3 | 3 | 1 |
+| All twelve events: model calls, with the stand-ins' usual faults | 163 | 111 | 108 |
 
-- **The human now decides on every new item of the tiers they own (row 9), and pays for it in stops.** A child can only be written from a parent in force, so each level of the contract waits for its own batch: intent, requirements, bounded context, aggregate, entities, invariants, epic, stories, criteria, screens, interactions. That is 11 stops before the first code, where 79c3870 had 5. Entities and invariants could share one. An answer to a gap adds one more each time, 3 here. The number of stops follows from the depth of the contract. A larger contract should have about as many, with more decisions in each (read, not measured). An added story has four after the human's own edit.
+Corrected at 01:35 UTC. An earlier version gave 18 decisions for the baseline on D59 and 32 on D60, and 3 and 8 for the added story. Those runs had the stand-ins' dissents and gaps switched on. Another commit
+changes every prompt and so the dice, and all of the difference between D57 and D59 was disputes. D59 costs the human nothing. With the usual faults the baseline on b43c2e9 takes 32 decisions in 14 batches.
+
+- **The human now decides on every new item of the tiers they own (row 9), and pays for it in stops.** A child can only be written from a parent in force, so each level of the contract waits for its own batch: intent, requirements, bounded context, aggregate, entities, invariants, epic, stories, criteria, screens, interactions. That is 11 stops before the first code, where 79c3870 had 5. Entities and invariants could share one. An answer to a gap adds one more each time, 3 in the run with the usual faults. The number of stops follows from the depth of the contract. A larger contract should have about as many, with more decisions in each (read, not measured). An added story has three after the human's own edit.
 - Rewrites need fewer: what follows from an accepted change takes force once its review agrees. C6 costs one decision in place of three.
 - **A rewording that is accepted before its review now waits for it (row 5).** The same edit, accepted first: 30 of 35 items lost their status on 79c3870, none of 34 on b43c2e9. The order of review and accept no longer matters for the result.
 - **Parking is in the text (row 8).** A human writes into the item why it is not realized yet (`unrealized_reason`). Tried with a requirement outside the slice: with the reason it was `ok`, asked for nothing and drew no findings, and without it the engine asked for its realization again. `run.py park` now writes that reason as an edit, has it reviewed and records the accept. The driver's own list is gone, except on older texts. The first try showed a fault of the driver: its build order still derived a bounded context from the parked item. A second one came with it: the page from which the human accepts did not show the reasons an item states, for being untestable or for not being realized yet.
@@ -369,3 +372,20 @@ The dry run uses a made-up project whose stand-ins know its layout. The first re
 - With the briefs the note went from one constraint of the intent down to every system item, and three rehearsals from the approved intent to an accepted submission ended with nothing owed. Without them the driver stopped before the delivery. One edit of the human, who added the note to that constraint, took it through.
 - For the canon: M3 says that provenance is attached to the items it informs, and no completion criterion asks for it. An author can leave a seed document behind in silence. A check that each file of the seed is named by at least one item would find it at the intent, where it costs one review.
 - The baseline (1166ca9c) and the eight events compared (the six changes, F1 and F5) have the same traces as before these changes.
+
+## Two rules for tables that compare commits, 26 December, 01:50 UTC
+
+1. A table says whether the stand-ins' faults were on. Between two commits only a run without them shows what a rule does, because another commit changes every prompt and so the dice.
+2. Human decisions are counted by the entry they answer (`sheet.py` does it). Accepts of new items are the price of the rule on authority. Disputes are the price of the reviewers.
+
+## A trial of the next text (test evidence and delivery by story, joined at b2be87d), 26 December, 01:45 UTC
+
+This is not canon, and the text has changed since. Usual faults on. The driver needed one repair: its list of governing items could name a component twice, and the engine refused the handoff.
+
+| | b43c2e9 | Joined text, one delivery for all that is owed | Joined text, one delivery per story |
+|---|---|---|---|
+| Baseline: events, logged calls, submissions | 75, 156, 3 | 73, 147, 2 | 80, 170, 5 |
+| Changed meaning (C1): items reopened | 21 of 34 | 9 of 34 | 9 of 34 |
+| Added story (C3): logged calls | 42 | 45 | 50 |
+
+- The twelve events end as the protocol describes, with one correction to the protocol and none to the text. F3 deleted "the test" of a criterion. On the joined text the criterion had a second test in another component, so the deletion broke nothing and was accepted, rightly. F3 now deletes every test that names the criterion, and both texts reject it.

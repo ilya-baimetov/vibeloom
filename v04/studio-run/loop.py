@@ -435,7 +435,7 @@ class Loop:
         if "kept" in ns:
             out = story or ids
             scope = ns["scope_paths"](ns["generation_basis"]("handoff", None, [ns["ref"](ns["current"](k)) for k in out], g, a))
-            out = out + [k for k in roots if k not in out and any(k in [c.id for c in ns["owners"](n, g)] and not ns["inside"](n, scope) for n in ROOT_FILES)]
+            out = out + [k for k in dict.fromkeys(roots) if k not in out and any(k in [c.id for c in ns["owners"](n, g)] and not ns["inside"](n, scope) for n in ROOT_FILES)]
             return [f"{k}@{ns['current'](k).revision}" for k in out]
         while True:
             scope = ns["scope_paths"](ns["generation_basis"]("handoff", None, [ns["ref"](ns["current"](k)) for k in out], g, a))
