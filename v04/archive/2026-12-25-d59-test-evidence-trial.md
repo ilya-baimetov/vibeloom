@@ -1,6 +1,6 @@
 # Trial on D59: a passing test rests on what its item says and what was run (2026-12-25)
 
-Not applied. A choice for Ilya. My recommendation is to take it together with story-by-story delivery, as one change (section 5).
+Not applied yet. Ilya chose on 26 December, 00:18 UTC: "Both, as one change", this rule together with story-by-story delivery (section 5). It enters the canon when the checks thread's sweep of the joined text is clean.
 
 ## 1. Answer
 
@@ -83,7 +83,13 @@ With them the requirement stayed open after story 8, was delivered next and got 
 
 The joined text is `v04/archive/2026-12-26-evidence-and-delivery-trial.py`, with the methodology as it would read. Its implementation is, line for line of the pseudo-code, the text the simulation thread ran. I rebuilt the state on the standard project (`neighbour` mode): joined as written, a changed criterion is proven by the old test that the story next door runs again, and with the two lines it stays open, while an unchanged criterion keeps its evidence through the neighbour's delivery. Of the 414 cases of the delivery harness 408 hold. The six others state the rules that this change replaces: the three of section 6, one that calls `applicable` by name, and two that end evidence on a change anywhere in the delivery's slice.
 
-What follows for the order of work: the two belong in one change, 2,636 bytes more in the implementation and 880 in the methodology. Its text is the checks thread's delivery pairs without the four that D59 and this rule replace, this trial's pairs, and the two lines above. Of the delivery trial's three costs on Studio, the first is gone in the join (first column of the table), the second is build item 54 and stays as Ilya ruled on 19 December, and the third, a story blocked by the stale test of a requirement it does not govern, has to be built again on the joined text.
+What follows for the order of work: the two belong in one change, 2,636 bytes more in the implementation and 880 in the methodology. Its text is the checks thread's delivery pairs without the four that D59 and this rule replace, this trial's pairs, and the two lines above. Of the delivery trial's three costs on Studio, the first is gone in the join (first column of the table), and the second is build item 54 and stays as Ilya ruled on 19 December. The third, a story blocked by the stale test of a requirement it does not govern, is repaired. The simulation thread built it again on the joined text, in two forms: a requirement changes from "If" to "When" while its old test still carries the negative tag, and a requirement is removed while its test stands. In both the story next door is accepted at once, because a test that is only kept has to pass whatever its tags say (the checks thread's `guard`). The requirement stays open and is delivered on its own. That took 2 deliveries where story delivery alone took 3, and 1 where it took 9 (its figures, read and not rerun).
+
+One cost is by design and not yet built: a kept test that fails because the story rightly changes shared behaviour. The story cannot change that test, so the requirement has to be delivered with the story or before it.
+
+**A direct fix had the same defect.** Found by the checks thread: a criterion changes its meaning, someone fixes a file without a handoff and runs the whole suite, and the old test proves the new meaning, because a direct fix answered for every item its tests name. The repair is agreed and the checks thread writes it into its delivery pairs: a direct fix answers for the items whose tests it writes or changes. A bare rerun then keeps evidence and creates none. The price is that renewing evidence after a term changes its meaning takes a handoff. I take that price as the rule itself: evidence ended because what the item says changed, and somebody has to answer for the item again.
+
+Two attacks by the checks thread found nothing. A handoff stays current on its slice alone: on random graphs 13,845 handoffs were compared across a change, 274 had other criteria afterwards, and none of those under an equal slice. And where the neighbour's handoff governs the changed item too, the old test proves the new meaning because the developer was asked for it, which is build item 54 as ruled.
 
 ## 6. Runs and limits
 

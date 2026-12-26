@@ -1,4 +1,4 @@
-"""A trial on the canon of D59, not canon: test evidence that rests on what an item says, and stories delivered alone,
+"""A trial on the canon of D60, not canon: test evidence that rests on what an item says, and stories delivered alone,
 as one change.
 
     python3 -B v04/archive/2026-12-26-evidence-and-delivery-trial.py {v04} {out}

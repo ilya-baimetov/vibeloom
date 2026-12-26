@@ -72,7 +72,7 @@ Shapes are validated before dispatch. `?` marks optional fields (default None), 
 config(schema, mode="pm", max_rounds=3, families[]=[], runners[]: runner(id,family,scope)=[])
 store(schema, revisions[]: revision(item, state: item_state))
 item(id, aliases[], kind, title?, text, derives_from[], provenance[]?, container_layer?, owns[]?,
-     depends_on[]?, constraint_type?, words[]?, departs_from{}?, separates[]?, untestable_reason?, removed?)
+     depends_on[]?, constraint_type?, words[]?, departs_from{}?, separates[]?, untestable_reason?, unrealized_reason?, removed?)
 item_rev(id, revision)
 item_state(id, revision, digest, lifecycle, base?, origin, sources?: snapshot,
            status, rounds=0, round_start?, author?: model_ref(model,family), approved_by?,
@@ -88,7 +88,7 @@ decision_record(id, about[], supersedes[], decision_id?, justifies?: item_rev, a
 | Lifecycle | `pending`, `current`, `superseded`, `retired` (M2). Held is derived. Initial status `unverified`. `removed` marks a removal |
 | `item_state.rounds` | Dissent rounds plus gap responses (integer 0 to `max_rounds`). `round_start` keys the review that began the count |
 | Attribution | `origin` is `human`, `downward`, `upward`, `agent` or `import`. All but humans have author and generation. `sources` is the snapshot of the basis of the items the revision relates to, apart from those its generation also writes (I8 `revision_basis`), absent for humans. `approved_by` names a DEC. `imported` applies only to imports, confidence in [0,1] |
-| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). `departs_from` maps the ID of each default to the ID of the decision record that explains the departure. A supplied `untestable_reason` is nonblank and specific to EARS |
+| Item data | External IDs in `aliases`, display `title`, provenance paths or URLs. M3 fixes tier, form, parent kinds and counts. Relation lists are distinct IDs except `owns` (path prefixes). `departs_from` maps the ID of each default to the ID of the decision record that explains the departure. A supplied `untestable_reason` is nonblank and specific to EARS. A nonblank `unrealized_reason` parks its item (`unrealized`) |
 | Kind fields | A term requires nonempty `words`, each holding a letter or digit and distinct under I5 `fold`, and only a term carries them. Intent constraints require `constraint_type` of `limit`, `default` or `mandate`. `container_layer` is an M3 container layer, required on containers and optional on product constraints. A component requires `owns` and `depends_on`, possibly empty. Infrastructure containers may have `depends_on`, and so may story-map and UX items. Trust boundaries require nonempty `separates` |
 | Decision records | Accepted until superseded by a later record. `about` names items, possibly empty. `decision_id` links a human rationale, `justifies` links a design justification to the promoted revision. `automatic` is true on the justification the engine appends for a promotion (I9 `promote`) and absent on every other record |
 
@@ -258,7 +258,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `projections()` | The graph at entry and the graph now, each followed by one variant per pending revision |
 |  | `changed_states()` | The states that differ from entry, new and terminal ones included |
 | Files | `sections()` | Map of item IDs to I4 items, None for an absent section |
-|  | `fields(i,whole=False)` | The item as a dictionary, without title, aliases, words and text unless `whole` |
+|  | `fields(i,whole=False)` | The item as a dictionary, without title, aliases, words, text and `unrealized_reason` unless `whole` |
 | Mutation | `create(i,origin,author,sources,imported)` | Store and return a pending I3 state on the current base |
 |  | `set_lifecycle(x,L)` | Update the state. On promotion write the head. On retiring a human edit that is still shown, restore the head |
 | Provenance | `records()` | The decision records in file order |
@@ -329,7 +329,7 @@ def relatives(i):
     return i.derives_from + i.depends_on + list(i.departs_from) + i.separates
 
 def uses(i,p):
-    said = (i.title,i.text,i.untestable_reason)
+    said = (i.title,i.text,i.untestable_reason,i.unrealized_reason)
     return sorted(fold(w) for w in p.words if p.id != i.id and any(whole(w,s) for s in said if s))
 
 def binders(t,g,i=None):
@@ -598,13 +598,21 @@ def planned(g,a,blocks):
         return [p for p in g[k].derives_from if p in g and g[p].kind in ("epic","flow")]
     return {i.id for i in g.values() if i.kind == "story" and cited & closure([i.id],parents)}
 
+def unrealized(g):
+    out = {i.id for i in g.values() if nonblank(i.unrealized_reason)}
+    while True:
+        more = {i.id for i in g.values() if i.id not in out
+                and set(i.derives_from) & g.keys() and set(i.derives_from) & g.keys() <= out}
+        if not more: return out
+        out |= more
+
 def realization(g,a,blocks,ids):
-    stories = planned(g,a,blocks)
+    stories,quiet = planned(g,a,blocks),unrealized(g)
     def stands(c):
         return not any(names(f,c) and f.detail[:1] != ("missing",) for f in blocks)
     for k in ids & g.keys():
         i = g[k]
-        if i.lifecycle != "current": continue
+        if i.lifecycle != "current" or i.id in quiet: continue
         if i.kind == "story" and i.id not in stories:
             emit("coverage","incomplete","plan",i)
         for part in parts(i):
@@ -838,7 +846,7 @@ def submission_findings(s):
     for t in s.tests:
         if not tagged(t,g):
             emit("coverage","block","tags",t)
-    for k in need:
+    for k in need - unrealized(g):
         if not covered(g[k],s.tests + linked(g[k],g,b),b):
             emit("coverage","block","tests",g[k])
     s.valid_runs = run(s,g,a,b)
@@ -988,9 +996,9 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
             for i,drafted in zip(items,z.items):
                 x = create(i,origin,model_ref(z.model,z.family),revision_basis(i,ids_of(items),view,a),
                            z.evidence[drafted.id] if scan_task else None)
-                if origin == "downward":
-                    x.approved_by = state(roots[0]).approved_by
                 u.outputs.append(ref(x))
+                if sources(x):
+                    x.approved_by = sources(x)[-1].approved_by
             match_answers(c,answer_ids,u,qs)
     if scan_task:
         c.checks.append(evaluation("import",None,paths,u.inputs.items,[],[]))
@@ -1148,10 +1156,24 @@ def import_ready(x):
             and in_force([intended[p] for p in earlier])
             and in_force([intended[p] for p in revision_view(x).derives_from]))
 
-def first_generation(x):
-    held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
-    born = held[0] if held else len(lines()) - 1
-    return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+def meant(x):
+    while editorial(x):
+        x = state(item_rev(x.id,x.base))
+    return x
+
+def sources(x):
+    u,i = generation_of(x),revision_view(x)
+    if x.base is None:
+        return [state(u.roots[0])] if x.origin == "downward" else []
+    if x.origin not in ("downward","agent"):
+        return []
+    old,g = item_rev(x.id,x.base),live_graph()
+    at = {k:n for n,c in enumerate(lines()) for k in c.promoted}
+    seen = [k for r in history("reviews") if r.target == old and r.agrees for k in r.basis.items]
+    views = [revision_view(old)] + ([] if human_owned(tier(x.id)) else [i])
+    ups = [current(k) for k in {k for v in views for k in set(relatives(v)) | binders(tier(x.id),g,v) | exposed(v,g)}]
+    return sorted((meant(s) for s in ups if s and at[ref(meant(s))] > at[old]
+                   and not any(equivalent(k,ref(s)) for k in seen)),key=lambda s:at[ref(s)])
 
 def unwritten(u,g):
     for k in u.outputs:
@@ -1162,19 +1184,18 @@ def unwritten(u,g):
     return g
 
 def cascade(x):
-    if (x.origin != "downward" or (first_generation(x) and human_owned(tier(x.id)))
-            or not lineage(x) or len(pending(x.id)) != 1):
+    if (not lineage(x) or len(pending(x.id)) != 1 or (x.base is None and human_owned(tier(x.id)))
+            or x.approved_by not in [s.approved_by for s in sources(x)]):
         return False
     u,i = generation_of(x),revision_view(x)
-    source = state(u.roots[0])
-    if source.approved_by != x.approved_by or not (i.removed or source.id in i.derives_from):
+    if i.unrealized_reason != (revision_view(item_rev(x.id,x.base)).unrealized_reason if x.base else None):
         return False
     g,a = unwritten(u,live_graph()),accepted()
     roots = [ref(current(k.id)) for k in u.roots]
     writes = list(map(revision_view,u.outputs))
     return (in_force([k for k in u.outputs if k.id in relatives(i)])
             and same(u.inputs,generation_basis(u.task,u.tier,roots,g,a,writes))
-            and same(x.sources,revision_basis(i,ids_of(writes),g,a)))
+            and same(x.sources,revision_basis(i,ids_of(writes),g | {k.id:revision_view(k) for k in roots},a)))
 
 def deferral(x):
     ds = [d for d in history("decisions") if ref(x) in d.targets]
@@ -1209,8 +1230,13 @@ def eligibility(x):
     return (bool(cascade(x) and not unmet and r and r.agrees),
             None if cascade(x) and not fs and not deferral(x) else k,fs or ["direct decision"])
 
+def rewording(x):
+    old = current(x.id)
+    return bool(old and fields(revision_view(old)) == fields(revision_view(x)))
+
 def approved(x):
-    return x.lifecycle == "pending" and eligibility(x)[0]
+    return (x.lifecycle == "pending" and eligibility(x)[0]
+            and (latest_review(x) is not None or not rewording(x)))
 
 def promote(x,c):
     old,r = current(x.id),latest_review(x)
@@ -1244,6 +1270,7 @@ def replacing(x):
 def unresolved(r,k):
     if not r or not (r.gap if k == "gap" else not r.agrees): return False
     if k == "dispute" and replacing(state(r.target)): return False
+    if k == "gap" and r.target.id in unrealized(live_graph()): return False
     return not any(d.action == "accept" and d.cites == key(r) for d in rulings(k))
 
 def entry_open(q):
@@ -1434,11 +1461,11 @@ def recommend_next(states):
 
 ```pseudo
 def walk(ids):
-    out = set(ids)
+    out,quiet = set(ids),[unrealized(g) for g in projections()]
     for g in projections():
         out.update(i.id for i in g.values() if rests(i,g) & ids)
         out.update(k for i in g.values() if ids.intersection(i.derives_from) for k in i.derives_from)
-    return out
+    return out | (set().union(*quiet) - set.intersection(*quiet))
 
 def affected(ids):
     seeds = set(ids)

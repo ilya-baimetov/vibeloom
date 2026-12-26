@@ -1,4 +1,5 @@
-"""A trial on the canon of D59, not canon: a passing test rests on what its item says and what was run.
+"""A trial, not canon: a passing test rests on what its item says and what was run. Written on the canon of D59, and
+its pairs apply to the canon of D60 as well.
 
     python3 -B v04/archive/2026-12-25-d59-test-evidence-trial.py write v04/vibeloom-implementation.md {out} \
         [v04/vibeloom-methodology.md]
@@ -74,7 +75,7 @@ PROSE = [(
     "accepted work does or the item changes its meaning.",
 )]
 
-# The methodology, as it would read. Each pair applies to the canon of D59 and to the text of D60
+# The methodology, as it would read, on the canon of D60
 METHODOLOGY = [(
     # M2, evidence inputs: which items a test's outcome compares
     "For a review these are the items it rests on, for other evidence the basis of its submission. |",
@@ -107,10 +108,6 @@ METHODOLOGY = [(
     "A dependency belongs to the basis and to what its dependent says, so a change of meaning in a domain item ends "
     "the test evidence of the statements that speak of it or depend on it (M2) and has the items that depend on it "
     "reviewed again. What lies below them stands until one of them is revised (M5).",
-), (
-    # M5, change classes: true of reviews since D59 and of tests with this rule
-    "Children are re-derived. Evidence below becomes unverified.",
-    "Children are re-derived. Evidence that rests on the item becomes unverified (M2).",
 )]
 
 
