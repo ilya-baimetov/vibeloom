@@ -469,9 +469,10 @@ def case_a_broken_criterion_holds_up_its_own_story_and_not_the_one_next_door(e):
                  plan={"plan.md": ["Deliver USM-001"]} if "plan.md" in files else None,
                  expect="reject" if refused else "accept")
         assert (broken in [f.detail for f in o.log[-1].checks[0].findings]) is refused, tag
-    o.submit({"src/a/lib.rs": "2"}, input_revisions=[o.ns["item_rev"]("USM-999", 1)], expect="reject")
-    found = [f.detail for f in o.log[-1].checks[0].findings]
-    assert "governing revisions" in found and broken not in found, "nor does work that names an item nobody knows meet it"
+    for listed, met in ((o.ns["item_rev"]("USM-999", 1), False), (_now(o, "USM-005"), True)):
+        o.submit({"src/a/lib.rs": "2"}, input_revisions=[listed], expect="reject")
+        found = [f.detail for f in o.log[-1].checks[0].findings]
+        assert "governing revisions" in found and (broken in found) is met, "work meets it where it says it rests on it"
 
 
 def case_a_broken_item_in_the_slice_holds_up_the_story(e):
@@ -607,6 +608,16 @@ def case_what_is_wrong_with_the_work_as_such_blocks_as_a_fault_of_the_graph(e):
         e.submit(files, expect="reject", **work)
         found = {(f.check, f.disposition) for f in e.log[-1].checks[0].findings if f.detail == detail}
         assert found == {("graph", "block")}, (detail, found)
+
+
+def case_an_aggregate_is_delivered_with_the_code_that_realizes_it(e):
+    """Joined trial: work under the handoff of an aggregate realizes it in the component that serves it."""
+    e.add("DOM-000", "aggregate", ["DOM-001"])
+    e.change("SYS-002", "serves the aggregate", parents=["SYS-001", "PRD-001", "DOM-000"])
+    h = _hand(e, "DOM-000")
+    assert h.slice.items[0].id == "DOM-000" and "DOM-000" not in {k.id for k in h.pack.near}
+    path = "src/a/entry.rs"
+    e.submit({path: "1"}, under=h, declared=[e.ns["sig"]("a::Entry", path, "pub struct Entry", ["DOM-000"])])
 
 
 def case_a_component_is_delivered_with_the_interface_it_exposes(e):
@@ -994,16 +1005,21 @@ def case_a_kept_test_has_to_pass_though_its_tags_no_longer_fit(e):
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO)
 
 
-def case_evidence_rests_on_what_the_submission_check_read(e):
-    """Joined trial: the pass that follows a delivery may bring a rewording into force, and its line then also holds the
-    check of that review, which read the few items the review rests on. The evidence of the delivery stands on what the
-    submission check read."""
+def case_outcomes_rest_on_what_the_submission_check_read(e):
+    """Joined trial and D58: the pass that follows a submission may bring a rewording into force, and its line then also
+    holds the check of that review, which read the few items the review rests on. The evidence of an accepted
+    delivery and the failure of a refused one stand on what the submission check read."""
     ns = e.ns
     _two_stories(e)
-    s, lines = e.work[-1], ns["lines"]
+    lines, now = ns["lines"], lambda: (_evidence(e, "USM-003"), len(ns["failures"](ns["current"]("USM-003"))))
     later = ns["evaluation"]("review", rev(e, "INT-001"), ["reviews/0"], [rev(e, "INT-001")], ["review"], [])
-    ns["lines"] = lambda: [_but(c, checks=c.checks + [later]) if c.id == s.change_id else c for c in lines()]
-    assert len(ns["lines"]()[-1].checks) == 2 and _evidence(e, "USM-003") == ["t_one"]
+    ns["lines"] = lambda: [_but(c, checks=c.checks + [later]) if c.entry_tier == "code" else c for c in lines()]
+    assert len(ns["lines"]()[-1].checks) == 2 and now() == (["t_one"], 0)
+    ns["lines"] = lines
+    e.submit({}, failing=("t_one",), expect="reject")
+    before = now()
+    ns["lines"] = lambda: [_but(c, checks=c.checks + [later]) if c.entry_tier == "code" else c for c in lines()]
+    assert before[1] == 1 and now() == before
 
 
 def case_a_criterion_written_after_a_delivery_begins_without_evidence(e):
@@ -1233,11 +1249,12 @@ def case_code_waits_for_its_build(e):
 
 def case_a_changed_build_file_waits_for_a_build_of_the_code_beside_it(e):
     """I7 `run`, in the canon as well: work that changes a build file, alone or with another file, waits for a build
-    where the accepted work holds code of the binding, whatever else it holds. Where it holds none, no build is asked."""
-    for held, waits in ((["src/a/lib.rs"], True), (["src/a/lib.rs", "src/a/notes.txt"], True),
+    where the accepted work holds code of the binding, whatever else it holds. Where it holds none, no build is asked.
+    A build file that goes is a change like one that comes."""
+    for n, (held, waits) in enumerate(((["src/a/lib.rs"], True), (["src/a/lib.rs", "src/a/notes.txt"], True),
                         (["src/a/notes.txt", "src/a/lib.rs"], True), (["src/a/notes.txt"], False),
-                        (["src/a/tests/lib.rs"], False)):
-        for more in ({}, {f"src/a/other{n}.txt": "1" for n in range(9)}):
+                        (["src/a/tests/lib.rs"], False))):
+        for more in ({}, {f"src/a/other{n}{k}.txt": "1" for k in range(9)}):
             o = project(e.source)
             e.others.append(o)
             o.submit({p: "1" for p in held})
@@ -1245,7 +1262,9 @@ def case_a_changed_build_file_waits_for_a_build_of_the_code_beside_it(e):
             assert ("build" in [f.detail for f in o.log[-1].checks[0].findings]) is waits, (held, more)
     e.submit({"src/a/lib.rs": "1"})
     for name in ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", "build.rs"):
-        assert e.submit({f"src/a/{name}": "1"}, ci_evidence=None, expect=None).verdict is None
+        e.submit({f"src/a/{name}": "1"}, ci_evidence=None, expect=None)
+        e.submit({f"src/a/{name}": "1"}, ci_evidence=True)
+        e.submit({f"src/a/{name}": None}, ci_evidence=None, expect=None)
 
 
 SWEPT = ("says", "shown", "scope", "run", "submission_findings", "matches", "check_submission")
