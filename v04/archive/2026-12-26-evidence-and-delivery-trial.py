@@ -41,10 +41,8 @@ def load(name):
 delivery = load("2026-12-25-d58-story-delivery-trial")
 evidence = load("2026-12-25-d59-test-evidence-trial")
 
-# The two pairs of the delivery trial that the evidence rule replaces, by the line each starts from: `applicable` and
-# `linked`
-REPLACED = ("    return same(s.basis,capture(ids_of(s.basis.items),g,a))\n",
-            "    return [t for s in work().values() if s.verdict == \"accept\" and applicable(s,g,a)\n")
+# The evidence rule replaces what the delivery trial changes in `applicable` and `linked`
+REPLACED = [old for old, _ in delivery.DELIVERY if any(old in was for was, _ in evidence.PASS)]
 
 # I7 `linked`: a run by a delivery that does not answer for the item keeps evidence that stood and creates none
 KEEP = [(
@@ -103,8 +101,7 @@ def methodology(text):
 
 
 def implementation(text, keep=True):
-    pairs = [p for p in delivery.DELIVERY if not p[0].startswith(REPLACED)]
-    assert len(pairs) == len(delivery.DELIVERY) - len(REPLACED)
+    pairs = [p for p in delivery.DELIVERY if p[0] not in REPLACED]
     return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + PROSE)
 
 
