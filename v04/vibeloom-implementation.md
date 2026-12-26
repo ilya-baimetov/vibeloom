@@ -154,7 +154,7 @@ submission(schema,work_id,hotfix,change_id?,answers[],input_revisions[]: item_re
            tests[]: test(id,artifact,exercises[],tags[]),
            runs[]?: run_outcome(test_id,outcome,runner,inputs),
            runner_outcomes[]?: runner_outcome(runner,outcome,inputs),ci_evidence?,
-           basis?: snapshot, valid_runs[]?, verdict?, follows?)
+           basis?: snapshot, criteria[]?, valid_runs[]?, verdict?, follows?)
 supplement(work_id,answers[],runs[]?,runner_outcomes[]?,ci_evidence?,authors[]: artifact)
 extracted_sig(path,artifact,sig)
 ```
@@ -162,7 +162,7 @@ extracted_sig(path,artifact,sig)
 | Fields | Invariant |
 |---|---|
 | Handoff | Immutable snapshot under a fresh task ID. `slice` decides currency, `pack` is what the developer reads. Criteria are item IDs, signatures the touched declaration, scope the permitted prefixes, invariants the M4 obligations |
-| Submission | `answers` lists claimed REQ IDs. Engine sets `change_id`, `basis`, `valid_runs`, `verdict` (null awaits evidence) and `follows`, the CHG ID of the attempt it supplements. Raw declarations and outcomes remain intact |
+| Submission | `answers` lists claimed REQ IDs. Engine sets `change_id`, `basis`, `criteria` (the EARS items the work answers for), `valid_runs`, `verdict` (null awaits evidence) and `follows`, the CHG ID of the attempt it supplements. Raw declarations and outcomes remain intact |
 | Supplement | Observations for the latest attempt under a work ID while it awaits evidence. `answers` names its evidence request. `runs`, `runner_outcomes` and `ci_evidence` each replace the attempt's when given. `authors` gives the unknown model or family of the artifact at the same path, hash and role, and a known name stays |
 | Artifacts | One row per changed or relied-on path. Role `code`, `test` or `plan`. `rev` is content hash or null for deletion. A move includes both paths. Paths are canonical project-relative paths resolved through symlinks within the root. Prefix comparisons use whole path segments |
 | Plan | Nonempty Markdown ordered list of work entries. Whole-word item IDs are citations |
@@ -372,6 +372,13 @@ def rests(i,g):
         if j.kind in ("interface","system_requirement")}
     return closure(read,lambda k: [p.id for p in g.values() if p.kind == "term" and uses(g[k],p)])
 
+def proves(ids,g):
+    def realizing(k):
+        kinds = {x for part in parts(g[k]) for x in part}
+        return [j.id for j in children(g[k],g) if j.kind in kinds or is_ears(j)]
+    below = closure(ids,realizing)
+    return below | {d for k in below for d in g[k].depends_on if d in g}
+
 def capture(ids,g,a,target=None):
     members = set(ids) if target else basis(ids,g)
     focus = {target.id} if target else members
@@ -400,6 +407,8 @@ def slice(ids,g,a):
 def generation_basis(task,t,roots,g,a,writes=None):
     g = g | {k.id:revision_view(k) for k in roots}
     ids = design(ids_of(roots),g,task == "handoff")
+    if task == "handoff":
+        ids |= proves(ids_of(roots),g)
     if writes is None and task != "handoff":
         ids |= binders(t,g)
     elif writes:
@@ -478,7 +487,7 @@ def pack_for(task,t,roots,b,live,a):
     touched = []
     if task == "handoff":
         touched = [d for d in a.declared if inside(d.artifact,scope_paths(b))]
-        around |= criteria(b) | {k for d in touched for k in d.realizes if k in g}
+        around |= proves(ids_of(roots),g) | {k for d in touched for k in d.realizes if k in g}
     linked = targets if task == "review" else targets | {
         k for k in around if task == "handoff" or t == "system" or tier(k) == t}
     bases = [item_rev(x.id,x.base) for x in map(state,roots) if x.base is not None
@@ -667,8 +676,8 @@ def live_artifact(s,p):
     rows = [v for v in s.artifacts if v.ref == p]
     return rows[0] if len(rows) == 1 and rows[0].rev is not None else None
 
-def criteria(b):
-    return {t.id for t in b.items if is_ears(revision_view(t))}
+def criteria(ids,g):
+    return {k for k in proves(ids,g) if is_ears(g[k])}
 
 def scope_paths(b):
     return {p for t in b.items for p in revision_view(t).owns}
@@ -695,6 +704,15 @@ def impact(s,a,b,g):
                 ids.update(c.id for p in t.exercises for c in owners(p,g))
     return ids
 
+def wrote(a,b):
+    paths = changed(a,b)
+    before,after = ([(z.source,z.path,z.target) for z in links(code)] for code in (a,b))
+    return {z[2] for z in before + after if before.count(z) != after.count(z)} | {
+        k for t in b.tests if t.artifact in paths for k in tags(t,"ears")}
+
+def guard(t,s,a):
+    return not s.hotfix and t in a.tests and not tags(t,"ears").intersection(s.criteria)
+
 def supplements(q,s):
     return subject("submission",s.work_id,s.follows) in q.subjects
 
@@ -703,9 +721,8 @@ def scope(s,h,a,b,g,replan):
     if replan and not plan(b):
         emit("graph","block","plan",s)
     cited = {k for e in plan(b) for k in citations(e)} if replan else set()
-    roots = ids | cited
-    actual = basis(roots,g)
-    need = {k for k in actual if is_ears(g[k])}
+    mine = wrote(a,b) & g.keys()
+    need = set(h.criteria) & g.keys() if h else {k for k in mine if is_ears(g[k])}
     if not unique([v.ref for v in s.artifacts]):
         emit("graph","block","inventory",s)
     for v in s.artifacts:
@@ -721,21 +738,16 @@ def scope(s,h,a,b,g,replan):
         return ids,need,None
     if h:
         expected = h.slice.items
-        need |= set(h.criteria) & g.keys()
-        linked = {k for d in h.signatures for k in d.realizes}
-        shown = h.pack.near + h.pack.common + h.pack.targets
-        allowed = ids_of(expected) | {t.id for t in shown if t.id in linked and in_force([t])}
-        if not slice_current(h,g,a) or not cited <= ids_of(expected) or not actual <= basis(allowed,g):
+        allowed = need | {t.id for t in expected + h.pack.near if in_force([t]) and not is_ears(g[t.id])}
+        if not slice_current(h,g,a) or not cited <= ids_of(expected) or not mine <= allowed:
             emit("graph","block","refresh",s)
             return ids,need,None
     else:
-        hot = slice(roots,g,a)
-        expected = hot.items
-        need |= criteria(hot)
+        expected = slice(ids | cited,g,a).items
     if s.input_revisions != expected:
         emit("graph","block","governing revisions",s)
         return ids,need,None
-    return ids,need,capture(ids_of(expected) | actual,g,b)
+    return ids,need,capture(ids_of(expected),g,b)
 
 def tagged(t,g):
     ids,neg = tags(t,"ears"),tags(t,"negative")
@@ -782,6 +794,9 @@ def run(s,g,a,b):
         if (r.test_id not in ids_of(s.tests) or not sound(r)
                 or r.runner not in scoped or scoped[r.runner].family != "tests"):
             invalid(s,r)
+    for t in b.tests:
+        if t not in s.tests and reaches(changed(a,b),t,g):
+            emit("run","block","not run",t)
     for t in s.tests:
         v = live_artifact(s,t.artifact)
         code = [live_artifact(s,p) for p in t.exercises]
@@ -794,7 +809,7 @@ def run(s,g,a,b):
         elif any(v.family == c.family for c in code) or (s.runs is not None and len(rs) != 1):
             invalid(s,t)
         elif (rs and rs[0].runner in good and sound(rs[0]) and s.basis
-              and unique([v.ref for v in s.artifacts]) and tagged(t,g)):
+              and unique([v.ref for v in s.artifacts]) and (guard(t,s,a) or tagged(t,g))):
             valid.append(rs[0])
             if rs[0].outcome == "fail":
                 emit("run","block","test failed",t)
@@ -843,8 +858,9 @@ def submission_findings(s):
     b,h = overlay(a,s),handoff_for(s.work_id)
     replan = plan_changed(s,a)
     ids,need,s.basis = scope(s,h,a,b,g,replan)
+    s.criteria = sorted(need)
     for t in s.tests:
-        if not tagged(t,g):
+        if not guard(t,s,a) and not tagged(t,g):
             emit("coverage","block","tags",t)
     for k in need - unrealized(g):
         if not covered(g[k],s.tests + linked(g[k],g,b),b):
@@ -853,10 +869,10 @@ def submission_findings(s):
     signatures(s,a,b,g)
     fs = result()
     before,after = structural(g,a),structural(g,b)
-    relevant = basis(ids | ids_of(s.input_revisions) | need,g)
+    relevant = ids_of(s.input_revisions) & g.keys()
     fs += [f for f in after if f not in before
            or any(names(f,g[k]) for k in relevant)
-           or any(u.type in ("relation","artifact") or (replan and u.type == "plan_entry")
+           or any(u.type == "relation" or (replan and u.type == "plan_entry")
                   for u in f.subjects)]
     if s.basis and any(f.detail == "runner failed" for f in fs):
         ids.update(ids_of(s.basis.items))
@@ -867,16 +883,32 @@ def submission_findings(s):
 
 ```
 
-Evidence follows the whole submission basis. A failure follows less: its item and what was run. It counts where its own submission changed none of what was run, and it lasts until accepted work does or the item changes its meaning.
+A test's outcome follows its item and what was run. A pass counts for an item its test names where the submission answered for the item (`criteria`), while what the item says (`says`) stands as the check of that submission read it and no accepted work has reached the test (`reaches`). Accepted work that reaches the test keeps the pass by running the test again. A failure counts where its own submission changed none of what was run, and it lasts until accepted work does or the item changes its meaning.
 
 ```pseudo
-def applicable(s,g,a):
-    return same(s.basis,capture(ids_of(s.basis.items),g,a))
+def says(i,g):
+    m = closure({i.id},lambda k: [p.id for p in g.values() if uses(g[k],p) or (
+        is_ears(g[k]) and (p.id in g[k].depends_on or p.id in g[k].derives_from
+                           and p.kind in ("aggregate","screen","container","component")))])
+    return [(g[k],[uses(g[k],g[p]) for p in sorted(m)]) for k in sorted(m)]
+
+def shown(s,i,g):
+    c = next(c for c in lines() if c.id == s.change_id)
+    then = {k.id:revision_view(k) for k in c.checks[0].inputs}
+    was,now = says(then[i.id],then),says(i,g)
+    return all(equivalent(ref(a),ref(b)) and u == v for (a,u),(b,v) in zip(was,now))
 
 def linked(i,g,a):
-    return [t for s in work().values() if s.verdict == "accept" and applicable(s,g,a)
-            for t in s.tests if i.id in tags(t,"ears") and t in a.tests
-            and any(r.test_id == t.id and r.outcome == "pass" for r in s.valid_runs)]
+    code,held = code_snapshot([],[],[],[]),[]
+    for s in work().values():
+        if s.verdict != "accept": continue
+        b = overlay(code,s)
+        stood,held = held,[t for t in held if not reaches(changed(code,b),t,g)]
+        code = b
+        mine = [t for t in s.tests if i.id in tags(t,"ears")]
+        if mine and shown(s,i,g):
+            held += [t for t in mine if i.id in s.criteria or t in stood]
+    return [t for t in held if t in a.tests]
 
 def reaches(paths,t,g):
     hit = {c.id for p in paths for c in owners(p,g)}
@@ -984,7 +1016,7 @@ def generate(task,t,roots,answer_ids=[],paths=[]):
             u.work_id = fresh_work_id()
             scope = sorted(scope_paths(b))
             h = handoff(c.schema,u.work_id,roots,b,p,[d for d in a.declared if inside(d.artifact,scope)],
-                        z.goal,z.reasons,sorted(criteria(b)),scope,z.invariants)
+                        z.goal,z.reasons,sorted(criteria(ids_of(roots),g)),scope,z.invariants)
             append_work(h)
             match_answers(c,answer_ids,h)
         else:
@@ -1029,7 +1061,9 @@ def check_submission(s,p=None):
     if s.verdict != "accept" and all(f.detail != "work identity" for f in e.findings):
         kind = "handoff" if s.verdict == "reject" and not s.hotfix else "evidence"
         g,a = live_graph(),accepted()
-        roots = ids_of(s.input_revisions) if s.verdict is None else impact(s,a,overlay(a,s),g)
+        b,h = overlay(a,s),handoff_for(s.work_id)
+        roots = (ids_of(s.input_revisions) if s.verdict is None else impact(s,a,b,g) if s.hotfix else
+                 ids_of(h.governing) | wrote(a,b) | {i.id for p in changed(a,b) for i in owners(p,g)})
         ask(c,kind,[subject("submission",s.work_id,c.id)],
             capture(roots,g,a),e.findings)
     reconcile_pass(c,ids,False)
@@ -1078,12 +1112,12 @@ def matches(q,v=None):
     if u.type == "submission":
         old,ids = work()[u.revision],ids_of(q.basis.items)
         if v is None:
-            return (attempts(u.ref)[-1] == old and ids <= g.keys() and same(q.basis,capture(ids,g,a)))
+            return attempts(u.ref)[-1] == old and same(q.basis,capture(ids,g,a))
         if old.verdict is None:
             return isinstance(v,submission) and supplements(q,v)
         if k == "handoff":
             h = handoff_for(u.ref)
-            return (isinstance(v,handoff) and v.work_id != u.ref and h is not None
+            return (isinstance(v,handoff) and v.work_id != u.ref
                     and ids_of(h.governing) <= ids_of(v.governing)
                     and ids <= ids_of(v.slice.items) and slice_current(v,g,a))
         return (ok and v.hotfix and v.work_id != u.ref and ids <= ids_of(v.basis.items)
@@ -1102,7 +1136,7 @@ def matches(q,v=None):
         b,i = overlay(a,v),revision_view(t)
         if k == "evidence" and d.detail == "plan":
             return plan_changed(v,a) and t.id in planned(g,b,[])
-        return (t in v.basis.items and (not is_ears(i) or covered(i,v.tests))
+        return (t in v.basis.items and (not is_ears(i) or (t.id in v.criteria and covered(i,v.tests)))
                 and (k != "code" or changed(a,b) & (code_paths(a,t.id) | code_paths(b,t.id))))
     if not isinstance(v,generation) or v.outcome != "ok" or t not in v.roots:
         return False

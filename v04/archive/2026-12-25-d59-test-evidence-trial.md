@@ -1,6 +1,6 @@
 # Trial on D59: a passing test rests on what its item says and what was run (2026-12-25)
 
-Not applied yet. Ilya chose on 26 December, 00:18 UTC: "Both, as one change", this rule together with story-by-story delivery (section 5). It enters the canon when the checks thread's sweep of the joined text is clean.
+Applied as D61 on 26 December, together with story-by-story delivery (section 5), as Ilya chose that day at 00:18 UTC: "Both, as one change". What the checks thread's sweeps changed after this note was written is in `2026-12-26-evidence-and-delivery-checks.md` and in the register under D61: a direct fix answers for the tests it writes or changes, ten conditions that decide nothing are cut, and a kept test still comes from another model family than the code.
 
 ## 1. Answer
 
