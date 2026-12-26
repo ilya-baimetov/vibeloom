@@ -549,26 +549,71 @@ def case_evidence_stands_for_the_test_file_it_listed(e):
     assert _evidence(e, "USM-003") == []
 
 
-def case_a_test_that_is_only_kept_has_to_pass_and_no_more(e):
-    """Repair 5: a neighbour's test that a delivery only runs again counts whoever wrote it and whatever became of its
-    tag, and refuses the work when it fails. The same test is refused where the delivery answers for its item, and so
-    is a new one that names no item."""
+def case_a_test_that_is_only_kept_has_to_pass_whatever_became_of_its_tag(e):
+    """Repair 5: a neighbour's test that a delivery only runs again counts although its tag no longer fits its item,
+    and refuses the work when it fails. The same test is refused where the delivery answers for its item, and so is a
+    new one that names no item."""
     _two_stories(e, one=False)
     e.change("USM-003", "If saving fails, then the system shall say so.")
     e.submit({_LIB: "one"}, under=_hand(e, "USM-002"), tests={
         _ONE: [("t_one", [_LIB], ["ears:USM-003", "negative:USM-003"])]})
-    claude = dict(by=("opus", "claude"), tester=("neon", "gemini"))
-    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO, failing=("t_one",), expect="reject", **claude)
-    assert _refused(e) == ["test failed"]
-    e.submit({_LIB: "two"}, under=_hand(e, "USM-004", "USM-002"), tests=_T_TWO, expect="reject", **claude)
-    assert _refused(e) == ["invalid_evidence"], "written by the family that writes the code"
     e.change("USM-003", "The system shall save.")
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO, failing=("t_one",), expect="reject")
+    assert _refused(e) == ["test failed"]
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004", "USM-002"), tests=_T_TWO, expect="reject")
     assert "tags" in _refused(e), "its item has no unwanted condition any more"
     idle = {_TWO: _T_TWO[_TWO] + [("t_idle", [_LIB], [])]}
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=idle, expect="reject")
     assert _refused(e) == ["tags"]
-    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO, **claude)
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO)
+
+
+def case_a_story_rewrites_no_code_that_its_own_family_tests(e):
+    """M4 Independence: work by the model family that wrote a neighbour's test is invalid evidence once that test runs
+    on its code, under a handoff and as a direct fix. Another family may do the work, and so may this one under a
+    handoff of both stories that has a third family write the neighbour's test again."""
+    claude = dict(by=("opus", "claude"), tester=("neon", "gemini"))
+    _two_stories(e)
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO, expect="reject", **claude)
+    assert _refused(e) == ["invalid_evidence"]
+    e.submit({_LIB: "two"}, tests=_T_TWO, expect="reject", **claude)
+    assert _refused(e) == ["invalid_evidence"], "a direct fix"
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004", "USM-002"), tests=_T_TWO, expect="reject", **claude)
+    assert _refused(e) == ["invalid_evidence"], "governed, and the test is as it was"
+    e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO)
+    again = {**_T_TWO, _ONE: _T_ONE[_ONE] + [("t_more", [_LIB], ["ears:USM-003"])]}
+    e.submit({_LIB: "three"}, under=_hand(e, "USM-004", "USM-002"), tests=again, **claude)
+
+
+def case_two_families_change_sides_on_shared_code(e):
+    """M4 Independence: one family writes the code of two stories and another their tests. The two change sides in one
+    delivery of both stories, by a handoff or a direct fix, and story by story by way of a third family that writes the
+    tests in between. The tests alone cannot move to the family of the code."""
+    ns, both = e.ns, {**_T_ONE, **_T_TWO}
+    gpt, claude, gemini = ("astra", "gpt"), ("opus", "claude"), ("neon", "gemini")
+
+    def apart():
+        a = ns["accepted"]()
+        family = {v.ref: v.family for v in a.artifacts}
+        assert all(family[t.artifact] != family[p] for t in a.tests for p in t.exercises)
+        assert _state_of(e, "USM-003") == _state_of(e, "USM-005") == "ok"
+        return family[_LIB], family[_ONE], family[_TWO]
+    _two_stories(e, two=True)
+    assert apart() == ("gpt", "claude", "claude")
+    e.submit({}, under=_hand(e, "USM-002"), tests=_T_ONE, tester=gpt, expect="reject")
+    assert _refused(e) == ["invalid_evidence"]
+    e.submit({_LIB: "3"}, under=_hand(e, "USM-002", "USM-004"), tests=both, by=claude, tester=gpt)
+    assert apart() == ("claude", "gpt", "gpt")
+    e.submit({_LIB: "4"}, tests=both, by=gpt, tester=claude)
+    assert apart() == ("gpt", "claude", "claude")
+    for story, tests in (("USM-002", _T_ONE), ("USM-004", _T_TWO)):
+        e.submit({}, under=_hand(e, story), tests=tests, tester=gemini)
+        apart()
+    e.submit({_LIB: "5"}, under=_hand(e, "USM-004"), by=claude)
+    assert apart() == ("claude", "gemini", "gemini")
+    for story, tests in (("USM-002", _T_ONE), ("USM-004", _T_TWO)):
+        e.submit({}, under=_hand(e, story), tests=tests, tester=gpt)
+    assert apart() == ("claude", "gpt", "gpt")
 
 
 # ------------------------------------------------------------------ edits
@@ -655,6 +700,9 @@ NAMED = {
     "story delivery: a kept test may stay away": (
         "        if t not in s.tests:\n            emit(\"run\",\"block\",\"not run\",t)\n",
         "        if t not in s.tests:\n            emit(\"run\",\"incomplete\",\"not run\",t)\n"),
+    "story delivery: a test that is only kept may share the family of the code": (
+        "        elif any(v.family == c.family for c in code) or (",
+        "        elif (any(v.family == c.family for c in code) and not guard(t,s,a)) or ("),
     "story delivery: every accepted test has to run again": (
         "    return [t for t in b.tests if t.artifact not in paths and reaches(paths,t,g)]\n",
         "    return [t for t in b.tests if t.artifact not in paths]\n"),

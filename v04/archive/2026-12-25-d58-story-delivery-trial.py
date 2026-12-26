@@ -90,15 +90,11 @@ def supplements(q,s):
     "    return ids,need,capture(ids_of(expected) | actual,g,b)\n",
     "    return ids,need,capture(ids_of(expected),g,b)\n",
 ), (
-    # I7: every accepted test that runs on changed code runs again. One that is only kept has to pass, whoever wrote
-    # it and whatever became of its item
+    # I7: every accepted test that runs on changed code runs again. One that is only kept has to pass, whatever became
+    # of its item
     "    for t in s.tests:\n        v = live_artifact(s,t.artifact)\n",
     "    for t in kept(a,b,g):\n        if t not in s.tests:\n            emit(\"run\",\"block\",\"not run\",t)\n"
     "    for t in s.tests:\n        v = live_artifact(s,t.artifact)\n",
-), (
-    "        elif any(v.family == c.family for c in code) or (s.runs is not None and len(rs) != 1):\n",
-    "        elif ((any(v.family == c.family for c in code) and not guard(t,s,a))\n"
-    "              or (s.runs is not None and len(rs) != 1)):\n",
 ), (
     "              and unique([v.ref for v in s.artifacts]) and tagged(t,g)):\n",
     "              and unique([v.ref for v in s.artifacts]) and (guard(t,s,a) or tagged(t,g))):\n",
