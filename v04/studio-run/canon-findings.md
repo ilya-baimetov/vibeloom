@@ -367,5 +367,5 @@ The dry run uses a made-up project whose stand-ins know its layout. The first re
 | The human's page showed a revision's text and not what else it changes: with only the provenance changed, the text before and after was the same | Driver | The page and `attention.json` list every other changed field (`changes`) |
 
 - With the briefs the note went from one constraint of the intent down to every system item, and three rehearsals from the approved intent to an accepted submission ended with nothing owed. Without them the driver stopped before the delivery. One edit of the human, who added the note to that constraint, took it through.
-- For the canon: M2 says that provenance is attached to the items it informs, and no completion criterion asks for it. An author can leave a seed document behind in silence. A check that each file of the seed is named by at least one item would find it at the intent, where it costs one review.
+- For the canon: M3 says that provenance is attached to the items it informs, and no completion criterion asks for it. An author can leave a seed document behind in silence. A check that each file of the seed is named by at least one item would find it at the intent, where it costs one review.
 - The baseline (1166ca9c) and the eight events compared (the six changes, F1 and F5) have the same traces as before these changes.
