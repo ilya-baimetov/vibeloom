@@ -141,27 +141,69 @@ PROSE = [(
     "run, and it lasts until accepted work does or the item changes its meaning.",
 )]
 
-EVIDENCE_PARAGRAPH = (
-    "A passing outcome counts for each item its test names until what that item says changes meaning or accepted "
-    "work changes what was run.",
-    "A passing outcome counts for an item its test names where that item is a completion criterion of the delivery "
-    "(M7). It counts until what the item says changes meaning or accepted work changes what was run, and work that "
-    "changes what was run keeps it by running the test again.",
-)
-
-# The methodology, as it would read: the evidence trial's pairs, then these
+# The methodology, as complete pairs against the canon of D60
 METHODOLOGY = [(
+    # M2, the evidence inputs: what a passing test rests on, and decision records no longer end a pass
+    "For a review these are the items it rests on, for other evidence the basis of its submission. |\n"
+    "| Relevant decision records | Only the review\u2019s own design justification may be added. |",
+    "For a review these are the items it rests on, for a passing test the items that make up what its item says, "
+    "as below. |\n"
+    "| Decision records relevant to a review | Only the review\u2019s own design justification may be added. |",
+), (
+    # M2: the paragraph below the table, for both outcomes
+    "A confirmed failure rests on less: its item and what was run. A test runs its own file, the code it exercises "
+    "and the code within the basis of the components that own that code. A runner runs the code under it that the "
+    "basis of the failed submission owns. A failing outcome counts against accepted code where its submission "
+    "changed none of this. It stays decisive until the item changes meaning or accepted work changes any of it.",
+    "A test's outcome rests on its item and on what was run. A test runs its own file, the code it exercises and "
+    "the code within the basis of the components that own that code. A runner runs the code under it that the basis "
+    "of the failed submission owns.\n\n"
+    "A passing outcome rests as well on what its item says: its statement with what the statement refers to, which "
+    "is the aggregate, screen, container or component it derives from, the items it depends on and the terms all "
+    "these use. A dependency that is a statement brings what it says in turn. A pass counts for an item its test "
+    "names where that item is a completion criterion of the submission (M7). It counts while what the item says "
+    "differs only as the table allows and until accepted work changes what was run. Work that changes what was run "
+    "keeps the pass by running the test again.\n\n"
+    "A failing outcome counts against accepted code where its submission changed none of what was run. It stays "
+    "decisive until the item changes meaning or accepted work changes what was run.",
+), (
     # M2: what a handoff's slice holds
     "A generation's slice adds the items that bind what it writes.",
     "A generation's slice adds the items that bind what it writes. A handoff's slice adds the items that realize its "
     "governing items and the items those depend on.",
 ), (
-    # M7: what a delivery answers for, and what it keeps
+    # M2: what a handoff's pack shows near its targets
+    "A handoff adds its completion criteria and the items that the signatures in its write scope realize.",
+    "A handoff adds the items that realize its governing items, the items those depend on and the items that the "
+    "signatures in its write scope realize.",
+), (
+    # M3: what a change of meaning in a domain item ends
+    "A dependency belongs to the basis, so a change of meaning in a domain item ends the evidence of the items that "
+    "depend on it and of everything below them (M2). Of the reviews it ends one step: the items that depend on it "
+    "are reviewed again, and what lies below them stands until one of them is revised (M5).",
+    "A dependency belongs to the basis and, for a statement, to what it says. So a change of meaning in a domain "
+    "item ends the test evidence of the statements that refer to it (M2) and has the items that depend on it "
+    "reviewed again. What lies below them stands until one of them is revised (M5).",
+), (
+    # M4: which standing violations count against a submission
+    "every violation that it introduces or that names an item in the basis of the items whose code or tests it "
+    "changes, whose tests it submits or that it cites as inputs, and every violation in the code references, the "
+    "artifacts and, where it changes the plan, the plan entries of the code as it would stand.",
+    "every violation that it introduces or that names an item it cites as input, and every violation in the code "
+    "references and, where it changes the plan, the plan entries of the code as it would stand.",
+), (
+    # M7: what the work may link
+    "The work changes files, authorship, declarations and tests on these paths alone. |",
+    "The work changes files, authorship, declarations and tests on these paths alone. Its links name items of the "
+    "slice or its near items (M2). |",
+), (
+    # M7: what the work answers for, and what it keeps
     "| Completion criteria | Every EARS item in the slice. Verification also covers requirements affected by the "
     "actual changes, including removed links. |",
     "| Completion criteria | The EARS items among the governing items, the items that realize them and the items "
-    "those depend on. A hot-fix has the EARS items its tests name. The work also runs again every accepted test that "
-    "runs on the code it changes, and it changes the tests and links of its completion criteria alone. |",
+    "those depend on. A hot-fix has the EARS items whose tests or links it changes. The work also runs again, as it "
+    "stands, every accepted test that runs on the code it changes, and it changes the tests and links of no other "
+    "EARS item. |",
 )]
 
 
@@ -174,8 +216,7 @@ def apply(text, pairs):
 
 
 def methodology(text):
-    text = apply(text, evidence.METHODOLOGY)
-    return apply(text, [EVIDENCE_PARAGRAPH] + METHODOLOGY)
+    return apply(text, METHODOLOGY)
 
 
 def implementation(text, keep=True):
