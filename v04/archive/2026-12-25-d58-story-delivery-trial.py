@@ -171,7 +171,7 @@ def with_cases(harness, cases):
             added.append(span(cases, n) + "\n\n")
         elif isinstance(n, ast.Assign) and ast.unparse(n.targets[0]).lstrip("(").startswith("_"):
             added.append(span(cases, n) + "\n")
-    named = next(n.value for n in ast.parse(harness).body if isinstance(n, ast.Assign) and n.targets[0].id == "NAMED")
+    named = next(n.value for n in ast.parse(harness).body if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "NAMED")
     starts = {k.value: k.lineno for k in named.keys}
     order = sorted(starts.values()) + [named.end_lineno]
     lines = harness.splitlines(keepends=True)

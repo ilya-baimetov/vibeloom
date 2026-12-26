@@ -37,6 +37,21 @@ EDITS = [(
 # ------------------------------------------------------------------ restated
 
 
+def case_a_submission_owes_no_test_for_what_is_parked(e):
+    """D60, for the story delivery: work under a handoff of the requirement is accepted without a test of it while the
+    requirement is parked. The same work is refused while it is not, and again once the reason is withdrawn."""
+    lib = "src/a/lib.rs"
+    for reasons, verdict in (([], "reject"), ([_LATER], "accept"), ([_LATER, None], "reject")):
+        o = project(e.source)
+        e.others.append(o)
+        for r in reasons:
+            _parked(o, "PRD-001", r)
+        s = o.submit({lib: "1"}, under=_hand(o, "PRD-001"), tests={}, expect=verdict)
+        assert s.criteria == ["PRD-001"], reasons
+        found = {(f.detail, u.ref) for f in o.log[-1].checks[0].findings for u in f.subjects}
+        assert (("tests", "PRD-001") in found) is (verdict == "reject"), reasons
+
+
 def case_handoff_of_a_container(e):
     """Closed 3, for the story delivery: a handoff reaches every system-design descendant, its slice keeps it current,
     and it asks for none of the requirements above."""

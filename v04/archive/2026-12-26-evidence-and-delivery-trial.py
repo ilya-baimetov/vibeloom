@@ -7,8 +7,9 @@ as one change.
 
 The first writes `evidence-and-delivery.md` (the implementation), `evidence-and-delivery-methodology.md`,
 `evidence-and-delivery-fixtures.py` (the harness with the cases of `2026-12-25-d57-story-delivery-cases.py`, which state
-the delivery trial as it stood alone, so six of them fail here until they are restated) and `joined-as-written.md`
-(the two trials without `KEEP`). The last builds the state that `KEEP` is for, on both texts.
+the delivery trial as it stood alone, and with those of `2026-12-26-evidence-and-delivery-cases.py`, which restate
+nine of them and add the evidence rule) and `joined-as-written.md` (the two trials without `KEEP`). The last builds the
+state that `KEEP` is for, on both texts.
 
 The two trials it joins:
 - `2026-12-25-d59-test-evidence-trial.py`: a test's outcome rests on what its item says and on what was run.
@@ -51,6 +52,14 @@ KEEP = [(
 ), (
     "            held += mine\n",
     "            held += [t for t in mine if i.id in s.criteria or t in stood]\n",
+)]
+
+# I7 `scope`: a direct fix answers for the tests it writes or changes. In the delivery trial it answered as well for
+# accepted tests that it ran without having to, so a fix elsewhere that ran the whole suite proved a changed item
+DIRECT = [(
+    "    told = mine | {k for t in s.tests if t not in kept(a,b,g) for k in tags(t,\"ears\") if k in g}\n", "",
+), (
+    "if h else {k for k in told if is_ears(g[k])}\n", "if h else {k for k in mine if is_ears(g[k])}\n",
 )]
 
 # The implementation's sentence above the functions
@@ -102,7 +111,7 @@ def methodology(text):
 
 def implementation(text, keep=True):
     pairs = [p for p in delivery.DELIVERY if p[0] not in REPLACED]
-    return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + PROSE)
+    return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + DIRECT + PROSE)
 
 
 def main(v04, out):
@@ -114,9 +123,10 @@ def main(v04, out):
     (out / "joined-as-written.md").write_text(implementation(text, keep=False), encoding="utf-8")
     (out / "evidence-and-delivery-methodology.md").write_text(
         methodology(read(v04 / "vibeloom-methodology.md")), encoding="utf-8")
-    harness, cases = (read(HERE / name) for name in ("2026-12-25-d54-fixtures.py",
-                                                     "2026-12-25-d57-story-delivery-cases.py"))
-    (out / "evidence-and-delivery-fixtures.py").write_text(delivery.with_cases(harness, cases), encoding="utf-8")
+    harness = read(HERE / "2026-12-25-d54-fixtures.py")
+    for name in ("2026-12-25-d57-story-delivery-cases.py", "2026-12-26-evidence-and-delivery-cases.py"):
+        harness = delivery.with_cases(harness, read(HERE / name))
+    (out / "evidence-and-delivery-fixtures.py").write_text(harness, encoding="utf-8")
 
 
 def neighbour(out):
