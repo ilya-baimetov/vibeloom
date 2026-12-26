@@ -14,6 +14,10 @@ Today a passing outcome counts while the whole basis of its submission is the sa
 it count while what its item says is the same (the item, the aggregate, screen, container or component it derives
 from, the items it depends on and the terms these use, read from the check of the submission itself) and no accepted work has changed what the test ran (I7 `reaches`, the relation D58
 gave a failure). A passing run then counts for the items its test names, whoever delivered it.
+
+That last point holds on the canon, where every delivery answers for the items its tests name. Joined with
+story-by-story delivery, only a delivery that answers for an item creates evidence for it, and a rerun by another
+keeps what stood (note, section 5).
 """
 import importlib.util
 import pathlib

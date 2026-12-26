@@ -1,6 +1,6 @@
 # Trial on D59: a passing test rests on what its item says and what was run (2026-12-25)
 
-Not applied. A choice for Ilya. My recommendation is to take it, and to take it before story-by-story delivery.
+Not applied. A choice for Ilya. My recommendation is to take it together with story-by-story delivery, as one change (section 5).
 
 ## 1. Answer
 
@@ -34,7 +34,7 @@ As the methodology would say it (M2, in place of the paragraph of D58; the scrip
 
 > A test's outcome, passing or failing, rests on what its item says and on what was run. What an item says is its statement with what the statement refers to: the aggregate, screen, container or component it derives from, the items it depends on and the terms all these use. A dependency that is a statement brings what it says in turn. A test runs its own file, the code it exercises and the code within the basis of the components that own that code. A runner runs the code under it that the basis of the failed submission owns. A passing outcome counts for each item its test names until what that item says changes meaning or accepted work changes what was run. A failing outcome counts against accepted code where its submission changed none of what was run. It stays decisive until the item changes meaning or accepted work changes what was run.
 
-In the engine I7 `applicable` goes. `says` and `shown` are new, eleven lines, and `linked` walks the accepted work in order as `failures` does (1,124 bytes more with the sentence above the functions, and 472 in the methodology). `shown` reads what the item said from the check of the submission itself, which lists every live item as it then stood, the way D58 reads it for a failure. So a passing run counts for the items its test names, whoever delivered it and whatever that delivery governed.
+In the engine I7 `applicable` goes. `says` and `shown` are new, eleven lines, and `linked` walks the accepted work in order as `failures` does (1,124 bytes more with the sentence above the functions, and 472 in the methodology). `shown` reads what the item said from the check of the submission itself, which lists every live item as it then stood, the way D58 reads it for a failure. So a passing run counts for the items its test names, whoever delivered it and whatever that delivery governed. On the canon every delivery answers for those items. Section 5 has what changes when stories are delivered alone.
 
 **What a statement refers to.** My first form left out every parent, on the argument that a statement states its own behaviour. The checks thread showed that this is false where the subject of the statement is its parent (M3: an invariant speaks of its aggregate, an interaction of its screen, a system requirement of its container or component). I rebuilt its three states: the aggregate, the screen or the component becomes something else, the sentence now speaks of something else, and the first form kept the pass. The trial now counts that parent. A criterion stays free of its story, and a requirement of the intent above it: their subject is the system or an actor, and when the parent changes they are reviewed again (D59) and either stand as written or are revised.
 
@@ -56,15 +56,32 @@ One situation goes the other way. The canon compares then and now, so a change t
 
 Two limits are older than the trial and stay. A criterion that depends on an aggregate keeps its pass when an invariant of that aggregate changes: the invariant has its own test, and the dependent's review runs again (the checks thread reports the same on the canon when the two were delivered apart; I did not rebuild that). A statement whose subject is not its parent, such as an invariant about an entity of its aggregate or a UX constraint about one screen, rests on that item only where it declares the dependency.
 
-## 5. What it does to story-by-story delivery
+## 5. With story-by-story delivery
 
-The delivery trial changes three things at once: what a story's handoff governs and answers for, which accepted tests a delivery must run again, and where evidence comes from ("a delivery that answered for the item"). The last two exist because evidence was too wide to survive a delivery next door. With this rule they should not be needed:
+The simulation thread ran this trial on Studio at 88b24a6, alone and joined with the story-delivery trial as the checks thread carried it to D59. Its figures, read here and not rerun (`v04/studio-run/canon-findings.md` on its branch, the section on this trial): one delivery per story, three stories and then five more, 35 rising to 65 items, no reruns without a model.
 
-- A delivery must already cover every EARS item in its scope by a test it lists or by evidence that still counts on the code as it would stand. Under the trial the evidence that stops counting is exactly that of the tests whose reach the delivery changes. So "run again every accepted test that runs on the code you change" follows from the canon's own completion rule.
-- Evidence needs no owner. A passing run counts for the items its test names, whoever delivered it.
-- Of the simulated run's three costs, the first shrinks to the container's own system requirements (section 2, second row). The second, an old test run again for a new meaning, is build item 54 and stays as Ilya ruled on 19 December. The third, a story blocked by the stale test of a requirement it does not govern, has to be built again on the new text.
+| Text | Unproven after a story is added | Deliveries | An added story reads, of 41 to 65 items | Items read in all handoffs | Model calls |
+|---|---|---|---|---|---|
+| Canon of D59 | All 19 to 35 statements | 14 | All | 663 | 333 |
+| With this trial | The 4 new ones | 14 | All | 663 | 335 |
+| With the story-delivery trial | All | 39 | 22 to 26 | 1,111 | 459 |
+| With both | The 4 new ones | 14 | 22 to 26 | 371 | 331 to 333 |
 
-What is left of the delivery trial is its first part: a story's handoff governs the story alone and answers for what realizes it and what that depends on. I have not written that text. It is the next step if this rule is taken.
+Neither is worth much alone. This trial keeps the old stories proven and narrows no handoff, because on the canon a delivery governs every item whose tests run on the code it changes. Story delivery narrows the handoff and pays with 25 more deliveries. Together they keep the canon's 14 deliveries and read 44% fewer items over the run (371 of 663), with model calls level.
+
+**One thing I expected was wrong.** I wrote that evidence needs no owner. That holds on the canon, where every delivery answers for every item its tests name. It fails in the join. The simulation thread's state: a requirement and a criterion of story 8 get a new meaning. Story 8 is delivered first. Its code reaches the requirement's old test, so it has to run that test again. The test passes, and the requirement counts as proven in its new meaning, by a test written for the old one, without anyone having been asked to deliver it. Build item 54 has the same gap for a delivery that answers for the item. Here every story next door would do it.
+
+**The repair** is the simulation thread's, two lines in `linked`. A passing run creates evidence for an item only in a delivery that answers for it. A later delivery that changes what the test ran keeps the evidence by running the test again, and creates none:
+
+```pseudo
+        stood,held = held,[t for t in held if not reaches(changed(code,b),t,g)]
+        ...
+            held += [t for t in mine if i.id in s.criteria or t in stood]
+```
+
+With them the requirement stayed open after story 8, was delivered next and got a new test, and the figures of the table did not move. No case has been run on the joined text.
+
+What follows for the order of work: the two belong in one change. Its text is the checks thread's delivery pairs without the four that this rule replaces, this trial's pairs, and the two lines above. Of the delivery trial's three costs on Studio, the first is gone in the join (first column of the table), the second is build item 54 and stays as Ilya ruled on 19 December, and the third, a story blocked by the stale test of a requirement it does not govern, has to be built again on the joined text.
 
 ## 6. Runs and limits
 
@@ -76,4 +93,5 @@ What is left of the delivery trial is its first part: a story's handoff governs 
 | A failure | Unchanged. It could use `shown` for "its item changes meaning", which would add dependencies and terms. Not done |
 | Undeclared dependencies | A test that runs code its exercised components do not declare a dependency on keeps its evidence when that code changes. The same limit as D58 |
 | Whose work | The rule and its engine text are mine. The hole in the first form (a statement that speaks of its parent) and the three states that show it are the checks thread's |
-| Not run | Named edits, sweeps, the Studio dry run, another model. A trial, not a canon text |
+| Studio | Run by the simulation thread, alone and joined with story delivery (section 5). No system requirement sits directly on a container there, so the effect of section 3 on such a requirement was not seen |
+| Not run | Named edits, sweeps, any case on the joined text, another model. A trial, not a canon text |
