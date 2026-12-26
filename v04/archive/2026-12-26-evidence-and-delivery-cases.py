@@ -476,7 +476,7 @@ def case_a_broken_criterion_holds_up_its_own_story_and_not_the_one_next_door(e):
 
 
 def case_a_broken_item_in_the_slice_holds_up_the_story(e):
-    """I7 `submission_findings`, in the canon as well: work is refused for a finding that stood before it, where the
+    """I7 `submission_findings`, an older line: work is refused for a finding that stood before it, where the
     finding names an item the work rests on, though the work neither touches the item nor answers for it."""
     e.add("DOM-002", "aggregate", ["DOM-001"])
     e.change("USM-001", "An epic on the aggregate", depends_on=["DOM-002"])
@@ -536,14 +536,14 @@ def case_a_delivery_that_answers_for_a_changed_criterion_may_prove_it_with_the_o
 
 
 def case_a_plan_that_says_nothing_is_refused(e):
-    """I7 `scope`, in the canon as well: a submission that changes the plan has to leave a plan with entries."""
+    """I7 `scope`, an older line: a submission that changes the plan has to leave a plan with entries."""
     e.submit({"plan.md": "p"}, plan={"plan.md": []}, expect="reject")
     assert ("graph", "plan") in [(f.check, f.detail) for f in e.log[-1].checks[0].findings]
     e.submit({"plan.md": "q"}, plan={"plan.md": ["Deliver USM-002"]})
 
 
 def case_an_accepted_file_keeps_its_role(e):
-    """I7 `scope`, in the canon as well: a path accepted as code cannot come back as a test file."""
+    """I7 `scope`, an older line: a path accepted as code cannot come back as a test file."""
     lib = "src/a/lib.rs"
     e.submit({lib: "1"}, tests=verifies(lib, "PRD-001"))
     row = e.ns["artifact"](lib, "2", "test", "opus", "claude")
@@ -552,7 +552,7 @@ def case_an_accepted_file_keeps_its_role(e):
 
 
 def case_every_accepted_file_of_the_work_keeps_its_role(e):
-    """I7 `scope`, in the canon as well: work that lists two accepted files and changes the role of one is refused,
+    """I7 `scope`, an older line: work that lists two accepted files and changes the role of one is refused,
     whichever it is."""
     a, b = "src/a/lib.rs", "src/a/more.rs"
     e.submit({a: "1", b: "1"})
@@ -563,7 +563,7 @@ def case_every_accepted_file_of_the_work_keeps_its_role(e):
 
 
 def case_a_plan_counts_only_in_work_that_changes_it(e):
-    """I7 `scope`, in the canon as well: the plan cites a story that no component serves yet. Work on another story and
+    """I7 `scope`, an older line: the plan cites a story that no component serves yet. Work on another story and
     a direct fix, which leave the plan as it stands, do not list that story among their governing items."""
     _two_stories(e, one=False)
     e.add("USM-006", "story", ["USM-001"])
@@ -574,7 +574,7 @@ def case_a_plan_counts_only_in_work_that_changes_it(e):
 
 
 def case_a_plan_entry_lists_every_item_it_cites(e):
-    """I7 `scope`, in the canon as well: an entry cites two stories. Work under the handoff of the first cannot write it,
+    """I7 `scope`, an older line: an entry cites two stories. Work under the handoff of the first cannot write it,
     and a direct fix that writes it lists both stories."""
     _two_stories(e, one=False)
     e.add("USM-006", "story", ["USM-001"])
@@ -586,7 +586,7 @@ def case_a_plan_entry_lists_every_item_it_cites(e):
 
 
 def case_what_is_wrong_with_the_work_as_such_blocks_as_a_fault_of_the_graph(e):
-    """I7 `scope`, in the canon as well: an empty plan, a file listed twice, a role that changed, a file outside the
+    """I7 `scope`, an older line: an empty plan, a file listed twice, a role that changed, a file outside the
     handoff, a second name for the work, an item that the handoff does not show and a false list of governing items
     are each a finding of the check `graph` that blocks."""
     lib = "src/a/lib.rs"
@@ -635,7 +635,7 @@ def case_a_component_is_delivered_with_the_interface_it_exposes(e):
 
 
 def case_a_supplement_answers_the_request_of_its_work_among_others(e):
-    """I7 `scope`, in the canon as well: two works wait for their runs. The supplement of the later one names the request
+    """I7 `scope`, an older line: two works wait for their runs. The supplement of the later one names the request
     of its own work, which is not the first that is outstanding."""
     works = [e.submit({p: "1"}, runs=None, expect=None) for p in ("src/a/lib.rs", "src/b/lib.rs")]
     assert [q.subjects[0].ref for q in e.ns["outstanding"]()] == [s.work_id for s in works]
@@ -652,7 +652,7 @@ def case_a_direct_fix_answers_for_every_item_its_test_names(e):
 
 
 def case_a_submission_says_which_work_it_is(e):
-    """I7 `scope`, in the canon as well: work is a direct fix or has a handoff, and it names its work ID. A direct fix
+    """I7 `scope`, an older line: work is a direct fix or has a handoff, and it names its work ID. A direct fix
     under the ID of a handoff, delegated work without one and a blank ID are each refused, and no request for a repair
     follows, whatever else is wrong with them."""
     lib = "src/a/lib.rs"
@@ -667,7 +667,7 @@ def case_a_submission_says_which_work_it_is(e):
 
 
 def case_work_that_cannot_be_judged_rests_on_nothing(e):
-    """I7 `scope`, in the canon as well: work with a wrong ID, work under a handoff that is no longer current and work
+    """I7 `scope`, an older line: work with a wrong ID, work under a handoff that is no longer current and work
     that names other revisions than it had to read are refused, and none of them has a basis. So a test that fails
     in them counts against nothing."""
     lib = "src/a/lib.rs"
@@ -701,7 +701,7 @@ def _with(field, change):
 
 
 def case_a_plan_that_cites_a_removed_item_holds_up_a_change_of_the_plan_alone(e):
-    """I7 `submission_findings`, in the canon as well: a story that the accepted plan cites is removed. Work on code is
+    """I7 `submission_findings`, an older line: a story that the accepted plan cites is removed. Work on code is
     accepted all the same. A new plan that still cites the story is refused, and one that does not is accepted."""
     e.add("USM-004", "story", ["USM-001"])
     e.submit({"plan.md": "1"}, plan={"plan.md": ["Deliver USM-004"]})
@@ -713,7 +713,7 @@ def case_a_plan_that_cites_a_removed_item_holds_up_a_change_of_the_plan_alone(e)
 
 
 def case_a_refused_direct_fix_is_answered_by_one_that_covers_it(e):
-    """I8 `matches`, in the canon as well: a direct fix is refused, and evidence is asked for the work. Work under a
+    """I8 `matches`, an older line: a direct fix is refused, and evidence is asked for the work. Work under a
     handoff does not answer that, nor does a direct fix that lists fewer files, nor one that rests on fewer items.
     A direct fix that lists the same files and rests on the same items does."""
     ns, more = e.ns, "src/b/more.rs"
@@ -731,7 +731,7 @@ def case_a_refused_direct_fix_is_answered_by_one_that_covers_it(e):
 
 
 def case_a_stale_citation_is_repaired_by_the_plan(e):
-    """I8 `matches`, in the canon as well: the pass asks for a repair of a plan entry that cites a removed story. Work on
+    """I8 `matches`, an older line: the pass asks for a repair of a plan entry that cites a removed story. Work on
     code does not answer it, nor does a new plan that is refused or still cites the story. A new plan without the
     citation does."""
     ns = e.ns
@@ -750,7 +750,7 @@ def case_a_stale_citation_is_repaired_by_the_plan(e):
 
 
 def case_a_request_is_answered_by_accepted_work_and_by_the_review_it_names(e):
-    """I8 `matches`, in the canon as well: a request for evidence stays open after work that is refused, though that work
+    """I8 `matches`, an older line: a request for evidence stays open after work that is refused, though that work
     answers for the item and tests it. A request for a review stays open after a review of another item."""
     ns, lib = e.ns, "src/a/lib.rs"
     use_pass(e)
@@ -769,7 +769,7 @@ def case_a_request_is_answered_by_accepted_work_and_by_the_review_it_names(e):
 
 
 def case_a_plan_that_no_longer_counts_is_answered_by_a_new_plan(e):
-    """I8 `matches`, in the canon as well: the plan cites a story that stands and one that is removed, so it counts for
+    """I8 `matches`, an older line: the plan cites a story that stands and one that is removed, so it counts for
     neither, and the pass asks for the entry of the story that stands. Work on code leaves that open, though the plan
     still names the story. A plan without the removed story answers it."""
     ns = e.ns
@@ -788,7 +788,7 @@ def case_a_plan_that_no_longer_counts_is_answered_by_a_new_plan(e):
 
 
 def case_a_story_out_of_the_plan_is_answered_by_a_plan_that_names_it(e):
-    """I8 `matches`, in the canon as well: the pass asks for the plan entry of a story. A plan that names another story
+    """I8 `matches`, an older line: the pass asks for the plan entry of a story. A plan that names another story
     does not answer it, nor does the story's delivery, and a plan that names the story does."""
     ns = e.ns
     _two_stories(e, one=False)
@@ -801,7 +801,7 @@ def case_a_story_out_of_the_plan_is_answered_by_a_plan_that_names_it(e):
 
 
 def case_a_realization_is_answered_by_a_derivation_from_its_item(e):
-    """I8 `matches`, in the canon as well: a requirement asks for an epic. A derivation that writes an epic of it
+    """I8 `matches`, an older line: a requirement asks for an epic. A derivation that writes an epic of it
     answers, whatever else it writes. A story of the requirement alone or an epic of another requirement does not, nor
     would the same draft if it had failed, had another governing item or had been a repair, nor work on code."""
     ns = e.ns
@@ -822,7 +822,7 @@ def case_a_realization_is_answered_by_a_derivation_from_its_item(e):
 
 
 def case_a_derivation_is_answered_by_one_that_writes_every_child_anew(e):
-    """I8 `matches`, in the canon as well: a capability changes its meaning, and a derivation of its requirements is
+    """I8 `matches`, an older line: a capability changes its meaning, and a derivation of its requirements is
     asked for. A derivation from it into that tier that writes its child again, and nothing that the graph check
     refuses, answers. One that failed, leaves the child out, names the capability second or goes elsewhere does not."""
     ns = e.ns
@@ -842,7 +842,7 @@ def case_a_derivation_is_answered_by_one_that_writes_every_child_anew(e):
 
 
 def case_a_derivation_into_one_tier_owes_every_child_there_and_no_other(e):
-    """I8 `matches`, in the canon as well: a requirement with two epics, a context and components changes its meaning. The
+    """I8 `matches`, an older line: a requirement with two epics, a context and components changes its meaning. The
     derivation of its epics is answered by one that writes both, and not by one that leaves out either."""
     ns = e.ns
     e.add("USM-004", "epic", ["PRD-001"])
@@ -855,7 +855,7 @@ def case_a_derivation_into_one_tier_owes_every_child_there_and_no_other(e):
 
 
 def case_a_refused_delivery_is_answered_by_a_new_handoff_that_governs_its_items(e):
-    """I8 `matches`, in the canon as well: the request that follows a refused delivery is answered by a new handoff that
+    """I8 `matches`, an older line: the request that follows a refused delivery is answered by a new handoff that
     governs its story, alone or with others. The old handoff, one of a requirement above the story, one whose slice
     has changed since and work do not answer it. A change of the story's criterion ends the request."""
     ns = e.ns
@@ -874,7 +874,7 @@ def case_a_refused_delivery_is_answered_by_a_new_handoff_that_governs_its_items(
 
 
 def case_missing_runs_are_answered_by_a_supplement_alone(e):
-    """I8 `matches`, in the canon as well: the request for the runs of a waiting delivery is not answered by a handoff or
+    """I8 `matches`, an older line: the request for the runs of a waiting delivery is not answered by a handoff or
     by another work."""
     ns = e.ns
     _two_stories(e, one=False)
@@ -884,7 +884,7 @@ def case_missing_runs_are_answered_by_a_supplement_alone(e):
 
 
 def case_a_refused_direct_fix_is_answered_by_another_that_covers_it(e):
-    """I8 `matches`, in the canon as well: the request that follows a refused direct fix is answered by an accepted direct
+    """I8 `matches`, an older line: the request that follows a refused direct fix is answered by an accepted direct
     fix, another work, that rests on the same items and lists the same files. Nothing less answers."""
     ns, lib = e.ns, "src/a/lib.rs"
     given = dict(tests=verifies(lib, "PRD-001"))
@@ -900,7 +900,7 @@ def case_a_refused_direct_fix_is_answered_by_another_that_covers_it(e):
 
 
 def case_a_request_for_code_is_answered_by_work_that_rests_on_the_item(e):
-    """I8 `matches`, in the canon as well: code is asked for an aggregate. The work that first realizes it answers. After
+    """I8 `matches`, an older line: code is asked for an aggregate. The work that first realizes it answers. After
     that, a story's work that changes the file and does not rest on the aggregate leaves such a request open, and a
     direct fix to the file answers it. No work answers a request for a review."""
     ns = e.ns
@@ -922,7 +922,7 @@ def case_a_request_for_code_is_answered_by_work_that_rests_on_the_item(e):
 
 
 def case_a_request_for_code_is_answered_by_work_that_runs_the_items_tests(e):
-    """I8 `matches`, in the canon as well: a requirement has an assertion in one component and its test in another. Work
+    """I8 `matches`, an older line: a requirement has an assertion in one component and its test in another. Work
     under its handoff that changes the asserting code without that test is accepted, since the test stands, and leaves a
     request for the requirement's code open. The same work with the test answers it."""
     ns, a = e.ns, "src/a/lib.rs"
@@ -941,7 +941,7 @@ def case_a_request_for_code_is_answered_by_work_that_runs_the_items_tests(e):
 
 
 def case_a_replacement_is_answered_by_a_repair_that_writes_the_item(e):
-    """I8 `matches`, in the canon as well: a human turns a requirement down and asks for it anew. A repair that writes
+    """I8 `matches`, an older line: a human turns a requirement down and asks for it anew. A repair that writes
     the requirement answers. One that writes another item, or a derivation that writes the requirement, does not."""
     ns = e.ns
     use_pass(e)
@@ -979,7 +979,7 @@ def case_an_accepted_test_runs_again_where_its_component_depends_on_the_changed_
 
 
 def case_the_runs_of_work_that_does_not_say_what_it_is_count_for_nothing(e):
-    """I7 `run`, in the canon as well: work with a false list of governing items or a file listed twice is refused, and
+    """I7 `run`, an older line: work with a false list of governing items or a file listed twice is refused, and
     none of its runs is valid. A test whose tags name no item has no valid run either. So none of them fails a test."""
     more = "src/a/more.rs"
     listed = lambda s: dict(input_revisions=[])
@@ -1024,7 +1024,7 @@ def case_outcomes_rest_on_what_the_submission_check_read(e):
 
 
 def case_a_failure_counts_for_the_first_item_of_the_project(e):
-    """D58, in the canon as well: the invariant with the lowest ID of the project fails its test in work that changes
+    """D58: the invariant with the lowest ID of the project fails its test in work that changes
     nothing, and the failure counts."""
     ns = e.ns
     e.add("DOM-002", "aggregate", ["DOM-001"])
@@ -1074,7 +1074,7 @@ def case_refused_work_is_asked_for_a_handoff_of_what_it_governed_wrote_and_chang
 
 
 def case_work_that_waits_is_asked_on_all_it_rests_on(e):
-    """I8 `check_submission`, in the canon as well: the request for the missing runs of a delivery rests on the slice of
+    """I8 `check_submission`, an older line: the request for the missing runs of a delivery rests on the slice of
     its handoff, also on a criterion that no test can cover, and that of a changed plan on the items the plan cites, also
     on a story that no component serves."""
     _two_stories(e, one=False)
@@ -1090,7 +1090,7 @@ def case_work_that_waits_is_asked_on_all_it_rests_on(e):
 
 
 def case_a_failed_runner_marks_what_its_work_rests_on(e):
-    """I7 `submission_findings`, in the canon as well: work that changes nothing runs a check that fails. The pass looks
+    """I7 `submission_findings`, an older line: work that changes nothing runs a check that fails. The pass looks
     at every item the work rests on, so the component is in drift at once. Work that changes nothing and only waits
     for its build has the pass look at none, and work that rests on nothing marks nothing."""
     o, work = _linted(e, "lint")
@@ -1112,7 +1112,7 @@ def case_a_failed_runner_marks_what_its_work_rests_on(e):
 
 
 def case_a_changed_plan_has_the_pass_look_at_the_stories_it_names_or_drops(e):
-    """I7 `submission_findings`, in the canon as well: a plan that takes a story in or leaves one out has the pass look
+    """I7 `submission_findings`, an older line: a plan that takes a story in or leaves one out has the pass look
     at that story, and at no story that stays in or out. A plan that is refused has it look at none."""
     e.add("USM-004", "story", ["USM-001"])
     e.add("USM-005", "story", ["USM-001"])
@@ -1151,7 +1151,7 @@ def _spoiled(e, spoil=lambda s: {}, verdict="reject", lint=False, more=(), **wor
 
 
 def case_a_runner_reports_once_on_what_was_submitted(e):
-    """I7 `run`, in the canon as well: each configured runner in scope reports one outcome, pass or fail, on exactly
+    """I7 `run`, an older line: each configured runner in scope reports one outcome, pass or fail, on exactly
     what was submitted, and the tests' runner says what its tests say. Anything else is invalid evidence, a report
     that is missing is waited for, and a runner of another kind that fails refuses the work."""
     reports = lambda change: _with("runner_outcomes", change)
@@ -1178,7 +1178,7 @@ def case_a_runner_reports_once_on_what_was_submitted(e):
 
 
 def case_a_run_belongs_to_a_test_and_to_what_was_submitted(e):
-    """I7 `run`, in the canon as well: a run names a submitted test, what was submitted and the tests' runner, and it
+    """I7 `run`, an older line: a run names a submitted test, what was submitted and the tests' runner, and it
     passed or failed. Every submitted test has one run. Anything else is invalid evidence, and work without runs
     waits for them, unless it changes a plan alone."""
     runs = lambda change: _with("runs", change)
@@ -1200,7 +1200,7 @@ def case_a_run_belongs_to_a_test_and_to_what_was_submitted(e):
 
 
 def case_a_test_names_itself_its_file_and_the_code_it_runs(e):
-    """I7 `run`, in the canon as well: a test has an ID of its own, a file submitted as a test and at least one file
+    """I7 `run`, an older line: a test has an ID of its own, a file submitted as a test and at least one file
     submitted as code that it runs, written by another model family. Anything else is invalid evidence."""
     lib, at = "src/a/lib.rs", "src/a/tests/lib.rs"
 
@@ -1237,7 +1237,7 @@ def case_a_test_names_itself_its_file_and_the_code_it_runs(e):
 
 
 def case_work_by_an_unknown_author_waits_for_the_name(e):
-    """I7 `run`, in the canon as well: work waits for the model and family of each file's author, and a test for those
+    """I7 `run`, an older line: work waits for the model and family of each file's author, and a test for those
     of its own file and of the code it runs."""
     names, authors = ("incomplete", "attribution"), ("incomplete", "authorship")
     assert _spoiled(e, verdict=None, tests={}, by=(None, "gpt")) == {names}
@@ -1246,7 +1246,7 @@ def case_work_by_an_unknown_author_waits_for_the_name(e):
 
 
 def case_code_waits_for_its_build(e):
-    """I7 `run`, in the canon as well: work that lists code of a component needs a build that ran the assertions. Without
+    """I7 `run`, an older line: work that lists code of a component needs a build that ran the assertions. Without
     the report it waits, and a build that left them out refuses it. A file that is deleted, a test file and a plan need
     none."""
     lib, build = "src/a/lib.rs", ("incomplete", "build")
@@ -1260,13 +1260,13 @@ def case_code_waits_for_its_build(e):
 
 
 def case_a_changed_build_file_waits_for_a_build_of_the_code_beside_it(e):
-    """I7 `run`, in the canon as well: work that changes a build file, alone or with another file, waits for a build
+    """I7 `run`, an older line: work that changes a build file, alone or with another file, waits for a build
     where the accepted work holds code of the binding, whatever else it holds. Where it holds none, no build is asked.
     A build file that goes is a change like one that comes."""
     for n, (held, waits) in enumerate(((["src/a/lib.rs"], True), (["src/a/lib.rs", "src/a/notes.txt"], True),
                         (["src/a/notes.txt", "src/a/lib.rs"], True), (["src/a/notes.txt"], False),
                         (["src/a/tests/lib.rs"], False))):
-        for more in ({}, {f"src/a/other{n}{k}.txt": "1" for k in range(9)}):
+        for more in ({}, {f"src/a/{k}-{n}.txt": "1" for k in "ABCxyz"}):
             o = project(e.source)
             e.others.append(o)
             o.submit({p: "1" for p in held})

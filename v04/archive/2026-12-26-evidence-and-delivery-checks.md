@@ -4,7 +4,11 @@
 
 ## 1. Result
 
-RESULT
+- **The joined text holds.** 499 of 499 cases, and no edit that survives the sweeps points to a defect.
+- **Ten defects were found and repaired on the way.** The last three came up only on the join.
+- **The sweeps showed conditions that decide nothing, and they are cut.** The change now adds 35 lines to the 1,578 of the implementation.
+- **Five functions of the canon were swept for the first time**, `scope`, `run`, `submission_findings`, `check_submission` and `matches`. Most of the new cases are there. They found no defect beyond the ten.
+- **My advice:** apply it as one change. What it costs is in section 3 and what it leaves open in section 6.
 
 ## 2. Defects found
 
@@ -38,7 +42,7 @@ These parts are cut. The sweeps found them: an edit that takes one away passed e
 | `submission_findings` | `artifact` among the types of finding that count whoever caused them | No item change may leave an accepted file without its one owner (`guards`), so such a finding is always new |
 | `matches` | The test that the items of a refused work are live, and that its handoff exists | What is captured now holds no item that is gone. Delegated work without a handoff is asked for nothing |
 
-The last two rows are lines of the canon that the change itself does not need. They came up because the change rewrites `submission_findings` and leans on the requests of I8, so both were swept here for the first time, with `run` and `check_submission`. Most new cases are for these four functions.
+The last two rows are lines of the canon that the change itself does not need. They came up because the change rewrites `submission_findings` and leans on the requests of I8, so both were swept here for the first time, with `scope`, `run` and `check_submission`. Most new cases are for these five functions.
 
 ## 3. What was attacked and holds
 
@@ -52,15 +56,36 @@ The last two rows are lines of the canon that the change itself does not need. T
 
 ## 4. Runs
 
-RUNS
+| Check | D60, the canon | Joined text |
+|---|---|---|
+| Cases | 417 of 417 | 499 of 499. 401 are the canon's own, 12 restate one under its old name, 86 are new or restate one under a new name |
+| Named edits | 385 of 385 fail a case | 438 of 438 fail a case |
+| Token edits of the swept functions | 797, 7 survive, 2 excused | 1,233, 11 survive, 2 excused |
+| Node edits of the swept functions | 991, 15 survive, 5 excused | 1,476, 12 survive, 5 excused |
+| Edits of the harness itself | 161 of 161 fail a case | 161 of 161 fail a case |
+
+The first full sweep ran with seed 1 (25 minutes on four cores). Of the 30 edits that survived it, 7 have a case now: five were gaps, one was a case that I had weakened by the order of its steps, and one was the error in the D60 note named below. The second ran with seed 2 on the same text and the cases as repaired (7 minutes, with the results of the first as hints). It showed that one of the five gaps was still there, in the case of the build files. That case is repaired, and `run`, the function it is for, was swept again with both seeds. The table counts the edits after that.
+
+Two mistakes of mine are worth knowing for the next change. An edit that survives does not show that its line decides nothing. I had cut the line of `matches` that asks whether the plan changed, and took it back: where the plan cites a removed story it counts for no story, and any work on code would then have answered the request for a new plan. A case holds that now. And I called the common items of a pack terms and constraints, which is not so for a handoff. It shows the whole design, so that cut does change an outcome.
 
 ## 5. The edits that survive
 
-SURVIVORS
+| Function | Edits that survive | Why no case tells them apart |
+|---|---|---|
+| `run` | Seven, the first or the last of a list | Each list has exactly one element there. The line before asks for it |
+| `submission_findings` | Three | A finding about a relation or a plan entry has one subject. Where the plan did not change, the stories it holds are the same before and after |
+| `matches`, `generate` | Two | A request has one subject |
+| `shown`, `touches`, `failures` | Four | Test IDs are unique in a submission, accepted work has no failed run, and the first line of a log is its init line |
+| `reaches`, `check_submission` | Four | A path has one owner. An exercised path without an owner blocks the graph |
+| `equivalent` | One | Argued in the [D55 note](2026-12-25-d55-order-and-dependencies.md) |
+| `walk` | Two, the first projection in each of its lines | [D60 note](2026-12-25-d60-checks.md), section 6 |
+
+The D60 note argued one more survivor of `failures` with "a submission has one check". That is wrong: the pass that follows may bring a rewording into force, and the line then holds the check of its review too. The canon reads the first check, which is right, and a case holds it for failures and for evidence.
 
 ## 6. What is left open
 
 - The test of a removed item blocks every delivery until it is gone, on the canon and here. The next story may delete it where the file holds no other item's test. Where it does, the story that owns the other test goes first, or a direct fix. The pass asks for the repair. One test file for each item avoids the wait. A case states it.
 - A story does not answer for a system requirement of the component that serves it. Only a handoff of the component, its container or the requirement itself does. Code can therefore land under a component's handoff without any test where the component has no requirement of its own.
 - Build item 54 stays open, as ruled.
-- Not run: another model, and Studio on the text with repair 9 and the cut.
+- The two idioms for a term now differ: `says` asks whether the item uses it, `rests` and `capture` name the kind as well. The kind could go there too, with the next change of either.
+- Not run: another model, and Studio on this text.
