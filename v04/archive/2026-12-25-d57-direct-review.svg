@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 980" width="1280" height="980" role="img" aria-labelledby="t d">
+<title id="t">A review that rests on what its item reads</title>
+<desc id="d">Two panels show the same small project after one product requirement changes. Today every review below the requirement ends at once. In the trial only the reviews one step below end; a review that runs again and agrees stops the change there, and a revised item passes it one step further. Below, four measured comparisons of the canon today and the trial.</desc>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&amp;display=swap');
+text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#1a1a1a;font-feature-settings:"cv08"}
+.ttl{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;fill:#0a0a0a}
+.kick{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:13.5px;letter-spacing:.08em;fill:#5a5a5a}
+.ph{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:16px;letter-spacing:.06em;fill:#1a1a1a}
+.row{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:13.5px;letter-spacing:.08em;fill:#5a5a5a}
+.nt{fill:#2a2a2a}
+.mut{fill:#5a5a5a}
+.num{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.big{font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.wv{font-weight:700;font-size:13.5px;fill:#7d1330;text-anchor:middle}
+.wh{font-weight:700;font-size:13.5px;fill:#fff;text-anchor:middle}
+.end{text-anchor:end}
+.edge{stroke:#b9b5ad;stroke-width:1.25;fill:none}
+</style>
+<rect width="1280" height="980" fill="#ffffff"/>
+<text class="kick" x="40" y="42">D57 TRIAL · NOT APPLIED</text>
+<text class="ttl" x="40" y="74">A REVIEW RESTS ON WHAT ITS ITEM READS</text>
+<text class="mut" x="40" y="98" data-w="1200">One product requirement changes its meaning. Which reviews end, and when? The same project on both sides.</text>
+<rect x="40" y="116" width="580" height="410" rx="3" fill="#fbfaf8" stroke="#e6e4e0"/>
+<text class="ph" x="60" y="146">TODAY: EVERYTHING BELOW, AT ONCE</text>
+<text class="row" x="60" y="181">INTENT</text>
+<text class="row" x="60" y="243">PRODUCT</text>
+<text class="row" x="60" y="305">DOMAIN · STORIES</text>
+<text class="row" x="60" y="367">CRITERIA · UX</text>
+<text class="row" x="60" y="429">DESIGN</text>
+<path class="edge" d="M435 189 L380 225"/>
+<path class="edge" d="M435 189 L558 225"/>
+<path class="edge" d="M380 251 L292 287"/>
+<path class="edge" d="M380 251 L380 287"/>
+<path class="edge" d="M380 251 L468 287"/>
+<path class="edge" d="M558 251 L558 287"/>
+<path class="edge" d="M292 313 L266 349"/>
+<path class="edge" d="M292 313 L318 349"/>
+<path class="edge" d="M380 313 L356 349"/>
+<path class="edge" d="M380 313 L406 349"/>
+<path class="edge" d="M468 313 L468 349"/>
+<path class="edge" d="M558 313 L558 349"/>
+<path class="edge" d="M318 375 L292 411"/>
+<path class="edge" d="M356 375 L380 411"/>
+<path class="edge" d="M406 375 L380 411"/>
+<path class="edge" d="M468 375 L468 411"/>
+<path class="edge" d="M558 375 L558 411"/>
+<circle cx="435" cy="176" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="380" cy="238" r="13" fill="#c43a50"/>
+<path d="M375 238 L385 238 M380 233 L380 243" stroke="#fff" stroke-width="2.2" transform="rotate(45 380 238)"/>
+<circle cx="558" cy="238" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="292" cy="300" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="292" y="304.8">1</text>
+<circle cx="380" cy="300" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="380" y="304.8">1</text>
+<circle cx="468" cy="300" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="468" y="304.8">1</text>
+<circle cx="558" cy="300" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="266" cy="362" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="266" y="366.8">1</text>
+<circle cx="318" cy="362" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="318" y="366.8">1</text>
+<circle cx="356" cy="362" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="356" y="366.8">1</text>
+<circle cx="406" cy="362" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="406" y="366.8">1</text>
+<circle cx="468" cy="362" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="468" y="366.8">1</text>
+<circle cx="558" cy="362" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="292" cy="424" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="292" y="428.8">1</text>
+<circle cx="380" cy="424" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="380" y="428.8">1</text>
+<circle cx="468" cy="424" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="468" y="428.8">1</text>
+<circle cx="558" cy="424" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<text class="nt" x="60" y="468" data-w="540">A review rests on everything above its item. All 11 reviews below the</text>
+<text class="nt" x="60" y="487" data-w="540">change end in round 1, the lower ones before the level between has settled.</text>
+<text class="nt" x="60" y="506" data-w="540">Test project: a changed requirement ends 66 of 120 reviews at the median.</text>
+<rect x="660" y="116" width="580" height="410" rx="3" fill="#fbfaf8" stroke="#e6e4e0"/>
+<text class="ph" x="680" y="146">TRIAL: ONE STEP, THEN ONLY WHERE THE TEXT CHANGED</text>
+<text class="row" x="680" y="181">INTENT</text>
+<text class="row" x="680" y="243">PRODUCT</text>
+<text class="row" x="680" y="305">DOMAIN · STORIES</text>
+<text class="row" x="680" y="367">CRITERIA · UX</text>
+<text class="row" x="680" y="429">DESIGN</text>
+<path class="edge" d="M1055 189 L1000 225"/>
+<path class="edge" d="M1055 189 L1178 225"/>
+<path class="edge" d="M1000 251 L912 287"/>
+<path class="edge" d="M1000 251 L1000 287"/>
+<path class="edge" d="M1000 251 L1088 287"/>
+<path class="edge" d="M1178 251 L1178 287"/>
+<path class="edge" d="M912 313 L886 349"/>
+<path class="edge" d="M912 313 L938 349"/>
+<path class="edge" d="M1000 313 L976 349"/>
+<path class="edge" d="M1000 313 L1026 349"/>
+<path class="edge" d="M1088 313 L1088 349"/>
+<path class="edge" d="M1178 313 L1178 349"/>
+<path class="edge" d="M938 375 L912 411"/>
+<path class="edge" d="M976 375 L1000 411"/>
+<path class="edge" d="M1026 375 L1000 411"/>
+<path class="edge" d="M1088 375 L1088 411"/>
+<path class="edge" d="M1178 375 L1178 411"/>
+<circle cx="1055" cy="176" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="1000" cy="238" r="13" fill="#c43a50"/>
+<path d="M995 238 L1005 238 M1000 233 L1000 243" stroke="#fff" stroke-width="2.2" transform="rotate(45 1000 238)"/>
+<circle cx="1178" cy="238" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="912" cy="300" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="912" y="304.8">1</text>
+<circle cx="1000" cy="300" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="1000" y="304.8">1</text>
+<circle cx="1088" cy="300" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/>
+<text class="wv" x="1088" y="304.8">1</text>
+<circle cx="1178" cy="300" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="886" cy="362" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="938" cy="362" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="976" cy="362" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2" stroke-dasharray="4 3"/>
+<text class="wv" x="976" y="366.8">2</text>
+<circle cx="1026" cy="362" r="13" fill="#fbe6ea" stroke="#c43a50" stroke-width="2" stroke-dasharray="4 3"/>
+<text class="wv" x="1026" y="366.8">2</text>
+<circle cx="1088" cy="362" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="1178" cy="362" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="912" cy="424" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="1000" cy="424" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="1088" cy="424" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<circle cx="1178" cy="424" r="13" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/>
+<text class="nt end" x="892" y="305">agrees</text>
+<text class="nt" x="1108" y="305">agrees</text>
+<text class="nt" x="680" y="468" data-w="540">A review rests on what its reviewer reads, one step away. Round 1 is the three</text>
+<text class="nt" x="680" y="487" data-w="540">reviews below. Two agree, so nothing below them runs. One item is revised:</text>
+<text class="nt" x="680" y="506" data-w="540">its two children follow in round 2. Test project: 4 of 120 at the median.</text>
+<circle cx="1000" cy="300" r="18" fill="none" stroke="#c43a50" stroke-width="1.5"/>
+<circle cx="52" cy="552" r="9" fill="#c43a50"/><text class="nt" x="68" y="557">changed item</text>
+<circle cx="190" cy="552" r="9" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/><text class="nt" x="206" y="557">review ends, with the round in which it runs again</text>
+<circle cx="548" cy="552" r="9" fill="#fbe6ea" stroke="#c43a50" stroke-width="2"/><circle cx="548" cy="552" r="13" fill="none" stroke="#c43a50" stroke-width="1.5"/><text class="nt" x="568" y="557">revised after its review</text>
+<circle cx="752" cy="552" r="9" fill="#efede8" stroke="#6e6a62" stroke-width="1.25"/><text class="nt" x="768" y="557">review stands</text>
+<path d="M40 582 L1240 582" stroke="#e6e4e0"/>
+<text class="ph" x="40" y="616">MEASURED ON THE TEST PROJECT: 121 ITEMS, FIVE SYSTEM REQUIREMENTS</text>
+<rect x="820" y="603" width="14" height="14" rx="2" fill="#6e6a62"/><text class="nt" x="842" y="615">canon today</text>
+<rect x="952" y="603" width="14" height="14" rx="2" fill="#e84057"/><text class="nt" x="974" y="615">trial</text>
+<text class="row" x="40" y="652" data-w="270">REVIEWS RUN TO SETTLE 13 CHANGES</text>
+<text class="mut" x="40" y="674" data-w="270">each change followed until every</text>
+<text class="mut" x="40" y="692" data-w="270">review stands again</text>
+<path d="M40 716 h188.0 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-188.0 z" fill="#6e6a62"/>
+<text class="num" x="240.0" y="733">443</text>
+<path d="M40 750 h84.84875846501129 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-84.84875846501129 z" fill="#e84057"/>
+<text class="num" x="136.8487584650113" y="767">205</text>
+<text class="row" x="350" y="652" data-w="270">REVIEWS ONE CHANGED ITEM ENDS</text>
+<text class="mut" x="350" y="674" data-w="270">each of the 121 items changed in</text>
+<text class="mut" x="350" y="692" data-w="270">turn: the average</text>
+<path d="M350 716 h188.0 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-188.0 z" fill="#6e6a62"/>
+<text class="num" x="550.0" y="733">23.5</text>
+<path d="M350 750 h83.42127659574467 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-83.42127659574467 z" fill="#e84057"/>
+<text class="num" x="445.42127659574464" y="767">10.7</text>
+<text class="row" x="660" y="652" data-w="270">TEXT THOSE REVIEWS READ</text>
+<text class="mut" x="660" y="674" data-w="270">item text in all their packs,</text>
+<text class="mut" x="660" y="692" data-w="270">in megabytes</text>
+<path d="M660 716 h188.0 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-188.0 z" fill="#6e6a62"/>
+<text class="num" x="860.0" y="733">1.88</text>
+<path d="M660 750 h56.255319148936174 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-56.255319148936174 z" fill="#e84057"/>
+<text class="num" x="728.2553191489362" y="767">0.59</text>
+<text class="row" x="970" y="652" data-w="270">ONE STORY-MAP REVIEW READS</text>
+<text class="mut" x="970" y="674" data-w="270">item text in the median pack,</text>
+<text class="mut" x="970" y="692" data-w="270">in kilobytes</text>
+<path d="M970 716 h188.00000000000003 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-188.00000000000003 z" fill="#6e6a62"/>
+<text class="num" x="1170.0" y="733">3.2</text>
+<path d="M970 750 h122.00000000000001 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-122.00000000000001 z" fill="#e84057"/>
+<text class="num" x="1104.0" y="767">2.1</text>
+<path d="M40 810 L1240 810" stroke="#e6e4e0"/>
+<text class="ph" x="40" y="844">WHAT IT COSTS: WRONG ITEMS WHOSE OWN REVIEW RUNS AGAIN</text>
+<text class="row" x="40" y="876">EVERY LINK STATED</text>
+<text class="big" x="40" y="910" fill="#6e6a62">11</text>
+<text class="mut" x="78" y="909">today</text>
+<text class="big" x="150" y="910" fill="#7d1330">11</text>
+<text class="mut" x="188" y="909">trial, of 11</text>
+<text class="mut" x="40" y="934" data-w="390">read by some review that ran again: 11 and 11</text>
+<text class="row" x="450" y="876">A QUARTER OF THE FINE LINKS LEFT OUT</text>
+<text class="big" x="450" y="910" fill="#6e6a62">31</text>
+<text class="mut" x="488" y="909">today</text>
+<text class="big" x="560" y="910" fill="#7d1330">31</text>
+<text class="mut" x="598" y="909">trial, of 33</text>
+<text class="mut" x="450" y="934" data-w="390">read by some review that ran again: 31 and 31</text>
+<text class="row" x="860" y="876">HALF LEFT OUT</text>
+<text class="big" x="860" y="910" fill="#6e6a62">27</text>
+<text class="mut" x="898" y="909">today</text>
+<text class="big" x="970" y="910" fill="#7d1330">24</text>
+<text class="mut" x="1008" y="909">trial, of 33</text>
+<text class="mut" x="860" y="934" data-w="390">read by some review that ran again: 29 and 29</text>
+<text class="mut" x="40" y="964" data-w="1200">Reviewers and authors are stand-ins: the counts show which reviews run and what they are given, never how well a model judges it.</text>
+</svg>

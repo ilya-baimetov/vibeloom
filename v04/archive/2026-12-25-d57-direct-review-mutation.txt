@@ -1,0 +1,56 @@
+Sweeps of the trial direct-review.md (v04/archive/2026-12-25-d57-trials.py at edc2c49) under direct-review-fixtures.py, 388 cases, 2026-12-25.
+Written by v04/archive/2026-12-25-d55-sweep.py. An edit listed as TIMEOUT never ends and counts as failing a case.
+
+== All named edits, token and node edits of rests, capture, context and walk, hash seed 1
+388 cases pass on the text as written, slowest 2.1s, sum 22s, seed 1
+EXCUSED   node capture line 389: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node walk line 1434: only the rest of `projections()`   | for g in projections():
+EXCUSED   node rests line 373: without `p.kind == 'term'`   | return closure(read,lambda k: [p.id for p in g.values() if p.kind == "term" and uses(g[k],p)])
+named 343 edits: {'assertion': 338, 'crash': 5}
+token 37 edits: {'crash': 16, 'assertion': 21}
+node 92 edits: {'crash': 4, 'assertion': 85, 'excused': 2, 'survives': 1}
+
+== The same, hash seed 2
+388 cases pass on the text as written, slowest 1.9s, sum 21s, seed 2
+SURVIVES  node walk line 1434: only the rest of `projections()`   | for g in projections():
+EXCUSED   node rests line 373: without `p.kind == 'term'`   | return closure(read,lambda k: [p.id for p in g.values() if p.kind == "term" and uses(g[k],p)])
+EXCUSED   node capture line 389: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+named 343 edits: {'assertion': 338, 'crash': 5}
+token 37 edits: {'assertion': 21, 'crash': 16}
+node 92 edits: {'crash': 4, 'assertion': 85, 'survives': 1, 'excused': 2}
+
+== Token and node edits of every swept function, and the edits of the harness, hash seed 1
+388 cases pass on the text as written, slowest 1.9s, sum 20s, seed 1
+SURVIVES  token pack_for line 482: if task == "review":  =>  if False:
+SURVIVES  token pack_for line 483: around |= ids_of(b.items)  =>  around &= ids_of(b.items)
+SURVIVES  token pack_for line 483: around |= ids_of(b.items)  =>  pass
+TIMEOUT   token equivalent line 420: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+EXCUSED   token pack_for line 494: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+EXCUSED   token generate line 957: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+TIMEOUT   token owes line 1384: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_an_editorial_revision_asks_for_no_derivation]
+TIMEOUT   token owes line 1384: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+EXCUSED   node capture line 389: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+EXCUSED   node rests line 373: without `p.kind == 'term'`   | return closure(read,lambda k: [p.id for p in g.values() if p.kind == "term" and uses(g[k],p)])
+SURVIVES  node equivalent line 419: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+SURVIVES  node pack_for line 482: another string for `review`   | if task == "review":
+SURVIVES  node generate line 965: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node lineage line 1132: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+EXCUSED   node first_generation line 1148: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+EXCUSED   node first_generation line 1150: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+EXCUSED   node owes line 1393: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+SURVIVES  node walk line 1434: only the rest of `projections()`   | for g in projections():
+token 699 edits: {'crash': 173, 'assertion': 518, 'survives': 3, 'timeout': 3, 'excused': 2}
+node 839 edits: {'assertion': 737, 'crash': 92, 'excused': 6, 'survives': 4}
+harness 159 edits: {'assertion': 150, 'crash': 9}
+
+== The canon at 79c3870 (the hosts clause cut) under the harness of the canon: named edits, realization and inspect_graph, hash seed 1
+382 cases pass on the text as written, slowest 5.7s, sum 37s, seed 1
+SURVIVES  node inspect_graph line 617: another string for `ears-form`   | ["graph","ears-form","coverage","signatures"],fs + realization(g,a,fs,ids))
+SURVIVES  node inspect_graph line 617: another string for `graph`   | ["graph","ears-form","coverage","signatures"],fs + realization(g,a,fs,ids))
+SURVIVES  node inspect_graph line 617: another string for `coverage`   | ["graph","ears-form","coverage","signatures"],fs + realization(g,a,fs,ids))
+SURVIVES  node inspect_graph line 617: another string for `signatures`   | ["graph","ears-form","coverage","signatures"],fs + realization(g,a,fs,ids))
+SURVIVES  node inspect_graph line 616: only the first of `g.values()`   | return evaluation("graph",ref(x) if x else None,sorted(ids),sorted(ref(i) for i in g.values()),
+SURVIVES  node inspect_graph line 616: only the rest of `g.values()`   | return evaluation("graph",ref(x) if x else None,sorted(ids),sorted(ref(i) for i in g.values()),
+named 330 edits: {'assertion': 324, 'crash': 6}
+token 31 edits: {'crash': 5, 'assertion': 26}
+node 42 edits: {'assertion': 31, 'crash': 5, 'survives': 6}

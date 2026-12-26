@@ -1,0 +1,5509 @@
+{
+ "note": "Results of 2026-12-25-d57-story-delivery-measure.py. `today` is the canon of D57 (79c3870), `trial` the text story-delivery.md of 2026-12-25-d57-trials.py. Reach: each item changed in turn, the other statements whose evidence ends. `items_changed` says how many were changed: all 121, or every tenth in order (13) where the full count was too slow. `every_tenth_item` gives the count for those thirteen in every run.",
+ "today, one code file per component": {
+  "text": "vibeloom-implementation.md",
+  "layout": "shared",
+  "trial": false,
+  "ears": 52,
+  "deliveries": [
+   {
+    "story": "USM-002",
+    "governed": 6,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 18,
+    "answers_for": 19,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "own": 5,
+    "tests_written": 19,
+    "written": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "tests_run_again": 0,
+    "files_changed": 5,
+    "files_forced": [
+     "src/billing/lib.rs"
+    ],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 7,
+     "near": 21,
+     "common": 37,
+     "all": 64,
+     "bytes": 6939
+    },
+    "reviews_ended": 24,
+    "with_evidence": 19
+   },
+   {
+    "story": "USM-006",
+    "governed": 9,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "slice": 64,
+    "criteria": 24,
+    "answers_for": 25,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-009",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006"
+    ],
+    "own": 4,
+    "tests_written": 6,
+    "written": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "tests_run_again": 19,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 10,
+     "near": 22,
+     "common": 37,
+     "all": 67,
+     "bytes": 7373
+    },
+    "reviews_ended": 9,
+    "with_evidence": 25
+   },
+   {
+    "story": "USM-009",
+    "governed": 11,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "USM-005",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006"
+    ],
+    "slice": 77,
+    "criteria": 29,
+    "answers_for": 30,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008"
+    ],
+    "own": 3,
+    "tests_written": 5,
+    "written": [
+     "DOM-007",
+     "SYS-044",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "tests_run_again": 25,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 13,
+     "near": 25,
+     "common": 37,
+     "all": 71,
+     "bytes": 7918
+    },
+    "reviews_ended": 8,
+    "with_evidence": 30
+   },
+   {
+    "story": "USM-012",
+    "governed": 12,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "USM-005",
+     "USM-010",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008"
+    ],
+    "slice": 79,
+    "criteria": 31,
+    "answers_for": 32,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-013",
+     "UX-009"
+    ],
+    "tests_run_again": 30,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 14,
+     "near": 28,
+     "common": 37,
+     "all": 75,
+     "bytes": 8407
+    },
+    "reviews_ended": 5,
+    "with_evidence": 32
+   },
+   {
+    "story": "USM-014",
+    "governed": 13,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "slice": 81,
+    "criteria": 33,
+    "answers_for": 34,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-015",
+     "USM-016"
+    ],
+    "tests_run_again": 32,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 14,
+     "near": 29,
+     "common": 37,
+     "all": 77,
+     "bytes": 8650
+    },
+    "reviews_ended": 5,
+    "with_evidence": 34
+   },
+   {
+    "story": "USM-017",
+    "governed": 14,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "slice": 82,
+    "criteria": 34,
+    "answers_for": 35,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-018"
+    ],
+    "tests_run_again": 34,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 16,
+     "near": 30,
+     "common": 37,
+     "all": 79,
+     "bytes": 8930
+    },
+    "reviews_ended": 4,
+    "with_evidence": 35
+   },
+   {
+    "story": "USM-021",
+    "governed": 16,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "slice": 89,
+    "criteria": 35,
+    "answers_for": 36,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-022"
+    ],
+    "tests_run_again": 35,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 17,
+     "near": 33,
+     "common": 37,
+     "all": 83,
+     "bytes": 9381
+    },
+    "reviews_ended": 4,
+    "with_evidence": 36
+   },
+   {
+    "story": "USM-023",
+    "governed": 17,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "slice": 90,
+    "criteria": 36,
+    "answers_for": 37,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-024"
+    ],
+    "tests_run_again": 36,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 18,
+     "near": 34,
+     "common": 37,
+     "all": 85,
+     "bytes": 9650
+    },
+    "reviews_ended": 4,
+    "with_evidence": 37
+   },
+   {
+    "story": "USM-031",
+    "governed": 20,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "SYS-033",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009"
+    ],
+    "slice": 99,
+    "criteria": 39,
+    "answers_for": 40,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-023",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-032",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013"
+    ],
+    "own": 2,
+    "tests_written": 3,
+    "written": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "tests_run_again": 37,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/editor",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 21,
+     "near": 39,
+     "common": 37,
+     "all": 92,
+     "bytes": 10482
+    },
+    "reviews_ended": 6,
+    "with_evidence": 40
+   },
+   {
+    "story": "USM-033",
+    "governed": 20,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "SYS-033",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013"
+    ],
+    "slice": 100,
+    "criteria": 40,
+    "answers_for": 41,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-023",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-032",
+     "USM-034",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-034"
+    ],
+    "tests_run_again": 40,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/editor",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 21,
+     "near": 40,
+     "common": 37,
+     "all": 93,
+     "bytes": 10627
+    },
+    "reviews_ended": 5,
+    "with_evidence": 41
+   },
+   {
+    "story": "USM-035",
+    "governed": 21,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "SYS-033",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-034",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013"
+    ],
+    "slice": 101,
+    "criteria": 41,
+    "answers_for": 42,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-023",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-032",
+     "USM-034",
+     "USM-036",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-036"
+    ],
+    "tests_run_again": 41,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/editor",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 22,
+     "near": 41,
+     "common": 37,
+     "all": 95,
+     "bytes": 10846
+    },
+    "reviews_ended": 4,
+    "with_evidence": 42
+   },
+   {
+    "story": "USM-041",
+    "governed": 25,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "SYS-033",
+     "SYS-034",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-034",
+     "USM-036",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013"
+    ],
+    "slice": 113,
+    "criteria": 45,
+    "answers_for": 45,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-023",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-032",
+     "USM-034",
+     "USM-036",
+     "USM-042",
+     "USM-043",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013",
+     "UX-015"
+    ],
+    "own": 3,
+    "tests_written": 3,
+    "written": [
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "tests_run_again": 42,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/billing",
+     "src/ui/editor",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 26,
+     "near": 48,
+     "common": 37,
+     "all": 105,
+     "bytes": 12048
+    },
+    "reviews_ended": 7,
+    "with_evidence": 45
+   },
+   {
+    "story": "USM-044",
+    "governed": 27,
+    "governed_beyond_the_story": [
+     "SYS-030",
+     "SYS-031",
+     "SYS-033",
+     "SYS-034",
+     "SYS-044",
+     "USM-005",
+     "USM-010",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-034",
+     "USM-036",
+     "USM-042",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013",
+     "UX-015"
+    ],
+    "slice": 117,
+    "criteria": 49,
+    "answers_for": 49,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-008",
+     "DOM-009",
+     "DOM-023",
+     "DOM-024",
+     "DOM-033",
+     "DOM-034",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "USM-007",
+     "USM-008",
+     "USM-010",
+     "USM-011",
+     "USM-013",
+     "USM-015",
+     "USM-016",
+     "USM-018",
+     "USM-022",
+     "USM-024",
+     "USM-032",
+     "USM-034",
+     "USM-036",
+     "USM-042",
+     "USM-043",
+     "USM-045",
+     "USM-046",
+     "UX-002",
+     "UX-003",
+     "UX-005",
+     "UX-006",
+     "UX-008",
+     "UX-009",
+     "UX-013",
+     "UX-015",
+     "UX-017"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "tests_run_again": 45,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address",
+     "src/ui/billing",
+     "src/ui/editor",
+     "src/ui/history",
+     "src/ui/order",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 28,
+     "near": 50,
+     "common": 37,
+     "all": 109,
+     "bytes": 12571
+    },
+    "reviews_ended": 7,
+    "with_evidence": 49
+   }
+  ],
+  "after_stories": {
+   "with_evidence": [
+    "DOM-006",
+    "DOM-007",
+    "DOM-008",
+    "DOM-009",
+    "DOM-023",
+    "DOM-024",
+    "DOM-033",
+    "DOM-034",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "PRD-005",
+    "PRD-006",
+    "PRD-007",
+    "SYS-040",
+    "SYS-041",
+    "SYS-042",
+    "SYS-043",
+    "SYS-044",
+    "USM-003",
+    "USM-004",
+    "USM-005",
+    "USM-007",
+    "USM-008",
+    "USM-010",
+    "USM-011",
+    "USM-013",
+    "USM-015",
+    "USM-016",
+    "USM-018",
+    "USM-022",
+    "USM-024",
+    "USM-032",
+    "USM-034",
+    "USM-036",
+    "USM-042",
+    "USM-043",
+    "USM-045",
+    "USM-046",
+    "UX-002",
+    "UX-003",
+    "UX-005",
+    "UX-006",
+    "UX-008",
+    "UX-009",
+    "UX-013",
+    "UX-015",
+    "UX-017"
+   ],
+   "without_evidence": [
+    "DOM-012",
+    "PRD-008",
+    "UX-018"
+   ]
+  },
+  "closing": [
+   {
+    "story": "PRD-008",
+    "governed": 2,
+    "slice": 39,
+    "criteria": 12,
+    "answers_for": 14,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 13,
+    "files_changed": 0,
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 45,
+     "bytes": 4606
+    },
+    "reviews_ended": 2,
+    "with_evidence": 14,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 1,
+    "files_forced_count": 0
+   },
+   {
+    "story": "direct",
+    "governed": 0,
+    "answers_for": 0,
+    "tests_written": 2,
+    "tests_run_again": 50,
+    "pack": {
+     "all": 0,
+     "bytes": 0
+    },
+    "reviews_ended": 4,
+    "written_count": 2,
+    "files_forced_count": 0
+   }
+  ],
+  "with_evidence_at_the_end": 52
+ },
+ "today, a file per story": {
+  "text": "vibeloom-implementation.md",
+  "layout": "own",
+  "trial": false,
+  "ears": 52,
+  "deliveries": [
+   {
+    "story": "USM-002",
+    "governed": 6,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 18,
+    "answers_for": 19,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "own": 5,
+    "tests_written": 19,
+    "written": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "tests_run_again": 0,
+    "files_changed": 5,
+    "files_forced": [
+     "src/billing/usm_002.rs"
+    ],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 7,
+     "near": 21,
+     "common": 37,
+     "all": 64,
+     "bytes": 6939
+    },
+    "reviews_ended": 24,
+    "with_evidence": 19
+   },
+   {
+    "story": "USM-006",
+    "governed": 5,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 17,
+    "answers_for": 19,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-009",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "own": 4,
+    "tests_written": 6,
+    "written": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 6,
+     "near": 17,
+     "common": 37,
+     "all": 59,
+     "bytes": 6294
+    },
+    "reviews_ended": 9,
+    "with_evidence": 19
+   },
+   {
+    "story": "USM-009",
+    "governed": 4,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 16,
+    "answers_for": 18,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "own": 3,
+    "tests_written": 5,
+    "written": [
+     "DOM-007",
+     "SYS-044",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 6,
+     "near": 17,
+     "common": 37,
+     "all": 58,
+     "bytes": 6180
+    },
+    "reviews_ended": 8,
+    "with_evidence": 18
+   },
+   {
+    "story": "USM-012",
+    "governed": 3,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 14,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-013",
+     "UX-009"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-013",
+     "UX-009"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 5,
+     "near": 18,
+     "common": 37,
+     "all": 58,
+     "bytes": 6163
+    },
+    "reviews_ended": 5,
+    "with_evidence": 16
+   },
+   {
+    "story": "USM-014",
+    "governed": 3,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 14,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-015",
+     "USM-016"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-015",
+     "USM-016"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 4,
+     "near": 17,
+     "common": 37,
+     "all": 57,
+     "bytes": 5997
+    },
+    "reviews_ended": 5,
+    "with_evidence": 16
+   },
+   {
+    "story": "USM-017",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 14,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-018"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-018"
+    ],
+    "tests_run_again": 15,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 4,
+     "near": 17,
+     "common": 37,
+     "all": 56,
+     "bytes": 5954
+    },
+    "reviews_ended": 4,
+    "with_evidence": 16
+   },
+   {
+    "story": "USM-021",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-022"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-022"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 18,
+     "common": 37,
+     "all": 57,
+     "bytes": 5973
+    },
+    "reviews_ended": 4,
+    "with_evidence": 15
+   },
+   {
+    "story": "USM-023",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-024"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-024"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 18,
+     "common": 37,
+     "all": 57,
+     "bytes": 6000
+    },
+    "reviews_ended": 4,
+    "with_evidence": 15
+   },
+   {
+    "story": "USM-031",
+    "governed": 3,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 15,
+    "answers_for": 17,
+    "answers": [
+     "DOM-006",
+     "DOM-023",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-032",
+     "UX-013"
+    ],
+    "own": 2,
+    "tests_written": 3,
+    "written": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 4,
+     "near": 13,
+     "common": 37,
+     "all": 53,
+     "bytes": 5549
+    },
+    "reviews_ended": 6,
+    "with_evidence": 17
+   },
+   {
+    "story": "USM-033",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-034"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-034"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 14,
+     "common": 37,
+     "all": 53,
+     "bytes": 5567
+    },
+    "reviews_ended": 5,
+    "with_evidence": 15
+   },
+   {
+    "story": "USM-035",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-036"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-036"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 52,
+     "bytes": 5410
+    },
+    "reviews_ended": 4,
+    "with_evidence": 15
+   },
+   {
+    "story": "USM-041",
+    "governed": 4,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 15,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "own": 3,
+    "tests_written": 3,
+    "written": [
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 5,
+     "near": 22,
+     "common": 37,
+     "all": 63,
+     "bytes": 6714
+    },
+    "reviews_ended": 7,
+    "with_evidence": 16
+   },
+   {
+    "story": "USM-044",
+    "governed": 4,
+    "governed_beyond_the_story": [],
+    "slice": 53,
+    "criteria": 16,
+    "answers_for": 17,
+    "answers": [
+     "DOM-006",
+     "DOM-033",
+     "DOM-034",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 5,
+     "near": 14,
+     "common": 37,
+     "all": 55,
+     "bytes": 5798
+    },
+    "reviews_ended": 7,
+    "with_evidence": 17
+   }
+  ],
+  "after_stories": {
+   "with_evidence": [
+    "DOM-006",
+    "DOM-033",
+    "DOM-034",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "PRD-005",
+    "PRD-006",
+    "PRD-007",
+    "SYS-040",
+    "SYS-041",
+    "SYS-042",
+    "SYS-043",
+    "USM-045",
+    "USM-046",
+    "UX-017"
+   ],
+   "without_evidence": [
+    "DOM-007",
+    "DOM-008",
+    "DOM-009",
+    "DOM-012",
+    "DOM-023",
+    "DOM-024",
+    "PRD-008",
+    "SYS-044",
+    "USM-003",
+    "USM-004",
+    "USM-005",
+    "USM-007",
+    "USM-008",
+    "USM-010",
+    "USM-011",
+    "USM-013",
+    "USM-015",
+    "USM-016",
+    "USM-018",
+    "USM-022",
+    "USM-024",
+    "USM-032",
+    "USM-034",
+    "USM-036",
+    "USM-042",
+    "USM-043",
+    "UX-002",
+    "UX-003",
+    "UX-005",
+    "UX-006",
+    "UX-008",
+    "UX-009",
+    "UX-013",
+    "UX-015",
+    "UX-018"
+   ]
+  },
+  "closing": [
+   {
+    "story": "PRD-008",
+    "governed": 2,
+    "slice": 39,
+    "criteria": 12,
+    "answers_for": 14,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 13,
+    "files_changed": 1,
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 45,
+     "bytes": 4606
+    },
+    "reviews_ended": 2,
+    "with_evidence": 14,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 1,
+    "files_forced_count": 1
+   },
+   {
+    "story": "direct",
+    "governed": 0,
+    "answers_for": 0,
+    "tests_written": 2,
+    "tests_run_again": 50,
+    "pack": {
+     "all": 0,
+     "bytes": 0
+    },
+    "reviews_ended": 4,
+    "written_count": 2,
+    "files_forced_count": 2
+   }
+  ],
+  "with_evidence_at_the_end": 52
+ },
+ "today, a file per story, every test run again after each delivery": {
+  "text": "vibeloom-implementation.md",
+  "layout": "own",
+  "trial": false,
+  "ears": 52,
+  "deliveries": [
+   {
+    "story": "USM-002",
+    "governed": 6,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 18,
+    "answers_for": 19,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "own": 5,
+    "tests_written": 19,
+    "written": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "tests_run_again": 0,
+    "files_changed": 5,
+    "files_forced": [
+     "src/billing/usm_002.rs"
+    ],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 7,
+     "near": 21,
+     "common": 37,
+     "all": 64,
+     "bytes": 6939
+    },
+    "reviews_ended": 24,
+    "with_evidence": 19,
+    "rerun": {
+     "accepted": false,
+     "why": [
+      [
+       "coverage",
+       "tests",
+       [
+        "DOM-008"
+       ]
+      ],
+      [
+       "coverage",
+       "tests",
+       [
+        "SYS-044"
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "story": "USM-006",
+    "governed": 5,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 17,
+    "answers_for": 19,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-009",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "own": 4,
+    "tests_written": 6,
+    "written": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 6,
+     "near": 17,
+     "common": 37,
+     "all": 59,
+     "bytes": 6294
+    },
+    "reviews_ended": 9,
+    "with_evidence": 19,
+    "rerun": {
+     "accepted": false,
+     "why": [
+      [
+       "coverage",
+       "tests",
+       [
+        "SYS-044"
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "story": "USM-009",
+    "governed": 4,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 16,
+    "answers_for": 18,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "own": 3,
+    "tests_written": 5,
+    "written": [
+     "DOM-007",
+     "SYS-044",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 6,
+     "near": 17,
+     "common": 37,
+     "all": 58,
+     "bytes": 6180
+    },
+    "reviews_ended": 8,
+    "with_evidence": 18,
+    "rerun": {
+     "accepted": true,
+     "tests": 30,
+     "reviews_ended": 0,
+     "with_evidence": 30
+    }
+   },
+   {
+    "story": "USM-012",
+    "governed": 3,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 14,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-013",
+     "UX-009"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-013",
+     "UX-009"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 5,
+     "near": 18,
+     "common": 37,
+     "all": 58,
+     "bytes": 6163
+    },
+    "reviews_ended": 5,
+    "with_evidence": 16,
+    "rerun": {
+     "accepted": true,
+     "tests": 32,
+     "reviews_ended": 0,
+     "with_evidence": 32
+    }
+   },
+   {
+    "story": "USM-014",
+    "governed": 3,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 14,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-015",
+     "USM-016"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-015",
+     "USM-016"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 4,
+     "near": 17,
+     "common": 37,
+     "all": 57,
+     "bytes": 5997
+    },
+    "reviews_ended": 5,
+    "with_evidence": 16,
+    "rerun": {
+     "accepted": true,
+     "tests": 34,
+     "reviews_ended": 0,
+     "with_evidence": 34
+    }
+   },
+   {
+    "story": "USM-017",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 14,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-007",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "SYS-044",
+     "USM-018"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-018"
+    ],
+    "tests_run_again": 15,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 4,
+     "near": 17,
+     "common": 37,
+     "all": 56,
+     "bytes": 5954
+    },
+    "reviews_ended": 4,
+    "with_evidence": 16,
+    "rerun": {
+     "accepted": true,
+     "tests": 35,
+     "reviews_ended": 0,
+     "with_evidence": 35
+    }
+   },
+   {
+    "story": "USM-021",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-022"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-022"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 18,
+     "common": 37,
+     "all": 57,
+     "bytes": 5973
+    },
+    "reviews_ended": 4,
+    "with_evidence": 15,
+    "rerun": {
+     "accepted": true,
+     "tests": 36,
+     "reviews_ended": 0,
+     "with_evidence": 36
+    }
+   },
+   {
+    "story": "USM-023",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-008",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-024"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-024"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 18,
+     "common": 37,
+     "all": 57,
+     "bytes": 6000
+    },
+    "reviews_ended": 4,
+    "with_evidence": 15,
+    "rerun": {
+     "accepted": true,
+     "tests": 37,
+     "reviews_ended": 0,
+     "with_evidence": 37
+    }
+   },
+   {
+    "story": "USM-031",
+    "governed": 3,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 15,
+    "answers_for": 17,
+    "answers": [
+     "DOM-006",
+     "DOM-023",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-032",
+     "UX-013"
+    ],
+    "own": 2,
+    "tests_written": 3,
+    "written": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 4,
+     "near": 13,
+     "common": 37,
+     "all": 53,
+     "bytes": 5549
+    },
+    "reviews_ended": 6,
+    "with_evidence": 17,
+    "rerun": {
+     "accepted": true,
+     "tests": 40,
+     "reviews_ended": 0,
+     "with_evidence": 40
+    }
+   },
+   {
+    "story": "USM-033",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-034"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-034"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 14,
+     "common": 37,
+     "all": 53,
+     "bytes": 5567
+    },
+    "reviews_ended": 5,
+    "with_evidence": 15,
+    "rerun": {
+     "accepted": true,
+     "tests": 41,
+     "reviews_ended": 0,
+     "with_evidence": 41
+    }
+   },
+   {
+    "story": "USM-035",
+    "governed": 2,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 13,
+    "answers_for": 15,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-036"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-036"
+    ],
+    "tests_run_again": 14,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 52,
+     "bytes": 5410
+    },
+    "reviews_ended": 4,
+    "with_evidence": 15,
+    "rerun": {
+     "accepted": true,
+     "tests": 42,
+     "reviews_ended": 0,
+     "with_evidence": 42
+    }
+   },
+   {
+    "story": "USM-041",
+    "governed": 4,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 15,
+    "answers_for": 16,
+    "answers": [
+     "DOM-006",
+     "DOM-033",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "own": 3,
+    "tests_written": 3,
+    "written": [
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 5,
+     "near": 22,
+     "common": 37,
+     "all": 63,
+     "bytes": 6714
+    },
+    "reviews_ended": 7,
+    "with_evidence": 16,
+    "rerun": {
+     "accepted": true,
+     "tests": 45,
+     "reviews_ended": 0,
+     "with_evidence": 45
+    }
+   },
+   {
+    "story": "USM-044",
+    "governed": 4,
+    "governed_beyond_the_story": [],
+    "slice": 53,
+    "criteria": 16,
+    "answers_for": 17,
+    "answers": [
+     "DOM-006",
+     "DOM-033",
+     "DOM-034",
+     "PRD-001",
+     "PRD-002",
+     "PRD-003",
+     "PRD-004",
+     "PRD-005",
+     "PRD-006",
+     "PRD-007",
+     "SYS-040",
+     "SYS-041",
+     "SYS-042",
+     "SYS-043",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "tests_run_again": 13,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 5,
+     "near": 14,
+     "common": 37,
+     "all": 55,
+     "bytes": 5798
+    },
+    "reviews_ended": 7,
+    "with_evidence": 17,
+    "rerun": {
+     "accepted": true,
+     "tests": 49,
+     "reviews_ended": 0,
+     "with_evidence": 49
+    }
+   }
+  ],
+  "after_stories": {
+   "with_evidence": [
+    "DOM-006",
+    "DOM-007",
+    "DOM-008",
+    "DOM-009",
+    "DOM-023",
+    "DOM-024",
+    "DOM-033",
+    "DOM-034",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "PRD-005",
+    "PRD-006",
+    "PRD-007",
+    "SYS-040",
+    "SYS-041",
+    "SYS-042",
+    "SYS-043",
+    "SYS-044",
+    "USM-003",
+    "USM-004",
+    "USM-005",
+    "USM-007",
+    "USM-008",
+    "USM-010",
+    "USM-011",
+    "USM-013",
+    "USM-015",
+    "USM-016",
+    "USM-018",
+    "USM-022",
+    "USM-024",
+    "USM-032",
+    "USM-034",
+    "USM-036",
+    "USM-042",
+    "USM-043",
+    "USM-045",
+    "USM-046",
+    "UX-002",
+    "UX-003",
+    "UX-005",
+    "UX-006",
+    "UX-008",
+    "UX-009",
+    "UX-013",
+    "UX-015",
+    "UX-017"
+   ],
+   "without_evidence": [
+    "DOM-012",
+    "PRD-008",
+    "UX-018"
+   ]
+  },
+  "closing": [
+   {
+    "story": "PRD-008",
+    "governed": 2,
+    "slice": 39,
+    "criteria": 12,
+    "answers_for": 14,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 13,
+    "files_changed": 1,
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 45,
+     "bytes": 4606
+    },
+    "reviews_ended": 2,
+    "with_evidence": 14,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 1,
+    "files_forced_count": 1
+   },
+   {
+    "story": "direct",
+    "governed": 0,
+    "answers_for": 0,
+    "tests_written": 2,
+    "tests_run_again": 50,
+    "pack": {
+     "all": 0,
+     "bytes": 0
+    },
+    "reviews_ended": 4,
+    "written_count": 2,
+    "files_forced_count": 2
+   }
+  ],
+  "with_evidence_at_the_end": 52,
+  "reach_after_stories": {
+   "of": 49,
+   "items_changed": 13,
+   "mean": 38.3,
+   "most": 49,
+   "least": 0,
+   "by_tier": {
+    "domain": {
+     "items": 3,
+     "mean": 43.0,
+     "median": 48,
+     "most": 49
+    },
+    "intent": {
+     "items": 1,
+     "mean": 49.0,
+     "median": 49,
+     "most": 49
+    },
+    "product": {
+     "items": 1,
+     "mean": 48.0,
+     "median": 48,
+     "most": 48
+    },
+    "system design": {
+     "items": 2,
+     "mean": 49.0,
+     "median": 49,
+     "most": 49
+    },
+    "story map": {
+     "items": 4,
+     "mean": 35.8,
+     "median": 31.5,
+     "most": 49
+    },
+    "UX": {
+     "items": 2,
+     "mean": 15.5,
+     "median": 15.5,
+     "most": 31
+    }
+   },
+   "every_tenth_item": {
+    "DOM-001": 49,
+    "DOM-011": 32,
+    "DOM-033": 48,
+    "INT-014": 49,
+    "PRD-005": 48,
+    "SYS-013": 49,
+    "SYS-035": 49,
+    "USM-005": 31,
+    "USM-015": 31,
+    "USM-031": 32,
+    "USM-044": 49,
+    "UX-008": 31,
+    "UX-018": 0
+   }
+  }
+ },
+ "trial, one code file per component": {
+  "text": "story-delivery.md",
+  "layout": "shared",
+  "trial": true,
+  "ears": 52,
+  "deliveries": [
+   {
+    "story": "USM-002",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 7,
+    "answers_for": 7,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "own": 5,
+    "tests_written": 7,
+    "written": [
+     "DOM-006",
+     "DOM-024",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "tests_run_again": 0,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 19,
+     "common": 37,
+     "all": 57,
+     "bytes": 6112
+    },
+    "reviews_ended": 11,
+    "with_evidence": 7
+   },
+   {
+    "story": "USM-006",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 6,
+    "answers_for": 6,
+    "answers": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "own": 4,
+    "tests_written": 6,
+    "written": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "tests_run_again": 6,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 14,
+     "common": 37,
+     "all": 52,
+     "bytes": 5467
+    },
+    "reviews_ended": 9,
+    "with_evidence": 13
+   },
+   {
+    "story": "USM-009",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-007",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-007",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "tests_run_again": 12,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 51,
+     "bytes": 5353
+    },
+    "reviews_ended": 7,
+    "with_evidence": 17
+   },
+   {
+    "story": "USM-012",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "USM-013",
+     "UX-009"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-013",
+     "UX-009"
+    ],
+    "tests_run_again": 16,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 51,
+     "bytes": 5336
+    },
+    "reviews_ended": 5,
+    "with_evidence": 19
+   },
+   {
+    "story": "USM-014",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 3,
+    "answers_for": 3,
+    "answers": [
+     "DOM-008",
+     "USM-015",
+     "USM-016"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-015",
+     "USM-016"
+    ],
+    "tests_run_again": 18,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5170
+    },
+    "reviews_ended": 5,
+    "with_evidence": 21
+   },
+   {
+    "story": "USM-017",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-007",
+     "USM-018"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-018"
+    ],
+    "tests_run_again": 20,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 11,
+     "common": 37,
+     "all": 49,
+     "bytes": 5127
+    },
+    "reviews_ended": 4,
+    "with_evidence": 22
+   },
+   {
+    "story": "USM-021",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-008",
+     "USM-022"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-022"
+    ],
+    "tests_run_again": 21,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5146
+    },
+    "reviews_ended": 4,
+    "with_evidence": 23
+   },
+   {
+    "story": "USM-023",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 1,
+    "answers_for": 1,
+    "answers": [
+     "USM-024"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-024"
+    ],
+    "tests_run_again": 22,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5173
+    },
+    "reviews_ended": 4,
+    "with_evidence": 24
+   },
+   {
+    "story": "USM-031",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 3,
+    "answers_for": 3,
+    "answers": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "own": 2,
+    "tests_written": 3,
+    "written": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "tests_run_again": 20,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 46,
+     "bytes": 4722
+    },
+    "reviews_ended": 6,
+    "with_evidence": 27
+   },
+   {
+    "story": "USM-033",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 1,
+    "answers_for": 1,
+    "answers": [
+     "USM-034"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-034"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 46,
+     "bytes": 4740
+    },
+    "reviews_ended": 5,
+    "with_evidence": 28
+   },
+   {
+    "story": "USM-035",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-024",
+     "USM-036"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-036"
+    ],
+    "tests_run_again": 24,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 7,
+     "common": 37,
+     "all": 45,
+     "bytes": 4583
+    },
+    "reviews_ended": 4,
+    "with_evidence": 29
+   },
+   {
+    "story": "USM-041",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-033",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-033",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 18,
+     "common": 37,
+     "all": 56,
+     "bytes": 5887
+    },
+    "reviews_ended": 8,
+    "with_evidence": 33
+   },
+   {
+    "story": "USM-044",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 53,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 10,
+     "common": 37,
+     "all": 48,
+     "bytes": 4971
+    },
+    "reviews_ended": 7,
+    "with_evidence": 37
+   }
+  ],
+  "after_stories": {
+   "with_evidence": [
+    "DOM-006",
+    "DOM-007",
+    "DOM-008",
+    "DOM-009",
+    "DOM-023",
+    "DOM-024",
+    "DOM-033",
+    "DOM-034",
+    "USM-003",
+    "USM-004",
+    "USM-005",
+    "USM-007",
+    "USM-008",
+    "USM-010",
+    "USM-011",
+    "USM-013",
+    "USM-015",
+    "USM-016",
+    "USM-018",
+    "USM-022",
+    "USM-024",
+    "USM-032",
+    "USM-034",
+    "USM-036",
+    "USM-042",
+    "USM-043",
+    "USM-045",
+    "USM-046",
+    "UX-002",
+    "UX-003",
+    "UX-005",
+    "UX-006",
+    "UX-008",
+    "UX-009",
+    "UX-013",
+    "UX-015",
+    "UX-017"
+   ],
+   "without_evidence": [
+    "DOM-012",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "PRD-005",
+    "PRD-006",
+    "PRD-007",
+    "PRD-008",
+    "SYS-040",
+    "SYS-041",
+    "SYS-042",
+    "SYS-043",
+    "SYS-044",
+    "UX-018"
+   ]
+  },
+  "closing": [
+   {
+    "story": "PRD-001",
+    "governed": 1,
+    "slice": 103,
+    "criteria": 23,
+    "answers_for": 23,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 34,
+    "files_changed": 0,
+    "pack": {
+     "targets": 23,
+     "near": 46,
+     "common": 37,
+     "all": 84,
+     "bytes": 9467
+    },
+    "reviews_ended": 2,
+    "with_evidence": 38,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 0
+   },
+   {
+    "story": "PRD-002",
+    "governed": 1,
+    "slice": 82,
+    "criteria": 23,
+    "answers_for": 23,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 35,
+    "files_changed": 0,
+    "pack": {
+     "targets": 8,
+     "near": 39,
+     "common": 37,
+     "all": 77,
+     "bytes": 8648
+    },
+    "reviews_ended": 2,
+    "with_evidence": 39,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 0
+   },
+   {
+    "story": "PRD-003",
+    "governed": 1,
+    "slice": 51,
+    "criteria": 5,
+    "answers_for": 5,
+    "own": 1,
+    "tests_written": 2,
+    "tests_run_again": 32,
+    "files_changed": 0,
+    "pack": {
+     "targets": 6,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5161
+    },
+    "reviews_ended": 3,
+    "with_evidence": 41,
+    "written_count": 2,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 0
+   },
+   {
+    "story": "PRD-004",
+    "governed": 1,
+    "slice": 55,
+    "criteria": 7,
+    "answers_for": 7,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 35,
+    "files_changed": 0,
+    "pack": {
+     "targets": 5,
+     "near": 15,
+     "common": 37,
+     "all": 53,
+     "bytes": 5540
+    },
+    "reviews_ended": 2,
+    "with_evidence": 42,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 0
+   },
+   {
+    "story": "PRD-005",
+    "governed": 1,
+    "slice": 56,
+    "criteria": 10,
+    "answers_for": 10,
+    "own": 1,
+    "tests_written": 2,
+    "tests_run_again": 36,
+    "files_changed": 0,
+    "pack": {
+     "targets": 5,
+     "near": 17,
+     "common": 37,
+     "all": 55,
+     "bytes": 5805
+    },
+    "reviews_ended": 4,
+    "with_evidence": 44,
+    "written_count": 2,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 0
+   },
+   {
+    "story": "PRD-006",
+    "governed": 1,
+    "slice": 56,
+    "criteria": 9,
+    "answers_for": 9,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 37,
+    "files_changed": 0,
+    "pack": {
+     "targets": 5,
+     "near": 17,
+     "common": 37,
+     "all": 55,
+     "bytes": 5800
+    },
+    "reviews_ended": 2,
+    "with_evidence": 45,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 0
+   },
+   {
+    "story": "PRD-007",
+    "governed": 1,
+    "slice": 82,
+    "criteria": 23,
+    "answers_for": 23,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 41,
+    "files_changed": 0,
+    "pack": {
+     "targets": 8,
+     "near": 39,
+     "common": 37,
+     "all": 77,
+     "bytes": 8637
+    },
+    "reviews_ended": 2,
+    "with_evidence": 46,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 0
+   },
+   {
+    "story": "direct",
+    "governed": 0,
+    "answers_for": 52,
+    "tests_written": 6,
+    "tests_run_again": 46,
+    "pack": {
+     "all": 0,
+     "bytes": 0
+    },
+    "reviews_ended": 10,
+    "written_count": 6,
+    "files_forced_count": 0
+   }
+  ],
+  "with_evidence_at_the_end": 52,
+  "reach_after_stories": {
+   "of": 37,
+   "items_changed": 121,
+   "mean": 16.4,
+   "most": 37,
+   "least": 0,
+   "by_tier": {
+    "domain": {
+     "items": 22,
+     "mean": 17.5,
+     "median": 10,
+     "most": 37
+    },
+    "intent": {
+     "items": 14,
+     "mean": 37.0,
+     "median": 37,
+     "most": 37
+    },
+    "product": {
+     "items": 8,
+     "mean": 32.4,
+     "median": 37,
+     "most": 37
+    },
+    "system design": {
+     "items": 22,
+     "mean": 27.1,
+     "median": 37,
+     "most": 37
+    },
+    "story map": {
+     "items": 37,
+     "mean": 4.2,
+     "median": 4,
+     "most": 20
+    },
+    "UX": {
+     "items": 18,
+     "mean": 4.1,
+     "median": 4,
+     "most": 8
+    }
+   },
+   "every_tenth_item": {
+    "DOM-001": 37,
+    "DOM-011": 7,
+    "DOM-033": 36,
+    "INT-014": 37,
+    "PRD-005": 37,
+    "SYS-013": 37,
+    "SYS-035": 8,
+    "USM-005": 5,
+    "USM-015": 1,
+    "USM-031": 5,
+    "USM-044": 8,
+    "UX-008": 2,
+    "UX-018": 0
+   }
+  },
+  "reach_at_the_end": {
+   "of": 52,
+   "items_changed": 121,
+   "mean": 27.4,
+   "most": 52,
+   "least": 5,
+   "by_tier": {
+    "domain": {
+     "items": 22,
+     "mean": 28.6,
+     "median": 20.5,
+     "most": 52
+    },
+    "intent": {
+     "items": 14,
+     "mean": 52.0,
+     "median": 52,
+     "most": 52
+    },
+    "product": {
+     "items": 8,
+     "mean": 45.2,
+     "median": 51,
+     "most": 51
+    },
+    "system design": {
+     "items": 22,
+     "mean": 40.0,
+     "median": 51.5,
+     "most": 52
+    },
+    "story map": {
+     "items": 37,
+     "mean": 12.9,
+     "median": 13,
+     "most": 29
+    },
+    "UX": {
+     "items": 18,
+     "mean": 12.8,
+     "median": 13,
+     "most": 18
+    }
+   },
+   "every_tenth_item": {
+    "DOM-001": 52,
+    "DOM-011": 16,
+    "DOM-033": 51,
+    "INT-014": 52,
+    "PRD-005": 51,
+    "SYS-013": 52,
+    "SYS-035": 18,
+    "USM-005": 14,
+    "USM-015": 10,
+    "USM-031": 13,
+    "USM-044": 18,
+    "UX-008": 11,
+    "UX-018": 5
+   }
+  }
+ },
+ "trial, a file per story": {
+  "text": "story-delivery.md",
+  "layout": "own",
+  "trial": true,
+  "ears": 52,
+  "deliveries": [
+   {
+    "story": "USM-002",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 7,
+    "answers_for": 7,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "own": 5,
+    "tests_written": 7,
+    "written": [
+     "DOM-006",
+     "DOM-024",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "tests_run_again": 0,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 19,
+     "common": 37,
+     "all": 57,
+     "bytes": 6112
+    },
+    "reviews_ended": 11,
+    "with_evidence": 7
+   },
+   {
+    "story": "USM-006",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 6,
+    "answers_for": 6,
+    "answers": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "own": 4,
+    "tests_written": 6,
+    "written": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "tests_run_again": 6,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 14,
+     "common": 37,
+     "all": 52,
+     "bytes": 5467
+    },
+    "reviews_ended": 9,
+    "with_evidence": 13
+   },
+   {
+    "story": "USM-009",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-007",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-007",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "tests_run_again": 12,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 51,
+     "bytes": 5353
+    },
+    "reviews_ended": 7,
+    "with_evidence": 17
+   },
+   {
+    "story": "USM-012",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "USM-013",
+     "UX-009"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-013",
+     "UX-009"
+    ],
+    "tests_run_again": 16,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 51,
+     "bytes": 5336
+    },
+    "reviews_ended": 5,
+    "with_evidence": 19
+   },
+   {
+    "story": "USM-014",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 3,
+    "answers_for": 3,
+    "answers": [
+     "DOM-008",
+     "USM-015",
+     "USM-016"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-015",
+     "USM-016"
+    ],
+    "tests_run_again": 18,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5170
+    },
+    "reviews_ended": 5,
+    "with_evidence": 21
+   },
+   {
+    "story": "USM-017",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-007",
+     "USM-018"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-018"
+    ],
+    "tests_run_again": 20,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 11,
+     "common": 37,
+     "all": 49,
+     "bytes": 5127
+    },
+    "reviews_ended": 4,
+    "with_evidence": 22
+   },
+   {
+    "story": "USM-021",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-008",
+     "USM-022"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-022"
+    ],
+    "tests_run_again": 21,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5146
+    },
+    "reviews_ended": 4,
+    "with_evidence": 23
+   },
+   {
+    "story": "USM-023",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 1,
+    "answers_for": 1,
+    "answers": [
+     "USM-024"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-024"
+    ],
+    "tests_run_again": 22,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5173
+    },
+    "reviews_ended": 4,
+    "with_evidence": 24
+   },
+   {
+    "story": "USM-031",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 3,
+    "answers_for": 3,
+    "answers": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "own": 2,
+    "tests_written": 3,
+    "written": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "tests_run_again": 20,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 46,
+     "bytes": 4722
+    },
+    "reviews_ended": 6,
+    "with_evidence": 27
+   },
+   {
+    "story": "USM-033",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 1,
+    "answers_for": 1,
+    "answers": [
+     "USM-034"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-034"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 46,
+     "bytes": 4740
+    },
+    "reviews_ended": 5,
+    "with_evidence": 28
+   },
+   {
+    "story": "USM-035",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-024",
+     "USM-036"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-036"
+    ],
+    "tests_run_again": 24,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 7,
+     "common": 37,
+     "all": 45,
+     "bytes": 4583
+    },
+    "reviews_ended": 4,
+    "with_evidence": 29
+   },
+   {
+    "story": "USM-041",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-033",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-033",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 18,
+     "common": 37,
+     "all": 56,
+     "bytes": 5887
+    },
+    "reviews_ended": 8,
+    "with_evidence": 33
+   },
+   {
+    "story": "USM-044",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 53,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 10,
+     "common": 37,
+     "all": 48,
+     "bytes": 4971
+    },
+    "reviews_ended": 7,
+    "with_evidence": 37
+   }
+  ],
+  "after_stories": {
+   "with_evidence": [
+    "DOM-006",
+    "DOM-007",
+    "DOM-008",
+    "DOM-009",
+    "DOM-023",
+    "DOM-024",
+    "DOM-033",
+    "DOM-034",
+    "USM-003",
+    "USM-004",
+    "USM-005",
+    "USM-007",
+    "USM-008",
+    "USM-010",
+    "USM-011",
+    "USM-013",
+    "USM-015",
+    "USM-016",
+    "USM-018",
+    "USM-022",
+    "USM-024",
+    "USM-032",
+    "USM-034",
+    "USM-036",
+    "USM-042",
+    "USM-043",
+    "USM-045",
+    "USM-046",
+    "UX-002",
+    "UX-003",
+    "UX-005",
+    "UX-006",
+    "UX-008",
+    "UX-009",
+    "UX-013",
+    "UX-015",
+    "UX-017"
+   ],
+   "without_evidence": [
+    "DOM-012",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "PRD-005",
+    "PRD-006",
+    "PRD-007",
+    "PRD-008",
+    "SYS-040",
+    "SYS-041",
+    "SYS-042",
+    "SYS-043",
+    "SYS-044",
+    "UX-018"
+   ]
+  },
+  "closing": [
+   {
+    "story": "PRD-001",
+    "governed": 1,
+    "slice": 103,
+    "criteria": 23,
+    "answers_for": 23,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 34,
+    "files_changed": 1,
+    "pack": {
+     "targets": 23,
+     "near": 46,
+     "common": 37,
+     "all": 84,
+     "bytes": 9467
+    },
+    "reviews_ended": 2,
+    "with_evidence": 38,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 1
+   },
+   {
+    "story": "PRD-002",
+    "governed": 1,
+    "slice": 82,
+    "criteria": 23,
+    "answers_for": 23,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 35,
+    "files_changed": 1,
+    "pack": {
+     "targets": 8,
+     "near": 39,
+     "common": 37,
+     "all": 77,
+     "bytes": 8648
+    },
+    "reviews_ended": 2,
+    "with_evidence": 39,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 1
+   },
+   {
+    "story": "PRD-003",
+    "governed": 1,
+    "slice": 51,
+    "criteria": 5,
+    "answers_for": 5,
+    "own": 1,
+    "tests_written": 2,
+    "tests_run_again": 32,
+    "files_changed": 1,
+    "pack": {
+     "targets": 6,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5161
+    },
+    "reviews_ended": 3,
+    "with_evidence": 41,
+    "written_count": 2,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 1
+   },
+   {
+    "story": "PRD-004",
+    "governed": 1,
+    "slice": 55,
+    "criteria": 7,
+    "answers_for": 7,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 35,
+    "files_changed": 1,
+    "pack": {
+     "targets": 5,
+     "near": 15,
+     "common": 37,
+     "all": 53,
+     "bytes": 5540
+    },
+    "reviews_ended": 2,
+    "with_evidence": 42,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 1
+   },
+   {
+    "story": "PRD-005",
+    "governed": 1,
+    "slice": 56,
+    "criteria": 10,
+    "answers_for": 10,
+    "own": 1,
+    "tests_written": 2,
+    "tests_run_again": 36,
+    "files_changed": 2,
+    "pack": {
+     "targets": 5,
+     "near": 17,
+     "common": 37,
+     "all": 55,
+     "bytes": 5805
+    },
+    "reviews_ended": 4,
+    "with_evidence": 44,
+    "written_count": 2,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 2
+   },
+   {
+    "story": "PRD-006",
+    "governed": 1,
+    "slice": 56,
+    "criteria": 9,
+    "answers_for": 9,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 37,
+    "files_changed": 1,
+    "pack": {
+     "targets": 5,
+     "near": 17,
+     "common": 37,
+     "all": 55,
+     "bytes": 5800
+    },
+    "reviews_ended": 2,
+    "with_evidence": 45,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 1
+   },
+   {
+    "story": "PRD-007",
+    "governed": 1,
+    "slice": 82,
+    "criteria": 23,
+    "answers_for": 23,
+    "own": 1,
+    "tests_written": 1,
+    "tests_run_again": 41,
+    "files_changed": 1,
+    "pack": {
+     "targets": 8,
+     "near": 39,
+     "common": 37,
+     "all": 77,
+     "bytes": 8637
+    },
+    "reviews_ended": 2,
+    "with_evidence": 46,
+    "written_count": 1,
+    "governed_beyond_the_story_count": 0,
+    "files_forced_count": 1
+   },
+   {
+    "story": "direct",
+    "governed": 0,
+    "answers_for": 52,
+    "tests_written": 6,
+    "tests_run_again": 46,
+    "pack": {
+     "all": 0,
+     "bytes": 0
+    },
+    "reviews_ended": 10,
+    "written_count": 6,
+    "files_forced_count": 6
+   }
+  ],
+  "with_evidence_at_the_end": 52,
+  "reach_after_stories": {
+   "of": 37,
+   "items_changed": 121,
+   "mean": 16.4,
+   "most": 37,
+   "least": 0,
+   "by_tier": {
+    "domain": {
+     "items": 22,
+     "mean": 17.5,
+     "median": 10,
+     "most": 37
+    },
+    "intent": {
+     "items": 14,
+     "mean": 37.0,
+     "median": 37,
+     "most": 37
+    },
+    "product": {
+     "items": 8,
+     "mean": 32.4,
+     "median": 37,
+     "most": 37
+    },
+    "system design": {
+     "items": 22,
+     "mean": 27.1,
+     "median": 37,
+     "most": 37
+    },
+    "story map": {
+     "items": 37,
+     "mean": 4.2,
+     "median": 4,
+     "most": 20
+    },
+    "UX": {
+     "items": 18,
+     "mean": 4.1,
+     "median": 4,
+     "most": 8
+    }
+   },
+   "every_tenth_item": {
+    "DOM-001": 37,
+    "DOM-011": 7,
+    "DOM-033": 36,
+    "INT-014": 37,
+    "PRD-005": 37,
+    "SYS-013": 37,
+    "SYS-035": 8,
+    "USM-005": 5,
+    "USM-015": 1,
+    "USM-031": 5,
+    "USM-044": 8,
+    "UX-008": 2,
+    "UX-018": 0
+   }
+  }
+ },
+ "trial, one direct submission closes": {
+  "text": "story-delivery.md",
+  "layout": "shared",
+  "trial": true,
+  "ears": 52,
+  "deliveries": [
+   {
+    "story": "USM-002",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 7,
+    "answers_for": 7,
+    "answers": [
+     "DOM-006",
+     "DOM-024",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "own": 5,
+    "tests_written": 7,
+    "written": [
+     "DOM-006",
+     "DOM-024",
+     "USM-003",
+     "USM-004",
+     "USM-005",
+     "UX-002",
+     "UX-003"
+    ],
+    "tests_run_again": 0,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/product"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 19,
+     "common": 37,
+     "all": 57,
+     "bytes": 6112
+    },
+    "reviews_ended": 11,
+    "with_evidence": 7
+   },
+   {
+    "story": "USM-006",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 6,
+    "answers_for": 6,
+    "answers": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "own": 4,
+    "tests_written": 6,
+    "written": [
+     "DOM-008",
+     "DOM-009",
+     "USM-007",
+     "USM-008",
+     "UX-005",
+     "UX-006"
+    ],
+    "tests_run_again": 6,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 14,
+     "common": 37,
+     "all": 52,
+     "bytes": 5467
+    },
+    "reviews_ended": 9,
+    "with_evidence": 13
+   },
+   {
+    "story": "USM-009",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 54,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-007",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-007",
+     "USM-010",
+     "USM-011",
+     "UX-008"
+    ],
+    "tests_run_again": 12,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 51,
+     "bytes": 5353
+    },
+    "reviews_ended": 7,
+    "with_evidence": 17
+   },
+   {
+    "story": "USM-012",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "USM-013",
+     "UX-009"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-013",
+     "UX-009"
+    ],
+    "tests_run_again": 16,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 13,
+     "common": 37,
+     "all": 51,
+     "bytes": 5336
+    },
+    "reviews_ended": 5,
+    "with_evidence": 19
+   },
+   {
+    "story": "USM-014",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 3,
+    "answers_for": 3,
+    "answers": [
+     "DOM-008",
+     "USM-015",
+     "USM-016"
+    ],
+    "own": 2,
+    "tests_written": 2,
+    "written": [
+     "USM-015",
+     "USM-016"
+    ],
+    "tests_run_again": 18,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/order"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5170
+    },
+    "reviews_ended": 5,
+    "with_evidence": 21
+   },
+   {
+    "story": "USM-017",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-007",
+     "USM-018"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-018"
+    ],
+    "tests_run_again": 20,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/address"
+    ],
+    "pack": {
+     "targets": 3,
+     "near": 11,
+     "common": 37,
+     "all": 49,
+     "bytes": 5127
+    },
+    "reviews_ended": 4,
+    "with_evidence": 22
+   },
+   {
+    "story": "USM-021",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-008",
+     "USM-022"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-022"
+    ],
+    "tests_run_again": 21,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5146
+    },
+    "reviews_ended": 4,
+    "with_evidence": 23
+   },
+   {
+    "story": "USM-023",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 1,
+    "answers_for": 1,
+    "answers": [
+     "USM-024"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-024"
+    ],
+    "tests_run_again": 22,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/history"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 12,
+     "common": 37,
+     "all": 50,
+     "bytes": 5173
+    },
+    "reviews_ended": 4,
+    "with_evidence": 24
+   },
+   {
+    "story": "USM-031",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 3,
+    "answers_for": 3,
+    "answers": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "own": 2,
+    "tests_written": 3,
+    "written": [
+     "DOM-023",
+     "USM-032",
+     "UX-013"
+    ],
+    "tests_run_again": 20,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 46,
+     "bytes": 4722
+    },
+    "reviews_ended": 6,
+    "with_evidence": 27
+   },
+   {
+    "story": "USM-033",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 51,
+    "criteria": 1,
+    "answers_for": 1,
+    "answers": [
+     "USM-034"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-034"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 8,
+     "common": 37,
+     "all": 46,
+     "bytes": 4740
+    },
+    "reviews_ended": 5,
+    "with_evidence": 28
+   },
+   {
+    "story": "USM-035",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 49,
+    "criteria": 2,
+    "answers_for": 2,
+    "answers": [
+     "DOM-024",
+     "USM-036"
+    ],
+    "own": 1,
+    "tests_written": 1,
+    "written": [
+     "USM-036"
+    ],
+    "tests_run_again": 24,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/editor"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 7,
+     "common": 37,
+     "all": 45,
+     "bytes": 4583
+    },
+    "reviews_ended": 4,
+    "with_evidence": 29
+   },
+   {
+    "story": "USM-041",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 52,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-033",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-033",
+     "USM-042",
+     "USM-043",
+     "UX-015"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 4,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 18,
+     "common": 37,
+     "all": 56,
+     "bytes": 5887
+    },
+    "reviews_ended": 8,
+    "with_evidence": 33
+   },
+   {
+    "story": "USM-044",
+    "governed": 1,
+    "governed_beyond_the_story": [],
+    "slice": 53,
+    "criteria": 4,
+    "answers_for": 4,
+    "answers": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "own": 3,
+    "tests_written": 4,
+    "written": [
+     "DOM-034",
+     "USM-045",
+     "USM-046",
+     "UX-017"
+    ],
+    "tests_run_again": 27,
+    "files_changed": 3,
+    "files_forced": [],
+    "write_scope": [
+     "src/api",
+     "src/billing",
+     "src/catalog",
+     "src/ordering",
+     "src/ui/billing"
+    ],
+    "pack": {
+     "targets": 2,
+     "near": 10,
+     "common": 37,
+     "all": 48,
+     "bytes": 4971
+    },
+    "reviews_ended": 7,
+    "with_evidence": 37
+   }
+  ],
+  "after_stories": {
+   "with_evidence": [
+    "DOM-006",
+    "DOM-007",
+    "DOM-008",
+    "DOM-009",
+    "DOM-023",
+    "DOM-024",
+    "DOM-033",
+    "DOM-034",
+    "USM-003",
+    "USM-004",
+    "USM-005",
+    "USM-007",
+    "USM-008",
+    "USM-010",
+    "USM-011",
+    "USM-013",
+    "USM-015",
+    "USM-016",
+    "USM-018",
+    "USM-022",
+    "USM-024",
+    "USM-032",
+    "USM-034",
+    "USM-036",
+    "USM-042",
+    "USM-043",
+    "USM-045",
+    "USM-046",
+    "UX-002",
+    "UX-003",
+    "UX-005",
+    "UX-006",
+    "UX-008",
+    "UX-009",
+    "UX-013",
+    "UX-015",
+    "UX-017"
+   ],
+   "without_evidence": [
+    "DOM-012",
+    "PRD-001",
+    "PRD-002",
+    "PRD-003",
+    "PRD-004",
+    "PRD-005",
+    "PRD-006",
+    "PRD-007",
+    "PRD-008",
+    "SYS-040",
+    "SYS-041",
+    "SYS-042",
+    "SYS-043",
+    "SYS-044",
+    "UX-018"
+   ]
+  },
+  "closing": [
+   {
+    "story": "direct",
+    "governed": 0,
+    "answers_for": 52,
+    "tests_written": 15,
+    "tests_run_again": 37,
+    "pack": {
+     "all": 0,
+     "bytes": 0
+    },
+    "reviews_ended": 20,
+    "written_count": 15,
+    "files_forced_count": 0
+   }
+  ],
+  "with_evidence_at_the_end": 52,
+  "reach_at_the_end": {
+   "of": 52,
+   "items_changed": 121,
+   "mean": 31.3,
+   "most": 52,
+   "least": 14,
+   "by_tier": {
+    "domain": {
+     "items": 22,
+     "mean": 32.5,
+     "median": 25,
+     "most": 52
+    },
+    "intent": {
+     "items": 14,
+     "mean": 52.0,
+     "median": 52,
+     "most": 52
+    },
+    "product": {
+     "items": 8,
+     "mean": 46.4,
+     "median": 51,
+     "most": 51
+    },
+    "system design": {
+     "items": 22,
+     "mean": 41.9,
+     "median": 51.5,
+     "most": 52
+    },
+    "story map": {
+     "items": 37,
+     "mean": 19.2,
+     "median": 19,
+     "most": 35
+    },
+    "UX": {
+     "items": 18,
+     "mean": 19.1,
+     "median": 19,
+     "most": 23
+    }
+   },
+   "every_tenth_item": {
+    "DOM-001": 52,
+    "DOM-011": 22,
+    "DOM-033": 51,
+    "INT-014": 52,
+    "PRD-005": 51,
+    "SYS-013": 52,
+    "SYS-035": 23,
+    "USM-005": 20,
+    "USM-015": 16,
+    "USM-031": 20,
+    "USM-044": 23,
+    "UX-008": 17,
+    "UX-018": 14
+   }
+  }
+ },
+ "one step out": [
+  {
+   "story": "USM-002",
+   "one": 41,
+   "one_bytes": 4471,
+   "with_hosts": 50,
+   "with_hosts_bytes": 5352,
+   "hosts": [
+    "SYS-010",
+    "SYS-012",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-006",
+   "one": 35,
+   "one_bytes": 3630,
+   "with_hosts": 45,
+   "with_hosts_bytes": 4672,
+   "hosts": [
+    "SYS-010",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-009",
+   "one": 36,
+   "one_bytes": 3859,
+   "with_hosts": 46,
+   "with_hosts_bytes": 4901,
+   "hosts": [
+    "SYS-010",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-012",
+   "one": 35,
+   "one_bytes": 3722,
+   "with_hosts": 45,
+   "with_hosts_bytes": 4764,
+   "hosts": [
+    "SYS-010",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-014",
+   "one": 34,
+   "one_bytes": 3505,
+   "with_hosts": 44,
+   "with_hosts_bytes": 4547,
+   "hosts": [
+    "SYS-010",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-017",
+   "one": 35,
+   "one_bytes": 3741,
+   "with_hosts": 45,
+   "with_hosts_bytes": 4783,
+   "hosts": [
+    "SYS-010",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-021",
+   "one": 29,
+   "one_bytes": 2912,
+   "with_hosts": 39,
+   "with_hosts_bytes": 3954,
+   "hosts": [
+    "SYS-010",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-023",
+   "one": 30,
+   "one_bytes": 3044,
+   "with_hosts": 40,
+   "with_hosts_bytes": 4086,
+   "hosts": [
+    "SYS-010",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-031",
+   "one": 26,
+   "one_bytes": 2590,
+   "with_hosts": 36,
+   "with_hosts_bytes": 3572,
+   "hosts": [
+    "SYS-012",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-033",
+   "one": 29,
+   "one_bytes": 2983,
+   "with_hosts": 41,
+   "with_hosts_bytes": 4226,
+   "hosts": [
+    "SYS-010",
+    "SYS-012",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-035",
+   "one": 28,
+   "one_bytes": 2794,
+   "with_hosts": 38,
+   "with_hosts_bytes": 3776,
+   "hosts": [
+    "SYS-012",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-041",
+   "one": 41,
+   "one_bytes": 4318,
+   "with_hosts": 50,
+   "with_hosts_bytes": 5261,
+   "hosts": [
+    "SYS-010",
+    "SYS-014",
+    "SYS-020"
+   ]
+  },
+  {
+   "story": "USM-044",
+   "one": 28,
+   "one_bytes": 2842,
+   "with_hosts": 38,
+   "with_hosts_bytes": 3885,
+   "hosts": [
+    "SYS-014",
+    "SYS-020"
+   ]
+  }
+ ]
+}
