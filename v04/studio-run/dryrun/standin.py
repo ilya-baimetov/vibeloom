@@ -14,7 +14,7 @@ from models import Caller                                          # noqa: E402
 RATES = {"dissent": 8, "gap": 4, "concede": 40, "malformed": 5, "badcode": 50, "badtest": 25, "tool": 3, "meaning": 100, "dispute": 0}
 RATES |= {k: int(v) for k, v in (p.split("=") for p in os.environ.get("STANDIN_FAULTS", "").split(",") if p)}
 OPTIONAL = ("provenance", "container_layer", "owns", "depends_on", "constraint_type", "words", "departs_from", "separates",
-            "untestable_reason", "removed")
+            "untestable_reason", "unrealized_reason", "removed")
 TIER = {"term": "INT", "capability": "INT", "trait": "INT", "constraint": "INT", "scenario": "INT", "objective": "PRD", "key_result": "PRD",
         "metric": "PRD", "functional_requirement": "PRD", "non_functional_requirement": "PRD", "product_constraint": "PRD", "epic": "USM",
         "flow": "USM", "story": "USM", "acceptance_criterion": "USM", "bounded_context": "DOM", "aggregate": "DOM", "entity": "DOM",

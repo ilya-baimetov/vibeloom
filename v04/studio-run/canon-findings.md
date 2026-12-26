@@ -3,7 +3,7 @@
 Found on commits 7153c98 (D54) and 48cc4c4 (D55) and looked at again on 7e4524c (D56), 4105734 and 79c3870 (D57), all executed through `v04/archive/2026-12-25-d54-fixtures.py`, on
 25 December 2026. The models were stand-ins, so nothing here says how well models follow the canon. Each row was seen in a run or read in
 the pseudo-code, as the column before the last says. The last column says what became of it. D56 repaired rows 1, 14, 15 and 16, and the
-driver no longer works around those. D57 changed none of the rows. The driver now runs on 79c3870, see the last section.
+driver no longer works around those. D57 changed none of the rows. D60 settled rows 5, 8 and 9. The driver now runs on b43c2e9 (D60), see the last section.
 
 | # | Finding | Where | Consequence | Seen | On 7e4524c (D56) |
 |---|---|---|---|---|---|
@@ -335,4 +335,23 @@ test ran. It answers the finding above that one added story ends all evidence. M
 - The first try was refused in both columns, by my driver and not by the text: it held the tester to tags of tests that the handoff does not answer for. It now checks the handoff's own criteria and the files inside the write scope, and leaves the rest to the engine.
 - A baseline built after 25 December 22:03 UTC has another trace (4f886252 in place of 38ef9239 on 79c3870) with the same 46 events. One dependency of `contracts` published a new version in that hour, and `Cargo.lock` is part of the recorded scan. In the run the lock file is written by the first delivery and stands from then on.
 
-The pin stays at 79c3870 until the last of the decided changes (D59, D60) is in. Then it moves once, with the whole chain of checks.
+## On b43c2e9 (D59 and D60), the text the run is pinned to, 26 December, 00:45 UTC
+
+The pin moved once, from 79c3870 to b43c2e9, and the whole chain ran again: the port note's rules (480 single decisions and 529 pairs, 0 differences), the
+baseline (75 events, accepted, 34 items all `ok`), the replay on the published harness (the same trace, 1166ca9c), the twelve events, and four seeds of a reviewer who
+changes their mind (4 of 4 settled after 53 to 64 events). Every event ends as the protocol describes it.
+
+| | 79c3870 (D57) | fe691af (D59) | b43c2e9 (D60) |
+|---|---|---|---|
+| Baseline: human decisions, in how many batches | 14, 5 | 18, 8 | 32, 14 |
+| Added story (C3): human decisions | 1 | 3 | 8 |
+| Removed requirement (C6): human decisions | 3 | 3 | 1 |
+| All twelve events: model calls | 163 | 111 | 108 |
+
+- **The human now decides on every new item of the tiers they own (row 9), and pays for it in stops.** A child can only be written from a parent in force, so each level of the contract waits for its own batch: intent, requirements, bounded context, aggregate, entities, invariants, epic, stories, criteria, screens, interactions. That is 11 stops before the first code, where 79c3870 had 5. Entities and invariants could share one. An answer to a gap adds one more each time, 3 here. The number of stops follows from the depth of the contract. A larger contract should have about as many, with more decisions in each (read, not measured). An added story has four after the human's own edit.
+- Rewrites need fewer: what follows from an accepted change takes force once its review agrees. C6 costs one decision in place of three.
+- **A rewording that is accepted before its review now waits for it (row 5).** The same edit, accepted first: 30 of 35 items lost their status on 79c3870, none of 34 on b43c2e9. The order of review and accept no longer matters for the result.
+- **Parking is in the text (row 8).** A human writes into the item why it is not realized yet (`unrealized_reason`). Tried with a requirement outside the slice: with the reason it was `ok`, asked for nothing and drew no findings, and without it the engine asked for its realization again. `run.py park` now writes that reason as an edit, has it reviewed and records the accept. The driver's own list is gone, except on older texts. The first try showed a fault of the driver: its build order still derived a bounded context from the parked item. A second one came with it: the page from which the human accepts did not show the reasons an item states, for being untestable or for not being realized yet.
+- The dice fall differently on each commit, so the calls in the last row say no more than that D60 costs about what D59 costs.
+
+The pin moves again only if the next change (test evidence and delivery by story, together) is in the canon with a clean sweep by the end of 27 December, UTC.

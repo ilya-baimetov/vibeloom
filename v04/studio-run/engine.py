@@ -83,7 +83,7 @@ def check_fields(d, optional, where):
     v = d.get("departs_from")
     if v is not None and not (isinstance(v, dict) and all(isinstance(x, str) for p in v.items() for x in p)):
         raise Malformed(f"{where}: `departs_from` of {id} must map item IDs to decision record IDs")
-    for k in ("container_layer", "constraint_type", "untestable_reason"):
+    for k in ("container_layer", "constraint_type", "untestable_reason", "unrealized_reason"):
         if d.get(k) is not None and not isinstance(d[k], str):
             raise Malformed(f"{where}: `{k}` of {id} must be a string")
     if d.get("removed") not in (None, True, False):

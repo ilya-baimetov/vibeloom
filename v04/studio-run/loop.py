@@ -189,9 +189,12 @@ class Loop:
         return out
 
     def parked(self):
-        """The items outside the slice: nothing is derived from them in this run. The operator's `note` events name them, so the
-        trace shows when an item was parked and why. Their coverage findings stay open."""
-        out = set()
+        """The items outside the slice: nothing is derived from them in this run. The human states the reason in the item, and the
+        canon owes them nothing (`unrealized`). On a text without that rule the operator's `note` events name them, and their
+        coverage findings stay open."""
+        ns, out = self.pj.ns, set()
+        if "unrealized" in ns:
+            return ns["unrealized"](ns["live_graph"]())
         for ev in self.pj.events:
             out = (out | set(ev.get("park", []))) - set(ev.get("unpark", []))
         return out
@@ -221,7 +224,7 @@ class Loop:
         for group in needed:
             if not any(g[k].kind in group for k in out | {id}):
                 out |= {k for k in g if g[k].kind in group}
-        return [f"{k}@{ns['current'](k).revision}" for k in sorted(out - {id})]
+        return [f"{k}@{ns['current'](k).revision}" for k in sorted(out - {id} - self.parked())]
 
     def possible(self, roots, kinds, g):
         "Whether an item of one of the kinds can have all its parents among the roots. Else it waits for the build order."
@@ -306,14 +309,14 @@ class Loop:
     def next_step(self):
         "The tier and the generations of the first step of the build order that has something to do, if any."
         ns, pj = self.pj.ns, self.pj
-        live = ns["live_graph"]()
+        live, parked = ns["live_graph"](), self.parked()
         if any(s.lifecycle == "pending" for s in ns["active"]()):
             return None
         if not live and not self.tried("seed"):
             return "intent", [("seed", "agent", "intent", [], [], self.cfg.get("intent_brief"))]
         for step in self.cfg.get("build", []):
             kinds, name, new = set(step["kinds"]), f"step {step['tier']} {' '.join(step['kinds'])}", []
-            of = lambda ks: [f"{k}@{ns['current'](k).revision}" for k in sorted(live) if live[k].kind in ks]
+            of = lambda ks: [f"{k}@{ns['current'](k).revision}" for k in sorted(live) if live[k].kind in ks and k not in parked]
             if "all" in step:                   # once for all roots, and again when roots arrive that no earlier attempt had
                 name += " from all " + " ".join(step["all"])
                 had = {r.split("@")[0] for n, ev in enumerate(pj.events) if (ev.get("for") or "").startswith(name) and self.stands(n) for r in ev["roots"]}

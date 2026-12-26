@@ -79,6 +79,8 @@ def build(root, canon, harness):
     generate("derive", "prd", ["INT-003@1"], [item("PRD-late", "functional_requirement", "When a member returns a book after the day it is due, the system shall "
                                                    "show how many days late it is.", ["INT-003"], "Show a late return")], answers=asked("INT-003", "realization"))
     review("PRD-004@1")
+    if any(q["targets"] == ["PRD-004@1"] for q in pj.open_entries()):       # since D60 every new item of the tier waits for its accept
+        decide("accept", lambda q: q["targets"] == ["PRD-004@1"], "The desk needs to see it.")
     kept = "The late return is shown and not kept, so nobody can notice it later."
     say.rounds.append({"kind": "review", "argument": "Showing the days is what the capability asks for.", "agrees": False, "same_meaning": None, "gap": kept,
                        "note": "Coverage: a return is noticed later only when something keeps it."} | B)

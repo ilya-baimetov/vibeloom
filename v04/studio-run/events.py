@@ -35,9 +35,21 @@ def edit(loop, label=None):
 
 
 def park(loop, ids, reason):
-    "Items the slice does not need. The loop derives nothing from them."
-    loop.pj.do({"t": "note", "park": list(ids), "text": reason})
-    return f"parked {' '.join(ids)}"
+    """Items the slice does not need. The human states in the item why it is not realized yet (canon, M4 `coverage`): neither the
+    item nor what hangs from parked items alone owes a realization, a plan entry or a test. The statement is an edit, with its
+    review and the human's accept. An empty reason takes it back. A text without that rule gets a note, and the loop derives
+    nothing from the item."""
+    pj = loop.pj
+    if "unrealized" not in pj.ns:
+        pj.do({"t": "note", "park" if reason else "unpark": list(ids), "text": reason})
+    else:
+        if pj.read_edits():
+            return "the item files hold an open edit: take it in or undo it first"
+        view = pj.files_view()
+        pj.do({"t": "pass", "edits": {k: {f: v for f, v in view[k].items() if f != "unrealized_reason"} | ({"unrealized_reason": reason} if reason else {}) for k in ids}})
+        loop.review(pending=True)
+        decide(loop, [{"action": "accept", "targets": [k], "reason": reason or "It is realized now."} for k in ids])
+    return f"{'parked' if reason else 'taken up again'}: {' '.join(ids)}"
 
 
 def decide(loop, rows, label=None):

@@ -40,6 +40,7 @@ def _project(pj, since):
                             "gap": r.gap, "note": r.note, "latest": r is ns["latest_review"](x)}
                            for r in ns["history"]("reviews") if r.target == ns["ref"](x)],
                "runs": [{"test": o.test_id, "outcome": o.outcome} for w in runs_of(ns) for o in w.runs or [] if o.test_id in named]}
+        out |= {k: getattr(i, k) for k in ("untestable_reason", "unrealized_reason") if getattr(i, k, None)}
         return out | ({"imported": {"confidence": x.imported.confidence, "uncertainty": list(x.imported.uncertainty)}} if x.imported else {})
 
     def decision(d):
@@ -109,6 +110,8 @@ def page(view):
         for x in q["targets"] + q["refs"]:
             out.append(f"**{x['id']}@{x['revision']}{' \u2014 ' + x['title'] if x['title'] else ''}** ({x['kind'].replace('_', ' ')}, "
                        f"from {', '.join(x['derives_from']) or 'the seed'}{', relies on ' + ', '.join(x['depends_on']) if x['depends_on'] else ''}{', REMOVAL' if x['removed'] else ''})\n\n> {x['text']}\n")
+            for k, says in (("untestable_reason", "Not testable"), ("unrealized_reason", "Not realized yet")):
+                out += [f"{says}: {x[k]}\n"] if x.get(k) else []
             if x["base"]:
                 out.append(f"Before (revision {x['base']['revision']}): {x['base']['text']}\n")
             for f in x["findings"]:

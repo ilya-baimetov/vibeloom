@@ -1,9 +1,9 @@
 {
  "schema": "0.4.0",
- "change": "CHG-028",
+ "change": "CHG-029",
  "entries": [
   {
-   "id": "ATT-016",
+   "id": "ATT-017",
    "type": "report",
    "options": [
     "accept",
@@ -64,8 +64,6 @@
    ],
    "impact": [
     "DOM-001",
-    "INT-002",
-    "INT-003",
     "INT-004",
     "PRD-001",
     "PRD-002",
@@ -75,221 +73,7 @@
    ]
   },
   {
-   "id": "ATT-008",
-   "type": "dispute",
-   "options": [
-    "accept",
-    "reject",
-    "defer"
-   ],
-   "reasons": [
-    "CHG-018/reviews/1"
-   ],
-   "targets": [
-    {
-     "id": "INT-003",
-     "revision": 1,
-     "tier": "intent",
-     "kind": "capability",
-     "title": "Return a book",
-     "text": "A member returns a book, and a late return is noticed.",
-     "derives_from": [],
-     "depends_on": [],
-     "lifecycle": "current",
-     "origin": "agent",
-     "removed": false,
-     "status": "drift",
-     "base": null,
-     "decision": {
-      "id": "DEC-003",
-      "by": "human",
-      "action": "accept",
-      "entry_id": "ATT-003",
-      "redirect": [],
-      "reason": "This is the library I run."
-     },
-     "findings": [],
-     "reviews": [
-      {
-       "key": "CHG-005/reviews/0",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": true,
-       "same_meaning": null,
-       "gap": null,
-       "note": "It follows from its parents.",
-       "latest": false
-      },
-      {
-       "key": "CHG-015/reviews/0",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": true,
-       "same_meaning": null,
-       "gap": "A late return is noticed: no child says what happens then.",
-       "note": "It follows from its parents.",
-       "latest": false
-      },
-      {
-       "key": "CHG-018/reviews/0",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": false,
-       "same_meaning": null,
-       "gap": "The late return is shown and not kept, so nobody can notice it later.",
-       "note": "Coverage: showing the days late once does not make a late return noticed.",
-       "latest": false
-      },
-      {
-       "key": "CHG-018/reviews/1",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": false,
-       "same_meaning": null,
-       "gap": "The late return is shown and not kept, so nobody can notice it later.",
-       "note": "Coverage: a return is noticed later only when something keeps it.",
-       "latest": true
-      }
-     ],
-     "runs": []
-    }
-   ],
-   "refs": [],
-   "near": [
-    {
-     "id": "PRD-002",
-     "revision": 1,
-     "kind": "functional_requirement",
-     "title": "Close a loan",
-     "text": "When a member returns a book, the system shall close the loan."
-    },
-    {
-     "id": "PRD-004",
-     "revision": 1,
-     "kind": "functional_requirement",
-     "title": "Show a late return",
-     "text": "When a member returns a book after the day it is due, the system shall show how many days late it is."
-    }
-   ],
-   "impact": [
-    "DOM-001",
-    "INT-003",
-    "PRD-001",
-    "PRD-002",
-    "PRD-003",
-    "PRD-004",
-    "USM-001"
-   ]
-  },
-  {
-   "id": "ATT-009",
-   "type": "gap",
-   "options": [
-    "accept",
-    "reject",
-    "defer"
-   ],
-   "reasons": [
-    "CHG-018/reviews/1"
-   ],
-   "targets": [
-    {
-     "id": "INT-003",
-     "revision": 1,
-     "tier": "intent",
-     "kind": "capability",
-     "title": "Return a book",
-     "text": "A member returns a book, and a late return is noticed.",
-     "derives_from": [],
-     "depends_on": [],
-     "lifecycle": "current",
-     "origin": "agent",
-     "removed": false,
-     "status": "drift",
-     "base": null,
-     "decision": {
-      "id": "DEC-003",
-      "by": "human",
-      "action": "accept",
-      "entry_id": "ATT-003",
-      "redirect": [],
-      "reason": "This is the library I run."
-     },
-     "findings": [],
-     "reviews": [
-      {
-       "key": "CHG-005/reviews/0",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": true,
-       "same_meaning": null,
-       "gap": null,
-       "note": "It follows from its parents.",
-       "latest": false
-      },
-      {
-       "key": "CHG-015/reviews/0",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": true,
-       "same_meaning": null,
-       "gap": "A late return is noticed: no child says what happens then.",
-       "note": "It follows from its parents.",
-       "latest": false
-      },
-      {
-       "key": "CHG-018/reviews/0",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": false,
-       "same_meaning": null,
-       "gap": "The late return is shown and not kept, so nobody can notice it later.",
-       "note": "Coverage: showing the days late once does not make a late return noticed.",
-       "latest": false
-      },
-      {
-       "key": "CHG-018/reviews/1",
-       "model": "model-b",
-       "family": "family-b",
-       "agrees": false,
-       "same_meaning": null,
-       "gap": "The late return is shown and not kept, so nobody can notice it later.",
-       "note": "Coverage: a return is noticed later only when something keeps it.",
-       "latest": true
-      }
-     ],
-     "runs": []
-    }
-   ],
-   "refs": [],
-   "near": [
-    {
-     "id": "PRD-002",
-     "revision": 1,
-     "kind": "functional_requirement",
-     "title": "Close a loan",
-     "text": "When a member returns a book, the system shall close the loan."
-    },
-    {
-     "id": "PRD-004",
-     "revision": 1,
-     "kind": "functional_requirement",
-     "title": "Show a late return",
-     "text": "When a member returns a book after the day it is due, the system shall show how many days late it is."
-    }
-   ],
-   "impact": [
-    "DOM-001",
-    "INT-003",
-    "PRD-001",
-    "PRD-002",
-    "PRD-003",
-    "PRD-004",
-    "USM-001"
-   ]
-  },
-  {
-   "id": "ATT-015",
+   "id": "ATT-016",
    "type": "held",
    "options": [
     "reject",
@@ -320,7 +104,7 @@
       "text": "When a member borrows a book, the system shall record the loan with the day it is due."
      },
      "decision": {
-      "id": "DEC-009",
+      "id": "DEC-010",
       "by": "human",
       "action": "accept",
       "entry_id": null,
@@ -372,7 +156,7 @@
    ]
   },
   {
-   "id": "ATT-013",
+   "id": "ATT-014",
    "type": "proposal",
    "options": [
     "accept",
@@ -408,7 +192,7 @@
      "findings": [],
      "reviews": [
       {
-       "key": "CHG-025/reviews/0",
+       "key": "CHG-026/reviews/0",
        "model": "model-b",
        "family": "family-b",
        "agrees": true,
@@ -447,7 +231,7 @@
    ]
   },
   {
-   "id": "ATT-012",
+   "id": "ATT-013",
    "type": "approval",
    "options": [
     "accept",
@@ -477,17 +261,17 @@
      "status": "unverified",
      "base": null,
      "decision": {
-      "id": "DEC-008",
+      "id": "DEC-009",
       "by": "human",
       "action": "defer",
-      "entry_id": "ATT-012",
+      "entry_id": "ATT-013",
       "redirect": [],
       "reason": "After the story map is settled."
      },
      "findings": [],
      "reviews": [
       {
-       "key": "CHG-022/reviews/0",
+       "key": "CHG-023/reviews/0",
        "model": "model-b",
        "family": "family-b",
        "agrees": true,
@@ -546,7 +330,213 @@
    ]
   },
   {
+   "id": "ATT-009",
+   "type": "dispute",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "CHG-019/reviews/1"
+   ],
+   "targets": [
+    {
+     "id": "INT-003",
+     "revision": 1,
+     "tier": "intent",
+     "kind": "capability",
+     "title": "Return a book",
+     "text": "A member returns a book, and a late return is noticed.",
+     "derives_from": [],
+     "depends_on": [],
+     "lifecycle": "current",
+     "origin": "agent",
+     "removed": false,
+     "status": "drift",
+     "base": null,
+     "decision": {
+      "id": "DEC-003",
+      "by": "human",
+      "action": "accept",
+      "entry_id": "ATT-003",
+      "redirect": [],
+      "reason": "This is the library I run."
+     },
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-005/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": null,
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-015/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": "A late return is noticed: no child says what happens then.",
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-019/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: showing the days late once does not make a late return noticed.",
+       "latest": false
+      },
+      {
+       "key": "CHG-019/reviews/1",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: a return is noticed later only when something keeps it.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "PRD-002",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Close a loan",
+     "text": "When a member returns a book, the system shall close the loan."
+    },
+    {
+     "id": "PRD-004",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Show a late return",
+     "text": "When a member returns a book after the day it is due, the system shall show how many days late it is."
+    }
+   ],
+   "impact": [
+    "INT-003",
+    "PRD-002",
+    "PRD-004"
+   ]
+  },
+  {
    "id": "ATT-010",
+   "type": "gap",
+   "options": [
+    "accept",
+    "reject",
+    "defer"
+   ],
+   "reasons": [
+    "CHG-019/reviews/1"
+   ],
+   "targets": [
+    {
+     "id": "INT-003",
+     "revision": 1,
+     "tier": "intent",
+     "kind": "capability",
+     "title": "Return a book",
+     "text": "A member returns a book, and a late return is noticed.",
+     "derives_from": [],
+     "depends_on": [],
+     "lifecycle": "current",
+     "origin": "agent",
+     "removed": false,
+     "status": "drift",
+     "base": null,
+     "decision": {
+      "id": "DEC-003",
+      "by": "human",
+      "action": "accept",
+      "entry_id": "ATT-003",
+      "redirect": [],
+      "reason": "This is the library I run."
+     },
+     "findings": [],
+     "reviews": [
+      {
+       "key": "CHG-005/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": null,
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-015/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": true,
+       "same_meaning": null,
+       "gap": "A late return is noticed: no child says what happens then.",
+       "note": "It follows from its parents.",
+       "latest": false
+      },
+      {
+       "key": "CHG-019/reviews/0",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: showing the days late once does not make a late return noticed.",
+       "latest": false
+      },
+      {
+       "key": "CHG-019/reviews/1",
+       "model": "model-b",
+       "family": "family-b",
+       "agrees": false,
+       "same_meaning": null,
+       "gap": "The late return is shown and not kept, so nobody can notice it later.",
+       "note": "Coverage: a return is noticed later only when something keeps it.",
+       "latest": true
+      }
+     ],
+     "runs": []
+    }
+   ],
+   "refs": [],
+   "near": [
+    {
+     "id": "PRD-002",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Close a loan",
+     "text": "When a member returns a book, the system shall close the loan."
+    },
+    {
+     "id": "PRD-004",
+     "revision": 1,
+     "kind": "functional_requirement",
+     "title": "Show a late return",
+     "text": "When a member returns a book after the day it is due, the system shall show how many days late it is."
+    }
+   ],
+   "impact": [
+    "INT-003",
+    "PRD-002",
+    "PRD-004"
+   ]
+  },
+  {
+   "id": "ATT-011",
    "type": "approval",
    "options": [
     "accept",
@@ -578,7 +568,7 @@
      "findings": [],
      "reviews": [
       {
-       "key": "CHG-020/reviews/0",
+       "key": "CHG-021/reviews/0",
        "model": "model-b",
        "family": "family-b",
        "agrees": false,
@@ -588,7 +578,7 @@
        "latest": false
       },
       {
-       "key": "CHG-020/reviews/1",
+       "key": "CHG-021/reviews/1",
        "model": "model-b",
        "family": "family-b",
        "agrees": false,
@@ -632,7 +622,7 @@
    ]
   },
   {
-   "id": "ATT-011",
+   "id": "ATT-012",
    "type": "dispute",
    "options": [
     "accept",
@@ -640,7 +630,7 @@
     "defer"
    ],
    "reasons": [
-    "CHG-020/reviews/1"
+    "CHG-021/reviews/1"
    ],
    "targets": [
     {
@@ -664,7 +654,7 @@
      "findings": [],
      "reviews": [
       {
-       "key": "CHG-020/reviews/0",
+       "key": "CHG-021/reviews/0",
        "model": "model-b",
        "family": "family-b",
        "agrees": false,
@@ -674,7 +664,7 @@
        "latest": false
       },
       {
-       "key": "CHG-020/reviews/1",
+       "key": "CHG-021/reviews/1",
        "model": "model-b",
        "family": "family-b",
        "agrees": false,
@@ -729,7 +719,5 @@
  ],
  "unsubmitted": {},
  "record_findings": [],
- "digest": [
-  "PRD-004@1"
- ]
+ "digest": []
 }

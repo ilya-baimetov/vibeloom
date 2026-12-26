@@ -6,7 +6,7 @@
     python3 run.py entries FOLDER [--json]                the open entries, as a page for the human or as the canon's projection
     python3 run.py decide FOLDER FILE [--label L]         the human's decisions, a JSON list (events.py `decide`)
     python3 run.py edit FOLDER [--label L]                takes in the human's edits of the item files
-    python3 run.py park FOLDER --reason TEXT ID...        items the slice does not need
+    python3 run.py park FOLDER --reason TEXT ID...        items the slice does not need (an empty TEXT takes them up again)
     python3 run.py upward FOLDER TIER --brief TEXT ROOT... [--label L]
     python3 run.py hotfix FOLDER (--report FILE | --files DIR [--delete PATH]...) [--label L]
     python3 run.py sheet FOLDER LABEL [--json]            the record sheet of the baseline or of an event

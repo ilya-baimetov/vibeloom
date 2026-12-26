@@ -1,6 +1,6 @@
 # Engine port of Studio
 
-Status: draft of 25 December 2026, for Ilya's approval before Freeze A. Canon commit: 79c3870 (to be replaced by the frozen one).
+Status: draft of 26 December 2026, for Ilya's approval before Freeze A. Canon commit: b43c2e9.
 
 No VibeLoom engine is built yet. This note says how Studio meets the engine in the simulated run: which files it reads, what it
 may write, and how a test calls it. It settles form alone. What Studio shows, asks and refuses beyond this note follows from the
@@ -44,6 +44,8 @@ An entry has these fields:
 A target has `id`, `revision`, `tier`, `kind`, `title`, `text`, `derives_from`, `depends_on`, `lifecycle` (`pending` or `current`), `origin`,
 `removed` (true where the revision removes the item), `status` (`ok`, `unverified` or `drift`), `base` (the revision it replaces, or
 null), `decision` (the last decision on it, or null), `findings`, `reviews` and `runs`. An item can be the target of two entries.
+Where a revision states why its item cannot be tested or is not realized yet, the target also has `untestable_reason` or
+`unrealized_reason`. No fixture holds either.
 
 ## 3. A decision
 
