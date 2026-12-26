@@ -348,7 +348,7 @@ changes their mind (4 of 4 settled after 53 to 64 events). Every event ends as t
 | Removed requirement (C6), disputes left out | 3 | 3 | 1 |
 | All twelve events: model calls, with the stand-ins' usual faults | 163 | 111 | 108 |
 
-Corrected at 01:35 UTC. An earlier version gave 18 decisions for the baseline on D59 and 32 on D60, and 3 and 8 for the added story. Those runs had the stand-ins' dissents and gaps switched on. Another commit
+Corrected the same night. An earlier version gave 18 decisions for the baseline on D59 and 32 on D60, and 3 and 8 for the added story. Those runs had the stand-ins' dissents and gaps switched on. Another commit
 changes every prompt and so the dice, and all of the difference between D57 and D59 was disputes. D59 costs the human nothing. With the usual faults the baseline on b43c2e9 takes 32 decisions in 14 batches.
 
 - **The human now decides on every new item of the tiers they own (row 9), and pays for it in stops.** A child can only be written from a parent in force, so each level of the contract waits for its own batch: intent, requirements, bounded context, aggregate, entities, invariants, epic, stories, criteria, screens, interactions. That is 11 stops before the first code, where 79c3870 had 5. Entities and invariants could share one. An answer to a gap adds one more each time, 3 in the run with the usual faults. The number of stops follows from the depth of the contract. A larger contract should have about as many, with more decisions in each (read, not measured). An added story has three after the human's own edit.
@@ -359,7 +359,7 @@ changes every prompt and so the dice, and all of the difference between D57 and 
 
 The pin moves again only if the next change (test evidence and delivery by story, together) is in the canon with a clean sweep by the end of 27 December, UTC.
 
-## Rehearsal on the settings of the real run, 26 December, 01:05 UTC
+## Rehearsal on the settings of the real run, 26 December, 01:00 UTC
 
 The dry run uses a made-up project whose stand-ins know its layout. The first rehearsal on the settings of the run showed three gaps that this had hidden.
 
@@ -373,12 +373,12 @@ The dry run uses a made-up project whose stand-ins know its layout. The first re
 - For the canon: M3 says that provenance is attached to the items it informs, and no completion criterion asks for it. An author can leave a seed document behind in silence. A check that each file of the seed is named by at least one item would find it at the intent, where it costs one review.
 - The baseline (1166ca9c) and the eight events compared (the six changes, F1 and F5) have the same traces as before these changes.
 
-## Two rules for tables that compare commits, 26 December, 01:50 UTC
+## Two rules for tables that compare commits, 26 December
 
 1. A table says whether the stand-ins' faults were on. Between two commits only a run without them shows what a rule does, because another commit changes every prompt and so the dice.
 2. Human decisions are counted by the entry they answer (`sheet.py` does it). Accepts of new items are the price of the rule on authority. Disputes are the price of the reviewers.
 
-## A trial of the next text (test evidence and delivery by story, joined at b2be87d), 26 December, 01:45 UTC
+## A trial of the next text (test evidence and delivery by story, joined at b2be87d), 26 December
 
 This is not canon, and the text has changed since. Usual faults on. The driver needed one repair: its list of governing items could name a component twice, and the engine refused the handoff.
 
