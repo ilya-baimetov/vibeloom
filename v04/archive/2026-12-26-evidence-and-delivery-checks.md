@@ -40,7 +40,7 @@ These parts are cut. The sweeps found them: an edit that takes one away passed e
 | `shown` | The comparison of the two lengths | Each row of `says` now has one entry for every item it holds, so rows of a statement that says more or less differ |
 | `kept` | The whole function. `run` asks `reaches` itself | Its one condition beyond `reaches` left out the tests of a changed file, and those are the submission's own (`overlay`) |
 | `proves` | The restriction to live items | Every caller asks for live items |
-| `scope` | The pack's targets and common items among those a story may link to | The targets are in the slice. Of the common items a signature can realize only an interface, and one outside the slice belongs to a component that the story has nothing to do with. This cut is the one that changes an outcome: such a link is now refused, and a case says so |
+| `scope` | The pack's targets and common items among those a story may link to | The targets are in the slice. Of the common items a signature can realize only an interface, and one outside the slice belongs to a component that the story has nothing to do with. This cut is the one that changes an outcome: such a link is now refused, and a case says so. It went one state too far, see section 7 |
 | `submission_findings` | `artifact` among the types of finding that count whoever caused them | No item change may leave an accepted file without its one owner (`guards`), so such a finding is always new |
 | `matches` | The test that the items of a refused work are live, and that its handoff exists | What is captured now holds no item that is gone. Delegated work without a handoff is asked for nothing |
 
@@ -103,3 +103,15 @@ The D60 note argued one more survivor of `failures` with "a submission has one c
 - Build item 54 stays open, as ruled.
 - The two idioms for a term now differ: `says` asks whether the item uses it, `rests` and `capture` name the kind as well. The kind could go there too, with the next change of either.
 - Not run: another model, and Studio on this text.
+
+## 7. After D61: an interface of another component
+
+D61 took the text above into the canon. Reading its methodology against the pseudo-code showed one defect, and it comes from my cut in `scope`.
+
+- **State.** The code of a component realizes an interface of another component. The interface moved there after the code was written, or earlier work covered both components, by a handoff or a direct fix.
+- **What D61 does.** The handoff of that component, or of its story, may not give the signature to another interface or delete the file. The work is refused with "refresh", though the handoff is current, and a new handoff of the same items is refused again. The way out is a handoff that governs the interface too, or a direct fix. The canon of D60 took the work.
+- **Why.** M2 counts the items that the signatures in the write scope realize among a handoff's near items, and M7 lets the work link them. For a handoff every interface is a common item, and `pack.near` leaves out what is common. I had argued that an interface outside the slice has nothing to do with the work. The signatures that the handoff holds say otherwise here.
+- **Repair.** `scope` counts the common items that the handoff's own signatures realize. One line more, written by `2026-12-26-d61-moved-interface.py`. A story still cannot claim an interface of an unrelated component.
+- **Runs.** 504 of 504 cases, three of them new, and D61 fails all three. Three named edits of the line fail a case. `scope` swept with seeds 1 and 2: 66 token edits, none survives, and 82 node edits, one survives. It leaves out the first common item. A pack lists them by ID, so the first is a bounded context, a requirement, an intent item or the container, and an interface only in a project that has none of the first three and an interface older than its container. All 441 named edits and the 161 edits of the harness fail a case.
+
+One sentence of the methodology says less than the pseudo-code, and the ideation thread corrects it. M2 Slice: a handoff's slice adds "the items that realize its governing items and the items those depend on". The slice also holds the basis of these. Built: a criterion of the story depends on an invariant, and the invariant's aggregate changes. The handoff is no longer current, as it should be, and the sentence does not say so.
