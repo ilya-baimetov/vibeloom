@@ -864,9 +864,10 @@ def case_a_refused_delivery_is_answered_by_a_new_handoff_that_governs_its_items(
     s = e.submit({_LIB: "1"}, under=old, tests=_T_ONE, failing=("t_one",), expect="reject")
     q, = e.log[-1].requests
     assert q.kind == "handoff" and q in ns["outstanding"]()
+    other = e.submit({"src/a/lib.rs": "1"})
     new, both = _hand(e, "USM-002"), _hand(e, "USM-002", "USM-004")
     for v, answers in ((new, True), (both, True), (old, False), (_hand(e, "PRD-001"), False), (_hand(e, "USM-004"), False),
-                       (s, False), (e.submit({"src/a/lib.rs": "1"}), False)):
+                       (s, False), (other, False)):
         assert ns["matches"](q, v) is answers
     e.change("USM-003", "When a user saves a contact, the system shall show it first.")
     assert not ns["matches"](q, new) and ns["matches"](q, _hand(e, "USM-002")) and q not in ns["outstanding"]()
@@ -1020,6 +1021,17 @@ def case_outcomes_rest_on_what_the_submission_check_read(e):
     before = now()
     ns["lines"] = lambda: [_but(c, checks=c.checks + [later]) if c.entry_tier == "code" else c for c in lines()]
     assert before[1] == 1 and now() == before
+
+
+def case_a_failure_counts_for_the_first_item_of_the_project(e):
+    """D58, in the canon as well: the invariant with the lowest ID of the project fails its test in work that changes
+    nothing, and the failure counts."""
+    ns = e.ns
+    e.add("DOM-002", "aggregate", ["DOM-001"])
+    e.add("DOM-000", "invariant", ["DOM-002"], "The aggregate shall hold one address.")
+    e.submit({_LIB: "1"}, tests={_REQ: [("t_rule", [_LIB], ["ears:DOM-000"])]})
+    e.submit({}, failing=("t_rule",), expect="reject")
+    assert e.log[-1].checks[0].inputs[0].id == "DOM-000" and len(ns["failures"](ns["current"]("DOM-000"))) == 1
 
 
 def case_a_criterion_written_after_a_delivery_begins_without_evidence(e):
