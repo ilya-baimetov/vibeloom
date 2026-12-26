@@ -3,8 +3,8 @@
     python3 -B v04/archive/2026-12-26-d61-moved-interface.py {v04} {out}
     python3 -B {out}/moved-interface-fixtures.py {out}/moved-interface.md
 
-The first writes `moved-interface.md` (the implementation) and `moved-interface-fixtures.py` (the harness with the cases
-below). M2 counts the items that the signatures in a handoff's write scope realize among its near items, and M7 lets the
+The first writes `moved-interface.md` (the implementation), `moved-interface-methodology.md` (one sentence of M2 made
+exact, by the ideation thread) and `moved-interface-fixtures.py` (the harness with the cases below). M2 counts the items that the signatures in a handoff's write scope realize among its near items, and M7 lets the
 work link them. An interface is a common item of every handoff, and `pack.near` leaves out what is common. So D61 refused
 the work with "refresh" where a component's code realizes an interface of another component, because the interface moved
 there or because earlier work covered both, and a new handoff of the component met the same refusal. The canon of D60
@@ -20,6 +20,15 @@ MOVED = [(
     "        allowed = need | {t.id for t in expected + h.pack.near if in_force([t]) and not is_ears(g[t.id])}\n",
     "        own = [t for t in h.pack.common if any(t.id in d.realizes for d in h.signatures)]\n"
     "        allowed = need | {t.id for t in expected + h.pack.near + own if in_force([t]) and not is_ears(g[t.id])}\n",
+)]
+
+# M2 Slice: the slice holds the basis of what a handoff adds as well (`generation_basis` captures it). Built by the
+# checks thread: a criterion of the story depends on an invariant, the invariant's aggregate changes, and the handoff
+# is no longer current
+METHODOLOGY = [(
+    "A handoff's slice adds the items that realize its governing items and the items those depend on.",
+    "A handoff's slice adds the items that realize its governing items and the items those depend on, with the basis "
+    "of both.",
 )]
 
 CASES = r'''
@@ -98,6 +107,8 @@ def main(v04, out):
     read = lambda path: path.read_text(encoding="utf-8")
     text = delivery.apply(read(v04 / "vibeloom-implementation.md"), MOVED)
     (out / "moved-interface.md").write_text(text, encoding="utf-8")
+    (out / "moved-interface-methodology.md").write_text(
+        delivery.apply(read(v04 / "vibeloom-methodology.md"), METHODOLOGY), encoding="utf-8")
     harness = delivery.with_cases(read(HERE / "2026-12-25-d54-fixtures.py"), CASES)
     (out / "moved-interface-fixtures.py").write_text(harness, encoding="utf-8")
 

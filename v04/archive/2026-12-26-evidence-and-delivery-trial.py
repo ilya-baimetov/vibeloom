@@ -1,5 +1,6 @@
 """The change that D61 took (decision register): test evidence that rests on what an item says, and stories delivered
-alone, as one change. The canon of D61 and its harness are what this script writes from the files of D60 (commit e75da65).
+alone, as one change. The canon of D61 and its harness are what this script writes from the files of D60 (commit e75da65),
+followed by `2026-12-26-d61-moved-interface.py`, a repair found after D61 went in.
 
     python3 -B v04/archive/2026-12-26-evidence-and-delivery-trial.py {v04} {out}
     python3 -B {out}/evidence-and-delivery-fixtures.py {out}/evidence-and-delivery.md

@@ -9671,6 +9671,54 @@ def case_a_changed_build_file_waits_for_a_build_of_the_code_beside_it(e):
         e.submit({f"src/a/{name}": None}, ci_evidence=None, expect=None)
 
 
+def case_a_component_lets_go_of_an_interface_that_moved(e):
+    """I7 `scope`: an interface moves to another component. The one that had it still has the code. Its own handoff and
+    that of its story may give the signature to another interface or delete the file."""
+    other, path, sig = "src/b/add.rs", "src/b/list.rs", e.ns["sig"]
+    listed = lambda k: [sig("b::add", other, "pub fn add()", ["SYS-006"]), sig("b::list", path, "pub fn list()", [k])]
+    work = [("SYS-004", {path: "2"}, listed("SYS-006")), ("USM-002", {path: "2"}, listed("SYS-006")),
+            ("SYS-004", {path: None}, listed("SYS-006")[:1])]
+    for root, files, declared in work:
+        o = project(e.source)
+        e.others.append(o)
+        o.add("SYS-005", "interface", ["SYS-004"])
+        o.add("SYS-006", "interface", ["SYS-004"])
+        o.submit({other: "1", path: "1"}, under=_hand(o, "SYS-004"), declared=listed("SYS-005"))
+        o.change("SYS-005", "Served by the other component.", parents=["SYS-002"])
+        h = _hand(o, root)
+        ids = lambda items: {t.id for t in items}
+        assert "SYS-005" in ids(h.pack.common) - ids(h.pack.near) - ids(h.slice.items)
+        assert [d.realizes for d in h.signatures] == [["SYS-006"], ["SYS-005"]]
+        o.submit({other: "1", **files}, under=h, declared=declared)
+
+
+def case_a_component_lets_go_of_an_interface_of_another_one(e):
+    """I7 `scope`: nothing moved. A handoff of two components, or a direct fix, had one of them realize an interface of
+    the other. The handoff of that one alone may give the signature to an interface of its own."""
+    path = "src/b/list.rs"
+    listed = lambda o, k: [o.ns["sig"]("b::list", path, "pub fn list()", [k])]
+    for fix in (False, True):
+        o = project(e.source)
+        e.others.append(o)
+        o.add("SYS-006", "interface", ["SYS-004"])
+        o.submit({path: "1"}, under=None if fix else _hand(o, "SYS-002", "SYS-004"), declared=listed(o, "SYS-003"))
+        o.submit({path: "2"}, under=_hand(o, "SYS-004"), declared=listed(o, "SYS-006"))
+
+
+def case_a_moved_interface_that_changes_again_needs_a_new_handoff(e):
+    """I7 `scope`: the interface that a component's code still realizes changes after the handoff was drawn. The work
+    read it as it was and is refused, and a new handoff takes the work."""
+    path, sig = "src/b/list.rs", e.ns["sig"]
+    e.add("SYS-005", "interface", ["SYS-004"])
+    e.submit({path: "1"}, under=_hand(e, "SYS-004"), declared=[sig("b::list", path, "pub fn list()", ["SYS-005"])])
+    e.change("SYS-005", "Served by the other component.", parents=["SYS-002"])
+    h = _hand(e, "SYS-004")
+    e.change("SYS-005", "Served by the other component, page by page.")
+    e.submit({path: None}, under=h, declared=[], expect="reject")
+    assert _refused(e) == ["refresh"]
+    e.submit({path: None}, under=_hand(e, "SYS-004"), declared=[])
+
+
 def run(source, stop=False, limit=0):
     """Run every case on the implementation text: [(name, error or None)].
 
@@ -9698,13 +9746,17 @@ def run(source, stop=False, limit=0):
 
 # label -> (text in the implementation file, replacement)
 NAMED = {
+    "D61: a story may realize what its slice holds and not what its pack shows": (
+        "for t in expected + h.pack.near + own if in_force([t])", "for t in expected + own if in_force([t])"),
+    "D61: a component cannot let go of an interface that moved": (
+        "for t in expected + h.pack.near + own if in_force([t])", "for t in expected + h.pack.near if in_force([t])"),
+    "D61: a story may realize every interface that its pack shows": (
+        "for t in h.pack.common if any(t.id in d.realizes for d in h.signatures)]", "for t in h.pack.common]"),
     "joined trial: a direct fix answers for every test it runs": (
         "{k for k in mine if is_ears(g[k])}", "{k for t in s.tests for k in tags(t,\"ears\") if k in g}"),
     "joined trial: work under a handoff answers for what it writes as well": (
         "    need = set(h.criteria) & g.keys() if h else {k for k in mine if is_ears(g[k])}\n",
         "    need = {k for k in mine if is_ears(g[k])} | (set(h.criteria) & g.keys() if h else set())\n"),
-    "joined trial: a story may realize what its slice holds and not what its pack shows": (
-        "for t in expected + h.pack.near if in_force([t])", "for t in expected if in_force([t])"),
     "joined trial: a handoff proves its governing items alone": (
         "    below = closure(ids,realizing)\n", "    below = set(ids)\n"),
     "joined trial: a handoff proves one step down": (

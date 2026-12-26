@@ -738,7 +738,8 @@ def scope(s,h,a,b,g,replan):
         return ids,need,None
     if h:
         expected = h.slice.items
-        allowed = need | {t.id for t in expected + h.pack.near if in_force([t]) and not is_ears(g[t.id])}
+        own = [t for t in h.pack.common if any(t.id in d.realizes for d in h.signatures)]
+        allowed = need | {t.id for t in expected + h.pack.near + own if in_force([t]) and not is_ears(g[t.id])}
         if not slice_current(h,g,a) or not cited <= ids_of(expected) or not mine <= allowed:
             emit("graph","block","refresh",s)
             return ids,need,None
