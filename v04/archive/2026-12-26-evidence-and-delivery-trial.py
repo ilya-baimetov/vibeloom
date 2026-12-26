@@ -104,8 +104,9 @@ CUT = [(
     "    below = closure(set(ids) & g.keys(),realizing)\n",
     "    below = closure(ids,realizing)\n",
 ), (
-    # `scope`: the items that a handoff's pack targets are in its slice (`generation_basis`), and what a handoff's pack
-    # holds in common is terms and constraints, which no signature realizes
+    # `scope`: the items that a handoff's pack targets are in its slice (`generation_basis`). Of what the pack holds in
+    # common a signature can realize only interfaces, and one outside the slice is of a component the work has nothing
+    # to do with. So this cut refuses a link that the text before it took
     "        shown = h.pack.near + h.pack.common + h.pack.targets\n"
     "        allowed = need | {t.id for t in expected + shown if",
     "        allowed = need | {t.id for t in expected + h.pack.near if",
@@ -128,10 +129,6 @@ OWN = [(
     # A handoff is asked for work that had one: delegated work without a handoff is asked for nothing (`check_submission`)
     "            return (isinstance(v,handoff) and v.work_id != u.ref and h is not None\n",
     "            return (isinstance(v,handoff) and v.work_id != u.ref\n",
-), (
-    # The request for a plan entry is open while the plan has none, so only a changed plan can bring one
-    "            return plan_changed(v,a) and t.id in planned(g,b,[])\n",
-    "            return t.id in planned(g,b,[])\n",
 )]
 
 # The implementation's sentence above the functions

@@ -23,7 +23,7 @@ Each was built as a state, reported to the ideation thread and repaired in the s
 | 9 | An item changes its meaning, and a direct fix elsewhere runs the whole suite | The old test proved the new meaning, because repair 6 excused only the tests a fix has to run | A direct fix answers for the items whose tests or links it changes |
 | 10 | A criterion loses the rule it depends on. The story next door has code that the criterion's test runs on | The story next door was refused until the criterion was repaired, though it governs neither item. The check took the items of every test that the work ran as its own | A finding that stood before the work counts against it where it names an item of the work's slice. The criterion's own story and a direct fix on the shared code stay refused |
 
-These parts are cut, because no state can tell the text with them from the text without them. The sweeps found them: an edit that takes one away passed every case, and no case could be written that would catch it.
+These parts are cut. The sweeps found them: an edit that takes one away passed every case. With one exception, marked below, no state can tell the text with them from the text without them.
 
 | Function | Cut | Why it decided nothing |
 |---|---|---|
@@ -34,9 +34,9 @@ These parts are cut, because no state can tell the text with them from the text 
 | `shown` | The comparison of the two lengths | Each row of `says` now has one entry for every item it holds, so rows of a statement that says more or less differ |
 | `kept` | The whole function. `run` asks `reaches` itself | Its one condition beyond `reaches` left out the tests of a changed file, and those are the submission's own (`overlay`) |
 | `proves` | The restriction to live items | Every caller asks for live items |
-| `scope` | The pack's targets and common items among those a story may link to | The targets are in the slice, which is asked before. The common items are terms and constraints, which no signature realizes |
+| `scope` | The pack's targets and common items among those a story may link to | The targets are in the slice. Of the common items a signature can realize only an interface, and one outside the slice belongs to a component that the story has nothing to do with. This cut is the one that changes an outcome: such a link is now refused, and a case says so |
 | `submission_findings` | `artifact` among the types of finding that count whoever caused them | No item change may leave an accepted file without its one owner (`guards`), so such a finding is always new |
-| `matches` | The test that the items of a refused work are live, that its handoff exists, and that the plan changed | What is captured now holds no item that is gone. Delegated work without a handoff is asked for nothing. The request for a plan entry is open only while the plan has none |
+| `matches` | The test that the items of a refused work are live, and that its handoff exists | What is captured now holds no item that is gone. Delegated work without a handoff is asked for nothing |
 
 The last two rows are lines of the canon that the change itself does not need. They came up because the change rewrites `submission_findings` and leans on the requests of I8, so both were swept here for the first time, with `run` and `check_submission`. Most new cases are for these four functions.
 

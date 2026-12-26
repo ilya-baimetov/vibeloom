@@ -610,9 +610,15 @@ def case_what_is_wrong_with_the_work_as_such_blocks_as_a_fault_of_the_graph(e):
 
 
 def case_a_component_is_delivered_with_the_interface_it_exposes(e):
-    """Joined trial: the handoff of a component holds its interface, and the work's signatures may realize it."""
+    """Joined trial: the handoff of a component holds its interface, and the work's signatures may realize it. The code of
+    a story in another component, which does not depend on this one, may not, though the pack shows the whole design."""
     e.add("SYS-005", "interface", ["SYS-002"])
     path = "src/a/list.rs"
+    h = _hand(e, "USM-002")
+    assert "SYS-005" in {k.id for k in h.pack.common} - {k.id for k in h.slice.items}
+    e.submit({_LIB: "1"}, under=h, expect="reject",
+             declared=[e.ns["sig"]("b::list", _LIB, "pub fn list()", ["SYS-005"])])
+    assert "refresh" in _refused(e)
     e.submit({path: "1"}, under=_hand(e, "SYS-002"),
              declared=[e.ns["sig"]("a::list", path, "pub fn list()", ["SYS-005"])])
 
@@ -749,6 +755,25 @@ def case_a_request_is_answered_by_accepted_work_and_by_the_review_it_names(e):
     assert e.log[-1].answers == [] and asked("review")["PRD-001"] == q
     full_pass(e, replies=[(e.reply(rev(e, "PRD-001")), [q.id])])
     assert [a.id for a in e.log[-1].answers] == [q.id]
+
+
+def case_a_plan_that_no_longer_counts_is_answered_by_a_new_plan(e):
+    """I8 `matches`, in the canon as well: the plan cites a story that stands and one that is removed, so it counts for
+    neither, and the pass asks for the entry of the story that stands. Work on code leaves that open, though the plan
+    still names the story. A plan without the removed story answers it."""
+    ns = e.ns
+    e.add("USM-004", "story", ["USM-001"])
+    e.submit({"plan.md": "1"}, plan={"plan.md": ["Deliver USM-002", "Deliver USM-004"]})
+    e.change("USM-004", "gone", removed=True)
+    full_pass(e, ["USM-002"])
+    q, = [q for q in ns["outstanding"]() if q.subjects[0].ref == "USM-002" and getattr(q.detail, "detail", "") == "plan"]
+    accepted = ns["accepted"]
+    for files, answers in (({"src/a/lib.rs": "1"}, False), ({"plan.md": "2"}, True)):
+        before = accepted()
+        s = e.submit(files, plan={"plan.md": ["Deliver USM-002"]} if answers else None)
+        ns["accepted"] = lambda: before                     # an answer is judged before the work counts as accepted
+        assert ns["matches"](q, s) is answers, files
+        ns["accepted"] = accepted
 
 
 def case_a_story_out_of_the_plan_is_answered_by_a_plan_that_names_it(e):
@@ -967,6 +992,18 @@ def case_a_kept_test_has_to_pass_though_its_tags_no_longer_fit(e):
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO, failing=("t_one",), expect="reject")
     assert _refused(e) == ["test failed"]
     e.submit({_LIB: "two"}, under=_hand(e, "USM-004"), tests=_T_TWO)
+
+
+def case_evidence_rests_on_what_the_submission_check_read(e):
+    """Joined trial: the pass that follows a delivery may bring a rewording into force, and its line then also holds the
+    check of that review, which read the few items the review rests on. The evidence of the delivery stands on what the
+    submission check read."""
+    ns = e.ns
+    _two_stories(e)
+    s, lines = e.work[-1], ns["lines"]
+    later = ns["evaluation"]("review", rev(e, "INT-001"), ["reviews/0"], [rev(e, "INT-001")], ["review"], [])
+    ns["lines"] = lambda: [_but(c, checks=c.checks + [later]) if c.id == s.change_id else c for c in lines()]
+    assert len(ns["lines"]()[-1].checks) == 2 and _evidence(e, "USM-003") == ["t_one"]
 
 
 def case_a_criterion_written_after_a_delivery_begins_without_evidence(e):
