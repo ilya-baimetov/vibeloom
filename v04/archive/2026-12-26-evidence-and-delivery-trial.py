@@ -41,9 +41,8 @@ def load(name):
 delivery = load("2026-12-25-d58-story-delivery-trial")
 evidence = load("2026-12-25-d59-test-evidence-trial")
 
-# Pairs of the delivery trial that do not apply here: D59 already cut the clause of `slice_current` (6) and repaired
-# the end of `failures` (19), and the evidence rule replaces `applicable` (17) and `linked` (18)
-LEFT_OUT = (6, 17, 18, 19)
+# The evidence rule replaces what the delivery trial changes in `applicable` and `linked`
+REPLACED = [old for old, _ in delivery.DELIVERY if any(old in was for was, _ in evidence.PASS)]
 
 # I7 `linked`: a run by a delivery that does not answer for the item keeps evidence that stood and creates none
 KEEP = [(
@@ -102,7 +101,7 @@ def methodology(text):
 
 
 def implementation(text, keep=True):
-    pairs = [p for n, p in enumerate(delivery.DELIVERY) if n not in LEFT_OUT]
+    pairs = [p for p in delivery.DELIVERY if p[0] not in REPLACED]
     return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + PROSE)
 
 
