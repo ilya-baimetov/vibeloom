@@ -79,9 +79,11 @@ Neither is worth much alone. This trial keeps the old stories proven and narrows
             held += [t for t in mine if i.id in s.criteria or t in stood]
 ```
 
-With them the requirement stayed open after story 8, was delivered next and got a new test, and the figures of the table did not move. No case has been run on the joined text.
+With them the requirement stayed open after story 8, was delivered next and got a new test, and the figures of the table did not move.
 
-What follows for the order of work: the two belong in one change. Its text is the checks thread's delivery pairs without the four that this rule replaces, this trial's pairs, and the two lines above. Of the delivery trial's three costs on Studio, the first is gone in the join (first column of the table), the second is build item 54 and stays as Ilya ruled on 19 December, and the third, a story blocked by the stale test of a requirement it does not govern, has to be built again on the joined text.
+The joined text is `v04/archive/2026-12-26-evidence-and-delivery-trial.py`, with the methodology as it would read. Its implementation is, line for line of the pseudo-code, the text the simulation thread ran. I rebuilt the state on the standard project (`neighbour` mode): joined as written, a changed criterion is proven by the old test that the story next door runs again, and with the two lines it stays open, while an unchanged criterion keeps its evidence through the neighbour's delivery. Of the 414 cases of the delivery harness 408 hold. The six others state the rules that this change replaces: the three of section 6, one that calls `applicable` by name, and two that end evidence on a change anywhere in the delivery's slice.
+
+What follows for the order of work: the two belong in one change, 2,636 bytes more in the implementation and 880 in the methodology. Its text is the checks thread's delivery pairs without the four that D59 and this rule replace, this trial's pairs, and the two lines above. Of the delivery trial's three costs on Studio, the first is gone in the join (first column of the table), the second is build item 54 and stays as Ilya ruled on 19 December, and the third, a story blocked by the stale test of a requirement it does not govern, has to be built again on the joined text.
 
 ## 6. Runs and limits
 
@@ -94,4 +96,4 @@ What follows for the order of work: the two belong in one change. Its text is th
 | Undeclared dependencies | A test that runs code its exercised components do not declare a dependency on keeps its evidence when that code changes. The same limit as D58 |
 | Whose work | The rule and its engine text are mine. The hole in the first form (a statement that speaks of its parent) and the three states that show it are the checks thread's |
 | Studio | Run by the simulation thread, alone and joined with story delivery (section 5). No system requirement sits directly on a container there, so the effect of section 3 on such a requirement was not seen |
-| Not run | Named edits, sweeps, any case on the joined text, another model. A trial, not a canon text |
+| Not run | Named edits and sweeps on either text, the six cases restated, another model. Trials, not canon texts |

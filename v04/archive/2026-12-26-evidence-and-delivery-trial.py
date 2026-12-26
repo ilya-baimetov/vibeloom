@@ -1,0 +1,149 @@
+"""A trial on the canon of D59, not canon: test evidence that rests on what an item says, and stories delivered alone,
+as one change.
+
+    python3 -B v04/archive/2026-12-26-evidence-and-delivery-trial.py {v04} {out}
+    python3 -B {out}/evidence-and-delivery-fixtures.py {out}/evidence-and-delivery.md
+    python3 -B v04/archive/2026-12-26-evidence-and-delivery-trial.py neighbour {out}
+
+The first writes `evidence-and-delivery.md` (the implementation), `evidence-and-delivery-methodology.md`,
+`evidence-and-delivery-fixtures.py` (the harness with the cases of `2026-12-25-d57-story-delivery-cases.py`, which state
+the delivery trial as it stood alone, so six of them fail here until they are restated) and `joined-as-written.md`
+(the two trials without `KEEP`). The last builds the state that `KEEP` is for, on both texts.
+
+The two trials it joins:
+- `2026-12-25-d59-test-evidence-trial.py`: a test's outcome rests on what its item says and on what was run.
+- `2026-12-25-d58-story-delivery-trial.py`: a delivery answers for what it governs, what realizes that and what those
+  depend on, and runs again every accepted test that runs on the code it changes.
+
+What the join changes in each. The delivery trial tied evidence to the delivery that answered for an item and let it
+stand on the meaning of that delivery's whole slice (its pairs on `applicable` and `linked`). Those two pairs give way
+to the evidence rule. The evidence trial let a passing run count for every item its test names. That holds on the
+canon, where a delivery answers for all of them. Here a story next door runs an old test again, and that would prove
+an item in a meaning nobody delivered (the simulation thread's state on Studio). So only a delivery that answers for
+an item creates evidence for it, and a run by another keeps what stood (`KEEP`, the simulation thread's two lines).
+
+Note: `2026-12-25-d59-test-evidence-trial.md`, section 5.
+"""
+import importlib.util
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+delivery = load("2026-12-25-d58-story-delivery-trial")
+evidence = load("2026-12-25-d59-test-evidence-trial")
+
+# Pairs of the delivery trial that do not apply here: D59 already cut the clause of `slice_current` (6) and repaired
+# the end of `failures` (19), and the evidence rule replaces `applicable` (17) and `linked` (18)
+LEFT_OUT = (6, 17, 18, 19)
+
+# I7 `linked`: a run by a delivery that does not answer for the item keeps evidence that stood and creates none
+KEEP = [(
+    "        held = [t for t in held if not reaches(changed(code,b),t,g)]\n        code = b\n",
+    "        stood,held = held,[t for t in held if not reaches(changed(code,b),t,g)]\n        code = b\n",
+), (
+    "            held += mine\n",
+    "            held += [t for t in mine if i.id in s.criteria or t in stood]\n",
+)]
+
+# The implementation's sentence above the functions
+PROSE = [(
+    evidence.PROSE[0][0],
+    "A test's outcome follows its item and what was run. A pass counts for an item its test names where the "
+    "submission answered for the item (`criteria`), while what the item says (`says`) stands as the check of that "
+    "submission read it and no accepted work has reached the test (`reaches`). Accepted work that reaches the test "
+    "keeps the pass by running the test again. A failure counts where its own submission changed none of what was "
+    "run, and it lasts until accepted work does or the item changes its meaning.",
+)]
+
+EVIDENCE_PARAGRAPH = (
+    "A passing outcome counts for each item its test names until what that item says changes meaning or accepted "
+    "work changes what was run.",
+    "A passing outcome counts for an item its test names where that item is a completion criterion of the delivery "
+    "(M7). It counts until what the item says changes meaning or accepted work changes what was run, and work that "
+    "changes what was run keeps it by running the test again.",
+)
+
+# The methodology, as it would read: the evidence trial's pairs, then these
+METHODOLOGY = [(
+    # M2: what a handoff's slice holds
+    "A generation's slice adds the items that bind what it writes.",
+    "A generation's slice adds the items that bind what it writes. A handoff's slice adds the items that realize its "
+    "governing items and the items those depend on.",
+), (
+    # M7: what a delivery answers for, and what it keeps
+    "| Completion criteria | Every EARS item in the slice. Verification also covers requirements affected by the "
+    "actual changes, including removed links. |",
+    "| Completion criteria | The EARS items among the governing items, the items that realize them and the items "
+    "those depend on. A hot-fix has the EARS items its tests name. The work also runs again every accepted test that "
+    "runs on the code it changes, and it changes the tests and links of its completion criteria alone. |",
+)]
+
+
+def apply(text, pairs):
+    for old, new in pairs:
+        if text.count(old) != 1:
+            raise SystemExit(f"expected one place, not {text.count(old)}, for: {old[:70]!r}")
+        text = text.replace(old, new)
+    return text
+
+
+def methodology(text):
+    text = apply(text, evidence.METHODOLOGY)
+    return apply(text, [EVIDENCE_PARAGRAPH] + METHODOLOGY)
+
+
+def implementation(text, keep=True):
+    pairs = [p for n, p in enumerate(delivery.DELIVERY) if n not in LEFT_OUT]
+    return apply(text, pairs + evidence.PASS + (KEEP if keep else []) + PROSE)
+
+
+def main(v04, out):
+    v04, out = pathlib.Path(v04), pathlib.Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    read = lambda path: path.read_text(encoding="utf-8")
+    text = read(v04 / "vibeloom-implementation.md")
+    (out / "evidence-and-delivery.md").write_text(implementation(text), encoding="utf-8")
+    (out / "joined-as-written.md").write_text(implementation(text, keep=False), encoding="utf-8")
+    (out / "evidence-and-delivery-methodology.md").write_text(
+        methodology(read(v04 / "vibeloom-methodology.md")), encoding="utf-8")
+    harness, cases = (read(HERE / name) for name in ("2026-12-25-d54-fixtures.py",
+                                                     "2026-12-25-d57-story-delivery-cases.py"))
+    (out / "evidence-and-delivery-fixtures.py").write_text(delivery.with_cases(harness, cases), encoding="utf-8")
+
+
+def neighbour(out):
+    """A criterion changes its meaning, then the story next door is delivered and runs the criterion's old test again.
+    And without the change of meaning: the neighbour's code reaches the test, and its run keeps the evidence."""
+    out = pathlib.Path(out)
+    spec = importlib.util.spec_from_file_location("fixtures", out / "evidence-and-delivery-fixtures.py")
+    fx = importlib.util.module_from_spec(spec)
+    sys.modules["fixtures"] = fx
+    spec.loader.exec_module(fx)
+    for name in ("joined-as-written.md", "evidence-and-delivery.md"):
+        source = (out / name).read_text(encoding="utf-8")
+        e = fx.project(source)
+        fx._two_stories(e)
+        e.change("USM-003", "When a user saves a contact, the system shall show it first.")
+        e.submit({fx._LIB: "two"}, under=fx._hand(e, "USM-004"), tests=fx._T_TWO, rerun=["t_one"])
+        o = fx.project(source)
+        fx._two_stories(o, two=True)
+        print(f"{name:26} evidence of the changed criterion after the neighbour's delivery: "
+              f"{fx._evidence(e, 'USM-003')}, of the unchanged one: {fx._evidence(o, 'USM-003')}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit(__doc__)
+    if sys.argv[1] == "neighbour":
+        neighbour(sys.argv[2])
+    else:
+        main(sys.argv[1], sys.argv[2])
