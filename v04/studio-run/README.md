@@ -18,7 +18,7 @@ The protocol of the run is a separate document. Nothing here is frozen yet.
 | `delivery.py`, `crate.py`, `extract/` | One handoff: declarations, tests, code, `cargo test`, extraction with `syn`, submission |
 | `events.py`, `sheet.py`, `attention.py` | The human's edits and decisions, hot-fixes. The record sheets. The canon's `query attention` as JSON |
 | `fixtures.py`, `scenarios.py` | The fixture projects, produced by the specification. The runner of the hidden scenarios |
-| `inputs/` | The engine port note, the fixtures and the brief for the scenario session |
+| `inputs/` | The settings of the run (`config.json`), the engine port note, the fixtures and the brief for the scenario session |
 | `dryrun/` | Stand-ins for the models, the human and Studio, and the checks that use them |
 
 ## Rules it keeps
@@ -48,5 +48,13 @@ python3 dryrun/port.py COMMIT HARNESS                # the port note's rules for
 With `SETTLE_DESIGN=1`, `settle.py` gives each component a system requirement. Without it the made-up project has none, and rules about them show no effect.
 A trial text of the implementation can take the place of the commit's: `settle.py` takes it as `COMMIT+FILE`, and a project that holds
 `.run/implementation.md` runs on that text. `run.py verify` says so in its line.
+
+The settings of the run are rehearsed with `run.py init FOLDER --config inputs/config.json --intent FILE --note inputs/engine-port.md --fixtures inputs/fixtures`
+and then `dryrun/dry.py FOLDER`. Set `waits` to zeros in a copy of the settings first, because the stand-ins fail on purpose now and then.
+
+## First calls to real models
+
+`python3 run.py preflight inputs/config.json`, then `python3 dryrun/pilot.py FOLDER --calls 15` and `python3 run.py cost FOLDER --expect 180`. The pilot is a
+throwaway project that has nothing to do with Studio. With `dryrun/bin` on the PATH it calls the stand-ins instead.
 
 They need Python 3 with PyYAML, `cargo`, and the canon commit in the local clone (`git fetch origin BRANCH`).

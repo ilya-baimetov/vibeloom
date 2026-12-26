@@ -28,6 +28,7 @@ NEED = {"scenario": [{"capability", "trait"}], "functional_requirement": [{"capa
         "container": [{"bounded_context", "screen"}], "component": [{"container"}], "interface": [{"component"}],
         "system_requirement": [{"container", "component", "functional_requirement"}], "objective": [{"capability", "trait"}],
         "key_result": [{"objective"}], "metric": [{"key_result"}]}
+ASKED = "in the item's `provenance`"
 PREFIX = {"prd": "PRD", "usm": "USM", "domain": "DOM", "ux": "UX", "system": "SYS", "intent": "INT"}
 NOUNS = "title author shelf cover chapter page note rating reader date source order tag quote summary index volume edition".split()
 
@@ -146,7 +147,8 @@ def answer(prompt):
     if "You are the developer" in form:
         return code(prompt, p, again)
     if "task: agent" in task and "tier: intent" in task and "roots: []" in task:
-        return SEED
+        return SEED if ASKED not in prompt else SEED.split("## ")[0] + "\n".join(
+            section(noted(i, prompt) if i["kind"] == "constraint" else i) for i in items(SEED[SEED.index("## "):]).values())
     return draft(prompt, p, task)
 
 
@@ -228,8 +230,18 @@ def draft(prompt, p, task):
     if not out:
         r = pool[roots[0]]
         out[r["id"]] = r | {"text": narrower(r["text"], n)}
+    out = {k: noted(i, prompt) for k, i in out.items()}
+    for i in out.values():                      # where the layout asks for an owner of the program's entry, the shell takes it
+        if "`src/main.rs`" in prompt and "src/lib.rs" in i.get("owns", []) and "src/main.rs" not in i["owns"]:
+            i["owns"] = i["owns"] + ["src/main.rs"]
     head = "" if name == "derive" else "Reason: The review asks for a narrower text.\n\n"
     return head + "\n".join(section(i) for i in out.values())
+
+
+def noted(i, prompt):
+    "Where the run asks for it, an item names the notes that were shown to its author."
+    seen = sorted(set(re.findall(r"(?m)^`(notes/[^`]+)`$", prompt))) if ASKED in prompt else []
+    return i | {"provenance": seen} if seen else i
 
 
 def without(i, gone):

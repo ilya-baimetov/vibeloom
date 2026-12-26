@@ -3,7 +3,7 @@
 A hot-fix session (role `hotfixer`) sees the bug report and the code and nothing of the contract. A planted change takes the
 same way into the project with files the operator wrote. Both end in a submission without a handoff, which the
 specification judges (canon, M7 and I8). What a rejected fix shows about the contract goes up as a proposal (`upward`)."""
-import pathlib, re, shutil
+import json, pathlib, re, shutil
 
 import crate, forms
 from engine import Malformed
@@ -56,6 +56,11 @@ def decide(loop, rows, label=None):
     """The human's decisions. A row: action, reason, and `entry` (ATT ID) or `targets` (a bare ID names the human's own edit).
     `redirect` lists the items to revisit. A batch decides a revision once. Where a revision has a dispute among its open
     entries, the decision goes through that one, because an accept there also upholds the revision (canon, M6)."""
+    rows = [{"entry" if k == "entry_id" else k: v for k, v in r.items()} for r in rows]       # Studio's own form says `entry_id`
+    for r in rows:                              # a slip of the hand is no event of the project
+        if not (r.get("entry") or r.get("targets")) or not r.get("action") or not (r.get("reason") or "").strip() \
+                or r.keys() - {"entry", "targets", "action", "reason", "redirect", "by"}:
+            raise SystemExit(f"nothing is recorded, a decision needs `entry` or `targets`, `action` and `reason`: {json.dumps(r, ensure_ascii=False)}")
     out = loop.pj.do({"t": "pass", "decisions": rows, "label": label})
     return f"{len(rows)} decision(s); promoted {' '.join(out['promoted']) or 'nothing'}" + (
         "; THE SPECIFICATION REFUSED THE BATCH" if out["refused_decisions"] else "")

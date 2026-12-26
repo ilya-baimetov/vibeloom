@@ -50,6 +50,8 @@ class Loop:
             keep = ("goal", "reasons", "invariants")
             return forms.handoff_prompt(pj, p, brief), lambda t: {k: v for k, v in forms.read_handoff(t).items() if k in keep}
 
+        if task == "derive" and (said := self.cfg.get("briefs", {}).get(tier)):     # what the project's layout asks of a tier
+            brief = f"{brief or ''} {said}".strip()
         cap = self.cfg.get("caps", {}).get(tier)
         if cap and task == "derive":
             held = sum(ns_tier == tier for ns_tier in map(pj.ns["tier"], pj.ns["live_graph"]()))
@@ -371,8 +373,23 @@ class Loop:
         fails = [ev for ev in pj.events if ev["t"] in ("submit", "note") and ev.get("for") == key]
         if len(fails) >= TRIES:
             return self.report(key, f"{TRIES} deliveries failed for {' '.join(ids)}", ids)
+        governing = self.governing(ids, g, roots)
+        if unseen := self.unseen(governing, g):
+            return self.report(f"provenance {' '.join(unseen)}", f"no item in the handoff's pack names {' and '.join(unseen)} in its provenance, so nobody "
+                               "who writes the code or the tests would read it", [r.split("@")[0] for r in governing[:1]])
         from delivery import Delivery
-        return Delivery(self, key, self.governing(ids, g, roots), ids, fails).run()
+        return Delivery(self, key, governing, ids, fails).run()
+
+    def unseen(self, governing, g):
+        """The files given with the seed that a handoff over these items would not show. An agent reads provenance in place from the
+        items of its pack alone (canon, I1 "Context boundary"), so a note that no item carries is lost on the way down."""
+        pj, ns = self.pj, self.pj.ns
+        if not self.cfg.get("seed_paths"):
+            return []
+        a, refs = ns["accepted"](), [ns["ref"](pj.state(t)) for t in governing]
+        p = ns["pack_for"]("handoff", "system", refs, ns["generation_basis"]("handoff", "system", refs, g, a), g, a)
+        shown = {q for t in forms.refs_of(p) for q in pj.item_of(t).provenance or []}
+        return [q for q in self.cfg["seed_paths"] if q not in shown]
 
     def reworded(self, g):
         """The statements with a new revision since a submission last answered for them. Their tests were written for the old wording.

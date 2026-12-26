@@ -355,3 +355,17 @@ changes their mind (4 of 4 settled after 53 to 64 events). Every event ends as t
 - The dice fall differently on each commit, so the calls in the last row say no more than that D60 costs about what D59 costs.
 
 The pin moves again only if the next change (test evidence and delivery by story, together) is in the canon with a clean sweep by the end of 27 December, UTC.
+
+## Rehearsal on the settings of the real run, 26 December, 01:05 UTC
+
+The dry run uses a made-up project whose stand-ins know its layout. The first rehearsal on the settings of the run showed three gaps that this had hidden.
+
+| Gap | Whose | What closes it |
+|---|---|---|
+| Nobody told the author of the system design that the files at the root of a Rust crate need one owner. Code could then never be delivered | Driver | A sentence in the brief of the system tier (`briefs` in `inputs/config.json`) |
+| A note given with the seed is read by the author of the intent alone. An agent reads provenance from the items of its pack (I1), and nothing asks an author to name the note on an item, so whoever writes the code never sees it | Driver, and a question to the canon | The briefs ask each author to name the file on the items that rest on it. Before a delivery the driver checks that the handoff's pack shows every such file, and reports to the human if not |
+| The human's page showed a revision's text and not what else it changes: with only the provenance changed, the text before and after was the same | Driver | The page and `attention.json` list every other changed field (`changes`) |
+
+- With the briefs the note went from one constraint of the intent down to every system item, and three rehearsals from the approved intent to an accepted submission ended with nothing owed. Without them the driver stopped before the delivery. One edit of the human, who added the note to that constraint, took it through.
+- For the canon: M2 says that provenance is attached to the items it informs, and no completion criterion asks for it. An author can leave a seed document behind in silence. A check that each file of the seed is named by at least one item would find it at the intent, where it costs one review.
+- The baseline (1166ca9c) and the eight events compared (the six changes, F1 and F5) have the same traces as before these changes.

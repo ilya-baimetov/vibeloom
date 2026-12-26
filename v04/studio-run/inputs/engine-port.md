@@ -45,7 +45,8 @@ A target has `id`, `revision`, `tier`, `kind`, `title`, `text`, `derives_from`, 
 `removed` (true where the revision removes the item), `status` (`ok`, `unverified` or `drift`), `base` (the revision it replaces, or
 null), `decision` (the last decision on it, or null), `findings`, `reviews` and `runs`. An item can be the target of two entries.
 Where a revision states why its item cannot be tested or is not realized yet, the target also has `untestable_reason` or
-`unrealized_reason`. No fixture holds either.
+`unrealized_reason`. Where it changes other data than title and text, the target also has `changes`: each changed field with its
+value `before` and `after`. No fixture holds any of the three.
 
 ## 3. A decision
 

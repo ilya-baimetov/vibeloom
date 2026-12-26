@@ -41,6 +41,11 @@ def _project(pj, since):
                            for r in ns["history"]("reviews") if r.target == ns["ref"](x)],
                "runs": [{"test": o.test_id, "outcome": o.outcome} for w in runs_of(ns) for o in w.runs or [] if o.test_id in named]}
         out |= {k: getattr(i, k) for k in ("untestable_reason", "unrealized_reason") if getattr(i, k, None)}
+        if base:                                # what else the revision changes, so that no change waits for a decision unseen
+            was, now = pj.as_dict(base), pj.as_dict(i)
+            other = {k: {"before": was.get(k), "after": now.get(k)} for k in sorted((was.keys() | now.keys()) - {"id", "title", "text"})
+                     if was.get(k) != now.get(k)}
+            out |= {"changes": other} if other else {}
         return out | ({"imported": {"confidence": x.imported.confidence, "uncertainty": list(x.imported.uncertainty)}} if x.imported else {})
 
     def decision(d):
@@ -114,6 +119,9 @@ def page(view):
                 out += [f"{says}: {x[k]}\n"] if x.get(k) else []
             if x["base"]:
                 out.append(f"Before (revision {x['base']['revision']}): {x['base']['text']}\n")
+            for k, v in x.get("changes", {}).items():
+                before, after = (json.dumps(v[t], ensure_ascii=False) if v[t] else "nothing" for t in ("before", "after"))
+                out.append(f"Changes `{k}`: from {before} to {after}\n")
             for f in x["findings"]:
                 out.append(f"- finding: {f['check']}, {f['disposition']}, {f['detail']}")
             for r in x["reviews"]:
