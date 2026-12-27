@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D61)
+## 1. Decision ledger (D1–D62)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -35,6 +35,7 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D59 narrows what a review rests on. Where an earlier entry says that a change of meaning has every item reviewed again whose basis holds the changed one (D54 on terms, D55 on dependencies, the counts of D56 and D57), read D59: the reviews one step away end, and a review that revises its item carries the change on. Evidence still follows the basis.
 - D60 settles four of the five choices that D56 put to Ilya, and changes who decides what an agent writes. Where an earlier entry says that a downward re-derivation is accepted when the upstream change was human-approved and a reviewer agrees (D28), or speaks of the first generation of a tier (D28), read D60: a human decides each new item in the tiers they own, a rewrite or removal takes the accept of a change of meaning directly upstream, and everything else an agent writes is a proposal.
 - D61 changes what a passing test rests on and what a delivery answers for. Where an earlier entry says that evidence follows the basis of its submission (D58 on passes, D59 on what the basis stays for), or that every EARS item of the slice is a completion criterion (D55), read D61: a pass rests on what its item says and on what was run, a handoff answers for its governing items, what realizes them and what those depend on, and work keeps the evidence of other items by running their tests again.
+- D62 renames the governed unit from "item" to "requirement" in the whole canon. Entries up to D61 say "item" and are left as they were written. The old concept "product requirement" (functional, non-functional, product constraint) is now "EARS requirement of the product tier".
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -316,6 +317,15 @@ Trim (Ilya, 2026-12-15)
     5. **Prompt sizes** (characters, means): all calls 29,068, of which method text 70%; reviews 26,849 and 79%; developer 53,000 to 59,000 and 30 to 34%; tester 63,000 and 29%.
     6. **What a review costs is its thinking.** 34,000 output tokens on average, nearly all of it thinking, against 1,400 for an authoring call and a prompt of some 7,000 tokens (the 26,849 characters at four to a token, an estimate made here). So the method text's share of a prompt is no lever on cost. The levers are the number of reviews, which D59 cut, and the effort a review is given, which nobody has measured.
   - **Whose work.** The evidence rule, its note, the wording of the join and the methodology are Claude's in the ideation thread. Story-by-story delivery, its measure, its pairs, the states of the ten defects and their repairs but the eighth, the cases, the sweeps and the cuts are the checks thread's. The eighth defect, its two lines and the Studio figures are the simulation thread's.
+- D62 (2026-12-27, Ilya, on the paper and then in the VerifAI 2027 thread). His words, in a comment at 03:20Z: "ok, let's use requirement everywhere. after all all of them are indeed requirements, just of different types", and at 03:22Z: "go ahead, tell the ideation thread to update the canon accordingly". What the canon called an item is a requirement, in all three files, in prose, shapes, field names and pseudo-code (`requirement_rev`, `requirement_state`, `requirements.json`).
+  - **Why the engine's names too.** codæ §3 One language: a concept has one word. A methodology that says "requirement" over an engine that says `item` would leave the translation to every agent that reads both.
+  - **Where the word was taken.** Four kinds carry it in their names, and M2 had "Product requirement" for three kinds together. Now one rule stands in M2: after the name of a layer or a tier the word means any requirement there, and a kind goes by its full name. So "product requirement" is any requirement of the product tier, a metric included. The three kinds that the old concept grouped are exactly those of the product tier whose form is EARS, so its row is gone and the five places that relied on it (parents of the bounded context, the invariant, the external system and the system requirement, and the row itself) say "EARS requirement of the product tier" or are cut. The pair to watch is "system requirement", the kind, beside "system-design requirement", any requirement of that tier: M2 names both.
+  - **codæ says how wide the word is**: "Goals, definitions and screens are requirements as much as behaviours are, each of its own type." Without it a reader takes the narrow sense, the one that tests verify. That one is "EARS requirement", as in the paper. "Item" had a word's advantage here, and it is given up knowingly.
+  - **With it, Ilya's own edit of codæ §1** (in the review document, 2026-12-26): the first sentence spells the acronym out and says "using coding agents governed by a contract to build and maintain software".
+  - **No change of behaviour.** `v04/archive/2026-12-27-d62-requirement.py` writes the three files and the harness from those of 57d3363. With the old names put back, the new pseudo-code equals the old one token for token, and no name of the engine was `requirement` before. 504 of 504 cases, 441 named edits, none stale. The sweeps of D61 therefore stand and were not run again. The names of the shapes are part of what a digest covers, so a project written by the text of 57d3363 is not one that this text reads. The paper's run stays on 57d3363.
+  - **Sizes.** codæ 5,214 bytes, methodology 48,377, implementation 89,896.
+  - **Left with the old word.** The harness keeps "item" in its comments and in the names of its cases, where "a requirement" is a requirement of the product tier. The register and the archive are history.
+  - **Open, for Ilya.** On the paper he wrote at 02:26Z that the five tiers are fixed, while the 29 kinds are "simply how we currently map tiers to types of requirements" and "can be changed with say document templates". M2 calls a kind "the closed type" and M3 fixes the table. Counted on the pseudo-code: 14 of the 29 kinds stand in no rule of the engine, only in its tables, and 15 are named by its rules (term, constraint, non-functional requirement, product constraint, bounded context, aggregate, epic, flow, story, screen, external system, container, component, interface, system requirement). So the first 14 could become project data at little cost, and the other 15 could not without rewriting rules.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -382,6 +392,7 @@ Trim (Ilya, 2026-12-15)
 | D59 | M2–M5; I5–I7, I9 |
 | D60 | M3–M6; I3, I5–I9 |
 | D61 | M2–M4, M7; I3, I6–I8 |
+| D62 | every section of the three files |
 
 ## 2. Proposed items (P1–P34)
 

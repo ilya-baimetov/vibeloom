@@ -2,7 +2,7 @@
 
 ## §1. Thesis
 
-codæ is the discipline of building and maintaining software through coding agents governed by a contract. Human control moves from the code to the contract.
+codæ (**c**ontract-**d**riven **a**gentic **e**ngineering) is the discipline of using coding agents governed by a contract to build and maintain software. Human control moves from the code to the contract.
 
 | Claim | Statement |
 |---|---|
@@ -16,12 +16,12 @@ codæ is the discipline of building and maintaining software through coding agen
 
 | Term | Definition |
 |---|---|
-| Contract | The authoritative control surface of an agentic engineering system: human-mendable, agent-legible, machine-checkable and traceable from intent to running code. It consists of items, their graph, their obligations and the checks on them. |
-| Item | The atom. One typed statement with a permanent ID that carries one obligation. |
-| Graph | The structure. Typed relations between items, and from items to the work that realizes and verifies them. |
-| Obligation | The force. What governed work must satisfy to count as a faithful realization of its items. |
+| Contract | The authoritative control surface of an agentic engineering system: human-mendable, agent-legible, machine-checkable and traceable from intent to running code. It consists of requirements, their graph, their obligations and the checks on them. |
+| Requirement | The atom. One typed statement with a permanent ID that carries one obligation. Goals, definitions and screens are requirements as much as behaviours are, each of its own type. |
+| Graph | The structure. Typed relations between requirements, and from requirements to the work that realizes and verifies them. |
+| Obligation | The force. What governed work must satisfy to count as a faithful realization of its requirements. |
 | Check | The enforcement. An evaluation of one obligation that detects a violation. |
-| Tier | One level of abstraction, at which items state one aspect of the system. Each tier derives from the tiers above it. Contract tiers run from intent down to where governed work begins. |
+| Tier | One level of abstraction, at which requirements state one aspect of the system. Each tier derives from the tiers above it. Contract tiers run from intent down to where governed work begins. |
 | Governed work | Everything generated to satisfy the contract, such as design, code, tests and configuration. It is replaced when it fails to. |
 | Drift | A disagreement between two tiers, or between the contract and the work it governs. |
 | Mend | A human change to the contract. |
@@ -33,12 +33,12 @@ codæ is the discipline of building and maintaining software through coding agen
 |---|---|
 | Explicit obligations | Each tier states explicit, checked obligations to the work it governs. |
 | Live contract | One contract governs the whole system for its whole life. It stays current, and it outlives every conversation, session and agent as the memory the next agent inherits. |
-| One language | The contract defines the words it is written in. Each definition is an item, and it binds every other item that uses its word, at every tier. |
-| Contract as eval | The same items govern generation and verification. |
-| Bounded human surface | A human governs any change through a bounded set of items. Everything else stays accessible. |
-| Traceability by ID | Every item has a permanent ID and an explicit derivation, so all governed work traces to the intent it serves. |
+| One language | The contract defines the words it is written in. Each definition is a requirement, and it binds every other requirement that uses its word, at every tier. |
+| Contract as eval | The same requirements govern generation and verification. |
+| Bounded human surface | A human governs any change through a bounded set of requirements. Everything else stays accessible. |
+| Traceability by ID | Every requirement has a permanent ID and an explicit derivation, so all governed work traces to the intent it serves. |
 | Scoped generation | Every agent task reads the part of the contract that governs it, computed from the graph. |
-| Traces inform, decisions change | Records of past work inform proposals. An item takes effect, and the contract changes, only under a human decision. |
+| Traces inform, decisions change | Records of past work inform proposals. A requirement takes effect, and the contract changes, only under a human decision. |
 | False positives beat false negatives | Unconfirmed agreement is flagged. |
 | Executable evidence decides | Where an obligation can be executed, its execution decides. Judgment independent of the author covers the rest, and a human settles what stays open. |
 | Code presumed wrong | When the contract and the code disagree, the code is presumed wrong, and a human may still rule for the code. |
