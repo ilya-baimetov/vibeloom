@@ -2,12 +2,12 @@
 
 ## §1. Thesis
 
-- **For** people building software with coding agents
-- **Who** get code faster than anyone can read it
-- **codæ** (**c**ontract-**d**riven **a**gentic **e**ngineering) **is** the discipline of using coding agents governed by a contract to build and maintain software
+- **For** software builders that rely on coding agents
+- **Who** need to eliminate the long-term drift between intent and code
+- **codæ** (**c**ontract-**d**riven **a**gentic **e**ngineering) **is** the discipline of governing coding agents through a contract
 - **That** moves human control from the code to the contract
-- **Unlike** prompting agents and reviewing the code they return
-- **It** has people mend the contract and has checks hold the code to it
+- **Unlike** prompting agents and reviewing the plans and the code they generate
+- **codæ** enforces consistency between contract and code, which makes a “dark factory” possible
 
 | Claim | Statement |
 |---|---|
