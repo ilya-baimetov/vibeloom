@@ -338,8 +338,9 @@ Trim (Ilya, 2026-12-15)
   - **What the change has to settle.** Where the rows of the open kinds live (candidate: the configuration of the project, with the table of M3 as its default). What a row states: tier, meaning, form, parents, what realizes it, and whether a signature may realize it, which today are the sets `EARS_KINDS` and `REALIZABLE`. That "Measurable" (M4) follows the form of a kind and not its name. What a changed row does to the requirements already of that kind (candidate: a pass over all of them). The canon names no templates (D45): it says what a project may set, and a template is one way to set it.
   - **Why not all 29.** The rules on hosting, binding, plan coverage and what a statement speaks of name their kinds. To free those, the rules would have to ask for properties, a larger engine for a use nobody has yet.
 - D64 (2026-12-27 08:34Z and 08:38Z, Ilya, comments on codæ §1 in the review document). His words: "I would actually use Geoffrey Moore's vision format for describing both codæ as a thesis and vibeloom as specific methodology. not sure what the diffrence would be but I'd try", then, on the two statements laid before him, "I'll take both but make them look good - it's a bulleted format". codæ §1 and M1 now open with the six slots of that form: for, who, is, that, unlike, it.
-  - **The difference he asked about** stands in the fifth slot. codæ replaces prompting agents and reading what they return, and says why control moves. VibeLoom replaces the specification written for one change, and says how contract and code stay consistent.
+  - **The difference he asked about** stands in the fifth slot. codæ replaces prompting agents and reading what they return, and says why control moves. VibeLoom replaces writing a separate specification for every change, and says how contract and code stay consistent.
   - **codæ §1 is Ilya's own text since 09:01Z**, written in the review document. The need it names is the drift between intent and code, no longer the volume of code. He weighed "a method" for codæ and "HITL" for human control and took neither. Settled with it: codæ is a discipline, VibeLoom is a methodology within it, and a method is one technique of a methodology.
+  - **M1 follows it** (Ilya, 09:02Z: "update methodology accordingly"). It has the same customer, narrowed to long-lived software. Its need is to practise codæ without inventing the tiers, rules and records, because the drift is already codæ's need. The clause that code soon outgrows a specification is gone, since nothing here backs it. "The method", where it meant VibeLoom, is "the methodology" in M1, M2 and I1; the pack's `Method` part keeps its name.
   - **Where each stands.** The statement on VibeLoom is in the methodology, because codæ names nothing below it (D42, D45). In codæ the claims stay in their table, since a thesis is judged by its claims.
   - **What it changes for an agent**: nothing. Neither opening is part of the method text that a pack holds (I6).
 
@@ -410,7 +411,7 @@ Trim (Ilya, 2026-12-15)
 | D61 | M2–M4, M7; I3, I6–I8 |
 | D62 | every section of the three files |
 | D63 | none yet (M2 Kind, M3, I2, I3 when it is written) |
-| D64 | codæ §1, M1 |
+| D64 | codæ §1, M1, M2, I1 |
 
 ## 2. Proposed items (P1–P34)
 

@@ -8,7 +8,7 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 
 **Reported evidence.** The M7 reports arrive as the fields of the I3 `submission`. The engine checks their consistency after delivery.
 
-**Context boundary.** Every agent call receives one pack (I6), which holds all it reads of the method, the contract and the system design. Code is read in place, from the paths the task names: a handoff's write scope, the code paths of a review's snapshot, and an import's code and evidence paths. Provenance is read in place too: the paths and URLs on the pack's requirements and, for intent work and imports, the seed. The M6 review walk runs outside any task: its agent reads the `attention` projection with `method_text("walk",[])` and records each human answer as an I3 decision.
+**Context boundary.** Every agent call receives one pack (I6), which holds all it reads of the methodology, the contract and the system design. Code is read in place, from the paths the task names: a handoff's write scope, the code paths of a review's snapshot, and an import's code and evidence paths. Provenance is read in place too: the paths and URLs on the pack's requirements and, for intent work and imports, the seed. The M6 review walk runs outside any task: its agent reads the `attention` projection with `method_text("walk",[])` and records each human answer as an I3 decision.
 
 | Operation | Input | Result |
 |---|---|---|

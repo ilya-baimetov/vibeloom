@@ -2,12 +2,12 @@
 
 ## M1. Purpose and principles
 
-- **For** teams building long-lived software with coding agents
-- **Who** need its requirements, design and code to stay consistent
-- **VibeLoom** **is** a method that implements [codæ](codæ.md), contract-driven agentic engineering, throughout a product’s life
-- **That** adds the tiers, kinds, rules and human control that make codæ’s contract, principles and ladder operable
-- **Unlike** a specification written for one change, which the code soon outgrows
-- **It** keeps one contract for the whole product and reconciles it with the code after a change to either
+- **For** software builders that rely on coding agents for long-lived software
+- **Who** need to put codæ into practice without inventing its tiers, rules and records
+- **VibeLoom** **is** a methodology that implements [codæ](codæ.md), contract-driven agentic engineering, throughout a product’s life
+- **That** turns codæ’s principles into tiers, kinds of requirement, checks and human decisions
+- **Unlike** writing a separate specification for every change
+- **VibeLoom** keeps one contract for the whole product and reconciles it with the code after a change to either
 
 | Principle (codæ §3) | Applied through |
 |---|---|
@@ -25,7 +25,7 @@
 | Two-way reconciliation | Propagation and one direction per resolution (M5) |
 | Climb the ladder | One rung per check (M4) |
 
-**Fit.** VibeLoom suits long-lived software, shared work and decisions worth keeping. Prompt-only work suits throwaway prototypes. Verification requires evidence and allows any development order. Formal proof, design tooling and deterministic compilation lie outside the method.
+**Fit.** VibeLoom suits long-lived software, shared work and decisions worth keeping. Prompt-only work suits throwaway prototypes. Verification requires evidence and allows any development order. Formal proof, design tooling and deterministic compilation lie outside the methodology.
 
 ## M2. Concepts
 
@@ -121,7 +121,7 @@ A failing outcome counts against accepted code where its submission changed none
 |---|---|
 | Task | One unit of work on its governing requirements, the requirements it is given: a generation, a review or delegated work. It reads one pack. |
 | Slice | A task's governing requirements, the system-design requirements that descend from them, the basis of all of these, the accepted decision records about any of them and the accepted code and tests owned by or linked to them. A generation's slice adds the requirements that bind what it writes. A handoff's slice adds the requirements that realize its governing requirements and the requirements those depend on, with the basis of both. A handoff stays current while its slice is unchanged. A downward derivation keeps its upstream accept at most while its slice changes only by revisions of its own generation taking force (M6). |
-| Pack | Everything a task reads of the method, the contract and the system design, in the parts below. |
+| Pack | Everything a task reads of the methodology, the contract and the system design, in the parts below. |
 | Generation | A task that writes pending revisions or a handoff. Downward derivation uses current sources. Each revision relates only to requirements in the task's pack, and a task that needs one more takes it among its governing requirements. An import candidate may also relate to the candidates written with it, taking parents from the earlier ones. Each revision records its sources: the basis of the requirements it relates to, apart from those the same generation also writes, with the decision records and code that a slice would hold for them. Failure leaves a trace and zero revisions. |
 | Delegated work | Code, tests and the plan, which the developer and the product owner produce under handoffs. |
 | Handoff | A contract for delegated work (M7). |
@@ -138,7 +138,7 @@ A failing outcome counts against accepted code where its submission changed none
 
 | Pack part | Holds |
 |---|---|
-| Method | What the method requires of the task at its tier. |
+| Method | What the methodology requires of the task at its tier. |
 | Common requirements | The requirements every task of the tier reads: intent constraints and terms, or the whole intent tier for intent work. Story-map, UX and system-design work also read the bounded contexts. System-design work also reads the system design, the non-functional requirements and the product constraints. |
 | Targets | The task's governing requirements in their order, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design requirements that descend from them. A round adds the review it answers. |
 | Near requirements | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces and their children in the domain tier, the defaults it departs from, the containers it separates and the requirements that bind it. A handoff adds the requirements that realize its governing requirements, the requirements those depend on and the requirements that the signatures in its write scope realize. |
