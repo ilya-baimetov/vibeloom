@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D64)
+## 1. Decision ledger (D1–D65)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -343,6 +343,13 @@ Trim (Ilya, 2026-12-15)
   - **M1 follows it** (Ilya, 09:02Z: "update methodology accordingly"). It has the same customer, narrowed to long-lived software. Its need is to practise codæ without inventing the tiers, rules and records, because the drift is already codæ's need. The clause that code soon outgrows a specification is gone, since nothing here backs it. "The method", where it meant VibeLoom, is "the methodology" in M1, M2 and I1; the pack's `Method` part keeps its name.
   - **Where each stands.** The statement on VibeLoom is in the methodology, because codæ names nothing below it (D42, D45). In codæ the claims stay in their table, since a thesis is judged by its claims.
   - **What it changes for an agent**: nothing. Neither opening is part of the method text that a pack holds (I6).
+- D65 (2026-12-27, Ilya, in this thread from 09:08Z and in the review document until 23:53Z). The word for the state codæ aims at is **consistency**, defined in codæ §2. His words: "i'm leaning towards consistency, just properly defined". The row "Gating constraint: Coherence" of codæ §1 is now "Invariant: Consistency", and "Division of labour" is "Division of responsibility", both at his wish.
+  - **His objections decided the field.** "Synchronized usually means something temporal." "Conformance is usually conformance to an external set of rules or a standard, not of the parts across each other." He feared that the everyday meaning of a word would hide the technical one, which is why the definition ends in a plain pass or fail.
+  - **The definition covers gaps, which the word alone does not.** In logic an empty system is consistent. In software engineering an inconsistency is any situation in which a set of descriptions does not obey some relationship prescribed to hold between them (Nuseibeh, Easterbrook and Russo 2001, p. 3), and codæ prescribes derivation, realization and tracing. That these make a gap an inconsistency is our reading, not theirs.
+  - **Invariant, not precondition or guardrail.** Guardrails are a means, and in codæ the checks are the means. A precondition holds at the start. Consistency has to hold whenever no change is in progress, which is Meyer's sense: "The invariant is the consistency constraint on observable states" (1992, p. 45).
+  - **What three models said.** Claude, Codex and Gemini each picked integrity on their own, from a list that held it, and kept it through three rounds by a falling margin (at the end about 55, 75 and 74 percent sure). None found a reason against consistency that a definition cannot repair. Gemini, asked alone three times and once of these without a list, picked conformance each time. They rejected cross-consistency, because agreement of every pair does not prove agreement of the whole. They broke the first wording of the definition in four ways, and the text holds the repairs. Their last page, with fifteen words judged and what stayed open, is `v04/archive/2026-12-27-term-candidate.md`.
+  - **Drift keeps its definition.** It is one way to lose consistency. A gap is the other.
+  - **What it changes for an agent**: a pack holds the definition where its text uses the word (I6). No rule changed.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -412,6 +419,7 @@ Trim (Ilya, 2026-12-15)
 | D62 | every section of the three files |
 | D63 | none yet (M2 Kind, M3, I2, I3 when it is written) |
 | D64 | codæ §1, M1, M2, I1 |
+| D65 | codæ §1, §2 |
 
 ## 2. Proposed items (P1–P34)
 
