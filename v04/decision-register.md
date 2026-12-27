@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D62)
+## 1. Decision ledger (D1–D63)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -36,6 +36,7 @@ The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless m
 - D60 settles four of the five choices that D56 put to Ilya, and changes who decides what an agent writes. Where an earlier entry says that a downward re-derivation is accepted when the upstream change was human-approved and a reviewer agrees (D28), or speaks of the first generation of a tier (D28), read D60: a human decides each new item in the tiers they own, a rewrite or removal takes the accept of a change of meaning directly upstream, and everything else an agent writes is a proposal.
 - D61 changes what a passing test rests on and what a delivery answers for. Where an earlier entry says that evidence follows the basis of its submission (D58 on passes, D59 on what the basis stays for), or that every EARS item of the slice is a completion criterion (D55), read D61: a pass rests on what its item says and on what was run, a handoff answers for its governing items, what realizes them and what those depend on, and work keeps the evidence of other items by running their tests again.
 - D62 renames the governed unit from "item" to "requirement" in the whole canon. Entries up to D61 say "item" and are left as they were written. The old concept "product requirement" (functional, non-functional, product constraint) is now "EARS requirement of the product tier".
+- D63 lets a project change some of the kinds, with the tiers fixed. It is decided and not in the canon text until the paper's run is done.
 
 Identity
 - D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
@@ -325,7 +326,11 @@ Trim (Ilya, 2026-12-15)
   - **No change of behaviour.** `v04/archive/2026-12-27-d62-requirement.py` writes the three files and the harness from those of 57d3363. With the old names put back, the new pseudo-code equals the old one token for token, and no name of the engine was `requirement` before. 504 of 504 cases, 441 named edits, none stale. The sweeps of D61 therefore stand and were not run again. The names of the shapes are part of what a digest covers, so a project written by the text of 57d3363 is not one that this text reads. The paper's run stays on 57d3363.
   - **Sizes.** codæ 5,214 bytes, methodology 48,377, implementation 89,896.
   - **Left with the old word.** The harness keeps "item" in its comments and in the names of its cases, where "a requirement" is a requirement of the product tier. The register and the archive are history.
-  - **Open, for Ilya.** On the paper he wrote at 02:26Z that the five tiers are fixed, while the 29 kinds are "simply how we currently map tiers to types of requirements" and "can be changed with say document templates". M2 calls a kind "the closed type" and M3 fixes the table. Counted on the pseudo-code: 14 of the 29 kinds stand in no rule of the engine, only in its tables, and 15 are named by its rules (term, constraint, non-functional requirement, product constraint, bounded context, aggregate, epic, flow, story, screen, external system, container, component, interface, system requirement). So the first 14 could become project data at little cost, and the other 15 could not without rewriting rules.
+  - **The kinds.** Whether a project may change them is ruled in D63.
+- D63 (2026-12-27 04:16Z, Ilya's answer on the card in the ideation thread "May a project change the 29 kinds of requirements, with the five tiers fixed?", the option "Yes for 14 of them, after the run"). **Decided, not in the canon yet.** It comes from his comment on the paper at 02:26Z: the five tiers are fixed "and simply reflect the best industry practices", the number 29 "is flexible and can be changed with say document templates", "this is simply how we currently map tiers to types of requirements". The canon text still calls a kind "the closed type" (M2) and fixes the table (M3), and stays so until the paper's run is done.
+  - **The count is 13, not 14.** The card counted the pseudo-code alone. Read again over the prose of the two files, one more kind is held by a rule: I3 requires `separates` of a trust boundary. So 13 kinds can become project data: capability, trait, scenario, objective, key result, metric, functional requirement, entity, value object, invariant, acceptance criterion, interaction and UX constraint. The other 16 stay fixed: term, constraint, non-functional requirement, product constraint, bounded context, aggregate, epic, flow, story, screen, external system, trust boundary, container, component, interface and system requirement. Ilya was told the same hour.
+  - **What the change has to settle.** Where the rows of the open kinds live (candidate: the configuration of the project, with the table of M3 as its default). What a row states: tier, meaning, form, parents, what realizes it, and whether a signature may realize it, which today are the sets `EARS_KINDS` and `REALIZABLE`. That "Measurable" (M4) follows the form of a kind and not its name. What a changed row does to the requirements already of that kind (candidate: a pass over all of them). The canon names no templates (D45): it says what a project may set, and a template is one way to set it.
+  - **Why not all 29.** The rules on hosting, binding, plan coverage and what a statement speaks of name their kinds. To free those, the rules would have to ask for properties, a larger engine for a use nobody has yet.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -393,6 +398,7 @@ Trim (Ilya, 2026-12-15)
 | D60 | M3–M6; I3, I5–I9 |
 | D61 | M2–M4, M7; I3, I6–I8 |
 | D62 | every section of the three files |
+| D63 | none yet (M2 Kind, M3, I2, I3 when it is written) |
 
 ## 2. Proposed items (P1–P34)
 
