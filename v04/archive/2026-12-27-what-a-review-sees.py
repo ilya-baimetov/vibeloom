@@ -52,8 +52,20 @@ def intent(source):
     print("  fields of a review pack:", [k for k in vars(e.ns["review_pack"](e.ns["state"](u.outputs[1])))])
 
 
+def code(source):
+    "A screen whose code also realizes an interface of the system design, both in force."
+    e = fx.project(source)
+    sig = e.ns["sig"]("b::screen", "src/b/screen.rs", "pub fn screen()", ["UX-001", "SYS-003"])
+    e.submit({"src/a/api.rs": "h1", "src/b/screen.rs": "h1"}, tests=fx.verifies("src/a/api.rs", "PRD-001"),
+             declared=[sig])
+    p = e.ns["review_pack"](e.ns["state"](fx.rev(e, "UX-001")))
+    print("  the review of UX-001 is shown the declaration that names", [d.realizes for d in p.signatures])
+    print("  requirements in its pack:", sorted(shown(e, fx.rev(e, "UX-001"))),
+          "- SYS-003 is in force:", "SYS-003" in e.ns["live_graph"]())
+
+
 if __name__ == "__main__":
     text = (pathlib.Path(sys.argv[1]) / "vibeloom-implementation.md").read_text(encoding="utf-8")
-    for f in (product, intent):
+    for f in (product, intent, code):
         print(f.__doc__)
         f(text)
