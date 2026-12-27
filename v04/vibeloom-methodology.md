@@ -2,7 +2,12 @@
 
 ## M1. Purpose and principles
 
-VibeLoom is a method that implements [codæ](codæ.md), contract-driven agentic engineering, throughout a product’s life. codæ defines the contract, the principles and the ladder. VibeLoom adds the tiers, kinds, rules and human control that make them operable.
+- **For** teams building long-lived software with coding agents
+- **Who** need its requirements, design and code to stay consistent
+- **VibeLoom** **is** a method that implements [codæ](codæ.md), contract-driven agentic engineering, throughout a product’s life
+- **That** adds the tiers, kinds, rules and human control that make codæ’s contract, principles and ladder operable
+- **Unlike** a specification written for one change, which the code soon outgrows
+- **It** keeps one contract for the whole product and reconciles it with the code after a change to either
 
 | Principle (codæ §3) | Applied through |
 |---|---|

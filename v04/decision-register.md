@@ -2,7 +2,7 @@
 
 This register is the human-only companion to the canon (D31); agents never load it. The canon is three files in dependency order, `codæ.md`, `vibeloom-methodology.md` and `vibeloom-implementation.md` (D45). It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the codæ reconciliation to confirm (§9), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
 
-## 1. Decision ledger (D1–D63)
+## 1. Decision ledger (D1–D64)
 
 The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
 - D12 is superseded in part by D13.
@@ -337,6 +337,10 @@ Trim (Ilya, 2026-12-15)
   - **The count is 13, not 14.** The card counted the pseudo-code alone. Read again over the prose of the two files, one more kind is held by a rule: I3 requires `separates` of a trust boundary. So 13 kinds can become project data: capability, trait, scenario, objective, key result, metric, functional requirement, entity, value object, invariant, acceptance criterion, interaction and UX constraint. The other 16 stay fixed: term, constraint, non-functional requirement, product constraint, bounded context, aggregate, epic, flow, story, screen, external system, trust boundary, container, component, interface and system requirement. Ilya was told the same hour.
   - **What the change has to settle.** Where the rows of the open kinds live (candidate: the configuration of the project, with the table of M3 as its default). What a row states: tier, meaning, form, parents, what realizes it, and whether a signature may realize it, which today are the sets `EARS_KINDS` and `REALIZABLE`. That "Measurable" (M4) follows the form of a kind and not its name. What a changed row does to the requirements already of that kind (candidate: a pass over all of them). The canon names no templates (D45): it says what a project may set, and a template is one way to set it.
   - **Why not all 29.** The rules on hosting, binding, plan coverage and what a statement speaks of name their kinds. To free those, the rules would have to ask for properties, a larger engine for a use nobody has yet.
+- D64 (2026-12-27 08:34Z and 08:38Z, Ilya, comments on codæ §1 in the review document). His words: "I would actually use Geoffrey Moore's vision format for describing both codæ as a thesis and vibeloom as specific methodology. not sure what the diffrence would be but I'd try", then, on the two statements laid before him, "I'll take both but make them look good - it's a bulleted format". codæ §1 and M1 now open with the six slots of that form: for, who, is, that, unlike, it.
+  - **The difference he asked about** stands in the fifth slot. codæ replaces prompting agents and reading what they return, and says why control moves. VibeLoom replaces the specification written for one change, and says how contract and code stay consistent.
+  - **Where each stands.** The statement on VibeLoom is in the methodology, because codæ names nothing below it (D42, D45). In codæ the claims stay in their table, since a thesis is judged by its claims.
+  - **What it changes for an agent**: nothing. Neither opening is part of the method text that a pack holds (I6).
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
 
@@ -405,6 +409,7 @@ Trim (Ilya, 2026-12-15)
 | D61 | M2–M4, M7; I3, I6–I8 |
 | D62 | every section of the three files |
 | D63 | none yet (M2 Kind, M3, I2, I3 when it is written) |
+| D64 | codæ §1, M1 |
 
 ## 2. Proposed items (P1–P34)
 

@@ -2,7 +2,12 @@
 
 ## §1. Thesis
 
-codæ (**c**ontract-**d**riven **a**gentic **e**ngineering) is the discipline of using coding agents governed by a contract to build and maintain software. Human control moves from the code to the contract.
+- **For** people building software with coding agents
+- **Who** get code faster than anyone can read it
+- **codæ** (**c**ontract-**d**riven **a**gentic **e**ngineering) **is** the discipline of using coding agents governed by a contract to build and maintain software
+- **That** moves human control from the code to the contract
+- **Unlike** prompting agents and reviewing the code they return
+- **It** has people mend the contract and has checks hold the code to it
 
 | Claim | Statement |
 |---|---|
