@@ -12,9 +12,9 @@
 | Claim | Statement |
 |---|---|
 | Destination | A dark factory: an approved contract goes in and a production system comes out. |
-| Invariant | Consistency. Intent, domain meaning, structure and behaviour agree, with nothing missing and nothing extra, however long the work runs and however many agents do it. |
-| Control surface | A contract authoritative enough to govern generation, structured enough for agents to consume and bounded enough for a human to mend. |
-| Division of responsibility | Humans mend the contract. Agents derive, generate, verify and repair the work it governs. |
+| Invariant | “The invariant is the consistency constraint on observable states” (Meyer, 1992). Intent, domain meaning, structure and behaviour agree, with nothing missing and nothing extra, however long the work runs and however many agents do it. |
+| Control surface | A contract of typed, linked requirements: structured enough for agents to reason about, and comprehensible enough for humans to mend, one bounded change at a time. |
+| Division of responsibility | Humans own the contract. Agents own the implementation: they build and maintain the system so that it satisfies the contract. |
 | Trajectory | The factory darkens as checks climb the ladder (§4). Humans keep access to everything generated. |
 
 ## §2. The contract
