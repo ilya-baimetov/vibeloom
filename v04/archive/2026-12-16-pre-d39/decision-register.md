@@ -1,0 +1,472 @@
+# VibeLoom v04 decision register
+
+This register is the human-only companion to the canon (D31); agents never load it. It holds the decision ledger and where each decision is used, the decisions to confirm from the first-principles pass (§7), the proposed items and open questions tagged in `vibeloom-methodology.md` and `vibeloom-implementation.md`, the source verification, everything removed from or moved out of the canon (§5), and the claims under test (§6).
+
+## 1. Decision ledger (D1–D38)
+
+The entries are verbatim from Ilya's v04 decision ledger (2026-12-14/15 unless marked). Where two items conflict, the later one wins. Supersessions:
+- D12 is superseded in part by D13.
+- D17 supersedes the earlier rule "bring every disagreement to the human".
+- D28 supersedes P24's downward-approval clause.
+- D29 closes O11.
+- D30 governs canon size.
+- D31 amends D29's wording: status `check` is now `unverified`.
+- D32 accepts 29 proposed items; P30 stays proposed.
+- D37 governs how agent-facing canon text is written.
+- D38 restores decision records as provenance.
+
+Identity
+- D1 VibeLoom is a persistent, tiered contract plus drift detection plus reconciliation that keeps specs and code consistent across the whole lifecycle. Novelty = MAINTAINING consistency (specs usually are one-off snapshots nobody reads); upper-tier specs act as evals and the source of tests and stay the source of truth. Long-term vision: specs as input to "dark factory" coding. EARS is not the novelty.
+- D2 Lineage: openly inspired by Meyer's Design by Contract; "DbC discipline one level up, between spec tiers and AI code". A tier's contract = explicit obligations between it and what derives from it, each with a check and a block on violation. Deferring a reconcile is a recorded human decision, never the default (a check that can be switched off silently loses trust).
+- D3 Assumption (design constraint, not empirical claim): the contract must be at least 10x smaller than the code, counted in items. Rationale: agents keep improving at implementing from spec; specs exist to lower cognitive load; people think in PATTERNS. Measure the actual ratio (contract:code item ratio) as a tracked metric.
+- D4 Patterns: nobody starts from zero. Intent is stated as exemplars with contrasts plus deltas plus mockups ("an IDE more like Orca than Cursor, plus features a, b, c, plus a couple of mock screens"). At intent time the agent unpacks the exemplar into a short, human-approved list of differentiating traits plus scenarios; that list is the contract, the exemplar is provenance only (exemplars drift and can't be checked).
+
+Three layers (D5, decided)
+- CONTRACT (human-approved): intent -> PRD (functional requirements, NFRs and constraints such as integrations, data residency, stack mandates; all in EARS) -> USM (user story map: epics and stories) -> domain model (aggregates/entities with EARS invariants).
+- SYSTEM DESIGN (C4 model levels C1-C3: context, containers, components): agent-declared, cross-model reviewed, checked bidirectionally against PRD and domain model, stability-gated (architecture changes need a justification and escalate to the human unless trivial). C1 is a view of requirements expressed in the PRD, not a requirement itself.
+- CODE: C4 level 4 (code structure / signatures) plus the actual code. C4-L4 is code, not contract, outside the 10x budget, but OBLIGATORY: the coding agent's first step is to DECLARE the C4-L4 view (signatures), which is validated against the domain model; then it fills in code; tests can be generated in parallel against the signatures. After the fill, signatures are re-extracted and must match the declaration (declared = design step, extracted = verification). Nothing deeper than C4-L4 is governed.
+- D6 PLAN is not a tier of the contract: it is a derived, linearized view of the USM ("what are we doing next"). The USM is the WBS (what); the plan is order. Plan items cite contract IDs and restate no requirements.
+- D7 Role mapping (BMad-style ROLES, not agents): intent and earlier = business analyst (+PM); contract = PM; plan = PO; system design = architect; code = developer. Independent reviewer/QA = a different model family [PROPOSED]. UX designer placement [OPEN] (are mockups contract evidence?).
+
+Requirements notation
+- D8 EARS statements at every tier, down to domain and system (Ilya leans EARS-only, no separate Gherkin layer). [PROPOSED] tier-scoped EARS subject: the <system> slot must name an entity that exists at that tier (product tier: "the system" or an actor; domain tier: an aggregate/entity; system tier: a component ID; deployment tier: an environment). A lower-tier item derives from and refines a parent item (same rule, assigned owner), never restates it.
+- D9 Leak check: each tier adds detail but must not contain detail that belongs to a lower tier; leaks are detectable, are flagged, and hurt reconciliation and agent creativity. With D8 the check is partly mechanical (subject names an entity not at this tier = leak). A deployment tier is allowed.
+- D10 Tests derive from EARS items, each test tagged with its EARS ID. Per-tier test kind [PROPOSED]: product -> e2e/acceptance; domain -> property-based tests on pure domain code (Ilya: domain-level tests "very useful but never specified in real life"); system -> integration; deployment -> infra checks. Route each item to property-based or example-based tests; flag items that can't be tested. Coverage checks: >=1 test per item, a negative test for every "If ... then" item. Tests generated immediately, not "once the design stabilizes". EARS->test is NOT mechanical end to end: skeleton yes, instance selection/oracle/binding are hard (evidence: Google study arXiv 2608.17177, spec-driven test generation found 63.2% vs 53.4% of 90 bugs at k=5).
+- D11 Behavioral tests derived from specs act as evals above the agent's level; per-step TDD by agents is not the mechanism.
+
+Generation, delegation, enforcement
+- D12 VibeLoom's `generate` reaches down to and including code (it runs inside an agent anyway). SUPERSEDED IN PART by D13: VibeLoom generates the contract tiers and system design, and DELEGATES code generation, test writing and planning to BMad (or the host agent), loaded with the relevant contract slice. VibeLoom builds no planner, dispatcher, test writer, or subagent/wave machinery.
+- D13 (07:26Z) BMad does code gen, testing and planning. VibeLoom owns the contract and the CHECKS: every EARS item has tests, tests run and pass, untraced code (code no requirement exercises) is flagged, model-family independence holds.
+- D14 ENFORCEMENT (07:27Z): after the fact. VibeLoom checks delegated output and REJECTS output that breaks its rules (no C4-L4 signatures declared first, tests written by the same model family as the code, tests without EARS IDs). Prompt injection of the rules is best effort only. Compatible with a future module model.
+- D15 Roadmap: v04 is STANDALONE (not a BMad module), a pre-release learning iteration; Ilya is its only user; he dogfoods it 4-6 weeks keeping 3 logs (friction, radical ideas, where BMad helps/hurts). v05 = clean break again, first public release, a BMad module (and Ilya also wants an OpenSpec module). [PROPOSED] architecture: core (contract stack + checks) independent of host; host ports (plan, build, test, events, IDs) with thin adapters; v04 ships one adapter (BMad/host agent). [OPEN] pin v04 to the BMad release available on Dec 21.
+
+Reconciliation and human-in-the-loop
+- D16 When spec and code disagree, the default presumption is that the code implemented the spec wrongly (semantic code review against spec). But the spec may be ambiguous or wrong, so VibeLoom never silently auto-resolves in the spec's favor.
+- D17 (supersedes "bring every disagreement to the human") Multi-model loop: e.g. Opus writes requirements, Astra writes code (Astra = Codex default model gpt-6.3-astra), Neon finds inconsistencies (or Astra and Opus cross-review). Models auto-reconcile what they can; if they don't agree within ~3 iterations, escalate to the human. HITL only for unresolved inconsistencies; the human does not review every artifact. "HITL only on unresolved" is itself a claim to be measured (escalation rate, quality of auto-resolved items, agreed-but-wrong rate).
+- D18 Agreement is not correctness (Wei et al. arXiv 2612.05742: cross-family error correlation 0.36-0.62; debate raises it). Rule: executable EARS-derived tests decide wherever possible; model agreement covers only what can't be executed; debate rounds stay short (~3, then human).
+- D19 Review placement [PROPOSED, from Lance Martin "Unhobbling agent harnesses", claude.dev, 8 Dec 2026]: semantic review at approval gates and at end of build, not per step (per-step reviewer: +89% cost, no accuracy gain); independence != forced delegation; give agents goals + completion criteria (EARS fits) not steps; give unattended agents a report-problem tool that feeds the human attention queue.
+- D20 Reconciliation is bidirectional: changes can enter at any tier (intent, PRD, USM, domain, system, code hot-fix); VibeLoom propagates down by derivation and up by reconciliation; status per item; drift = an item whose upstream or downstream no longer agrees.
+
+Code tier binding
+- D21 Rust is the REFERENCE binding for the code tier. EARS -> DbC via the `contracts` crate (v0.6.11, stable: requires/ensures with old(), invariant; debug_/test_ variants; trailing message string carries the EARS ID). [PROPOSED] mapping: ubiquitous rule on an aggregate -> #[invariant]; "When X" -> #[ensures] on the method handling X, bound via the C4-L4 signatures; "While Z" -> implication in ensures/invariant; "If X then Y" -> postcondition on the Err path (NOT #[requires], because an If-item obliges the system to handle it); "Where F" -> #[cfg(feature)]; timing, sequence, cross-component, UX and NFR items -> tests or monitors, no contract. Contracts never switched off in CI. Contracts serve as oracle for property-based tests (Meyer et al. 2009 "Programs that test themselves"). Kani and Verus are optional stronger rungs; proof is future work. core::contracts is nightly-only, no invariants.
+- D22 Ladder principle [PROPOSED]: push each EARS item as high as possible: compiler/type -> contract -> test -> monitor; report share of items per rung per binding. Well-designed languages that make code fight the compiler act as an additional validation mechanism (Ilya).
+- D23 Bindings list: Rust (reference), Python (pragmatic, icontract + Hypothesis/CrossHair), Eiffel, Haskell (LiquidHaskell + QuickCheck), Scala, Dafny. v04 uses whatever exists today; [PROPOSED] only Rust is built in v04, the rest are documented mapping tables. A dedicated `ears` Rust crate (proc macro expanding to contracts and registering EARS IDs at compile time) is FUTURE WORK. Rejected: C# Code Contracts (deprecated), C++26 contracts (no invariants, ignorable semantics); TS/Go/Kotlin = tests only.
+- D24 Small models: "cheap small models can do the code tier given VibeLoom specs" is a RESEARCH QUESTION; target = local open-weights model on Ilya's M1 Max 32 GB (Qwen3-Coder-30B-A3B primary, Devstral Small 2 24B). EARS-derived tests act as the verifier for best-of-k sampling.
+
+Identifiers
+- D25 [from v04/BMad discussion] Stable IDs, never handles as keys. VibeLoom mints its own IDs where hosts have none (system topology; domain and UX IDs are proposed upstream to BMad later). Every EARS item, test and C4-L4 element is addressable by ID; derivation links (derives_from) tracked so consistency can be checked. Exact ID grammar [OPEN, propose one].
+
+Observability and experiment logging (needed for VERIFAI 2027 paper, Stage 1 due 15 Jan 2027)
+- D26 After every change, the engine logs: per-item statuses, which verification rung caught each issue (decidable / mechanical / heuristic), reconcile direction (up/down), escalations and rounds to agreement, agreed-but-wrong cases, tokens, wall time. Tests carry EARS IDs. Logs are machine-readable (JSON/JSONL). The January experiment replays a scripted stream of 15-20 changes on the RealWorld/Conduit spec across entry tiers.
+- D27 UX: Ilya wants a workbench (tier panels, USM, domain model, attention queue). [PROPOSED] the engine exposes a JSON query API (attention queue, graph cut); generated HTML views and VS Code/Orca shells are downstream, not v04 core.
+
+Out of scope for v04 [PROPOSED]: DDD context maps, compliance, slices, migration from v0.3, any site work.
+
+Simplification (Ilya, 2026-12-15)
+- D28 (Ilya, 18:43Z; supersedes P24's downward-approval clause) Downward re-derived contract items are AUTO-ACCEPTED when: (a) the upstream change was human-approved, (b) an independent reviewer model agrees (cross-model review; different family where available), and (c) no current executable evidence contradicts them. Ilya's approval of the upstream edit covers its derived changes. Accepted items are listed in a DIGEST he can veto; a veto is a reject decision against an already-current revision and starts a new pass with a redirect. Disagreement goes to the bounded loop and escalates per D17. Upward changes to an approved contract item still need explicit approval (O2 unchanged).
+- D29 (Ilya, 18:45-18:46Z) Simplify. Item status vocabulary is exactly 3 states: `ok` / `check` / `drift`. `check` = no current evidence confirms agreement (new item, or a dependency changed). Whether an item is new or stale is read from its history, not its status. This answers O11 (close it).
+- D30 (Ilya, 18:47Z; design principle) "Small set of rules/artifacts/states and smaller canon are the key for reliable processing by the agents." Canon size and the number of rules, artifacts and states are first-class constraints. Every rule, state, record and section must justify its existence; when in doubt, cut or merge. Simplification is an acceptance criterion for every step: total canon size goes down, and the number of named rules, checks, records and enum values goes down. Every cut is recorded in the register ("removed/moved" list with reason) so nothing is lost silently.
+
+Trim (Ilya, 2026-12-15)
+- D31 (Ilya, 20:58Z; approves items 2–7 of the coordinator's seven-item trim list, recorded from the coordinator's brief and its amendments A and B) Trim pass:
+  1. Split by kind. The methodology (what; host-independent; holds every named rule) and the implementation (how; the v04 engine) are both agent-loadable canon. Human-only content (claims under test, roadmap, bindings list, references and supporting evidence) lives in this register, which agents never load. `(Dn)` tags are stripped from both canon files, and the table below traces them in reverse. `[OPEN On]` tags stay.
+  2. `status-log` becomes an engine invariant with unit tests, so item status becomes an engine guarantee rather than a named rule.
+  3. Queue entries are persisted once, in the change log.
+  4. Nine closed ID prefixes: INT-TRT, PRD-REQ, USM-STR, DOM-ENT, DOM-INV, SYS-CMP, SYS-REQ, L4-SIG, TST-CAS. A prefix distinction exists only where a check uses it; finer kinds go into an optional `kind` field.
+  5. JAN3 keeps downward auto-accept and digest logging; digest veto, redirect on veto and superseded-veto refusal are LATER.
+  6. Item status `check` is renamed `unverified` (amends D29's wording).
+  Item 1 of the list (accept the live P items and strip `[PROPOSED]` tags) is pending.
+
+- D32 (Ilya, 21:48:56Z, "Accept all 29" on the coordinator's P-card) The 29 live proposals P1–P11, P13–P17, P19, P21–P23, P25–P29 and P31–P34 are accepted. Their `[PROPOSED]` tags are stripped from the canon and the sentences read as decided. P30 (January provenance) stays proposed, parked in §6. Accepting P29 closes O6.
+
+- D33 (Ilya, 21:50Z; canon style rule, verbatim) "do not be shy of using pseudo-code syntax for logic and variable names syntax $() or ${} or whatever is the common convention - if it makes the canon easier to process". Applied with one convention each: logic goes in fenced `pseudo` blocks in Python-like syntax with dotted field paths that match the record schemas; a block replaces the prose or table it encodes and never sits beside it. Amended (21:52Z, the coordinator, after Ilya pointed at BMad's `{project-root}`, `{output_folder}`, `{skill-root}`): every parameter, variable and placeholder in canon prose and future skill bodies is `{snake_case}`, reusing BMad names verbatim where they exist; entities are cited by ID in backticks and fields by dotted path; the I13 EBNF keeps its own notation; host substitution tokens (`$ARGUMENTS`, `${CLAUDE_*}`, `{{args}}`, `$()`) appear only in per-host skill wrappers.
+
+- D34 (Ilya, 21:54:17Z, "ok" to the coordinator's open-question table) Decides the open questions: O1 mockups are provenance attached to intent, not contract items, and v04 has no UX tier; O2 model agreement on an upward change only proposes, and the human always decides; O4 a domain item may also derive from PRD items; O5 an architecture change is trivial iff it adds, removes or changes no SYS-CMP, no interaction and no SYS-REQ, otherwise it escalates (decidable); O7 moves out of the core to the build stage (§6); O8 host-native IDs are aliases stored on the item, and VibeLoom IDs are the keys; O9 untraced is counted per public C4-L4 signature; O10 missing host evidence for order or family stays `incomplete`; O12 a later human correction (a veto, or an upward fix touching the same item) labels an auto-resolution wrong, otherwise it stays unlabelled; O13 v04.0 needs only the attention-queue query; O14 no heuristic check blocks. O3 stays LATER.
+
+- D35 (Ilya, 21:55:31Z, verbatim) "actually, ux tier needs to be in v04". Overrides D34's O1 answer. Applied with the coordinator's recommended design (placement being confirmed by Ilya on a card): UX is a CONTRACT tier, human-approved, refining USM stories alongside the domain tier (intent → PRD → USM → domain and UX); UX items derive from USM stories and optionally PRD items; prefixes `UX-SCR` (screen, structural) and `UX-REQ` (EARS interaction rule), so the EARS prefixes are PRD-REQ, UX-REQ, DOM-INV and SYS-REQ; the UX subject is a `UX-SCR` screen or an actor acting on one; UX items hold no domain rules and no system or API detail (`tier-scope`); mockups are optional, unchecked provenance on `UX-SCR`; UX tests are UI end-to-end tests under `TST-CAS`; `realizes` may target `UX-SCR`; UX items count in the contract numerator; the UX designer is a contract role beside the PM.
+
+- D36 (Ilya, 21:57:49Z, verbatim) "perhaps implementation file should explain the overall logic, but there also should be adapters for bmad and openspec that explain how vibeloom integrates and how it maps to host IDs and other entities/objects". Applied: the implementation is host-neutral and ends at the two ports; I1 holds an adapter contract, (a)–(g), in the D33 style; per-host docs `v04/adapter-bmad.md` and `v04/adapter-openspec.md` (pattern `adapter-{host}.md`) are canon but not core, named and not yet written. Naming (Ilya, 21:59:10Z, verbatim): "no need to create folders w/o necessity. `adapter-bmad` and `adapter-openspec` are perfectly self-explaining". This adds to D30: no folders without necessity.
+
+- D37 (Ilya, 22:42Z and 22:44Z; canon writing rule, verbatim) "an agent cannot guess the file format. but giving agents excessively detailed instructions (do 1, then 2 then 3) and especially especially counter-instructions (don't do 4 and 5) have proved to be increasingly redundant and in many cases harmful to the quality of the end result". Boundary (22:44Z, verbatim): "agree. when the logic is the logic of vibeloom itself (not the logic of agent interpreting the rules), it should be explicitly spelled out. that WILL actually help the agent". Applied: agent-facing text states goals, invariants, completion criteria and formats, phrased positively; each counter-instruction became a positive invariant or an engine check; ordered procedures became gates. VibeLoom's own logic (status, check predicates, verdict, approval, reconcile, veto) is complete `pseudo`. Measured result: zero negative phrasings outside code in both canon files.
+
+- D38 (Ilya, 23:19Z, verbatim) "well at least ADR and PDR should be part of provenance - whey did they go ?" and (23:21Z) "ok" to folding IDR and UDR into PDR. Decision records were never in v04: the D1–D27 brief omitted them, and no pass cut them (v03 had IDR, PDR, UDR and ADR). Applied: one file `spec/decisions.md`, append-only; `PDR-{nnn}` records a decision on any contract tier, `ADR-{nnn}` one on system design; each record has `about` (item IDs, required), optional `supersedes` and context, decision, consequences; status `accepted`/`superseded` is derived from later `supersedes` citations; no `kind` field. Provenance: content is unchecked, `graph` checks the references. No promotion gate: the design justification stays the review note or proposal reason, and the engine may pre-fill an ADR or PDR from it.
+
+**Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
+
+| Decision | Used in |
+|---|---|
+| D1 | M1, M3 |
+| D2 | M1, M3, M11, I7, I8 |
+| D3 | M3, I10, §6 |
+| D4 | M1, M3, M11, I13 |
+| D5 | M3, M6, M10, M11, I3 |
+| D6 | M3, M10 |
+| D7 | M10 |
+| D8 | M5, I13 |
+| D9 | M3, M5 |
+| D10 | M3, M8, I5, I8 |
+| D11 | M8 |
+| D12 | M10 |
+| D13 | M8, M10, I5, I8 |
+| D14 | M6, M10, I1, I3, I5 |
+| D15 | M0, I1 |
+| D16 | M11, I8 |
+| D17 | M11, I8, §6 |
+| D18 | M11, I8, §6 |
+| D19 | M11, M15 |
+| D20 | M1, M3, M11, M15, I2, I10, §6 |
+| D21 | M8, M9, I5, I6 |
+| D22 | M9, I6, §6 |
+| D23 | M9 |
+| D24 | §6 |
+| D25 | M3, M15, I2, I13 |
+| D26 | M15, I10, I13, I14, §6 |
+| D27 | M11, M15 |
+| D28 | M3, M10, M11, M15, I2, I7, I8, I14 |
+| D29 | M3, M11, M15, I2, I8, I10 |
+| D30 | M0 |
+| D31 | M0, M11, M15, I10 |
+| D32 | M0, M17, I12 (tags stripped; O6 closed) |
+| D33 | M0, M3, I header, I2, I3, I7, I8 |
+| D34 | M0, M1, M3, M5, M6, M8, M10, M11, M15, M17, I header, I1, I2, I5, I6, I7, I8, I9, I10, I11, I12 |
+| D35 | M1, M3, M5, M8, M10, M15, I2, I3, I6, I7, I10, I13 |
+| D36 | M0, I1, I14 |
+| D37 | All current sections (M1–M5, I1–I8) |
+| D38 | M2, I2, I5, I6, I8 (current numbering) |
+
+## 2. Proposed items (P1–P34)
+
+D32 accepted 29 of these; only P30 is still a proposal, and the canon carries no `[PROPOSED]` tags. A superseded item is no longer used in the canon. The "Used in" column lists the sections that carried the tag when D32 stripped it.
+
+| ID | Ledger | Statement | Status | Used in |
+|---|---|---|---|---|
+| P1 | D7 | The reviewer/QA is a different model, from another family wherever one is configured. | Accepted (D32) | M10 |
+| P2 | D8 | Tier-scoped EARS subject. | Accepted (D32); deployment row removed (P31) | M5, I13 |
+| P3 | D8 | Refine, never restate. | Accepted (D32) | M5 |
+| P4 | D8 | EARS-only, with no Gherkin layer. | Accepted (D32) | M5 |
+| P5 | D10 | Per-tier test kinds. | Accepted (D32); deployment row removed (P31) | M8, I5 |
+| P6 | D15 | Core independent of the host; one thin adapter with no orchestration. | Accepted (D32); five-port wording superseded by P26 | I1, I3 |
+| P7 | D19 | Review at gates and at the end of a build; goals plus completion criteria; report-problem tool; independence ≠ forced delegation. | Accepted (D32) | M11, I1, I3, I8 |
+| P8 | D21 | EARS→Rust `contracts` mapping. | Accepted (D32); readable IDs in message strings (P28) | M9, I6 |
+| P9 | D22 | Verification ladder; one rung logged per item. | Accepted (D32); rung list per P26; rung-share formula moved (§5) | M9, M15, I6, §6 |
+| P10 | D23 | Only Rust is built in v04. | Accepted (D32); non-Rust tables moved (§5) | M9, I6 |
+| P11 | D27 | JSON query API; shells are downstream. | Accepted (D32); `query graph-cut` is LATER (P31) | M11, I9 |
+| P12 | D25 | ID grammar sketch (UUID form). | **Superseded** by P28 | — |
+| P13 | D22, D26 | Rung and check class are distinct; `check_class` records D26's "rung that caught each issue". | Accepted (D32) | M9, M15, I6, I7, I10, §6 |
+| P14 | OOS | The out-of-scope list. | Accepted (D32); the non-goals list now lives only here (D31) | — |
+| P15 | D5, D10, D20, D25 | Link kinds, traversal, in-memory index, no graph database. | Accepted (D32); status enum superseded by D29; record fields by P26 | M3, I2, I5 |
+| P16 | D5, D14 | Signature normalization and comparison. | Accepted (D32); declaration receipt folded into `submission` (P26) | I3 |
+| P17 | D13, D14 | Handoff with the contract slice, goals and completion criteria; per-artifact submission with provenance; rejection returned to the host. | Accepted (D32) | I3 |
+| P18 | D26 | JSONL change log, metric denominators, append-only corrections, Conduit replay protocol, best-of-k protocol. | **Superseded** by P26 (schema; corrections become `label` lines); protocols and denominators moved (§5) | — |
+| P19 | D12, D13, D15, D27 | CLI and library operations, shared JSON results, human decisions through `reconcile`. | Accepted (D32) | I9 |
+| P20 | D2, D9, D10, D13, D14 | Extra dispositions (Measure, Escalate, Incomplete), behavioural coverage, incomplete evidence. | **Superseded** by P25 and P26 | — |
+| P21 | D2, D3, D5, D6, D8–D10, D12–D18, D20–D22, D24–D29, OOS | Acceptance fixtures (I11) and the catalogue-validation unit test. | Accepted (D32); 46 → 19 → 18 rows (§5) | I7, I11 |
+| P22 | D10, D14 | Test tags `ears:{id}` and `negative:{id}`. | Accepted (D32); routing record moved onto `item` (P26) | M8, I5 |
+| P23 | D27 | v04 core runs as a CLI and library, with no server. | Accepted (D32) | I9 |
+| P24 | D2, D5, D16–D20, D26 | Reconcile-loop records and rules. | **Superseded**: the downward-approval clause by D28; outcome precedence and the escalation and deferral records by P26. P26 carries over the round limit, verdicts with redirect, a new pass after a decision, and `model_agreed`. | — |
+| P25 | D2, D9, D10, D13, D14 | Blocking policy. Only decidable and mechanical predicates block; heuristic predicates flag. A confirmed violation keeps the item out of `ok` until it is reconciled (D2 read as a block on status). `incomplete` never passes. Submission verdict: any `block` gives `reject`, even alongside `incomplete`; otherwise any `incomplete` withholds the verdict (no value); otherwise `accept`. A `defer` keeps status and disposition. Narrows O14. | Accepted (D32) | M3, M5, M8, M10, M15, M17, I2, I3, I5, I6, I7, I8, I11 |
+| P26 | D2, D5, D14, D16–D20, D26, D28, D29 | Simplified state space. Details below the table. Partly supersedes P6, P15–P18, P20, P22 and P24. | Accepted (D32) | M3, M9, M11, M15, I1, I2, I3, I5, I6, I7, I8, I9, I10, I11 |
+| P27 | D8, D25, D26, D31 | On-disk layout: `spec/` Markdown with YAML frontmatter, and `.vibeloom/` state and append-only JSONL. The change log is the single store for reconcile, decision and queue records; `items.json` keeps revision sequences, pending proposals and a rebuildable open-queue cache. EARS grammar: 5 forms plus compound, with a `has_if` output, applied to the EARS prefixes PRD-REQ, UX-REQ (D35), DOM-INV and SYS-REQ; intent traits and USM stories are not EARS (reading of D5/D8). Condition phrases and subjects contain no commas; responses may. | Accepted (D32) | M5, I13 |
+| P28 | D21, D25 | Readable, prefixed, immutable IDs that are never reused; eleven closed prefixes (nine under D31, plus `UX-SCR` and `UX-REQ` under D35; P34); `ears:{id}` tags and Rust message strings. Supersedes P12; narrows O8. | Accepted (D32) | M3, M15, I2, I5, I6, I12, I13 |
+| P29 | D3 | Code counting unit = extracted C4-L4 public signatures. The ratio is unknown before code exists. Conduit may fall well under 10x, and the paper reports it either way. Proposed answer to O6. | Accepted (D32) | M3, M17, I3, I10, §6 |
+| P30 | D5, D14, D26 | January provenance: the harness calls the models directly and records model, family and the revision-bound events declared → validated → filled → extracted. The calls alone establish neither order nor family. BMad provenance is a v05 question. | Proposed (new); moved from I10 to §6 (D31) | §6 |
+| P31 | D5, D9, D15, D26 | v04.0 / LATER scope (I14; called JAN3 before D31); restricted `syn` extractor with an `incomplete` fallback; deployment tier deferred (O3 LATER); one C2/C3 artifact, with C1 as a generated view (LATER). | Accepted (D32) | M3, M5, M6, M17, I3, I6, I8, I11, I13, I14 |
+| P32 | D17, D24, D26 | M13 claims are labelled exploratory. | Accepted (D32) | §6 |
+| P33 | D2, D30 | A named rule is an obligation with at least one check; the canon has 10 named rules (11 before D31 made item status an engine guarantee). | Accepted (D32) | M0, M3, M5, I7 |
+| P34 | D25, D31, D35 | The prefixes (nine under D31, eleven after D35) are a closed list for v04; adding a prefix is a canon change. This removes `.vibeloom/id-registry.yaml`: the EARS flag per prefix lives in the I13 table, and finer kinds go into an optional, non-key, unchecked `kind` field. | Accepted (D32) | I2, I13 |
+
+**P26 details:**
+- 31 enum values in 9 groups.
+- 6 records:
+  - `item`, with `route`, `aliases[]` and `approval(decision, via?)`;
+  - `submission`, with `declaration`;
+  - `reconcile`, with `participants`;
+  - `decision`;
+  - a `queue_entry`, persisted only in the change log, with per-target openness; a targetless `problem` stays open until decided;
+  - `change_log`, with `label` lines.
+- 2 ports: `in` and `out`.
+- 2 human decision kinds. `decide` answers a queue entry; `defer` references a finding.
+- 6 queue kinds.
+- D28 mechanics:
+  - revision-bound affirmative agreement from a model other than the author;
+  - that model is from another family wherever one is configured, and a same-family fallback flags;
+  - one digest per approval root per pass;
+  - selective veto (LATER, I14).
+- Item statuses `ok` / `unverified` / `drift` (D29, D31); status consistency is an engine invariant (D31).
+- Confirmed violations are distinguished from permitted exceptions.
+- Each reconcile has one outcome and one direction. Problem reports create queue entries only. Rejected proposals retire. Accepting an escalation or due deferral without a proposal rechecks its targets. Deferrals append decisions and one reconcile per originating direction without rewriting findings.
+
+## 3. Open questions (O1–O14)
+
+D34 decided every open question except O3, which stays parked for LATER and is the only `[OPEN]` tag left in the canon. The "Used in" column lists where each tag stood before it was closed.
+
+| ID | Ledger | Question | Status | Used in |
+|---|---|---|---|---|
+| O1 | D4, D7 | Where does UX sit, and are mockups contract evidence? | **Closed by D34**; the no-UX-tier part reversed by D35 (UX is a contract tier; mockups are unchecked provenance on `UX-SCR`) | M1, M10, M17 |
+| O2 | D5, D16, D17 | Can an upward reconciliation that the models agree on change an approved contract item, or only propose a change? | **Closed by D34** | M3, M11, M17, I8 |
+| O3 | D5, D9 | Where does the deployment tier sit, and who approves it? | LATER (P31) | M0, M3, M17, I header, I12, I13 |
+| O4 | D5 | The USM → domain chain is decided. May a domain item also link to PRD items, such as data-residency constraints? | **Closed by D34** | M3, M17, I2 |
+| O5 | D5 | What counts as a "trivial" architecture change? | **Closed by D34** | M6, M11, M17, I8 |
+| O6 | D3 | What is the code counting unit, and how is the budget judged before code exists? | **Closed by D32** (P29 accepted) | — |
+| O7 | D15 | Pin v04 to the BMad release available on Dec 21? | Moved out of the core to the build stage (§6) by D34 | I1, I12 |
+| O8 | D21, D25 | Are host-native IDs adopted or aliased, and how are IDs allocated across hosts? | **Closed by D34** | M3, I2, I5, I6, I12 |
+| O9 | D13 | How fine-grained is "untraced code"? | **Closed by D34** | M8, I5, I12 |
+| O10 | D5, D14 | What evidence establishes declaration order and producer family when host records are incomplete? | **Closed by D34** | M15, I1, I7, I12 |
+| O11 | D20 | Which status vocabulary separates stale evidence from confirmed drift? | **Closed by D29** | I12 |
+| O12 | D26 | Outside the scripted Conduit run, how do reconciles get independent correctness labels? | **Closed by D34** | I10, I12, §6 |
+| O13 | D27 | Which queries are essential for dogfooding? | **Closed by D34** | I9, I12 |
+| O14 | D2, D9, D10, D13 | Should any heuristic check be promoted to block? | **Closed by D34** | M3, M5, M17, I7, I12 |
+
+## 4. Source verification (web, 2026-12-15)
+- Wei et al., "Second Opinions or Echoes? Measuring Shared Errors Across LLM Peer Review Stages", arXiv 2612.05742 (v1 2026-12-03). Pairwise error correlation across models 0.36-0.62 (across models in general, not broken out by family; one cross-family pair 0.48 vs 0.64 same-model); setting is LLMs reviewing ML-conference papers. LLM discussion raises error correlation (+0.24 per round) without improving accuracy. Cite as "across models", not "cross-family".
+- Tufano et al. (Google), "Grounding AI Agents in Contracts: An Empirical Evaluation of Spec-Driven Test Generation", arXiv 2608.17177 (v1 2026-08-17). detect@5 63.2% vs 53.4% on 90 historical Google bug fixes (+9.8 pp, p=0.0352).
+- Lance Martin, "Unhobbling agent harnesses", claude.dev blog, 2026-12-08, https://claude.dev/blog/unhobbling-agent-harnesses. A per-tool-call reviewer added ~89% cost with no accuracy gain; recommends a single work-completion check at the end, not intermediate review steps (the post does not use the word "gates"); give agents the goal, reasons and completion criteria; a report-problem tool for unattended runs (tool not named).
+- Rust `contracts` crate 0.6.11 (latest stable, 2026-10-05): requires, ensures (old() only in ensures), invariant, debug_*/test_* variants, trailing message string. Confirmed.
+- Rust core::contracts: nightly-only experimental (tracking issue rust-lang/rust#128044), requires/ensures only, no invariants. Confirmed.
+- Meyer, Fiva, Ciupa, Leitner, Wei, Stapf, "Programs That Test Themselves", IEEE Computer 42(9):46-55, 2009, doi:10.1109/MC.2009.296 (author order confirmed via Crossref).
+- Meyer, "Applying 'Design by Contract'", IEEE Computer 25(10):40-51, 1992, doi:10.1109/2.161279 (Crossref).
+- Mavin, Wilkinson, Harwood, Novak, "Easy Approach to Requirements Syntax (EARS)", RE'09, pp. 317-322, doi:10.1109/RE.2009.9 (Crossref).
+- S. Brown, "The C4 model for visualising software architecture", https://c4model.com (read 2026-12-15).
+- Vasilopoulos arXiv 2602.20478 v1 2026-02-24: excluded (before July 2026). Do not cite.
+
+## 5. Removed / moved (simplify run, 2026-12-15; D30)
+
+The pre-run text of all three files is archived at `v04/archive/2026-12-15-pre-simplify/`. Nothing was deleted. No downstream documents are written for v04 (D31 scope, 21:45Z), so the content listed below as moved out of the canon stays in that archive unless a row names another home.
+
+**Rules: 28 → 11 (P33), then 10 (D31).**
+
+| Old rule(s) | Now | Reason |
+|---|---|---|
+| `traits-are-contract` | `approved-contract` (M3) | Same obligation: human approval |
+| `tier-contract`, `recorded-deferral` | `tier-contract` (M3) | D2 states both together |
+| `stable-id`, `plan-cites-only`, `test-tagged` | `traced` (M3) | All are trace-graph obligations |
+| `ears-everywhere`, `tier-subject`, `refine-not-restate`, `no-leak` | `ears-in-tier` (M5) | All constrain the EARS text of one tier |
+| `design-bidirectional`, `design-stability-gate` | `design-checked` (M6) | Same artifact and gate |
+| `declare-first`, `extract-matches` | `declare-extract` (M6) | One code-tier discipline |
+| `test-per-item`, `negative-for-if`, `route-or-flag`, `untraced-code` | `covered` (M8) | All are coverage obligations |
+| `tests-pass`, `contracts-on-in-ci` | `runs-green` (M8) | Both need execution evidence |
+| `family-split`, `design-cross-model-review` | `independent` (M10) | Both are producer-independence obligations |
+| `drift-status` | Item status (M11), an engine guarantee since D31 | Renamed for D29; D31 made it an engine invariant because no project check remained |
+| `no-silent-spec-win`, `executable-decides`, `bounded-loop` | `reconciled` (M11) | Always applied together in one pass |
+| `size-budget` | Unnamed D3 constraint (M3). The ratio's inputs `contract_items` and `code_items` are logged (I10). | D3 is a design constraint, not a pass/fail obligation. Its old `Contract size` check became logging. |
+| `reject-after-fact` | Unnamed D14 principle (M10) plus the I3 verdict | Named only the verdict |
+
+**Checks: 34 → 14 (I7), then 13 (D31).** One reason covers every merge: there is one check per rule family. Each predicate keeps its own class and disposition, so findings stay distinguishable for D14 and D26.
+
+| Family | Old checks merged |
+|---|---|
+| `graph` | Identity, Derivation integrity |
+| `authority` | Intent approval, Deferral (plus the new D28 approval and veto) |
+| `ears-form` | EARS form |
+| `test-trace` | Test trace |
+| `coverage` | Coverage, Behavioural coverage, Negative case, Test routing |
+| `run` | Execution, CI contracts |
+| `independence` | Producer independence |
+| `signatures` | Declaration order, Domain alignment, Signature equality |
+| `status-log` (removed by D31) | Change impact, Change logging; now an engine invariant with unit tests (I7) |
+| `reconciliation` | Disagreement review, Evidence precedence, Round limit |
+| `plan` | Plan references, Plan prose |
+| `tier-scope` | Subject scope, Subject leak, Refinement, Semantic leak |
+| `design` | Design alignment, Design review, Architecture change |
+| `untraced` | Execution trace |
+
+Three old checks were folded into other parts:
+- `Obligation coverage` checked the engine's own catalogue, not a project. It became catalogue validation, an engine unit test (P21).
+- `Contract size` was a project-level measure of a design constraint (D3), not a pass/fail obligation. It became logging: I10 records `contract_items` and `code_items`, and the ratio is derived from them.
+- `Submission verdict` only aggregated the other findings. It became the I3 verdict (P25).
+
+**Records, enums and ports (P26).**
+
+| Removed or changed | Now | Reason |
+|---|---|---|
+| `correction` record | `label` line in `change_log` | D26 still needs agreed-but-wrong; a line is enough |
+| `declaration receipt` record | `submission.declaration` | Same producer and event |
+| `routing record` | `item.route` / `route_reason` | A route belongs to an item, not a submission |
+| `escalation` record and its 3 triggers | `queue_entry` kinds | D17's escalation rate stays readable from the log |
+| 4-value status vocabulary | `ok` / `unverified` / `drift` | D29; renamed by D31 |
+| 8-value reconcile outcome and its precedence | 4 outcomes plus `settled_by`; one outcome per reconcile | Precedence existed only to pick one value per record |
+| 4 decision kinds and the redirect enum | `decide` / `defer` plus a `redirect[]` target list | A veto keeps its redirect (D28) without an enum |
+| Dispositions Measure and Escalate | Plain logging; the loop outcome `escalated` | Measure was logging; escalation is a loop outcome, not a finding |
+| Separate Kani and Verus rungs (7 rungs) | Counted under `compiler-type`; 5 rungs including `none` | Both are static proof |
+| `items[].bindings[].rung` | `items[].rung`, with `binding` in the header | v04 builds one binding |
+| 5 ports (plan, build, test, events, IDs) | `in` and `out` | The plan and IDs travel in the two directions |
+| "Waiting on a human" as a status | Only in `queue_entry` | D29 has three states |
+| `repair_ref` as the lineage key | `approval(decision, via?)` plus the digest's `refs[]` | A cascade spans several reconciles |
+| UUID IDs (P12); `TST-NEG` prefix; `case:negative` tag | Readable prefixed IDs; `negative:{id}` | Humans read IDs in tags and contract messages |
+| `.vibeloom/reconciles.jsonl`, `decisions.jsonl` | `change-log.jsonl` as the single store | Two copies could diverge |
+
+**Sections and content.**
+
+| Removed or moved | Now | Reason |
+|---|---|---|
+| M2, M4, M7, M12, I4 | Merged into M1, M3, M6, M11, I3; numbers retired | Same owner and topic; fewer sections |
+| M1 parts table and size restatement | Pointers to M3 | Duplicated M3 |
+| M6, M7, M8 rule tables | One paragraph per rule | The tables added structure without adding content |
+| M5 higher- vs lower-tier subject nuance | One sentence in M5; mechanics in I7 `tier-scope` | Implementation detail |
+| M9 language-status table | One-line D23 list in M9 | Only Rust is built in v04 |
+| M10 roles table and "Who does what" table | One short list and one paragraph in M10 | A mapping of a few entries fits in prose |
+| M10 "Checks VibeLoom owns" list and D14 rejection bullets | `covered`, `runs-green`, `independent`, plus one sentence mapping D14's grounds to `declare-extract`, `independent` and `traced` | They restated rules defined elsewhere |
+| M12 human-touchpoint table; M11 direction table | `decide`/`defer` and the queue-kind list in M11; one sentence on direction | The touchpoints are the queue kinds |
+| Trigger conditions for each queue kind in M11 | I8 outcome table. M11 keeps only the kind names and what the human may do with each. | One home for triggers (I8 also escalates a missing or disputed triviality classification, and repeated agreement against unchanged failing evidence). |
+| M15 long glossary | Short primitives table | It restated M3, M5 and M11 |
+| M17 and I12 ledger columns | Kept in this register | One home for traces; each doc keeps a compact [OPEN] table, as the writing rules require |
+| I5 EARS-form table | I13 | One home for the grammar |
+| I5 tag-rejection and coverage wording; M5 subject-leak parenthetical; M10 duplicate reviewer-family sentence | I7 `test-trace`, `coverage`, `tier-scope`; M10 `independent` | Repetition between docs (integration) |
+| CI profile flags as activation evidence | I6 violation probe | Configuration does not show that contracts executed |
+| Content-hash revision identity and problem-report reconciles | Fresh persisted revisions (I2, I13) and queue-only reports (I8) | Prevent revived approvals and invented reconciliation directions |
+| I2 identity, I6 binding scope, M15 Kani/Verus parenthetical, I1 release-pinning bullet and M8 inline source URL | M3 `traced`; M9 (binding scope and Kani/Verus); I1 port sentence with M14/I12; M16 | One home per statement |
+| I7 Owner and Input columns; I9 JSON example | Removed | Derivable from the rule column and I10 |
+| Deployment tier in the enums, the subject table and the test-kind table | One sentence in M3; O3 LATER | Not needed for the Conduit experiment |
+| C1 as a separate artifact | View generated from the PRD, LATER | D5: C1 is a view, not a requirement |
+| Non-Rust binding tables (Python, Eiffel, Haskell, Scala, Dafny) | Kept only in the pre-simplify archive; the D23 list is in §1 | Not built in v04 (P10) |
+| Conduit replay script, small-model best-of-k protocol and fixtures, rung-share formula, metric denominators | Kept only in the pre-simplify archive; D24 and D26 are in §1, the claims in §6 | Experiment protocol, not engine behaviour |
+| 46 fixture rows (31 per-rule, 15 end-to-end) | 19 rows: 14 families plus 5 JAN3 end-to-end | One row per check family plus the JAN3 set |
+
+**Trim pass (D31).** The pre-trim text is archived at `v04/archive/2026-12-15-pre-trim/`.
+
+| Removed or moved | Now | Reason |
+|---|---|---|
+| `(Dn)` tags in both canon files | The "Where each decision is used" table in §1 | Agents need what is decided, not its trace |
+| M13 claims under test, small-model question and January experiment | §6 | Research framing is for people |
+| M14 roadmap and non-goals | D15, P14; delivery cut in I14; O7 in I12 | Already carried by the ledger |
+| M9 bindings list and future-work lines | D23 | Only Rust is built in v04 |
+| M16 references; evidence sentences (Tufano in M8, Wei in M11, Martin in M11, Meyer in M9); size rationale in M3; "fight the compiler" in M9; workbench wish in M11; `rust-lang/rust#128044` in I6 | §4, D3, D22, D27 | A rule keeps its normative sentence; its supporting evidence is for people |
+| Concrete model names in the M11 loop example | Generic roles | D17 keeps the names |
+| `status-log` check and the `item-status` named rule; its I11 fixture | I7 engine invariants and unit tests | A guarantee of the engine, not a property of a project. Checks 14 → 13, JAN3 checks 10 → 9, rules 11 → 10, fixtures 19 → 18 |
+| `.vibeloom/queue.jsonl` and the duplicate stored queue | The change line's `queue[]`; a rebuildable cache in `items.json` | One store |
+| 18 ID prefixes and `.vibeloom/id-registry.yaml` | 9 closed prefixes in the I13 table (P34); optional `kind` field | A prefix exists only where a check uses it, and the only distinction a check uses is EARS versus not |
+| Digest veto, redirect on veto and superseded-veto refusal in JAN3; the veto steps of the downward-cascade fixture | LATER (I14) | Not needed for the January replay |
+| Status name `check` | `unverified` | Avoids a clash with the `check` operation |
+| Dates, the one-implementer assumption, the Conduit and VERIFAI references and the JAN3 label in I14; January provenance (P30) and the Conduit label note in I10; the I3 pointer to January provenance; "Conduit mini-replay" | §6 "Delivery plan"; the scope is now "v04.0"; the fixture is "change-stream replay" | Content that goes stale within a month does not belong in the canon (D30); the engine's scope and fixtures stay |
+| Prose and tables encoding logic: I2 status table and evaluation paragraph; I3 verdict sentence; I7 disposition paragraph, `coverage` and `signatures` predicate text and the signatures order paragraph; I8 pass steps 1–6; the (a)–(c) sentence in M3 `approved-contract` | `pseudo` blocks `status`, `verdict`, `disposition`, `coverage`, `signatures`, `reconcile_pass` and `auto_accept` | D33: one machine-readable home per piece of logic |
+| `<ID>`, `<X>`, `<F>`, `<pred>`, `<system>` and other angle-bracket placeholders in both canon files and this register (except verbatim ledger text) | `{id}`, `{x}`, `{f}`, `{pred}`, `{system}` and so on; one I1 sentence on host tokens | D33 as amended: one placeholder convention, BMad-style |
+| `[PROPOSED Pn]` tags for the 29 accepted items; hedges such as "is [PROPOSED P4]" and "Proposed answer"; M17 row O6 | Plain decided text; O6 closed | D32 |
+| Open questions O1, O2, O4, O5, O8–O10, O12–O14 and their M17/I12 rows; O7 in I1 and I12 | Decided text (D34); `item.aliases[]` added to the item shape; the `design` triviality predicate is now decidable (`trivial()` in M6); M17 and I12 are one line each (only O3); O7 in §6 | D34 |
+| "v04 has no UX tier" (D34's O1 answer) | UX contract tier: `ux.md`, `UX-SCR`, `UX-REQ`, a UX subject row, a UX test-kind row, UX designer role, `realizes` to `UX-SCR`, UX in the size numerator | D35. D30 accounting: +1 tier, +2 prefixes, no new rules, checks or records |
+| "Domain and UX IDs are to be proposed upstream to BMad later" (M3); "BMad or the host agent" (M10); M9's doubled Rust sentence; "about 3 rounds" (M11) and `ROUND_LIMIT` (I8); the M8 untestable sentences; the auto-accept condition names in I7 and I8 | §6 v05 note; "the host (for example BMad)"; one sentence; `max_rounds` (default 3) in both; one sentence; `auto_accept(rev)` and its three predicate names in M3, I7 and I8 | Host independence, one statement per fact, names an agent can follow |
+| I1 "adapter duty" and "host tokens" bullets; "one thin adapter, for BMad or the host agent"; "BMad integration" in I14 | I1 adapter contract `adapter_conforms()` (a)–(g); "one thin adapter per host (for example BMad or OpenSpec)"; "host adapters (`adapter-{host}.md`)" | D36: the implementation is host-neutral; host mapping lives in per-host adapter docs |
+| `signatures` on code outside a built binding; `coverage` accepting any negative test; ID/item mix-up and step numbers in I8; the `design` row's missing disposition; `auto_accept` without `def` | `in_built_binding()` guard (tests only, rung `test`; per D23); `negative_for(t, item.id)`; `item_by_id()`, phases 1–5; no finding plus an `architecture` entry; `def auto_accept(rev)` | Final-read fixes: UI code in non-built bindings would otherwise stay `incomplete` forever |
+| References to `v04/experiments.md` and `v04/bindings.md` (M9, I10, §5) | Removed; the content stays in the pre-simplify archive | Ilya, 21:45Z: only the two canon files are in scope, and neither document will be written |
+
+**Line targets** (methodology ≤230, implementation ≤380):
+- These are targets from the cut table, not acceptance criteria. D30's criterion is that the total size and every count fall below the baseline.
+- Final, measured after integration:
+  - methodology 236 lines (baseline 324; misses the ≤230 target by 6);
+  - implementation 416 lines (baseline 515; misses the ≤380 target by 36); I8 44/52, I10 42/66, I11 28/58;
+  - this register 258 lines (baseline 118; allowed to grow). All three files: 910 lines (baseline 957).
+- I12 moved to the end of the implementation as its closing [OPEN] section; section numbers are not ordinal.
+- After the trim (D31): methodology 186 lines; implementation 405 (I8 44, I10 31, I11 27); the two canon files 591 (was 652; baseline 839). This register grew to 349 because it now holds the claims under test, the delivery plan, the decision-use table and the trim rows.
+- After D32 and D33: methodology 194 lines, implementation 482 (I2 41, I3 35, I7 69, I8 67). Pseudo-code is vertical, so the implementation gained 79 lines but only about 4% in characters (40.5 KB → 42.0 KB). Line targets now track characters better than lines.
+- After D34–D36 (open questions closed, UX tier, adapter contract): methodology 199 lines (16.8 KB), implementation 496 lines (42.6 KB). The two canon files are 59.5 KB, against 64.7 KB before the trim and 85.7 KB before the simplify run.
+
+**First-principles pass (2026-12-15, 22:19Z onwards; D37, D38).** Ilya (22:19Z, verbatim): "do one more pass (agent-collab) that would attempt to further simplify both methodology and implementation. assume that execution agents are pretty smart. challenge the need for every single concept/entity/id/instruction. work from the first principles of vibeloom - we need to keep contract, system design and code consistent, allowing HITL at any level of contract and system design". The pre-pass text of all three files is archived at `v04/archive/2026-12-15-pre-first-principles/`. Every change to an earlier decision is listed in §7 for a yes or no.
+
+- **Axioms used.** A1: three layers (contract, system design, code). A2: consistency both ways after a change at any tier. A3: a human can step in at any contract tier and in system design; a human edit is a first-class entry. A4: agents are capable; the canon keeps only obligations, machine-compared formats and exact blocking-check semantics.
+- **Process.**
+  - Step 1 (inventory and cut list): Claude, Codex and Gemini, run `55dc5abad02d`. Closed at the 3-round cap, then the post-cap fixes were approved by all three.
+  - Gemini ran out of credits during step 2. Ilya (23:08Z): "Continue with Claude and Codex". Steps 2–3 ran as run `d87cba75fe65` with two model families (Claude and Codex), seeded with the cut list, the step-2 draft and the open findings.
+  - Revise: 3 rounds, closed at the cap; ten findings were carried into the final step as exact replacements. Final: 3 rounds; the controller closed the run `with-disputes` (Claude approved round 3; Codex held two edge cases open). The coordinator then fixed both and made two follow-up one-line fixes; Codex approved those in a compact re-review limited to them, and Claude's compact check asked only for the host measurements, which are in the table below. The last edit (queueing a directly accepted agent proposal so its reason is logged) was made after both reviews and is unreviewed. Run report: `~/.local/state/agent-collab/d87cba75fe65/report.md`.
+- **Section map (old → new).**
+
+| Old | New |
+|---|---|
+| M0 (canon split, retired numbers), M1 intent by patterns, M3 layers and plan, M3 `approved-contract` | M1 Scope and canon; M2 Layers and authority (`approved`) |
+| M3 `traced`, M5 EARS form and subject table | M3 Traceability and form (`traced`) |
+| M6 `declare-extract`, M8 `covered` and `runs-green`, M9 Rust scope, M10 delegation and `independent` (test side) | M4 Verification and delegation (`verified`) |
+| M5 refine/restate/leak, M6 design alignment, M10 `independent` (reviewer side), M11 entry, statuses, decisions and queue | M5 Reconciliation and human control (`reconciled`) |
+| I1 | I1 Boundary and adapters |
+| I2, I13 prefix and parent tables | I2 Items, IDs, status |
+| I3 | I3 Submissions and verdict |
+| I5, I6 | I4 Test evidence and Rust |
+| I7 | I5 Checks |
+| I8 | I6 Reconciliation and decisions |
+| I9, I10 | I7 Interface and change log |
+| I13 | I8 Files and EARS grammar |
+| M15, M17, I11, I12, I14; parts of M1, M3, M8–M11, I5–I7, I10 | Cut or moved to this register; see §7 |
+
+- **Counts (before → after).**
+
+| List | Before → after |
+|---|---|
+| Rules | 10 → 4 (`approved`, `traced`, `verified`, `reconciled`) |
+| Checks | 13 → 6 (5 mechanical, 1 judgment: `review`) |
+| Statuses | 3 → 3 |
+| Dispositions | 3 → 2 |
+| Check classes / rungs | 3 → 0 / 5 → 0 |
+| Item prefixes | 11 → 9 |
+| Record prefixes | 5 → 3, plus `PDR` and `ADR` (D38) = 5 |
+| Record types | 6 → 5 (`item`, `submission`, `change`, `decision`, `queue_entry`); D38 adds the decision-record format |
+| Log line types | 3 → 1 |
+| Queue kinds | 6 → 0 |
+| Decision kinds | 2 kinds + verdicts → 1 `action` (3 values) |
+| Fields | 114 → 66, plus `about` and `supersedes` (D38) = 68 (each named nested shape counted once) |
+| Enum values | 77 → 28, plus derived `accepted`/`superseded` (D38) = 30 (a null verdict counts as absence) |
+| Pseudo blocks | 9 → 6 |
+| Fixtures | 18 → 0 |
+| Sections | 24 → 13 (M1–M5, I1–I8) |
+| Negative phrasings outside code | many → 0 (D37) |
+| Lines | 698 → 661 (methodology 200 → 104; implementation 498 → 557, because pseudo is vertical) |
+| Bytes | 61,451 → 38,399 (−38%; methodology 17,332 → 9,003, implementation 44,119 → 29,396; after the post-delivery fixes). The 28 KB target is missed by about 10 KB (D30; §7 row 21) |
+
+- **Moved here from the canon** (content in the archive): the roles table and review-placement guidance (D7, D19, D35); the EARS→Rust mapping table, the verification ladder and Kani/Verus (D21, D22); automated review-quality assessment, `query graph-cut`, `untraced`, general Rust extraction, the generated C1 view and the deployment tier as later work (D31(5), D34 O9, O13); the workbench note (D27).
+- **Post-delivery fixes (2026-12-16).** (1) I6: `reconcile_pass` raises the queue entry for every agent-initiated, non-downward pending revision before checking `approved`, so its reason is logged even when a direct accept promotes it in the same pass (promotion closes the entry); human edits and downward cascades are queued only as before. This makes the code match row 24. (2) M1: the sentence naming which block evaluates which rule now reads "`approved()` (I6) evaluates `approved`, and `reconcile_pass` (I6) evaluates `reconciled`". Both files: 38,239 → 38,399 B.
+- **Standing dissents** (from the run, for the record):
+  - Codex: `current_failure` means a current failing execution only; other blocking findings reach `drift` and repair through `confirmed_mismatch` and `contested`. The text follows this.
+  - The final step closed at its 3-round cap with two Codex edge cases open (head of a pending-only parent on replay; persistence of an agent proposal's reason under a same-pass direct accept). The coordinator fixed both afterwards; Codex approved the fixes in a compact re-review limited to them; Claude had approved round 3 and proposed one of the fixes.
+
+## 6. Claims under test (moved from M13 by D31)
+
+The change log (I10) records the evidence after each change (D26). Every claim is exploratory (P32).
+
+| Research question | Measure |
+|---|---|
+| Does the contract meet the 10x design constraint (D3)? | Contract:code item ratio derived from logged counts (P29) |
+| Can human review of inconsistencies be confined to unresolved cases, subject to the human's approval and deferral duties (D17)? | Escalation rate and rounds to agreement |
+| How reliable are automatic resolutions (D17, D18)? | Independently labelled resolution quality and agreed-but-wrong rate (O12) |
+| Which checks detect issues (D26)? | Findings by check class (P13) |
+| How much can each binding verify at each level (D22)? | Share of items per verification rung and binding (P9) |
+| How does reconciliation effort vary by direction (D20, D26)? | Tokens and wall time by direction |
+
+**Small models** (D24). Can a local open-weights model implement the code tier from VibeLoom specs using EARS-derived tests as the verifier for best-of-k sampling? The target is Ilya's M1 Max with 32 GB, primarily Qwen3-Coder-30B-A3B, with Devstral Small 2 24B as a second candidate.
+
+**January experiment** (D26). Replay 15–20 scripted changes across entry tiers on RealWorld/Conduit for VERIFAI 2027 Stage 1, due 15 January 2027. In that run, correctness labels come from the scripted expected outcomes (O12).
+
+**Delivery plan** (moved from I14 and I10 by D31; not fixed by Ilya):
+- Build-stage question (O7, moved here by D34): pin v04 to the BMad release available on 21 Dec?
+- v05 note (moved from M3 `traced`): domain and UX IDs are to be proposed upstream to BMad.
+- Adapters (D36): `v04/adapter-bmad.md` and `v04/adapter-openspec.md` come in the next stage. The BMad adapter waits for the 19 December BMad re-check; the mapping research is in the vl+bmad thread.
+- v04.0 (I14) was called JAN3: it targets the Conduit replay and change logging by 3 January 2027, a fallback date from the paper plan, so the experiment can run before 15 January (results frozen 8 January).
+- It assumes one implementer working 21–27 December. If the restricted extractor is not ready on 27 December, I3's `incomplete` result stands and the missing measurement is reported.
+- January provenance [P30]: in the Conduit run, a direct-call harness acts as the adapter and calls the models directly (for example Opus for tests and Astra for code). For each `work_id` it records each artifact's model and family and the revision-bound events declared → validated → filled → extracted. Direct calls make this record possible but do not establish order or family on their own. Getting the same provenance from BMad is a v05 question.
+
+## 7. Decisions to confirm (first-principles pass, 2026-12-15)
+
+The first-principles pass (D37, D38; Ilya, 22:19Z: "challenge the need for every single concept/entity/id/instruction") changed or dropped parts of earlier decisions. Each row names the decision it touches, the change, why, and what is lost. Answer yes or no per row. A "no" restores that part from `v04/archive/2026-12-15-pre-first-principles/`.
+
+| # | D | Change | Why | What is lost |
+|---|---|---|---|---|
+| 1 | D31 | Rules 10 → 4: `approved`, `traced`, `verified`, `reconciled`. The other rules become parts of these four or engine checks | Each remaining rule is one obligation the engine evaluates | Separate named rules such as `ears-in-tier`, `design-checked`, `independent` |
+| 2 | D31, D34 O14 | Checks 13 → 6: `graph`, `ears-form`, `coverage`, `run`, `signatures` (mechanical) and `review` (judgment, non-blocking; a disagreement makes the item `drift`). `authority`, `test-trace`, `independence`, `plan`, `tier-scope`, `design`, `reconciliation` merge into these; `untraced` is cut | One judgment check; every blocking check is mechanical and spelled out | Separate findings per concern (for example a decidable leak warning) |
+| 3 | D34 O14 | Dispositions 3 → 2 (`block`, `incomplete`); `flag` and `check_class` are cut | The binary split is what enforces "no heuristic blocks" | Machine-classified informational findings |
+| 4 | D1, D2 | Novelty, lineage and vision prose, and `tier-contract` as a rule, leave the canon. Deferral stays a recorded `defer` | Pitch; meta-rule | The DbC framing in the canon |
+| 5 | D2 | `revisit_on` and `FND-` are cut. A deferred entry stays visible and resurfaces when its targets are touched | Simpler | Scheduled revisit dates |
+| 6 | D3, D26 | The 10x size constraint and ratio counting (`contract_items`, `code_items`), `tokens`, `wall_time`, the `header` line, `direction`, per-reconcile rounds, `settled_by`, participant roles and the `RCN-` record are cut; only `change.rounds?` remains | No check reads them | The size target, experiment telemetry, and effort and rounds by direction |
+| 7 | D17, D18, D34 O12 | `label`, `model_agreed` and `agreed_but_wrong` are cut | Research only | In-log agreed-but-wrong analysis and correction labels |
+| 8 | D5, D34 O5 | `trivial` is cut. Human edits to design are a first-class entry. Downward design re-derivation applies after an independent review whose note carries the justification. Agent-initiated design changes are proposals whose queue `reason` carries the justification. A missing review or justification holds them | A3; `trivial` was vacuous | Human approval of non-trivial downward architecture changes; the separate `design` finding. Also: your direct accept of an agent-authored design revision stays held until a current independent review (and its justification) exists; your own edits to design are never held |
+| 9 | D5, D14, D34 O10 | The declaration-order proof, the host timestamps and "declare before filling" are cut. Declared = extracted is checked over the full public surface, with a persisted hot-fix baseline | Order can't be proven from inside VibeLoom, and consistency doesn't need it | Rejection for "not declared first"; `incomplete` for missing order evidence |
+| 10 | D7, D19, D35 | The roles table (including the UX designer) and review-placement guidance go to the register. The problem-report channel stays | Host-specific or ordinary practice | Roles in the canon |
+| 11 | D9 | The mechanical out-of-tier subject finding is cut; `review` judges leaks | One judgment check | A decidable leak warning |
+| 12 | D10, D11, D35 | Property/example routing, per-tier test kinds (including UX → UI end-to-end) and the tests-as-evals rationale are cut. Coverage, negative tests and a reasoned `untestable_reason` stay | No check reads them | Recorded test strategy and per-tier test kinds |
+| 13 | D13, D34 O9 | `untraced` is cut | Reachability proves no requirement | The public-signature reachability report |
+| 14 | D15, D31(1,2,5), D34 O3 | The v04.0/LATER table, fixtures (18 → 0), unit-test recipes and the [OPEN O3] tags leave the canon | Roadmap or test recipes; agents can't act on O3 | In-canon phasing, the fixture list, open-question tags |
+| 15 | D21, D22 | The EARS→Rust mapping table, the verification ladder and Kani/Verus go to the register. Active contracts and "unwanted behaviour = response, not precondition" stay | Ordinary implementation; nothing decides by rung | The binding cookbook and the rung metric |
+| 16 | D25, D31(4), D35 | `TST-CAS`, `L4-SIG` and `kind` on items are cut (item prefixes 11 → 9) | Nothing cites them | Identity across renames for tests and signatures; finer item labels |
+| 17 | D27, D34 O13 | The workbench note and `query graph-cut` go to the register | Downstream UI | A named future query |
+| 18 | D28, D32 | `approval`, `via`, `approval_root`, `refs[]`, the `reconcile` record, the digest queue kind and `decided_by` are replaced by one `decision(action: accept/reject/defer)` and an untyped `queue_entry` (queue kinds 6 → 0). Decisions are human-only by obligation. A human edit becomes current through an explicit `accept`, which can ride in the same `reconcile` call. The digest is derived by `query attention`. Condition (c) and the required `redirect` on reject stay | Every human action is accept, reject or defer on targets; the differences go in `reason` and `options[]` | Separate digest acknowledgement records, structured lineage reconstruction, a recorded identity of the decider |
+| 19 | D31(5), D34 O9, O13 | **Now in v04:** digest veto with redirect; superseded-veto refusal; semantic coverage, signature fit, plan restatement, tier scope and design alignment, all inside `review`; general `generate`. **To the register:** automated review-quality assessment, `query graph-cut`, `untraced`, general Rust extraction, the generated C1 view, the deployment tier. Adapters stay named and unwritten (D36) | Cutting the old LATER section would otherwise be invisible | The phased scope; v04 carries more semantic-review work |
+| 20 | D28 (a reading, not a change) | First generation of a tier counts as downward derivation under the upstream accept | — | You may want a per-tier gate on first generation |
+| 21 | D30 | Size: the 28 KB target is missed; the two files are 38.4 KB after the post-delivery fixes (61.5 KB before the pass; the step-2 draft was 37.4 KB, so the final text is 1.0 KB above the draft). The overrun keeps complete definitions for every blocking predicate and VibeLoom's own approval, dispute and veto logic (D37) | Ilya, 23:08Z: size is a target, not a gate | — |
+| 22 | D38 | Decision records come back as provenance: `spec/decisions.md`, append-only; `PDR-{nnn}` for any contract tier, `ADR-{nnn}` for system design (IDR and UDR fold into PDR; no `kind` field). Each record has `about` (item IDs, required) and optional `supersedes`; status `accepted`/`superseded` is derived. Content is unchecked; `graph` checks the references. Humans or agents (through `generate`) write them; the engine may pre-fill an ADR from a promoted design justification and a PDR from a decision's reason. Not a promotion gate | Ilya, 23:19Z and 23:21Z | — (additions: record prefixes 3 → 5, one file, two fields) |
+| 23 | D28 (problem reports) | A problem report raises a queue entry with no targets; its reason cites the item IDs, and it resurfaces when a pass touches a cited item. A decision on a report entry closes that entry and acts on nothing else | A decision on a report could otherwise acknowledge or veto unrelated revisions | A report's items as structured targets |
+| 24 | D28 (agent proposals) | `reconcile_pass` raises a queue entry for every agent-initiated proposal it examines, before promotion, so its reason is in the log even when you accept it directly in the same call; promotion closes the entry (added after the last model review; pseudo aligned in the post-delivery fixes) | Keeps the proposal's justification across restarts | — |
+| 25 | D28 (refusal) | If any decision in one `reconcile` call is invalid, or two accepts name competing revisions of one item, every decision in that call is refused and returned to you; the rest of the pass still runs | One simple, replay-safe rule | Partial application of a batch of decisions |

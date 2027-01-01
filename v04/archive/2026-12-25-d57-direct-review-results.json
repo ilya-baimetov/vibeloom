@@ -1,0 +1,448 @@
+{
+ "about": "Totals of 2026-12-25-d57-direct-review-waves.py (sum) and the review packs of 2026-12-25-d56-trials-measure.py (design): the canon of D57 with the hosts clause cut, and the trial text direct-review.md of 2026-12-25-d57-trials.py",
+ "canon": {
+  "0.25": {
+   "draws": 3,
+   "wrong": 33,
+   "ended_at_once": 1053,
+   "runs": 1313,
+   "most_waves": 3,
+   "pack_items": 53128,
+   "pack_bytes": 5596592,
+   "caught_at_once": 28,
+   "caught_in_waves": 31,
+   "read": 31,
+   "never": [
+    [
+     "USM-034"
+    ],
+    [],
+    [
+     "USM-034"
+    ]
+   ],
+   "own_review_never_ran": [
+    [
+     "USM-034"
+    ],
+    [],
+    [
+     "USM-034"
+    ]
+   ]
+  },
+  "0.5": {
+   "draws": 3,
+   "wrong": 33,
+   "ended_at_once": 1047,
+   "runs": 1292,
+   "most_waves": 3,
+   "pack_items": 52258,
+   "pack_bytes": 5502375,
+   "caught_at_once": 24,
+   "caught_in_waves": 27,
+   "read": 29,
+   "never": [
+    [
+     "USM-034",
+     "UX-003"
+    ],
+    [
+     "UX-003"
+    ],
+    [
+     "USM-034"
+    ]
+   ],
+   "own_review_never_ran": [
+    [
+     "USM-004",
+     "USM-034",
+     "UX-003"
+    ],
+    [
+     "USM-004",
+     "UX-003"
+    ],
+    [
+     "USM-034"
+    ]
+   ]
+  },
+  "0": {
+   "draws": 1,
+   "wrong": 11,
+   "ended_at_once": 355,
+   "runs": 443,
+   "most_waves": 3,
+   "pack_items": 17875,
+   "pack_bytes": 1883124,
+   "caught_at_once": 10,
+   "caught_in_waves": 11,
+   "read": 11,
+   "never": [
+    []
+   ],
+   "own_review_never_ran": [
+    []
+   ]
+  },
+  "each": {
+   "intent": {
+    "items": 14,
+    "mean": 79.2,
+    "median": 76.5,
+    "max": 119
+   },
+   "prd": {
+    "items": 8,
+    "mean": 59,
+    "median": 66.0,
+    "max": 88
+   },
+   "domain": {
+    "items": 22,
+    "mean": 25.1,
+    "median": 19.0,
+    "max": 82
+   },
+   "usm": {
+    "items": 37,
+    "mean": 6.1,
+    "median": 3,
+    "max": 34
+   },
+   "ux": {
+    "items": 18,
+    "mean": 3.9,
+    "median": 2.0,
+    "max": 10
+   },
+   "system": {
+    "items": 22,
+    "mean": 18.8,
+    "median": 21.0,
+    "max": 37
+   },
+   "all": {
+    "items": 121,
+    "mean": 23.5,
+    "median": 11,
+    "max": 119
+   }
+  },
+  "runs_by_change": {
+   "C1 an invariant changes its number (10 to 20 lines)": 25,
+   "C2 a new invariant arrives on the hub aggregate": 31,
+   "C3 a value object gains a field (address gets a region)": 38,
+   "C4 the hub aggregate changes its meaning": 65,
+   "C5 a bounded context is reworded, meaning unchanged": 0,
+   "C6 a human changes a story against a rule of the model": 14,
+   "C7 a new story arrives for the existing model": 2,
+   "C8 a designer adds a field the model lacks": 5,
+   "C9 a rule changes in the product tier": 103,
+   "C10 a hub entity changes its meaning (a line follows the current price)": 38,
+   "C11 a component is described anew": 33,
+   "C12 a system requirement changes its meaning": 54,
+   "C13 one more system requirement arrives": 35
+  },
+  "ended_by_change": {
+   "C1 an invariant changes its number (10 to 20 lines)": 20,
+   "C2 a new invariant arrives on the hub aggregate": 15,
+   "C3 a value object gains a field (address gets a region)": 26,
+   "C4 the hub aggregate changes its meaning": 64,
+   "C5 a bounded context is reworded, meaning unchanged": 0,
+   "C6 a human changes a story against a rule of the model": 9,
+   "C7 a new story arrives for the existing model": 1,
+   "C8 a designer adds a field the model lacks": 4,
+   "C9 a rule changes in the product tier": 83,
+   "C10 a hub entity changes its meaning (a line follows the current price)": 35,
+   "C11 a component is described anew": 32,
+   "C12 a system requirement changes its meaning": 32,
+   "C13 one more system requirement arrives": 34
+  },
+  "review_pack": {
+   "domain": {
+    "items": {
+     "median": 13.5,
+     "max": 21
+    },
+    "model": {
+     "median": 5.0,
+     "max": 10
+    },
+    "bytes": {
+     "median": 2566.0,
+     "max": 3368
+    }
+   },
+   "usm": {
+    "items": {
+     "median": 16,
+     "max": 30
+    },
+    "model": {
+     "median": 7,
+     "max": 15
+    },
+    "bytes": {
+     "median": 3207,
+     "max": 4827
+    }
+   },
+   "ux": {
+    "items": {
+     "median": 18.0,
+     "max": 42
+    },
+    "model": {
+     "median": 7.0,
+     "max": 11
+    },
+    "bytes": {
+     "median": 3402.5,
+     "max": 5985
+    }
+   },
+   "system": {
+    "items": {
+     "median": 10.0,
+     "max": 47
+    },
+    "model": {
+     "median": 5.0,
+     "max": 15
+    },
+    "bytes": {
+     "median": 4741.0,
+     "max": 8789
+    }
+   }
+  },
+  "readable": 1.0
+ },
+ "trial": {
+  "0.25": {
+   "draws": 3,
+   "wrong": 33,
+   "ended_at_once": 374,
+   "runs": 606,
+   "most_waves": 3,
+   "pack_items": 16672,
+   "pack_bytes": 1759247,
+   "caught_at_once": 20,
+   "caught_in_waves": 31,
+   "read": 31,
+   "never": [
+    [
+     "USM-034"
+    ],
+    [],
+    [
+     "USM-034"
+    ]
+   ],
+   "own_review_never_ran": [
+    [
+     "USM-034"
+    ],
+    [],
+    [
+     "USM-034"
+    ]
+   ]
+  },
+  "0.5": {
+   "draws": 3,
+   "wrong": 33,
+   "ended_at_once": 364,
+   "runs": 573,
+   "most_waves": 3,
+   "pack_items": 15947,
+   "pack_bytes": 1682436,
+   "caught_at_once": 17,
+   "caught_in_waves": 24,
+   "read": 29,
+   "never": [
+    [
+     "USM-034",
+     "UX-003"
+    ],
+    [
+     "UX-003"
+    ],
+    [
+     "USM-034"
+    ]
+   ],
+   "own_review_never_ran": [
+    [
+     "USM-004",
+     "USM-010",
+     "USM-034",
+     "UX-003"
+    ],
+    [
+     "USM-004",
+     "USM-010",
+     "UX-003"
+    ],
+    [
+     "USM-010",
+     "USM-034"
+    ]
+   ]
+  },
+  "0": {
+   "draws": 1,
+   "wrong": 11,
+   "ended_at_once": 127,
+   "runs": 205,
+   "most_waves": 3,
+   "pack_items": 5622,
+   "pack_bytes": 593180,
+   "caught_at_once": 8,
+   "caught_in_waves": 11,
+   "read": 11,
+   "never": [
+    []
+   ],
+   "own_review_never_ran": [
+    []
+   ]
+  },
+  "each": {
+   "intent": {
+    "items": 14,
+    "mean": 54.3,
+    "median": 36.5,
+    "max": 119
+   },
+   "prd": {
+    "items": 8,
+    "mean": 4,
+    "median": 4.0,
+    "max": 7
+   },
+   "domain": {
+    "items": 22,
+    "mean": 12,
+    "median": 10.0,
+    "max": 24
+   },
+   "usm": {
+    "items": 37,
+    "mean": 2.6,
+    "median": 2,
+    "max": 9
+   },
+   "ux": {
+    "items": 18,
+    "mean": 2.8,
+    "median": 2.0,
+    "max": 7
+   },
+   "system": {
+    "items": 22,
+    "mean": 4.4,
+    "median": 4.0,
+    "max": 10
+   },
+   "all": {
+    "items": 121,
+    "mean": 10.7,
+    "median": 4,
+    "max": 119
+   }
+  },
+  "runs_by_change": {
+   "C1 an invariant changes its number (10 to 20 lines)": 23,
+   "C2 a new invariant arrives on the hub aggregate": 22,
+   "C3 a value object gains a field (address gets a region)": 31,
+   "C4 the hub aggregate changes its meaning": 25,
+   "C5 a bounded context is reworded, meaning unchanged": 0,
+   "C6 a human changes a story against a rule of the model": 11,
+   "C7 a new story arrives for the existing model": 2,
+   "C8 a designer adds a field the model lacks": 3,
+   "C9 a rule changes in the product tier": 26,
+   "C10 a hub entity changes its meaning (a line follows the current price)": 23,
+   "C11 a component is described anew": 7,
+   "C12 a system requirement changes its meaning": 25,
+   "C13 one more system requirement arrives": 7
+  },
+  "ended_by_change": {
+   "C1 an invariant changes its number (10 to 20 lines)": 18,
+   "C2 a new invariant arrives on the hub aggregate": 15,
+   "C3 a value object gains a field (address gets a region)": 22,
+   "C4 the hub aggregate changes its meaning": 24,
+   "C5 a bounded context is reworded, meaning unchanged": 0,
+   "C6 a human changes a story against a rule of the model": 4,
+   "C7 a new story arrives for the existing model": 1,
+   "C8 a designer adds a field the model lacks": 2,
+   "C9 a rule changes in the product tier": 4,
+   "C10 a hub entity changes its meaning (a line follows the current price)": 20,
+   "C11 a component is described anew": 6,
+   "C12 a system requirement changes its meaning": 5,
+   "C13 one more system requirement arrives": 6
+  },
+  "review_pack": {
+   "domain": {
+    "items": {
+     "median": 6.5,
+     "max": 10
+    },
+    "model": {
+     "median": 5.0,
+     "max": 10
+    },
+    "bytes": {
+     "median": 1821.5,
+     "max": 2246
+    }
+   },
+   "usm": {
+    "items": {
+     "median": 6,
+     "max": 23
+    },
+    "model": {
+     "median": 5,
+     "max": 15
+    },
+    "bytes": {
+     "median": 2133,
+     "max": 4064
+    }
+   },
+   "ux": {
+    "items": {
+     "median": 5.5,
+     "max": 14
+    },
+    "model": {
+     "median": 5.0,
+     "max": 11
+    },
+    "bytes": {
+     "median": 2092.0,
+     "max": 2973
+    }
+   },
+   "system": {
+    "items": {
+     "median": 1.0,
+     "max": 2
+    },
+    "model": {
+     "median": 3.0,
+     "max": 4
+    },
+    "bytes": {
+     "median": 3776.0,
+     "max": 3900
+    }
+   }
+  },
+  "readable": 1.0
+ }
+}

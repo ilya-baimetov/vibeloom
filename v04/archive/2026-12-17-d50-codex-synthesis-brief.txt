@@ -1,0 +1,112 @@
+D50 synthesis: Codex's half, then the final review
+===================================================
+
+Model gpt-6.3-astra, effort xhigh. One job, two parts. Part A writes to ONE file
+(the merged harness). Part B is read-only. Nothing else in the repository changes:
+not the canon files (v04/codæ.md, v04/vibeloom-methodology.md,
+v04/vibeloom-implementation.md), not the merged implementation text, not the
+decision register, not any skill file.
+
+Where things stand
+------------------
+Ilya asked that Claude and Codex synthesize one best-of-both implementation text
+from today's canon and your rewrite of I5 to I9, which he then reviews by hand.
+Claude ran your rewrite against five measures
+(v04/archive/2026-12-17-d50-claude-judgement.md): it is the base of the merged
+text. Every mechanism of the engine in the merged text is yours.
+
+The merged pair:
+
+  v04/archive/2026-12-17-d50-merged-implementation.md   the text
+  v04/archive/2026-12-17-d50-merged-fixtures.py         the harness
+  v04/archive/2026-12-17-d50-merged-notes.md            what was taken, what was run
+  v04/archive/2026-12-17-d50-merged-mutation.txt        the mutation run on the pair
+
+  python3 v04/archive/2026-12-17-d50-merged-fixtures.py \
+      v04/archive/2026-12-17-d50-merged-implementation.md [--mutate]
+
+What differs from your text and your copy of the harness:
+
+1. `bound_path(p,g)`: the binding is read on the graph a submission was evaluated
+   on, at four call sites (I7 `run` twice, `replacements`, `signatures`) and in I5.
+   This is build item 50, the canon defect behind G40 of your fourth diff check.
+   Your text had it too: `case_deleted_declaration_stays_deleted` fails on it.
+2. The I5 table has one primitive per row (66 rows), none matched to its
+   definition by position.
+3. Harness: `accepted()` folds again on every read and compares; 21 cases added in
+   the section "the fourth Codex diff check" (your guards G1 to G20 of that check,
+   the sequence for item 50, both sides of item 49).
+
+Part A. Pin what the cases do not pin (edit the merged harness only)
+---------------------------------------------------------------------
+A1. The 58 swept edits that pass all cases. They are the SURVIVED lines of the
+    mutation file: 11 from the token sweep, 47 from the node sweep, in `same` (18),
+    `generate` (9), `pack_for` (7), `generation_basis` (5), `promote` (4), `design`
+    (3), `capture` (3), `replacing` (2), `binders` (2), `unresolved`, `near`,
+    `import_ready`, `equivalent`, `editorial` (1 each). For each edit, one of:
+
+    a. A case that passes on the text and fails on the edit. Build its state through
+       the helpers of `Engine`, so through the text's own functions; `lawful` must
+       hold at its end. Put the cases in a new section "D50, the swept edits".
+    b. Where you hold that no state the text allows tells the edit apart: do NOT add
+       it to EXCUSED or EXCUSED_NODES. Report it in your file with the strongest
+       attempt you ran. Such a clause is a candidate for removal, which is Ilya's
+       ruling. An argument without a run counts as "not shown". Two of Claude's
+       excuses of this kind were false.
+    c. Where the case you write shows that the text is wrong: report it as a finding
+       of part B, with the case. Do not change the text.
+
+A2. The STALE entries: 127 of the 161 NAMED edits and 19 HARNESS edits were written
+    against the earlier text and no longer find their line. For each: give it new
+    old and new strings on the merged text (or the merged harness) where a line
+    still decides the same behaviour, keeping its label; or delete it where the
+    behaviour has no line any more. Table in your file: label, re-targeted or
+    removed, why. A re-targeted edit that passes every case is a survivor: treat it
+    as in A1.
+
+Rules for part A:
+- Existing cases keep their assertions. If you hold that one is wrong, report it.
+- Helpers, `lawful` and primitives change only where a case cannot be written
+  otherwise, and each such change is listed with its reason.
+- No case writes a state, a log row or accepted code by hand (`hand_set` checks it).
+- Lines stay within 120 columns. The file compiles and ends with every case passing.
+- Run `--mutate` at the end, under PYTHONHASHSEED=1 and =2. Report the four summary
+  lines of each run. The aim is no STALE line and no SURVIVED line outside your
+  table of A1.b.
+
+Part B. Final review of the merged text (read-only)
+---------------------------------------------------
+Review I5 to I9 of v04/archive/2026-12-17-d50-merged-implementation.md as a whole,
+not as a diff, against the methodology, codæ and I1 to I4 of the same file, with
+three lenses:
+
+1. edge-case-hunter  (~/.agents/skills/bmad-review/references/lens-edge-case-hunter.md, read only)
+2. verification-gap  (~/.agents/skills/bmad-review/references/lens-verification-gap.md, read only)
+3. Ilya's four criteria for the canon: structured definitions; the smallest number
+   of concepts and entities; no reference to anything downstream of the file
+   (adapters, templates, hosts); no leaky abstraction.
+
+One row per finding: id, lens, severity (blocker, major, minor), `listed` or `new`,
+exact location (section, function, line of the merged text), the evidence (a run in
+the merged harness wherever one is possible, and say so when it is a reading only),
+and the exact edit you propose (old text, new text).
+
+Known already; mention only where the merged text changes them:
+- open build items 2, 6, 10, 18, 21, 22, 24, 25, 26, 31, 41 and your C54, C55, C56
+- question 51 (a test file listed again without its tests removes them)
+- your 21 concept cuts (2026-12-17-d50-codex-concept-cuts.md), which wait for Ilya
+- finding order where a check iterates a set
+
+Say in one paragraph at the top whether you would hand this text to Ilya as it is,
+and what you would change first.
+
+Output
+------
+- The edited harness, in place: v04/archive/2026-12-17-d50-merged-fixtures.py
+- One new file: v04/archive/2026-12-17-d50-codex-final-review.md with
+  (1) the verdict paragraph, (2) the findings of part B, (3) the table of A1 (edit,
+  case name or "not shown" with the attempt), (4) the table of A2, (5) the summary
+  lines of both mutation runs, (6) every change to a helper, `lawful` or a primitive.
+- Commit both on claude/project-thread-qvvgwx and push. Reply with the commit hash,
+  the number of findings per lens and severity, the counts of A1 (cases, not shown,
+  text wrong) and A2 (re-targeted, removed), and the summary lines.

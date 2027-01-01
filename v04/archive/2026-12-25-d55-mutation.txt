@@ -1,0 +1,98 @@
+Sweeps of the D55 text (v04/vibeloom-implementation.md at 48cc4c4) under v04/archive/2026-12-25-d54-fixtures.py, 2026-12-25.
+Written by v04/archive/2026-12-25-d55-sweep.py. An edit listed as TIMEOUT never ends and counts as failing a case.
+
+== Named, token, node and harness edits, hash seed 1
+358 cases pass on the text as written, slowest 6.3s, sum 28s, seed 1
+EXCUSED   token pack_for line 487: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+TIMEOUT   token equivalent line 413: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+EXCUSED   token generate line 950: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_a_covered_child_reworded_ends_no_review]
+EXCUSED   node capture line 381: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node equivalent line 412: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+SURVIVES  node generate line 958: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node lineage line 1124: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+EXCUSED   node first_generation line 1140: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+EXCUSED   node first_generation line 1138: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+EXCUSED   node owes line 1366: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+SURVIVES  node walk line 1406: only the rest of `projections()`   | for g in projections():
+named 303 edits: {'assertion': 297, 'crash': 6}
+token 610 edits: {'crash': 153, 'assertion': 452, 'excused': 2, 'timeout': 3}
+node 720 edits: {'assertion': 626, 'crash': 86, 'excused': 5, 'survives': 3}
+harness 159 edits: {'assertion': 149, 'crash': 10}
+
+== The same, hash seed 2
+358 cases pass on the text as written, slowest 6.3s, sum 28s, seed 2
+EXCUSED   token pack_for line 487: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+TIMEOUT   token equivalent line 413: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+EXCUSED   token generate line 950: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+TIMEOUT   token owes line 1357: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_a_covered_child_reworded_ends_no_review]
+SURVIVES  node equivalent line 412: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+EXCUSED   node capture line 381: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node generate line 958: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node lineage line 1124: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+EXCUSED   node first_generation line 1138: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+EXCUSED   node first_generation line 1140: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+EXCUSED   node owes line 1366: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+SURVIVES  node walk line 1406: only the rest of `projections()`   | for g in projections():
+named 303 edits: {'assertion': 297, 'crash': 6}
+token 610 edits: {'crash': 153, 'assertion': 452, 'excused': 2, 'timeout': 3}
+node 720 edits: {'assertion': 626, 'crash': 86, 'survives': 3, 'excused': 5}
+harness 159 edits: {'assertion': 149, 'crash': 10}
+
+== I7 structural alone, which is outside SWEPT, token and node edits, hash seed 1
+358 cases pass on the text as written, slowest 6.3s, sum 28s, seed 1
+SURVIVES  token structural line 542: if i.kind == "bounded_context":  =>  if True:
+SURVIVES  token structural line 567: or tier(p.justifies.id) != "system" or p.justifies not in history("promoted")))  =>  and tier(p.justifies.id) != "system" or p.justifies not in history("promoted")))
+SURVIVES  node structural line 506: only the rest of `g.values()`   | components = [i for i in g.values() if i.kind == "component"]
+SURVIVES  node structural line 506: without the filter `i.kind == 'component'`   | components = [i for i in g.values() if i.kind == "component"]
+SURVIVES  node structural line 551: without the filter `i.kind == 'term'`   | terms = [i for i in g.values() if i.kind == "term"]
+SURVIVES  node structural line 551: only the rest of `g.values()`   | terms = [i for i in g.values() if i.kind == "term"]
+SURVIVES  node structural line 557: without `v.role != 'plan'`   | if v.role != "plan" and len(owners(v.ref,g)) != 1:
+SURVIVES  node structural line 529: without `k in g`   | if k in g and (g[k].kind != "constraint" or g[k].constraint_type != "default"):
+SURVIVES  node structural line 540: without `sum((t == 'bounded_context' for k, t in ps)) != int(at == 'domain')`   | if at in (None,"infrastructure") or sum(t == "bounded_context" for k,t in ps) != int(at == "domain")
+SURVIVES  node structural line 559: only the rest of `records()`   | earlier,replaced = set(),{k for p in records() for k in p.supersedes}
+SURVIVES  node structural line 559: only the first of `p.supersedes`   | earlier,replaced = set(),{k for p in records() for k in p.supersedes}
+SURVIVES  node structural line 561: only the first of `p.about`   | design = {tier(k) == "system" for k in p.about}
+SURVIVES  node structural line 563: without `len(design) > 1`   | len(design) > 1 or prefix(p.id) != ("ADR" if True in design else "PDR") or p.id in earlier
+SURVIVES  node structural line 563: without `p.id in earlier`   | len(design) > 1 or prefix(p.id) != ("ADR" if True in design else "PDR") or p.id in earlier
+SURVIVES  node structural line 563: without `p.decision_id and (not any((d.id == p.decision_id for d in history('decisions'))))`   | len(design) > 1 or prefix(p.id) != ("ADR" if True in design else "PDR") or p.id in earlier
+SURVIVES  node structural line 575: without `tier(k) == 'system'`   | if k not in g or tier(k) == "system":
+SURVIVES  node structural line 515: without `hi is None or n <= hi`   | ok &= (hi is None or n <= hi) and (len(ps) < len(i.derives_from) or n >= lo)
+SURVIVES  node structural line 518: another string for `graph`   | emit("graph","block",("shape",ps),i)
+SURVIVES  node structural line 518: another string for `block`   | emit("graph","block",("shape",ps),i)
+SURVIVES  node structural line 523: another string for `graph`   | emit("graph","block","cycle",i)
+SURVIVES  node structural line 523: another string for `block`   | emit("graph","block","cycle",i)
+SURVIVES  node structural line 529: without `g[k].kind != 'constraint'`   | if k in g and (g[k].kind != "constraint" or g[k].constraint_type != "default"):
+SURVIVES  node structural line 537: another string for `ears-form`   | emit("ears-form","block","syntax",i)
+SURVIVES  node structural line 537: another string for `block`   | emit("ears-form","block","syntax",i)
+SURVIVES  node structural line 543: only the rest of `components`   | hs = [c for c in components if hosts(c,i.id,g)]
+SURVIVES  node structural line 557: another string for `plan`   | if v.role != "plan" and len(owners(v.ref,g)) != 1:
+SURVIVES  node structural line 569: another string for `block`   | emit("graph","block","record",p)
+SURVIVES  node structural line 569: another string for `graph`   | emit("graph","block","record",p)
+SURVIVES  node structural line 573: another string for `block`   | emit("graph","block","citation",e)
+SURVIVES  node structural line 521: another string for `graph`   | emit("graph","block",("missing",k),i)
+SURVIVES  node structural line 527: another string for `graph`   | emit("graph","block",("dependency",k),i)
+SURVIVES  node structural line 527: another string for `block`   | emit("graph","block",("dependency",k),i)
+SURVIVES  node structural line 530: another string for `graph`   | emit("graph","block",("departure",k),i)
+SURVIVES  node structural line 530: another string for `block`   | emit("graph","block",("departure",k),i)
+SURVIVES  node structural line 532: another string for `graph`   | emit("graph","block",("departure record",k),i)
+SURVIVES  node structural line 532: another string for `block`   | emit("graph","block",("departure record",k),i)
+SURVIVES  node structural line 535: another string for `graph`   | emit("graph","block",("separates",k),i)
+SURVIVES  node structural line 535: another string for `block`   | emit("graph","block",("separates",k),i)
+SURVIVES  node structural line 541: another string for `graph`   | emit("graph","block","hosting",i)
+SURVIVES  node structural line 541: another string for `block`   | emit("graph","block","hosting",i)
+SURVIVES  node structural line 545: another string for `block`   | emit("graph","block","multiple hosts",i,*hs)
+SURVIVES  node structural line 545: another string for `graph`   | emit("graph","block","multiple hosts",i,*hs)
+SURVIVES  node structural line 550: another string for `graph`   | emit("graph","block","overlap",c,d)
+SURVIVES  node structural line 550: another string for `block`   | emit("graph","block","overlap",c,d)
+SURVIVES  node structural line 566: without `prefix(p.id) != 'ADR'`   | or (p.justifies and (p.justifies.id not in p.about or prefix(p.id) != "ADR"
+SURVIVES  node structural line 566: without `tier(p.justifies.id) != 'system'`   | or (p.justifies and (p.justifies.id not in p.about or prefix(p.id) != "ADR"
+SURVIVES  node structural line 575: another string for `system`   | if k not in g or tier(k) == "system":
+SURVIVES  node structural line 576: another string for `graph`   | emit("graph","block",("citation",k),e)
+SURVIVES  node structural line 540: only the rest of `ps`   | if at in (None,"infrastructure") or sum(t == "bounded_context" for k,t in ps) != int(at == "domain")
+SURVIVES  node structural line 549: only the first of `d.owns`   | or any(inside(p,c.owns) for p in d.owns)):
+SURVIVES  node structural line 548: only the first of `c.owns`   | if c.id < d.id and (any(inside(p,d.owns) for p in c.owns)
+token 156 edits: {'crash': 20, 'assertion': 134, 'survives': 2}
+node 216 edits: {'assertion': 146, 'crash': 21, 'survives': 49}

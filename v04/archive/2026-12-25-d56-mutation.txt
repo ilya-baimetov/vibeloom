@@ -1,0 +1,106 @@
+Sweeps of the D56 text (v04/vibeloom-implementation.md at 32d2360) under v04/archive/2026-12-25-d54-fixtures.py, 2026-12-25.
+Written by v04/archive/2026-12-25-d55-sweep.py. An edit listed as TIMEOUT never ends and counts as failing a case.
+
+== Named, token, node and harness edits, hash seed 1, 379 cases
+379 cases pass on the text as written, slowest 6.8s, sum 49s, seed 1
+TIMEOUT   token equivalent line 413: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+TIMEOUT   token owes line 1379: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+TIMEOUT   token owes line 1379: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_later_human_justification]
+EXCUSED   token pack_for line 487: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+EXCUSED   token generate line 952: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+SURVIVES  node equivalent line 412: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+EXCUSED   node capture line 381: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node realization line 606: without `i.kind != 'bounded_context' or c.kind != 'component' or hosts(c, i.id, g)`   | if not any(c.kind in part and stands(c)
+SURVIVES  node realization line 607: another string for `bounded_context`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node realization line 607: another string for `component`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node generate line 960: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node lineage line 1127: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+EXCUSED   node first_generation line 1143: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+EXCUSED   node first_generation line 1145: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+EXCUSED   node owes line 1388: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+SURVIVES  node walk line 1429: only the rest of `projections()`   | for g in projections():
+named 324 edits: {'assertion': 318, 'crash': 6}
+token 700 edits: {'crash': 180, 'assertion': 515, 'timeout': 3, 'excused': 2}
+node 824 edits: {'assertion': 718, 'crash': 95, 'survives': 6, 'excused': 5}
+harness 159 edits: {'assertion': 149, 'crash': 10}
+
+== The same, hash seed 2
+379 cases pass on the text as written, slowest 12.1s, sum 56s, seed 2
+TIMEOUT   token equivalent line 413: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+TIMEOUT   token owes line 1379: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+TIMEOUT   token owes line 1379: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_later_human_justification]
+EXCUSED   token pack_for line 487: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+EXCUSED   token generate line 952: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+SURVIVES  node equivalent line 412: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+SURVIVES  node realization line 606: without `i.kind != 'bounded_context' or c.kind != 'component' or hosts(c, i.id, g)`   | if not any(c.kind in part and stands(c)
+SURVIVES  node realization line 607: another string for `bounded_context`   | and (i.kind != "bounded_context" or c.kind != "component"
+EXCUSED   node capture line 381: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node realization line 607: another string for `component`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node generate line 960: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node first_generation line 1143: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+EXCUSED   node lineage line 1127: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+EXCUSED   node owes line 1388: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+EXCUSED   node first_generation line 1145: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+SURVIVES  node walk line 1429: only the rest of `projections()`   | for g in projections():
+named 324 edits: {'assertion': 318, 'crash': 6}
+token 700 edits: {'crash': 180, 'assertion': 515, 'timeout': 3, 'excused': 2}
+node 824 edits: {'assertion': 718, 'crash': 95, 'survives': 6, 'excused': 5}
+harness 159 edits: {'assertion': 149, 'crash': 10}
+
+== Before the twelve cases of these checks: the 367 cases of 7e4524c, hash seed 1
+367 cases pass on the text as written, slowest 10.6s, sum 56s, seed 1
+TIMEOUT   token equivalent line 413: b = item_rev(b.id,state(b).base)  =>  pass [case_inherited_approval_is_the_generating_triggers]
+EXCUSED   token pack_for line 487: key(latest_review(state(roots[0]))) if task == "round" else None)  =>  key(latest_review(state(roots[-1]))) if task == "round" else None)
+EXCUSED   token generate line 952: require(len(roots) == 1 and unresolved(latest_review(state(roots[0])),"dispute"))  =>  require(len(roots) == 1 and unresolved(latest_review(state(roots[-1])),"dispute"))
+SURVIVES  token owes line 1365: if not pending(x.id):  =>  if True:
+TIMEOUT   token owes line 1379: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  pass [case_later_human_justification]
+TIMEOUT   token owes line 1379: chain.append(state(item_rev(x.id,chain[-1].base)))  =>  chain.append(state(item_rev(x.id,chain[-0].base))) [case_editorial_successor_keeps_the_derivation_due]
+SURVIVES  node equivalent line 412: without `b.id == a.id`   | while b.id == a.id and b.revision > a.revision and editorial(b):
+EXCUSED   node capture line 381: without the filter `g[p].kind == 'term'`   | said = [use(k,p,w) for k in sorted(members) for p in sorted(members) if g[p].kind == "term"
+SURVIVES  node generate line 960: only the first of `q.subjects`   | require(all(addressed(u) for q in qs for u in q.subjects))
+EXCUSED   node lineage line 1127: without `u.outcome == 'ok'`   | return (u is not None and u.outcome == "ok" and x.sources is not None
+SURVIVES  node import_ready line 1136: only the first of `revision_view(x).depends_on`   | earlier = [k for k in revision_view(x).depends_on if rank[tier(k)] < rank[tier(x.id)]]
+SURVIVES  node import_ready line 1139: only the first of `earlier`   | and in_force([intended[p] for p in earlier])
+EXCUSED   node first_generation line 1143: only the rest of `enumerate(lines())`   | held = [n for n,c in enumerate(lines()) if ref(x) in map(ref,c.items)]
+SURVIVES  node unwritten line 1148: only the first of `u.outputs`   | for k in u.outputs:
+EXCUSED   node first_generation line 1145: only the rest of `lines()[:born]`   | return not any(tier(k.id) == tier(x.id) for c in lines()[:born] for k in c.promoted)
+SURVIVES  node pending_below line 1352: only the rest of `active()`   | drafts = [revision_view(y) for y in active() if y.lifecycle == "pending"]
+EXCUSED   node owes line 1388: without `[]`   | and x.id in (d.redirect or []) and not fulfilled(x,"code",d.cites)]
+SURVIVES  node walk line 1429: only the rest of `projections()`   | for g in projections():
+named 324 edits: {'assertion': 318, 'crash': 6}
+token 641 edits: {'crash': 166, 'assertion': 469, 'timeout': 3, 'excused': 2, 'survives': 1}
+node 749 edits: {'assertion': 649, 'crash': 88, 'survives': 7, 'excused': 5}
+harness 159 edits: {'assertion': 149, 'crash': 10}
+
+== Before the last nine of them: I7 realization and I9 raise_entry alone, token and node edits, hash seed 1
+370 cases pass on the text as written, slowest 6.9s, sum 50s, seed 1
+SURVIVES  token realization line 602: if i.lifecycle != "current": continue  =>  pass
+SURVIVES  token realization line 603: if i.kind == "story" and i.id not in stories:  =>  if False:
+SURVIVES  token realization line 603: if i.kind == "story" and i.id not in stories:  =>  if i.kind == "story" and i.id in stories:
+SURVIVES  token realization line 604: emit("coverage","incomplete","plan",i)  =>  pass
+SURVIVES  token realization line 607: and (i.kind != "bounded_context" or c.kind != "component"  =>  and (i.kind == "bounded_context" or c.kind != "component"
+SURVIVES  token realization line 607: and (i.kind != "bounded_context" or c.kind != "component"  =>  and (i.kind != "bounded_context" or c.kind == "component"
+SURVIVES  token realization line 608: or hosts(c,i.id,g)) for c in children(i,g)):  =>  and hosts(c,i.id,g)) for c in children(i,g)):
+SURVIVES  token realization line 607: and (i.kind != "bounded_context" or c.kind != "component"  =>  and (i.kind != "bounded_context" and c.kind != "component"
+SURVIVES  node realization line 605: only the first of `parts(i)`   | for part in parts(i):
+SURVIVES  node realization line 603: without `i.id not in stories`   | if i.kind == "story" and i.id not in stories:
+SURVIVES  node realization line 603: another string for `story`   | if i.kind == "story" and i.id not in stories:
+SURVIVES  node realization line 604: another string for `coverage`   | emit("coverage","incomplete","plan",i)
+SURVIVES  node realization line 604: another string for `incomplete`   | emit("coverage","incomplete","plan",i)
+SURVIVES  node realization line 611: another string for `coverage`   | emit("coverage","incomplete","tests",i)
+SURVIVES  node realization line 611: another string for `incomplete`   | emit("coverage","incomplete","tests",i)
+SURVIVES  node realization line 599: without `names(f, c)`   | return not any(names(f,c) and f.detail[:1] != ("missing",) for f in blocks)
+SURVIVES  node realization line 599: only the first of `blocks`   | return not any(names(f,c) and f.detail[:1] != ("missing",) for f in blocks)
+SURVIVES  node realization line 609: another string for `coverage`   | emit("coverage","incomplete",("uncovered",part),i)
+SURVIVES  node realization line 609: another string for `incomplete`   | emit("coverage","incomplete",("uncovered",part),i)
+SURVIVES  node realization line 606: without `i.kind != 'bounded_context' or c.kind != 'component' or hosts(c, i.id, g)`   | if not any(c.kind in part and stands(c)
+SURVIVES  node realization line 609: another string for `uncovered`   | emit("coverage","incomplete",("uncovered",part),i)
+SURVIVES  node realization line 607: without `i.kind != 'bounded_context'`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node realization line 607: without `c.kind != 'component'`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node realization line 607: without `hosts(c, i.id, g)`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node realization line 607: another string for `bounded_context`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node realization line 607: another string for `component`   | and (i.kind != "bounded_context" or c.kind != "component"
+SURVIVES  node raise_entry line 1259: another string for `ATT`   | q = attention_entry(new_id("ATT"),k,ts,refs,[],options)
+SURVIVES  node raise_entry line 1254: without `refs == e.refs`   | and (ts or (refs == e.refs and reasons == e.reasons))),None)
+token 59 edits: {'crash': 13, 'assertion': 38, 'survives': 8}
+node 75 edits: {'assertion': 44, 'crash': 11, 'survives': 20}

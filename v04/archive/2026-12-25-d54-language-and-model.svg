@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" width="1280" height="900" role="img" aria-labelledby="t d">
+<title id="t">D54: the language first, the model beside the story map</title>
+<desc id="d">Two panels. Before: intent, product, story map, then UX and the domain tier with its terms below the story map, a story being a permitted parent of domain items. After: a term is an item of the intent tier that binds every item using its words at every tier; the domain tier stands beside the story map, both deriving from the product tier; UX stays below the story map; story-map work reads the domain, which stands in no basis of a story; a handoff takes stories and the model items it changes as governing items.</desc>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&amp;display=swap');
+text{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:13.5px;fill:#1a1a1a;font-feature-settings:"cv08"}
+.ttl{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;fill:#0a0a0a}
+.kick{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:13.5px;letter-spacing:.08em;fill:#5a5a5a}
+.bx{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em;fill:#1a1a1a}
+.sub{fill:#5a5a5a}
+.nh{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:13.5px;letter-spacing:.08em;fill:#7d1330}
+.nt{fill:#2a2a2a}
+.lab{fill:#5a5a5a}
+.chip{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;font-size:14px;letter-spacing:.08em;fill:#7d1330;text-anchor:middle}
+.bdg{font-weight:700;font-size:13.5px;fill:#fff;text-anchor:middle}
+.end{text-anchor:end}
+.mid{text-anchor:middle}
+.ln{fill:none;stroke-width:1.5}
+.ink{stroke:#1a1a1a}
+.gov{stroke:#1a1a1a;stroke-dasharray:6 4}
+.read{stroke:#1a1a1a;stroke-dasharray:2 3.5}
+.prop{stroke:#707070;stroke-dasharray:1.5 4.5;stroke-linecap:round;stroke-width:2}
+.cut{stroke:#c43a50;stroke-width:2.25}
+</style>
+<defs>
+<marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1a1a1a"/></marker>
+<marker id="a-prop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#707070"/></marker>
+<marker id="a-cut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c43a50"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="1279" height="899" fill="#ffffff" stroke="#e6e4e0"/>
+<rect x="32" y="27" width="46" height="6" fill="#e84057"/>
+<text class="ttl" x="92" y="38" textLength="548.5" lengthAdjust="spacingAndGlyphs">THE LANGUAGE FIRST, THE MODEL BESIDE THE STORY MAP</text>
+<text class="kick end" x="1248" y="37" textLength="275.3" lengthAdjust="spacingAndGlyphs">VIBELOOM V04 · DECISION D54 · 2026-12-25</text>
+<path d="M32 58 H1248" stroke="#e6e4e0" fill="none"/>
+<text class="kick" x="32" y="90" textLength="179.3" lengthAdjust="spacingAndGlyphs">BEFORE · CANON AT 6B2104C</text>
+<text class="kick" x="452" y="90" style="fill:#7d1330" textLength="73.9" lengthAdjust="spacingAndGlyphs">AFTER · D54</text>
+<path d="M426 74 V792" stroke="#e6e4e0" fill="none"/>
+<rect x="32" y="124" width="368" height="64" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="48" y="150" textLength="46.1" lengthAdjust="spacingAndGlyphs">INTENT</text>
+<text class="sub" x="48" y="171" textLength="239.5" lengthAdjust="spacingAndGlyphs">capability · trait · constraint · scenario</text>
+<rect x="32" y="224" width="368" height="64" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="48" y="250" textLength="64.0" lengthAdjust="spacingAndGlyphs">PRODUCT</text>
+<text class="sub" x="48" y="271" textLength="271.8" lengthAdjust="spacingAndGlyphs">objective · key result · metric · requirement</text>
+<rect x="32" y="324" width="262" height="80" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="48" y="350" textLength="77.1" lengthAdjust="spacingAndGlyphs">STORY MAP</text>
+<text class="sub" x="48" y="371" textLength="117.3" lengthAdjust="spacingAndGlyphs">epic · flow · story ·</text>
+<text class="sub" x="48" y="390" textLength="131.6" lengthAdjust="spacingAndGlyphs">acceptance criterion</text>
+<rect x="32" y="436" width="140" height="80" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="48" y="462" textLength="18.1" lengthAdjust="spacingAndGlyphs">UX</text>
+<text class="sub" x="48" y="483" textLength="51.1" lengthAdjust="spacingAndGlyphs">screen ·</text>
+<text class="sub" x="48" y="502" textLength="67.5" lengthAdjust="spacingAndGlyphs">interaction</text>
+<rect x="188" y="436" width="156" height="80" rx="3" fill="#efede8" stroke="#6e6a62"/>
+<text class="bx" x="204" y="462" textLength="53.8" lengthAdjust="spacingAndGlyphs">DOMAIN</text>
+<rect x="204" y="471" width="58" height="24" rx="3" fill="#fbe6ea" stroke="#c43a50" stroke-width="1.5"/>
+<text class="chip" x="233.0" y="488.2" textLength="34.7" lengthAdjust="spacingAndGlyphs">TERM</text>
+<text class="sub" x="270" y="488" textLength="47.9" lengthAdjust="spacingAndGlyphs">and the</text>
+<text class="sub" x="204" y="509" textLength="39.3" lengthAdjust="spacingAndGlyphs">model</text>
+<rect x="32" y="552" width="368" height="64" rx="3" fill="#eceae6" stroke="#585858" stroke-width="1"/>
+<text class="bx" x="48" y="578" textLength="105.3" lengthAdjust="spacingAndGlyphs">SYSTEM DESIGN</text>
+<text class="sub" x="48" y="599" textLength="211.9" lengthAdjust="spacingAndGlyphs">container · component · interface</text>
+<path class="ln ink" d="M216 188 L216 223" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M163 288 L163 323" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M318 288 L318 435" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M372 288 L372 551" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M102 404 L102 435" marker-end="url(#a-ink)"/>
+<path class="ln cut" d="M250 404 L250 434" marker-end="url(#a-cut)"/>
+<path class="ln ink" d="M102 516 L102 551" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M266 516 L266 551" marker-end="url(#a-ink)"/>
+<text class="nh" x="32" y="664" textLength="179.3" lengthAdjust="spacingAndGlyphs">MEASURED ON THE OLD TEXT</text>
+<text class="nt" x="32" y="688" textLength="306.6" lengthAdjust="spacingAndGlyphs">A term changed its meaning. One review ended,</text>
+<text class="nt" x="32" y="707" textLength="277.8" lengthAdjust="spacingAndGlyphs">its parent story's. No item had it in its basis.</text>
+<text class="nt" x="32" y="734" textLength="314.5" lengthAdjust="spacingAndGlyphs">A story that an aggregate and an invariant named</text>
+<text class="nt" x="32" y="753" textLength="281.7" lengthAdjust="spacingAndGlyphs">as a parent was removed. Both went to drift.</text>
+<text class="nt" x="32" y="780" textLength="241.5" lengthAdjust="spacingAndGlyphs">A new story asked for no model work.</text>
+<rect x="452" y="104" width="570" height="528" rx="3" fill="#fdf4f5" stroke="#c43a50" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="470" y="124" width="534" height="64" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="486" y="150" textLength="46.1" lengthAdjust="spacingAndGlyphs">INTENT</text>
+<text class="sub" x="486" y="171" textLength="239.5" lengthAdjust="spacingAndGlyphs">capability · trait · constraint · scenario</text>
+<rect x="888" y="139" width="100" height="34" rx="3" fill="#fbe6ea" stroke="#c43a50" stroke-width="1.5"/>
+<text class="chip" x="938.0" y="161.2" textLength="34.7" lengthAdjust="spacingAndGlyphs">TERM</text>
+<path class="ln" d="M938 139 V115" stroke="#c43a50"/>
+<circle cx="938" cy="104" r="11" fill="#c43a50"/>
+<text class="bdg" x="938" y="108.7" textLength="5.8" lengthAdjust="spacingAndGlyphs">1</text>
+<rect x="470" y="224" width="534" height="64" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="486" y="250" textLength="64.0" lengthAdjust="spacingAndGlyphs">PRODUCT</text>
+<text class="sub" x="486" y="271" textLength="325.4" lengthAdjust="spacingAndGlyphs">objective · key result · metric · requirement in EARS</text>
+<rect x="470" y="324" width="240" height="80" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="486" y="350" textLength="77.1" lengthAdjust="spacingAndGlyphs">STORY MAP</text>
+<text class="sub" x="486" y="371" textLength="117.3" lengthAdjust="spacingAndGlyphs">epic · flow · story ·</text>
+<text class="sub" x="486" y="390" textLength="131.6" lengthAdjust="spacingAndGlyphs">acceptance criterion</text>
+<rect x="740" y="324" width="264" height="80" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="756" y="350" textLength="53.8" lengthAdjust="spacingAndGlyphs">DOMAIN</text>
+<text class="sub" x="756" y="371" textLength="192.3" lengthAdjust="spacingAndGlyphs">bounded context · aggregate ·</text>
+<text class="sub" x="756" y="390" textLength="191.1" lengthAdjust="spacingAndGlyphs">entity · value object · invariant</text>
+<rect x="494" y="436" width="216" height="80" rx="3" fill="#efede8" stroke="#6e6a62" stroke-width="1"/>
+<text class="bx" x="510" y="462" textLength="18.1" lengthAdjust="spacingAndGlyphs">UX</text>
+<text class="sub" x="510" y="483" textLength="130.1" lengthAdjust="spacingAndGlyphs">screen · interaction ·</text>
+<text class="sub" x="510" y="502" textLength="86.7" lengthAdjust="spacingAndGlyphs">UX constraint</text>
+<rect x="494" y="552" width="486" height="64" rx="3" fill="#eceae6" stroke="#585858" stroke-width="1"/>
+<text class="bx" x="510" y="578" textLength="105.3" lengthAdjust="spacingAndGlyphs">SYSTEM DESIGN</text>
+<text class="sub" x="510" y="599" textLength="350.1" lengthAdjust="spacingAndGlyphs">container · component · interface · system requirement</text>
+<path class="ln ink" d="M737 188 L737 223" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M590 288 L590 323" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M872 288 L872 323" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M725 288 L725 551" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M602 404 L602 435" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M602 516 L602 551" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M872 404 L872 551" marker-end="url(#a-ink)"/>
+<path class="ln read" d="M790 404 L790 424 L680 424 L680 406" marker-end="url(#a-ink)"/>
+<circle cx="757" cy="424" r="11" fill="#c43a50"/>
+<text class="bdg" x="757" y="428.7" textLength="8.7" lengthAdjust="spacingAndGlyphs">3</text>
+<path class="ln prop" d="M540 323 L540 290" marker-end="url(#a-prop)"/>
+<path class="ln prop" d="M950 323 L950 290" marker-end="url(#a-prop)"/>
+<text class="lab end" x="531" y="311" textLength="55.6" lengthAdjust="spacingAndGlyphs">proposal</text>
+<text class="lab end" x="941" y="311" textLength="55.6" lengthAdjust="spacingAndGlyphs">proposal</text>
+<circle cx="975" cy="306" r="11" fill="#c43a50"/>
+<text class="bdg" x="975" y="310.7" textLength="8.5" lengthAdjust="spacingAndGlyphs">2</text>
+<path class="ln gov" d="M482 404 L482 678 L599 678" marker-end="url(#a-ink)"/>
+<path class="ln gov" d="M992 404 L992 678 L851 678" marker-end="url(#a-ink)"/>
+<rect x="600" y="656" width="250" height="44" rx="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/>
+<circle cx="624" cy="678" r="11" fill="#c43a50"/>
+<text class="bdg" x="624" y="682.7" textLength="9.1" lengthAdjust="spacingAndGlyphs">4</text>
+<text class="bx mid" x="735" y="683.5" textLength="61.7" lengthAdjust="spacingAndGlyphs">HANDOFF</text>
+<path class="ln ink" d="M725 616 L725 655" marker-end="url(#a-ink)"/>
+<path class="ln ink" d="M725 700 L725 731" marker-end="url(#a-ink)"/>
+<text class="lab" x="735" y="650" textLength="74.6" lengthAdjust="spacingAndGlyphs">write scope</text>
+<text class="lab" x="735" y="720" textLength="38.9" lengthAdjust="spacingAndGlyphs">writes</text>
+<text class="lab" x="490" y="697" textLength="84.1" lengthAdjust="spacingAndGlyphs">story, criteria</text>
+<text class="lab" x="858" y="697" textLength="77.5" lengthAdjust="spacingAndGlyphs">model items</text>
+<rect x="494" y="732" width="486" height="56" rx="3" fill="#e8e6e2" stroke="#1a1a1a" stroke-width="1"/>
+<text class="bx" x="510" y="758" textLength="112.1" lengthAdjust="spacingAndGlyphs">CODE AND TESTS</text>
+<text class="sub" x="510" y="777" textLength="397.2" lengthAdjust="spacingAndGlyphs">one owning component per path · a test names what it verifies</text>
+<circle cx="1055" cy="131" r="11" fill="#c43a50"/>
+<text class="bdg" x="1055" y="135.7" textLength="5.8" lengthAdjust="spacingAndGlyphs">1</text>
+<text class="nh" x="1074" y="136" textLength="68.8" lengthAdjust="spacingAndGlyphs">THE TERMS</text>
+<text class="nt" x="1044" y="160" textLength="188.9" lengthAdjust="spacingAndGlyphs">A term binds every other item</text>
+<text class="nt" x="1044" y="179" textLength="174.6" lengthAdjust="spacingAndGlyphs">whose title or text says one</text>
+<text class="nt" x="1044" y="198" textLength="178.1" lengthAdjust="spacingAndGlyphs">of its words. A change of its</text>
+<text class="nt" x="1044" y="217" textLength="168.5" lengthAdjust="spacingAndGlyphs">meaning reopens them all,</text>
+<text class="nt" x="1044" y="236" textLength="79.0" lengthAdjust="spacingAndGlyphs">at every tier.</text>
+<circle cx="1055" cy="299" r="11" fill="#c43a50"/>
+<text class="bdg" x="1055" y="303.7" textLength="8.5" lengthAdjust="spacingAndGlyphs">2</text>
+<text class="nh" x="1074" y="304" textLength="119.5" lengthAdjust="spacingAndGlyphs">THE PRODUCT TIER</text>
+<text class="nt" x="1044" y="328" textLength="149.8" lengthAdjust="spacingAndGlyphs">What a story shows the</text>
+<text class="nt" x="1044" y="347" textLength="175.2" lengthAdjust="spacingAndGlyphs">product tier to lack goes up</text>
+<text class="nt" x="1044" y="366" textLength="160.8" lengthAdjust="spacingAndGlyphs">as a proposal. The model</text>
+<text class="nt" x="1044" y="385" textLength="166.5" lengthAdjust="spacingAndGlyphs">then derives from it again.</text>
+<text class="nt" x="1044" y="404" textLength="162.6" lengthAdjust="spacingAndGlyphs">The same holds the other</text>
+<text class="nt" x="1044" y="423" textLength="29.3" lengthAdjust="spacingAndGlyphs">way.</text>
+<circle cx="1055" cy="453" r="11" fill="#c43a50"/>
+<text class="bdg" x="1055" y="457.7" textLength="8.7" lengthAdjust="spacingAndGlyphs">3</text>
+<text class="nh" x="1074" y="458" textLength="111.4" lengthAdjust="spacingAndGlyphs">THE MODEL, READ</text>
+<text class="nt" x="1044" y="482" textLength="166.4" lengthAdjust="spacingAndGlyphs">Story-map work reads the</text>
+<text class="nt" x="1044" y="501" textLength="177.9" lengthAdjust="spacingAndGlyphs">model, and a review holds a</text>
+<text class="nt" x="1044" y="520" textLength="155.9" lengthAdjust="spacingAndGlyphs">story to its structure and</text>
+<text class="nt" x="1044" y="539" textLength="183.4" lengthAdjust="spacingAndGlyphs">invariants. The model stands</text>
+<text class="nt" x="1044" y="558" textLength="136.2" lengthAdjust="spacingAndGlyphs">in no basis of a story.</text>
+<circle cx="1055" cy="607" r="11" fill="#c43a50"/>
+<text class="bdg" x="1055" y="611.7" textLength="9.1" lengthAdjust="spacingAndGlyphs">4</text>
+<text class="nh" x="1074" y="612" textLength="110.5" lengthAdjust="spacingAndGlyphs">DELEGATED WORK</text>
+<text class="nt" x="1044" y="636" textLength="155.9" lengthAdjust="spacingAndGlyphs">A handoff that delivers a</text>
+<text class="nt" x="1044" y="655" textLength="161.1" lengthAdjust="spacingAndGlyphs">story names the contexts</text>
+<text class="nt" x="1044" y="674" textLength="175.3" lengthAdjust="spacingAndGlyphs">whose code it changes and</text>
+<text class="nt" x="1044" y="693" textLength="177.5" lengthAdjust="spacingAndGlyphs">the invariants to keep. Their</text>
+<text class="nt" x="1044" y="712" textLength="195.7" lengthAdjust="spacingAndGlyphs">tests run on one body of code.</text>
+<path d="M32 806 H1248" stroke="#e6e4e0" fill="none"/>
+<path class="ln ink" d="M32 834 L70 834" marker-end="url(#a-ink)"/>
+<text class="lab" x="80" y="838" textLength="80.6" lengthAdjust="spacingAndGlyphs">derives from</text>
+<path class="ln prop" d="M190 834 L228 834" marker-end="url(#a-prop)"/>
+<text class="lab" x="238" y="838" textLength="107.1" lengthAdjust="spacingAndGlyphs">proposal upward</text>
+<rect x="368" y="825" width="38" height="18" rx="3" fill="#fdf4f5" stroke="#c43a50" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text class="lab" x="416" y="838" textLength="117.3" lengthAdjust="spacingAndGlyphs">reach of the terms</text>
+<path class="ln gov" d="M566 834 H604" marker-end="url(#a-ink)"/>
+<text class="lab" x="614" y="838" textLength="183.7" lengthAdjust="spacingAndGlyphs">governing items of a handoff</text>
+<path class="ln read" d="M834 834 H872" marker-end="url(#a-ink)"/>
+<text class="lab" x="882" y="838" textLength="104.8" lengthAdjust="spacingAndGlyphs">read, in no basis</text>
+<path class="ln cut" d="M1022 834 L1058 834" marker-end="url(#a-cut)"/>
+<text class="lab" x="1068" y="838" textLength="140.8" lengthAdjust="spacingAndGlyphs">story parent, removed</text>
+<text class="lab" x="32" y="872" textLength="1027.8" lengthAdjust="spacingAndGlyphs">Main lines only. M3 of the methodology holds every kind and its permitted parents. Code and tests are no items, so the reach of the terms ends at system design.</text>
+</svg>
