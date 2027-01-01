@@ -21,7 +21,7 @@
 
 | Term | Definition |
 |---|---|
-| Contract | The “control plane” of an agentic engineering system: human-mendable, agent-legible, machine-checkable and traceable from intent to running code and back. It consists of requirements, their graph, their obligations and the checks on them. |
+| Contract | The control surface of an agentic engineering system: human-mendable, agent-legible, machine-checkable and traceable from intent to running code and back. It consists of requirements, their graph, their obligations and the checks on them. |
 | Requirement | The atom. One typed statement with a permanent ID that carries one obligation. Goals, capabilities, NFRs, definitions and screens are requirements as much as behaviours are, each of its own type. |
 | Graph | The structure. Typed relations between requirements, and from requirements to the work that realizes and verifies them. |
 | Obligation | The force. What governed work must satisfy to count as a faithful realization of its requirements. |
