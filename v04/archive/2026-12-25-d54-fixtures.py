@@ -9,7 +9,7 @@ every other item that uses one, and the model of the domain tier derives from th
 (`2026-12-25-d55-order-and-dependencies.md`): the domain stands above the story map and UX, whose items depend
 on the domain items they rely on. The file keeps its D54 name and follows the canon since: it runs the text of the
 commit it stands in. D60 changed the rules that most fixtures lean on. A human's rewording waits for its review, so
-`write` and `promote` file one, and an agent's new item in a tier the human owns waits for a direct accept, so
+`write` and `promote` file one, and an agent's new item in a human-decided tier waits for a direct accept, so
 the draft that most cases of inherited approval start from is a rewrite after an accepted change
 (`derived_scenario`). The D53 harness runs the canon only as it stood before D54.
 
@@ -3379,7 +3379,7 @@ def case_generation_records_its_task(e):
 
 def case_a_derivation_that_adopts_an_item_inherits_outside_the_owned_tiers(e):
     """D60: a derivation may rewrite an existing item into a child of an accepted item that it did not relate to. That
-    follows from the accept as a new child would: it takes it, unless the human owns the tier of the item."""
+    follows from the accept as a new child would: it takes it, unless the tier of the item is human-decided."""
     ns = e.ns
     new = e.add("PRD-003", "functional_requirement", ["INT-002"], "The system shall print contacts.")
     u, _ = e.generate("derive", "system", [new, rev(e, "PRD-001")], [e.item(
@@ -3832,7 +3832,7 @@ def case_superseding_record_ends_inherited_approval(e):
 
 def case_the_pass_that_writes_a_draft_asks_for_the_accept_it_needs(e):
     """D60: the pass that creates a revision knows whether an upstream accept covers it. A rewrite after an accepted
-    change asks a human for nothing. A new item beside it, in a tier the human owns, asks for approval at once."""
+    change asks a human for nothing. A new item beside it, in a human-decided tier, asks for approval at once."""
     root = e.change("PRD-001", "The system shall store contacts and notes.")
     use_pass(e)
     u, _ = e.generate("derive", "usm", [root], [e.item("USM-001", "epic", ["PRD-001"], "Keeping contacts and notes.")])
@@ -3922,8 +3922,8 @@ def case_a_deferral_keeps_the_entry(e):
 
 
 def case_a_new_item_waits_for_a_human_in_the_tiers_they_own(e):
-    """D60: an item that an agent derives anew takes the accept of the parent it was derived from, unless the human owns
-    its tier in the mode of the project. Whether the tier already holds items makes no difference."""
+    """D60: an item that an agent derives anew takes the accept of the parent it was derived from, unless its
+    tier is human-decided in the mode of the project. Whether the tier already holds items makes no difference."""
     drafts = {"prd": ("PRD-009", "functional_requirement", "INT-002", "The system shall print contacts."),
               "domain": ("DOM-009", "bounded_context", "PRD-002", ""), "usm": ("USM-009", "epic", "PRD-002", ""),
               "ux": ("UX-009", "screen", "USM-002", ""),
@@ -4216,7 +4216,7 @@ def case_each_recorded_input_is_compared(e):
 
 
 def case_a_new_design_item_waits_unless_it_was_derived(e):
-    """D60: outside the tiers a human owns, a new item takes the accept of its parent only where a derivation from that
+    """D60: outside the human-decided tiers, a new item takes the accept of its parent only where a derivation from that
     parent wrote it. What an agent adds of its own accord waits for a direct accept."""
     ns = e.ns
     part = e.item("SYS-009", "interface", ["SYS-002"], "Exports a contact.")
@@ -7814,8 +7814,8 @@ def case_a_change_covers_the_rewrite_below_it_and_not_a_new_item(e):
 
 def case_a_rewrite_that_nothing_upstream_calls_for_waits(e):
     """D60: nothing changed above a story. An agent that rewrites it with another meaning, by a derivation from its epic,
-    a repair or of its own accord, makes a proposal, also with an agreeing review and also where no human owns
-    the tier."""
+    a repair or of its own accord, makes a proposal, also with an agreeing review and also where the tier
+    is not human-decided."""
     for mode, task in [(m, t) for m in ("vibe", "pm") for t in ("derive", "repair", "agent")]:
         o = _settled(e)
         o.reconcile(mode=mode)
@@ -10334,17 +10334,17 @@ NAMED = {
     "story delivery, repair 5: a direct fix is let off as well": (
         "    return not s.hotfix and t in a.tests and not", "    return t in a.tests and not"),
     'D60: a new item takes the accept of its parent in every tier': (
-        '(x.base is None and human_owned(tier(x.id)))',
+        '(x.base is None and human_decided(tier(x.id)))',
         'False'),
     'D60: a new item waits for a human in every tier': (
-        '(x.base is None and human_owned(tier(x.id)))',
+        '(x.base is None and human_decided(tier(x.id)))',
         'x.base is None'),
     'D60: a new item waits in the contract tiers alone (V18.1, re-aimed by D60)': (
-        '(x.base is None and human_owned(tier(x.id)))',
+        '(x.base is None and human_decided(tier(x.id)))',
         '(x.base is None and tier(x.id) != "system")'),
-    'D60: every revision in a tier the human owns waits for a human': (
-        '(x.base is None and human_owned(tier(x.id)))',
-        'human_owned(tier(x.id))'),
+    'D60: every revision in a human-decided tier waits for a human': (
+        '(x.base is None and human_decided(tier(x.id)))',
+        'human_decided(tier(x.id))'),
     'D60: whatever decision a draft names covers it': (
         'or x.approved_by not in [s.approved_by for s in sources(x)]',
         'or not sources(x)'),
@@ -10388,13 +10388,13 @@ NAMED = {
         'any(equivalent(k,ref(s)) for k in seen)',
         'ref(s) in seen'),
     'D60: what a rewrite newly relates to covers it in every tier': (
-        '[revision_view(old)] + ([] if human_owned(tier(x.id)) else [i])',
+        '[revision_view(old)] + ([] if human_decided(tier(x.id)) else [i])',
         '[revision_view(old),i]'),
     'D60: what a rewrite newly relates to covers it in no tier': (
-        '[revision_view(old)] + ([] if human_owned(tier(x.id)) else [i])',
+        '[revision_view(old)] + ([] if human_decided(tier(x.id)) else [i])',
         '[revision_view(old)]'),
     'D60: what the replaced revision related to is forgotten': (
-        '[revision_view(old)] + ([] if human_owned(tier(x.id)) else [i])',
+        '[revision_view(old)] + ([] if human_decided(tier(x.id)) else [i])',
         '[i]'),
     'D60: what binds an item does not stand above it': (
         'set(relatives(v)) | binders(tier(x.id),g,v) | exposed(v,g)',

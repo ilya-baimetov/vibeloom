@@ -12,24 +12,24 @@
 | Claim | Statement |
 |---|---|
 | Destination | A dark factory: an approved contract goes in and a production system comes out. |
-| Invariant | “The invariant is the consistency constraint on observable states” (Meyer, 1992). Intent, domain meaning, structure and behaviour agree, with nothing missing and nothing extra, however long the work runs and however many agents do it. |
-| Control surface | A contract of typed, linked requirements: structured enough for agents to reason about, and comprehensible enough for humans to mend, one bounded change at a time. |
-| Division of responsibility | Humans own the contract. Agents own the implementation: they build and maintain the system so that it satisfies the contract. |
+| Invariant | “The invariant is the consistency constraint on observable states” (Meyer, 1992). All tiers (intent, product, domain, system, and code) agree, with nothing missing and nothing extra, however long the work runs and however many agents do it. |
+| Control surface | A contract of typed, linked, tiered requirements: structured enough for agents to reason about, and comprehensible enough for humans to mend, one bounded change at a time. |
+| Division of responsibility | Humans own the contract. Agents own the implementation: they build and maintain the system in a way that satisfies the contract. |
 | Trajectory | The factory darkens as checks climb the ladder (§4). Humans keep access to everything generated. |
 
 ## §2. The contract
 
 | Term | Definition |
 |---|---|
-| Contract | The authoritative control surface of an agentic engineering system: human-mendable, agent-legible, machine-checkable and traceable from intent to running code. It consists of requirements, their graph, their obligations and the checks on them. |
-| Requirement | The atom. One typed statement with a permanent ID that carries one obligation. Goals, definitions and screens are requirements as much as behaviours are, each of its own type. |
+| Contract | The control surface of an agentic engineering system: human-mendable, agent-legible, machine-checkable and traceable from intent to running code and back. It consists of requirements, their graph, their obligations and the checks on them. |
+| Requirement | The atom. One typed statement with a permanent ID that carries one obligation. Goals, capabilities, NFRs, definitions and screens are requirements as much as behaviours are, each of its own type. |
 | Graph | The structure. Typed relations between requirements, and from requirements to the work that realizes and verifies them. |
 | Obligation | The force. What governed work must satisfy to count as a faithful realization of its requirements. |
 | Check | The enforcement. An evaluation of one obligation that detects a violation. |
-| Tier | One level of abstraction, at which requirements state one aspect of the system. Each tier derives from the tiers above it. Contract tiers run from intent down to where governed work begins. |
+| Tier | One area of concern, defined by the question it answers: why the software exists (intent), what it does for its users (product), which terms and rules it follows (domain), how it is structured (system), and how it is implemented (code). Every other tier derives from intent, directly or through another tier. |
 | Governed work | Everything generated to satisfy the contract, such as design, code, tests and configuration. It is replaced when it fails to. |
 | Consistency | No conflicts and no gaps, from intent to code. Requirements do not contradict each other, checks confirm that every obligation is met, and everything built traces to a requirement. One exception breaks it. |
-| Drift | A disagreement between two tiers, or between the contract and the work it governs. |
+| Drift | Loss of consistency, anywhere from intent to code: requirements that contradict each other, an obligation that the work does not meet, or work that no requirement asks for. One change in any tier can set all of them adrift, and the drift stays hidden until a check finds it. |
 | Mend | A human change to the contract. |
 | Reconcile | Restore agreement after a change, in either direction. A human decides wherever agents disagree. |
 
