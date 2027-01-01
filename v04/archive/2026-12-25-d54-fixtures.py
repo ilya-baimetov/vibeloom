@@ -9848,6 +9848,27 @@ def case_one_statement_is_not_read(e):
     assert o.ns["unread"]() == [None]
 
 
+def case_the_first_requirement_and_the_first_decision_count(e):
+    """D66. The lowest ID may be an EARS requirement, where an invariant is written before its aggregate, and the
+    first decision of a project may be the one that rejects a contradiction. Both count like any other."""
+    o = bare(e)
+    ns = o.ns
+    for x in (o.item("INT-001", "capability"),
+              o.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall let a customer hold three rooms."),
+              o.item("DOM-003", "bounded_context", ["PRD-001"]), o.item("DOM-002", "aggregate", ["DOM-003"]),
+              o.item("DOM-001", "invariant", ["DOM-002"], "The customer shall hold at most two rooms.")):
+        o.files[x.id] = x
+    full_pass(o)
+    t, r = o.edit("DOM-001"), o.edit("PRD-001")
+    assert ns["statements"](ns["drafted"]()) == {"DOM-001", "PRD-001"} and ns["unread"]() == [None]
+    _take(o, _reading(o, seen=[(["DOM-001", "PRD-001"], "A customer with two rooms asks for a third.")]))
+    q, = _opposed(o)
+    assert set(q.targets) == {t, r} and not ns["history"]("decisions")
+    full_pass(o, decisions=[o.decision("reject", entry=q.id, redirect=["DOM-001"])])
+    assert len(ns["history"]("decisions")) == 1 and not _opposed(o) and not o.refusals
+    assert ns["ruled_out"](ns["state"](t)) and ns["state"](t).lifecycle == "retired" and ns["state"](r).lifecycle == "pending"
+
+
 def case_a_contradiction_between_unrelated_requirements_goes_to_a_human(e):
     """D66. Two criteria under epics of their own contradict each other. No review shows the one to the other. The
     reading names both with the case, both lose `ok`, and one entry asks the human."""
@@ -10166,6 +10187,11 @@ NAMED = {
         "            and x.id in d.redirect and x.id not in ids_of(d.targets)\n", "            and False\n"),
     "D66: nothing recommends the reading that is due": (
         "return \"reconcile\" if unread() or any(", "return \"reconcile\" if any("),
+    "D66: the requirement with the lowest ID is not read": (
+        "return {k for k in g if is_ears(g[k])}", "return {k for k in list(g)[1:] if is_ears(g[k])}"),
+    "D66: the first decision of a project rules nothing out": (
+        "return [d for d in history(\"decisions\") if on_contradiction(d) and d.action == \"reject\"",
+        "return [d for d in history(\"decisions\")[1:] if on_contradiction(d) and d.action == \"reject\""),
     "D61: a story may realize what its slice holds and not what its pack shows": (
         "for t in expected + h.pack.near + own if in_force([t])", "for t in expected + own if in_force([t])"),
     "D61: a component cannot let go of an interface that moved": (
