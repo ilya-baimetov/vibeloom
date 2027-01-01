@@ -377,9 +377,9 @@ Trim (Ilya, 2026-12-15)
 - D67 (2026-12-29 08:14Z to 08:29Z, Ilya, comments and accepted rows in the review document of codæ, taken into the repo on his "sync" of 2027-01-01 08:25Z). **The tiers are intent, product, domain, system and code.** codæ names them, since they are "the “natural” tiers of software requirements". His words: "why use approximate language when we can use precise"; "i don't think we have 7 tiers. specific documents are part of specific methodology (vibeloom)"; "tier and layers/levels or whatever they are called are different"; "actually both usm and ux are product tier - no?"; on the order, "i think here it's just a list - peers or not is nt important"; "it's a system requirement tier, so let's just call it system here. we'll expand that it's a system design later".
   - **codæ, seven rows, written or accepted by him.** Invariant lists the tiers. Control surface says "tiered". Division of responsibility says "in a way that satisfies". Contract is traceable "from intent to running code and back". Requirement adds capabilities and NFRs. Tier says which question each tier answers, and that every other tier derives from intent, directly or through another one. Drift is the loss of consistency, with its three forms, and it may start anywhere.
   - **What had to follow in the methodology.** It called the product requirements, the story map and UX three tiers. They are now the three parts of the product tier, each with its own kinds and its own place in the order of derivation, and what the methodology says of a tier holds for each part by itself (M2 Tier). "Product tier" in the old sense now reads "product requirements" everywhere (M3 kinds and parents, M5, M6 modes). The system tier is the system design.
-  - **No rule changes.** The order of derivation, the parents, the modes and the ID prefixes are as before. The engine keeps one identifier per part, which I2 now says. The pseudo-code is unchanged, and 522 of 522 cases pass.
+  - **No rule changes.** The order of derivation, the parents, the modes and the ID prefixes are as before. The engine keeps one identifier per part, which I2 now says. The pseudo-code changes by one function name only, and 522 of 522 cases pass.
   - **Control surface.** His edit of §2 Contract had said “control plane”. Asked which of the two should stay, he wrote "control surface" (2027-01-01 09:13Z), so §1 and §2 use one term. A control plane is the machinery that steers, and the contract is what people steer with.
-  - **Open.** "Human-owned" tiers (M6) beside "Humans own the contract" (codæ §1) still waits for his word.
+  - **Human-decided.** A tier in which a human decides each new requirement was "human-owned" (M6), which clashed with "Humans own the contract" (codæ §1). It is now "human-decided", `human_decided` in the engine. He had asked about "human-curated" and agreed to "human-decided" (2027-01-01 09:15Z). On codæ he added: "codæ uses owned in terms of responsibility, not in terms of actions. so it's ok". So codæ keeps "own" for who answers for the contract, and the methodology says "decided" for who acts. "Curated" does not say that nothing new counts without a yes, and "human-approved" already describes the whole contract (M3).
   - **Whose work.** The five tiers and the split are Ilya's. The questions in the Tier row, the three forms in the Drift row and the word "part" are Claude's. He accepted the first two in the document and has not yet seen the third.
 
 **Where each decision is used.** Canon sections whose text rested on the decision when the `(Dn)` tags were stripped (D31); §6 is in this register. Section numbers in this table are the pre-first-principles ones (M0–M17, I1–I14), archived at `v04/archive/2026-12-15-pre-first-principles/`; §5 maps them to the current M1–M5 and I1–I8.
@@ -452,7 +452,7 @@ Trim (Ilya, 2026-12-15)
 | D64 | codæ §1, M1, M2, I1 |
 | D65 | codæ §1, §2 |
 | D66 | M1, M2, M4–M6, M8; I1, I3–I9 |
-| D67 | codæ §1, §2; M1–M3, M5, M6; I2 |
+| D67 | codæ §1, §2; M1–M3, M5, M6; I2, I9 |
 
 ## 2. Proposed items (P1–P34)
 

@@ -111,7 +111,7 @@ A failing outcome counts against accepted code where its submission changed none
 | Concept | Definition |
 |---|---|
 | Role | A responsibility held by an analyst, product manager, designer, product owner, architect, developer or independent reviewer. |
-| Mode | A project setting that names the tiers a human owns (M6). |
+| Mode | A project setting that names the human-decided tiers (M6). |
 | Decision | A human's reasoned `accept`, `reject` or `defer` on pending revisions or an attention entry (M6). A direct accept names the revision. An upstream accept is the accept that made a derivation's source current. |
 | Attention entry | A dispute, gap, contradiction, proposal, pending approval, held accept or problem report awaiting a human, with targets, reasons and options. The attention view shows it with the near requirements, evidence and impact of its targets and cited requirements. Closes on resolution or loss of cause. |
 | Digest | The revisions made current under an upstream accept since a given change. |
@@ -349,9 +349,9 @@ Attention entries track pending decisions separately from status.
 
 ## M6. Human control
 
-**Modes.** Intent is always human-owned, and with it every term.
+**Modes.** Intent is always human-decided, and with it every term.
 
-| Mode | Lead | Human-owned tiers |
+| Mode | Lead | Human-decided tiers |
 |---|---|---|
 | `vibe` | solo builder | intent |
 | `pm` | product | intent, product requirements, domain, story map, UX |
@@ -361,18 +361,18 @@ Attention entries track pending decisions separately from status.
 
 `pm` is the default. A query for status reports the counts of components, of humans who have decided and of disputes, which inform a human's choice of a broader mode. A human mode change enters the trace and immediately re-evaluates pending approvals. Current revisions keep their authority.
 
-**Approval paths.** A human decides each new requirement in the tiers they own. What follows from a change a human accepted takes force once an independent review agrees. Everything else an agent writes is a proposal.
+**Approval paths.** In a human-decided tier, a human decides each new requirement. What follows from a change a human accepted takes force once an independent review agrees. Everything else an agent writes is a proposal.
 
 | Origin | Becomes current through |
 |---|---|
 | Human edit | A direct accept. |
-| Downward derivation of a new requirement in a tier that is not human-owned at promotion | A direct accept, or the accept of the parent it was derived from. |
+| Downward derivation of a new requirement in a tier that is not human-decided at promotion | A direct accept, or the accept of the parent it was derived from. |
 | Any other new requirement an agent writes | A direct accept. |
 | A rewrite or a removal, by downward derivation or agent-initiated proposal | A direct accept, or the accept of a change of meaning directly upstream of the requirement that no agreeing review of the replaced revision has met. |
 | Upward proposal | A direct accept. Model agreement only proposes. |
 | Import candidate | A direct accept, top-down (M8). |
 
-An upstream accept applies only to a sole pending revision with an agreeing current independent review, consistent executable evidence and no open contradiction. Directly upstream of a requirement is what the replaced revision related to, what bound it and what its dependencies covered. In a tier that is not human-owned, what the rewrite newly relates to counts as well. No upstream accept covers a revision that states, changes or withdraws the reason why a requirement is not realized yet. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) or by revisions of that generation taking force, and each requirement it relates to that the same generation also revised is current at that revision.
+An upstream accept applies only to a sole pending revision with an agreeing current independent review, consistent executable evidence and no open contradiction. Directly upstream of a requirement is what the replaced revision related to, what bound it and what its dependencies covered. In a tier that is not human-decided, what the rewrite newly relates to counts as well. No upstream accept covers a revision that states, changes or withdraws the reason why a requirement is not realized yet. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) or by revisions of that generation taking force, and each requirement it relates to that the same generation also revised is current at that revision.
 
 **Held conditions**
 

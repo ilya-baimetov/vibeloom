@@ -57,7 +57,7 @@ MODES = {"vibe":   ["intent"],
 def tier(id):
     return TIERS.get(prefix(id))
 
-def human_owned(t):
+def human_decided(t):
     return t in MODES[config.mode]
 
 def is_ears(i):
@@ -1277,7 +1277,7 @@ def sources(x):
     old,g = requirement_rev(x.id,x.base),live_graph()
     at = {k:n for n,c in enumerate(lines()) for k in c.promoted}
     seen = [k for r in history("reviews") if r.target == old and r.agrees for k in r.basis.requirements]
-    views = [revision_view(old)] + ([] if human_owned(tier(x.id)) else [i])
+    views = [revision_view(old)] + ([] if human_decided(tier(x.id)) else [i])
     ups = [current(k) for k in {k for v in views for k in set(relatives(v)) | binders(tier(x.id),g,v) | exposed(v,g)}]
     return sorted((meant(s) for s in ups if s and at[ref(meant(s))] > at[old]
                    and not any(equivalent(k,ref(s)) for k in seen)),key=lambda s:at[ref(s)])
@@ -1291,7 +1291,7 @@ def unwritten(u,g):
     return g
 
 def cascade(x):
-    if (not lineage(x) or len(pending(x.id)) != 1 or opposed(x) or (x.base is None and human_owned(tier(x.id)))
+    if (not lineage(x) or len(pending(x.id)) != 1 or opposed(x) or (x.base is None and human_decided(tier(x.id)))
             or x.approved_by not in [s.approved_by for s in sources(x)]):
         return False
     u,i = generation_of(x),revision_view(x)
