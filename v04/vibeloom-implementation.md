@@ -40,7 +40,7 @@ Permanent IDs use a prefix, a hyphen and the next unused number for that prefix 
 | `PDR`, `ADR` | Product and architecture decision records | — |
 | `CHG`, `DEC`, `ATT`, `REQ` | Change lines, decisions, attention entries and requests | — |
 
-Code uses `code`. `requirement.kind` is the M3 name in lower snake case, e.g. `functional_requirement`. Its tier matches the ID prefix.
+Code uses `code`, and each part of the product tier has an identifier of its own. `requirement.kind` is the M3 name in lower snake case, e.g. `functional_requirement`. Its tier matches the ID prefix.
 
 ```pseudo
 TIERS = {"INT": "intent", "PRD": "prd", "DOM": "domain", "USM": "usm", "UX": "ux", "SYS": "system"}

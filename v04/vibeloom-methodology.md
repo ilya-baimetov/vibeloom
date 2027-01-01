@@ -3,9 +3,9 @@
 ## M1. Purpose and principles
 
 - **For** software builders that rely on coding agents for long-lived software
-- **Who** need to put codæ into practice without inventing its tiers, rules and records
+- **Who** need to put codæ into practice without inventing its kinds, rules and records
 - **VibeLoom** **is** a methodology that implements [codæ](codæ.md), contract-driven agentic engineering, throughout a product’s life
-- **That** turns codæ’s principles into tiers, kinds of requirement, checks and human decisions
+- **That** turns codæ’s tiers and principles into kinds of requirement, checks and human decisions
 - **Unlike** writing a separate specification for every change
 - **VibeLoom** keeps one contract for the whole product and reconciles it with the code after a change to either
 
@@ -37,8 +37,8 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 |---|---|
 | Layer | One of contract, system design and code, each with its own authority (M3). System design and code are the work the contract governs. System design is held as requirements, so the graph, the rules and reconciliation cover it as well. |
 | Container layer | Presentation, application, domain or infrastructure (M3). |
-| Tier | A level within a layer (M3). The contract has five tiers. System design and code are one tier each. |
-| Requirement | A governed unit of the contract or the system design, with an ID, kind, optional title, text, parents, provenance and permitted attributes. After the name of a layer or a tier the word means any requirement there: a product requirement is any requirement of the product tier, and a system-design requirement any requirement of the system design. A kind goes by its full name in M3, as a system requirement does. |
+| Tier | An area of concern, as codæ defines it. The contract holds intent, product and domain. System design is the system tier, and code is the code tier. The product tier has three parts: product requirements, story map and UX. Each part has its own kinds and its own place in the order of derivation (M3), so what the methodology says of a tier holds for each part by itself. |
+| Requirement | A governed unit of the contract or the system design, with an ID, kind, optional title, text, parents, provenance and permitted attributes. After the name of a layer, a tier or a part the word means any requirement there, such as a system-design or a story-map requirement. A product requirement is any requirement of the part of that name. A kind goes by its full name in M3, as a system requirement does. |
 | Kind | The closed type fixing tier, form, permitted parents and required realization (M3). |
 | Form | EARS or structured. A structured requirement is plain language with the attributes M3 requires of its kind. Its one obligation is that the requirements and code below it realize what it states. An EARS requirement is a requirement of a kind whose form is EARS. |
 | EARS statement | One sentence in the Easy Approach to Requirements Syntax with optional feature, state and trigger conditions, at most one unwanted condition, a subject and its required response. |
@@ -167,51 +167,51 @@ A failing outcome counts against accepted code where its submission changed none
 
 | Layer | Tiers | Authority | Role |
 |---|---|---|---|
-| Contract | Intent → product → domain → story map → UX | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
-| System design | One tier, at C4 levels 1–3. The system context (C1) is a product view. Containers (C2) and components (C3) are declared | Agent-declared, independently reviewed, human-editable (M6) | Architect |
-| Code | One tier: C4 level 4 signatures, the code behind them, tests, and the migrations, build and deployment configuration that components own | Delegated. Governed down to signatures | Developer |
+| Contract | Intent, product and domain, derived in the order intent → product requirements → domain → story map → UX | Source of truth. Human-approved (M6) | Analyst, product manager, designer |
+| System design | System, at C4 levels 1–3. The system context (C1) is a product view. Containers (C2) and components (C3) are declared | Agent-declared, independently reviewed, human-editable (M6) | Architect |
+| Code | Code: C4 level 4 signatures, the code behind them, tests, and the migrations, build and deployment configuration that components own | Delegated. Governed down to signatures | Developer |
 
-**Intent by patterns.** A human supplies prose, exemplars, contrasts, deltas and mockups. Agents distil these into terms, capabilities, traits, constraints and scenarios for approval. Exemplars inform traits. Mockups inform screens and can guide product and story-map work.
+**Intent by patterns.** A human supplies prose, exemplars, contrasts, deltas and mockups. Agents distil these into terms, capabilities, traits, constraints and scenarios for approval. Exemplars inform traits. Mockups inform screens and can guide work on the product requirements and the story map.
 
 **Kinds.** Counts apply to parents of the named kinds. “May add” allows optional parents. In both relationship columns, “+” joins required parts and “or” separates alternatives. A current requirement missing a required realization is uncovered. A child supplies a realization while it is structurally valid. A relation to a removed requirement leaves the child its place under the parents that stay and calls for the child's own repair. A stated reason why an EARS requirement is untestable stands in for its tests.
 
-| Tier | Kind | Meaning | Form | Parents | Realized by |
+| Tier or part | Kind | Meaning | Form | Parents | Realized by |
 |---|---|---|---|---|---|
 | Intent | term | One meaning in the ubiquitous language, the vocabulary of every tier | structured, with every word or phrase that carries the meaning, at least one | root | — |
 | Intent | capability | Something the product lets its users do | structured | root | functional requirement |
-| Intent | trait | A differentiating quality the product must have | structured | root | any product kind |
+| Intent | trait | A differentiating quality the product must have | structured | root | any kind of product requirement |
 | Intent | constraint | A hard limit, a default or a stack mandate | structured, typed as one of the three | root | product constraint or non-functional requirement |
 | Intent | scenario | A user-level situation the product must handle | structured | ≥1 capability or trait | functional requirement |
-| Product | objective | An outcome the product pursues | structured | ≥1 capability or trait | key result |
-| Product | key result | A measurable target for an objective | structured, measurable | exactly 1 objective | metric |
-| Product | metric | A measured quantity | structured, measurable | ≥1 key result, functional requirement or non-functional requirement | — |
-| Product | functional requirement | A behaviour the product shall show | EARS | ≥1 capability, trait or scenario, may add objective | epic + tests |
-| Product | non-functional requirement | A quality the product shall have | EARS | ≥1 constraint, trait or objective | tests |
-| Product | product constraint | A limit on realization, optionally scoped to a container layer for a stack mandate | EARS | ≥1 constraint | tests |
-| Domain | bounded context | A part of the domain with one consistent model | structured | ≥1 EARS requirement of the product tier | aggregate + a hosting component |
+| Product requirements | objective | An outcome the product pursues | structured | ≥1 capability or trait | key result |
+| Product requirements | key result | A measurable target for an objective | structured, measurable | exactly 1 objective | metric |
+| Product requirements | metric | A measured quantity | structured, measurable | ≥1 key result, functional requirement or non-functional requirement | — |
+| Product requirements | functional requirement | A behaviour the product shall show | EARS | ≥1 capability, trait or scenario, may add objective | epic + tests |
+| Product requirements | non-functional requirement | A quality the product shall have | EARS | ≥1 constraint, trait or objective | tests |
+| Product requirements | product constraint | A limit on realization, optionally scoped to a container layer for a stack mandate | EARS | ≥1 constraint | tests |
+| Domain | bounded context | A part of the domain with one consistent model | structured | ≥1 EARS product requirement | aggregate + a hosting component |
 | Domain | aggregate | A cluster of domain objects changed as one unit | structured | exactly 1 bounded context | entity |
 | Domain | entity | A domain object with identity | structured | exactly 1 aggregate | — |
 | Domain | value object | A domain object defined by its value | structured | exactly 1 aggregate | — |
-| Domain | invariant | A rule that holds for an aggregate in every state | EARS with subject the aggregate or one of its entities | exactly 1 aggregate, may add EARS requirements of the product tier | tests |
+| Domain | invariant | A rule that holds for an aggregate in every state | EARS with subject the aggregate or one of its entities | exactly 1 aggregate, may add EARS product requirements | tests |
 | Story map | epic | A large body of user-facing work | structured | ≥1 functional requirement, may add objective | flow or story |
 | Story map | flow | A user journey through an epic | structured | exactly 1 epic | story |
-| Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product kinds | acceptance criterion + plan citation (M4) |
+| Story map | story | One unit of user value | structured | ≥1 epic or flow, may add product requirements | acceptance criterion + plan citation (M4) |
 | Story map | acceptance criterion | A condition a story's delivery shall meet | EARS | exactly 1 story | tests |
 | UX | screen | A place in the user interface | structured with optional mockups | ≥1 story | interaction |
 | UX | interaction | A behaviour of a screen in response to a user | EARS with subject the screen or an actor on it | exactly 1 screen + ≥1 story or acceptance criterion | tests |
 | UX | UX constraint | A rule every affected screen shall follow | EARS with subject "the user interface", a screen or an actor | ≥1 product constraint, non-functional requirement or story | tests |
-| System design | external system | An actor or system outside the product that it interacts with | structured | ≥1 EARS requirement of the product tier | — |
+| System design | external system | An actor or system outside the product that it interacts with | structured | ≥1 EARS product requirement | — |
 | System design | trust boundary | A line that data or control crosses under stated protections | structured, with one or more containers it separates | ≥1 non-functional requirement or product constraint | — |
 | System design | container | A separately deployed unit | structured, with a container layer and deployment target in text | ≥1 product, domain or UX requirement | component, except in the infrastructure container layer |
 | System design | component | The unit of ownership for generation, communication and change | structured, with owned code and dependencies and local notes in text | exactly 1 container + ≥1 product, domain or UX requirement | — |
 | System design | interface | A surface a component exposes to others | structured | exactly 1 component | — |
-| System design | system requirement | A behaviour or quality of the whole system, a container or a component | EARS with subject "the system", the container or the component | ≥1 EARS requirement of the product tier, container or component, may add domain and UX requirements | tests |
+| System design | system requirement | A behaviour or quality of the whole system, a container or a component | EARS with subject "the system", the container or the component | ≥1 EARS product requirement, container or component, may add domain and UX requirements | tests |
 
-Every EARS subject belongs to its tier. Product and story-map subjects are "the system" or an actor. Other tiers use the subjects in the kinds table.
+Every EARS subject belongs to its tier. Product and story-map requirements have "the system" or an actor as subject. The others use the subjects in the kinds table.
 
 **Language.** A term gives one meaning to its words, and each word belongs to one term. A term binds every other requirement that uses one of its words, at every tier, intent included, and so belongs to the basis of each. Its words are naming data: a revision that changes only them is editorial once its meaning is confirmed unchanged (M5), and the term then binds the requirements that use its words as they stand. Each use of a term's word by a requirement is an evidence input (M2), so whatever rests on the requirement ends where such a use appears or disappears.
 
-**Model, story map and UX.** The domain tier holds the model: what the business is, whatever the order of delivery. It derives from the product tier alone. The story map holds what users do, slice by slice, and UX how they do it. A story-map or UX requirement derives from its parents and depends on each domain requirement it relies on: typically an epic on bounded contexts, a story or a screen on aggregates, and an acceptance criterion or an interaction on the invariants, entities and value objects it speaks of. A dependency belongs to the basis and, for a statement, to what it says. So a change of meaning in a domain requirement ends the test evidence of the statements that refer to it (M2) and has the requirements that depend on it reviewed again. What lies below them stands until one of them is revised (M5). A dependency also covers its target's children in the domain tier: work on the dependent reads them, its review judges it against them, and that review ends when one of them arrives, changes meaning or leaves. A requirement that depends on one invariant answers to that invariant alone. The model depends on nothing below it, and what a story or a screen shows it to lack goes up as a proposal. A handoff reads the domain requirements its governing requirements depend on and holds the work to the invariants among them. It takes among its governing requirements the bounded contexts whose code it changes.
+**Model, story map and UX.** The domain tier holds the model: what the business is, whatever the order of delivery. It derives from the product requirements alone. The story map holds what users do, slice by slice, and UX how they do it. A story-map or UX requirement derives from its parents and depends on each domain requirement it relies on: typically an epic on bounded contexts, a story or a screen on aggregates, and an acceptance criterion or an interaction on the invariants, entities and value objects it speaks of. A dependency belongs to the basis and, for a statement, to what it says. So a change of meaning in a domain requirement ends the test evidence of the statements that refer to it (M2) and has the requirements that depend on it reviewed again. What lies below them stands until one of them is revised (M5). A dependency also covers its target's children in the domain tier: work on the dependent reads them, its review judges it against them, and that review ends when one of them arrives, changes meaning or leaves. A requirement that depends on one invariant answers to that invariant alone. The model depends on nothing below it, and what a story or a screen shows it to lack goes up as a proposal. A handoff reads the domain requirements its governing requirements depend on and holds the work to the invariants among them. It takes among its governing requirements the bounded contexts whose code it changes.
 
 **Container layers.** Every container has one container layer, and its components share it. Among components, exactly those in the domain container layer derive from a bounded context, each from one, and so host it. Each context permits at most one such component. An architecture decision record keeps the stack choice for each container layer left open by stack mandates.
 
@@ -316,7 +316,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | addition | A new requirement | The requirement's parents gain an obligation. The requirement stays uncovered until its realization exists. |
 | removal | A deleted requirement | Everything that still cites the requirement fails its checks until it is re-derived or removed. Obsolete descendants are proposed for removal. |
 
-**Typical starts.** New projects start at intent with its terms, existing ones with import. Below the product tier the model comes first, then the story map, then UX. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
+**Typical starts.** New projects start at intent with its terms, existing ones with import. Below the product requirements the model comes first, then the story map, then UX. In `ux`, mockups lead work on the product requirements and the story map. In `pm` and `ux`, product requirements and UX evolve together until they agree.
 
 **Propagation.** A change affects the changed requirements, every requirement whose review rests on one of them (M2) and the other parents of their children, whose realization is judged again. A reason that is stated or withdrawn also affects every requirement it parks or frees. Where such a review leads to a revision of its requirement, that revision is a change in turn, so a change travels as far as it changes meaning. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision and a current reading of all EARS requirements.
 
@@ -354,8 +354,8 @@ Attention entries track pending decisions separately from status.
 | Mode | Lead | Human-owned tiers |
 |---|---|---|
 | `vibe` | solo builder | intent |
-| `pm` | product | intent, product, domain, story map, UX |
-| `ux` | design | intent, UX, product |
+| `pm` | product | intent, product requirements, domain, story map, UX |
+| `ux` | design | intent, UX, product requirements |
 | `dev` | technology | intent, system design |
 | `expert` | architect | every contract tier and system design |
 
