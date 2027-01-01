@@ -543,6 +543,7 @@ class Engine:
         self.packs = []       # packs handed to `draft`
         self.replies = []     # scripted `round_reply` results, first in first out. None left is a timeout
         self.sent = []        # requests handed to `send`
+        self.solutions = {}   # the `declarations` of a translation -> what the solver finds in it, as ([IDs], situation)
         self.counter = 0
         self.stack = []       # open evaluations, the innermost last
         self.evaluating = None
@@ -721,7 +722,7 @@ class Engine:
             if r._name == "handoff":
                 return f"handoffs/{r.work_id}"
             for c in e.log:
-                for field in ("reviews", "generations"):
+                for field in ("reviews", "readings", "generations"):
                     for n, v in enumerate(getattr(c, field)):
                         if v is r:
                             return f"{c.id}/{field}/{n}"
@@ -912,6 +913,8 @@ class Engine:
             entry=lambda id: copy.deepcopy(rows().get(id)),
             put=put, refuse=e.refusals.append, append_adr=append_adr,
             round_reply=round_reply, send=e.sent.append,
+            solve=lambda t: None if t.declarations not in e.solutions else
+            [ns["contradiction"](list(ids), said) for ids, said in e.solutions[t.declarations]],
             tags=tags, links=links, emit=emit, result=result, names=names,
             ears=lambda i: _ears(i.text), fold=_fold, whole=_whole,
             known_ids=lambda: {k for k, _ in e.store},
@@ -4858,9 +4861,10 @@ def case_an_invalid_record_waits_for_a_human(e):
         return [f.subjects[0].ref for k in c.checks for f in k.findings if f.detail == "record"]
     e.record("PDR-001", ["PRD-999"], "about an item that never existed")
     c = full_pass(e)
-    assert found(c) == ["PDR-001"] and not c.requests, "no agent is asked for a repair"
+    assert found(c) == ["PDR-001"] and {q.kind for q in c.requests} == {"reading"}, "no agent is asked for a repair"
     assert e.ns["recommend_next"]([]) == "query attention", "a human is"
     e.record("PDR-002", ["PRD-001"], "the corrected record", supersedes=["PDR-001"])
+    _take(e, _reading(e))
     assert not found(full_pass(e)) and e.ns["recommend_next"]([]) is None, "superseded, it breaks no rule"
     e.record("PDR-003", ["PRD-001"], "a record that replaces one never written", supersedes=["PDR-009"])
     assert found(full_pass(e)) == ["PDR-003"]
@@ -4907,6 +4911,7 @@ def case_restoration(e):
     assert not c.attention and not e.ns["entries"](), "the pass stores no entry for it"
     assert e.ns["recommend_next"]([]) == "query attention", "and the next step is to look"
     e.differences = []
+    _take(e, _reading(e))
     assert e.ns["recommend_next"]([]) is None
 
 
@@ -5148,7 +5153,7 @@ def writers(e, section):
     an assignment to it or into it, a deletion from it, or a call that changes it in place.
     What a case hands in from outside is none of these: `drafts`, `replies` and `files`."""
     shapes = ("requirement_state", "change", "code_snapshot", "config", "submission", "handoff", "generation",
-              "decision", "attention_entry", "review", "request", "decision_record")
+              "decision", "attention_entry", "review", "reading", "request", "decision_record")
     fields = _TABLES | {f for k in shapes for f, _ in e.ns[k]._spec}
 
     def field(node):
@@ -9719,6 +9724,383 @@ def case_a_moved_interface_that_changes_again_needs_a_new_handoff(e):
     e.submit({path: None}, under=_hand(e, "SYS-004"), declared=[])
 
 
+# ---------------------------------------------------------------- D66, contradictions
+
+def _families(e, *families, mode=None):
+    "The families configured and the mode, on this project alone."
+    c = e.ns["config"]
+    e.ns["config"] = type(c)("0.4.0", runners=c.runners, families=list(families), mode=mode or c.mode)
+
+
+def _reading(e, family="claude", seen=(), solved=(), **over):
+    "One family's reading of the requirements as they stand: what it sees, and what the solver will find in its translation."
+    ns = e.ns
+    name = f"{family} {len(e.solutions)}"
+    e.solutions[name] = list(solved)
+    return _but(ns["reading"](ns["stated"](), f"{family}-model", family, [ns["contradiction"](list(i), s) for i, s in seen],
+                         ns["translation"](name, [], {k: None for k in ns["statements"](ns["drafted"]())})), **over)
+
+
+def _take(e, *readings, decisions=()):
+    "A whole pass that takes in the readings, each as the answer to its family's request where one is open."
+    asked = {q.detail: q.id for q in e.ns["outstanding"]() if q.kind == "reading"}
+    return full_pass(e, decisions=decisions, replies=[(r, [asked[r.family]] if r.family in asked else []) for r in readings])
+
+
+def _opposed(e):
+    return [q for q in e.ns["entries"]() if q.type == "contradiction" and e.ns["entry_open"](q)]
+
+
+def _shop(e, rule=False):
+    """Two stories under epics of their own about one aggregate. A cancellation is paid back in full by the one and
+    in half by the other. Every revision here has its review."""
+    e.add("DOM-002", "aggregate", ["DOM-001"])
+    e.add("USM-003", "story", ["USM-001"], "A customer cancels a booking.", depends_on=["DOM-002"])
+    e.add("USM-004", "acceptance_criterion", ["USM-003"],
+          "When a customer cancels a booking, the system shall pay back the full price.", depends_on=["DOM-002"])
+    e.add("USM-005", "epic", ["PRD-002"])
+    e.add("USM-006", "story", ["USM-005"], "A customer calls a booking off.", depends_on=["DOM-002"])
+    e.add("USM-007", "acceptance_criterion", ["USM-006"],
+          "When a customer cancels a booking, the system shall pay back half the price.", depends_on=["DOM-002"],
+          untestable_reason="a case without tests")
+    e.change("USM-004", "When a customer cancels a booking, the system shall pay back the full price.",
+             untestable_reason="a case without tests")
+    for k in ("USM-004", "USM-007"):
+        e.review(e.ns["ref"](e.ns["current"](k)))
+
+
+_CLASH = (["USM-004", "USM-007"], "A booking of 100 is cancelled. USM-004 pays back 100, USM-007 pays back 50.")
+
+
+def _status(e, k):
+    x = e.ns["current"](k)
+    return e.ns["status"](x, [f for f in e.ns["findings_about"](x)])
+
+
+def _owed(e, k):
+    return [(q.kind, q.detail) for q in e.ns["outstanding"]() if q.subjects[0].ref == k and q.kind in ("repair", "realization")]
+
+
+def case_two_families_read_and_a_change_of_meaning_asks_again(e):
+    """D66. Each of the first two families configured owes a reading of what all EARS requirements say. A rewording
+    with the same meaning, accepted code and a change of a requirement no statement speaks of leave both readings
+    standing. A change of meaning asks both families again."""
+    ns = e.ns
+    def due(): return [q.detail for q in ns["outstanding"]() if q.kind == "reading"]
+    _families(e, "claude", "gpt", "gemini")
+    full_pass(e)
+    assert ns["drafted"]() == ns["live_graph"](), "with nothing pending"
+    assert due() == ["claude", "gpt"] == ns["unread"]() and ns["recommend_next"]([]) == "reconcile"
+    full_pass(e)
+    assert len([q for q in ns["history"]("requests") if q.kind == "reading"]) == 2, "an open request is not repeated"
+    c = _take(e, _reading(e))
+    assert len(c.readings) == 1 and [a.id for a in c.answers] and due() == ["gpt"]
+    _take(e, _reading(e, "gpt"))
+    assert due() == [] == ns["unread"]() and ns["recommend_next"]([]) is None
+    e.submit({"src/a/lib.rs": "1"})
+    e.change("USM-002", "Another story.")
+    e.change("PRD-001", "The system shall keep contacts.", editorial=True)
+    full_pass(e)
+    assert due() == []
+    e.change("PRD-001", "The system shall drop contacts.")
+    full_pass(e)
+    assert due() == ["claude", "gpt"]
+
+
+def case_a_reading_rests_on_what_the_statements_say(e):
+    """D66. A reading reads the EARS requirements, what they refer to and the terms all these use, with the decision
+    records about them. A new term, a changed aggregate and a new record each ask for it again."""
+    ns = e.ns
+    _shop(e)
+    read = set(ids(ns["stated"]().requirements))
+    assert read == {"PRD-001", "PRD-002", "USM-004", "USM-007", "DOM-002"}
+    _take(e, _reading(e))
+    assert ns["unread"]() == []
+    for step in (lambda: e.add("INT-004", "term", [], "A reservation.", words=["booking"]),
+                 lambda: e.change("DOM-002", "A hold on a room."),
+                 lambda: e.record("PDR-001", ["USM-007"], "why half")):
+        step()
+        assert ns["unread"]() == [None]
+        _take(e, _reading(e))
+        assert ns["unread"]() == []
+    assert "INT-004" in ids(ns["stated"]().requirements) and ns["stated"]().code == []
+    p = ns["reading_pack"](None)
+    assert (p.task, p.tier, p.targets, p.records) == ("reading", None, ns["stated"]().requirements, ["PDR-001"])
+    assert p.review == ns["key"](ns["history"]("readings")[-1])
+
+
+def case_a_pack_names_the_last_reading_of_its_family(e):
+    "D66. A reading starts from the last translation of its own family, and the first has none."
+    ns = e.ns
+    _families(e, "claude", "gpt")
+    assert ns["reading_pack"]("gpt").review is None
+    _take(e, _reading(e))
+    _take(e, _reading(e, "gpt"))
+    assert ns["reading_pack"]("claude").review == ns["key"](ns["history"]("readings")[0])
+    assert ns["reading_pack"]("gpt").review == ns["key"](ns["history"]("readings")[1])
+
+
+def case_one_statement_is_not_read(e):
+    "D66. A graph with fewer than two EARS requirements owes no reading."
+    o = bare(e, e.item("INT-001", "capability"), e.item("PRD-001", "functional_requirement", ["INT-001"], "The system shall store contacts."))
+    assert o.ns["unread"]() == []
+    o.write(o.item("PRD-002", "functional_requirement", ["INT-001"], "The system shall sort contacts."))
+    assert o.ns["unread"]() == [None]
+
+
+def case_a_contradiction_between_unrelated_requirements_goes_to_a_human(e):
+    """D66. Two criteria under epics of their own contradict each other. No review shows the one to the other. The
+    reading names both with the case, both lose `ok`, and one entry asks the human."""
+    ns = e.ns
+    _shop(e)
+    assert (_status(e, "USM-004"), _status(e, "USM-007")) == ("ok", "ok")
+    for a, b in (("USM-004", "USM-007"), ("USM-007", "USM-004")):
+        p = ns["review_pack"](ns["current"](a))
+        assert b not in ids(p.near + p.common + p.targets), "no review reads both"
+    c = _take(e, _reading(e, seen=[_CLASH]))
+    q, = _opposed(e)
+    assert ids(q.targets) == ["USM-004", "USM-007"] and q.reasons == [_CLASH[1]] and q.options == ["accept", "reject", "defer"]
+    assert (_status(e, "USM-004"), _status(e, "USM-007"), _status(e, "DOM-002") == "drift") == ("unverified", "unverified", False)
+    assert {x.id: x.status for x in c.requirements}["USM-004"] == "unverified", "the pass that takes it in says so"
+    assert ns["recommend_next"]([ns["current"]("USM-004")]) == "query attention" and q.id.startswith("ATT-")
+    assert ns["opposed"](ns["current"]("USM-004")) and not ns["opposed"](ns["current"]("PRD-001"))
+    other = (_CLASH[0], "A booking of 30 is cancelled. 30 against 15.")
+    e.change("PRD-002", "The system shall export names.")
+    _take(e, _reading(e, seen=[_CLASH, other]))
+    q, = _opposed(e)
+    assert q.reasons == [_CLASH[1], other[1]], "the same requirements keep one entry, which gathers the cases"
+    e.change("PRD-002", "The system shall export nothing.")
+    _take(e, _reading(e))
+    assert len(_opposed(e)) == 1, "a later reading that misses it does not close it"
+
+
+def case_each_set_of_requirements_has_an_entry_of_its_own(e):
+    "D66. Sets that share requirements are matters of their own, and each found again gathers its cases in its entry."
+    ns = e.ns
+    _families(e, "claude", "gpt")
+    _shop(e)
+    pair, triple = (["USM-004", "USM-007"], "a pair"), (["PRD-001", "USM-004", "USM-007"], "a triple")
+    first, last = (["PRD-001", "USM-004"], "the first two"), (["PRD-001", "USM-007"], "the outer two")
+    _take(e, _reading(e, seen=[pair, triple]))
+    _take(e, _reading(e, "gpt", seen=[first, last, (triple[0][::-1], "a triple again"), (pair[0], "a pair again")]))
+    assert sorted((tuple(ids(q.targets)), tuple(q.reasons)) for q in _opposed(e)) == [
+        (("PRD-001", "USM-004"), ("the first two",)), (("PRD-001", "USM-004", "USM-007"), ("a triple", "a triple again")),
+        (("PRD-001", "USM-007"), ("the outer two",)), (("USM-004", "USM-007"), ("a pair", "a pair again"))]
+
+
+def case_an_accept_rules_that_the_requirements_hold_together(e):
+    """D66. The human accepts: the two hold together. Both are `ok` again, and a later reading that names them again
+    asks nothing, until one of them changes its meaning."""
+    ns = e.ns
+    _shop(e)
+    _take(e, _reading(e, seen=[_CLASH]))
+    d = e.decision("accept", entry=_opposed(e)[0].id)
+    full_pass(e, decisions=[d])
+    assert not _opposed(e) and (_status(e, "USM-004"), _status(e, "USM-007")) == ("ok", "ok")
+    assert not _owed(e, "USM-004") and not _owed(e, "USM-007")
+    e.change("USM-007", "When a customer cancels a booking, the system shall pay back half of the price.", editorial=True)
+    e.change("PRD-002", "The system shall export names.")
+    _take(e, _reading(e, seen=[_CLASH, (_CLASH[0], "another case of the same")]))
+    assert not _opposed(e), "ruled, and an editorial revision is no new matter"
+    assert [q.reasons for q in ns["entries"]() if q.type == "contradiction"] == [[_CLASH[1]]]
+    e.change("USM-007", "When a customer cancels a booking, the system shall pay back a third.")
+    _take(e, _reading(e, seen=[_CLASH]))
+    q, = _opposed(e)
+    assert ns["ref"](ns["current"]("USM-007")) in q.targets
+
+
+def case_a_reject_replaces_one_and_writes_the_rule_above(e):
+    """D66. The human rules for the full price: USM-007 is to be replaced and the aggregate is to gain the rule. The
+    first is `drift` until its replacement is in force, the other criterion is `ok`, and both requests name the
+    decision. A repair and a new invariant answer them, and both families of statements are read anew."""
+    ns = e.ns
+    _shop(e)
+    _take(e, _reading(e, seen=[_CLASH]))
+    q, = _opposed(e)
+    d = e.decision("reject", entry=q.id, redirect=["USM-007", "DOM-002"], reason="A cancelled booking is paid back in full.")
+    full_pass(e, decisions=[d])
+    assert not _opposed(e) and (_status(e, "USM-004"), _status(e, "USM-007"), _status(e, "DOM-002")) == ("ok", "drift", "unverified")
+    assert _owed(e, "USM-007") == [("repair", d.id)] and ("realization", d.id) in _owed(e, "DOM-002") and not _owed(e, "USM-004")
+    full_pass(e, ["DOM-002", "USM-007"])
+    assert ("realization", d.id) in _owed(e, "DOM-002") and _owed(e, "USM-007") == [("repair", d.id)], "a later pass still asks"
+    use_pass(e)
+    asked = {(r.subjects[0].ref, r.kind): r.id for r in ns["outstanding"]() if r.detail == d.id}
+    e.drafts.append(e.result([e.item("DOM-rule", "invariant", ["DOM-002"], "If a booking is cancelled, then the booking shall owe the customer its full price.")]))
+    u = ns["generate"]("derive", "domain", [ns["ref"](ns["current"]("DOM-002"))], [asked["DOM-002", "realization"]])
+    assert u.outcome == "ok" and ("realization", d.id) not in _owed(e, "DOM-002") and ns["current"]("DOM-002").rounds == 0
+    i = ns["revision_view"](ns["current"]("USM-007"))
+    e.drafts.append(e.result([e.item("USM-007", "acceptance_criterion", ["USM-006"],
+                                     "When a customer cancels a booking, the system shall pay back the full price at once.",
+                                     depends_on=["DOM-002"], untestable_reason=i.untestable_reason)], reason="the ruling"))
+    u = ns["generate"]("repair", "usm", [ns["ref"](ns["current"]("USM-007"))], [asked["USM-007", "repair"]])
+    assert u.outcome == "ok" and not _owed(e, "USM-007") and _status(e, "USM-007") == "drift", "until it is in force"
+    assert ns["unread"]() == [None], "the drafts are read before they are accepted"
+    _take(e, _reading(e))
+    t, = u.outputs
+    full_pass(e, decisions=[e.decision("accept", [t])], replies=[(e.reply(t, True, False), [])])
+    assert ns["current"]("USM-007").revision == t.revision and ns["unread"]() == [], "the promotion asks for no new reading"
+    assert _status(e, "USM-007") == "ok"
+
+
+def case_a_replacement_with_the_same_meaning_settles_nothing(e):
+    "D66. A rewording that means the same leaves the ruling unanswered."
+    _shop(e)
+    _take(e, _reading(e, seen=[_CLASH]))
+    d = e.decision("reject", entry=_opposed(e)[0].id, redirect=["USM-007"])
+    full_pass(e, decisions=[d])
+    e.change("USM-007", "When a customer cancels a booking, the system shall pay back half of the price.", editorial=True)
+    full_pass(e, ["USM-007"])
+    assert _status(e, "USM-007") == "drift" and _owed(e, "USM-007") == [("repair", d.id)] and not _opposed(e)
+    e.change("USM-007", "When a customer cancels a booking, the system shall pay back the full price.")
+    assert _status(e, "USM-007") != "drift"
+
+
+def case_a_reject_names_a_requirement_of_the_contradiction(e):
+    "D66. A reject that names only other requirements would leave the contradiction with nobody. It is refused."
+    ns = e.ns
+    _shop(e)
+    _take(e, _reading(e, seen=[_CLASH]))
+    q, = _opposed(e)
+    for redirect in ([], ["DOM-002"]):
+        full_pass(e, decisions=[e.decision("reject", entry=q.id, redirect=redirect)])
+    full_pass(e, decisions=[e.decision("accept", entry=q.id, redirect=["USM-007"])])
+    assert len(e.refusals) == 3 and len(_opposed(e)) == 1
+
+
+def case_a_deferral_keeps_the_question_and_holds_nothing(e):
+    """D66. A deferred contradiction stays open. A pending revision it names is not deferred by it, and one batch may
+    settle the contradiction and decide the revision."""
+    ns = e.ns
+    _shop(e)
+    e.files["USM-007"] = e.item("USM-007", "acceptance_criterion", ["USM-006"],
+                                "When a customer cancels a booking, the system shall pay back a third.", depends_on=["DOM-002"])
+    full_pass(e)
+    t = e.edit("USM-007")
+    _take(e, _reading(e, seen=[_CLASH]))
+    q, = _opposed(e)
+    assert t in q.targets
+    full_pass(e, decisions=[e.decision("defer", entry=q.id, redirect=["USM-004"])])
+    assert not ns["replacing"](ns["current"]("USM-004")) and not _owed(e, "USM-004")
+    assert len(_opposed(e)) == 1 and not ns["deferral"](ns["state"](t)) and not ns["holds"](ns["state"](t))
+    full_pass(e, decisions=[e.decision("accept", entry=q.id), e.decision("accept", [t])], replies=[(e.reply(t, True, False), [])])
+    assert not e.refusals and not _opposed(e) and ns["current"]("USM-007").revision == t.revision
+
+
+def case_what_the_solver_finds_counts_when_both_translations_show_it(e):
+    """D66. The engine runs the solver on each translation. A contradiction that follows from one translation alone is
+    a translator's error until the other shows it. What a model sees by reading needs no second witness."""
+    ns = e.ns
+    _families(e, "claude", "gpt")
+    _shop(e)
+    alone = (["PRD-001", "USM-004"], "only in one translation")
+    also = (["PRD-001", "USM-007"], "in both as well")
+    c = _take(e, _reading(e, solved=[alone, _CLASH, also]))
+    assert [set(p.ids) for p in c.readings[0].solved] == [set(alone[0]), set(_CLASH[0]), set(also[0])] and not _opposed(e), "the second is still to come"
+    _take(e, _reading(e, "gpt", solved=[also, (["PRD-002", "USM-007"], "only in the other"), (_CLASH[0][::-1], "the same two, in other words")]))
+    assert sorted((tuple(ids(q.targets)), q.reasons) for q in _opposed(e)) == [
+        (("PRD-001", "USM-007"), [also[1]]), (("USM-004", "USM-007"), [_CLASH[1]])]
+    e.change("PRD-002", "The system shall export names.")
+    _take(e, _reading(e, "gpt", seen=[alone]))
+    assert sorted(tuple(ids(q.targets)) for q in _opposed(e)) == [
+        ("PRD-001", "USM-004"), ("PRD-001", "USM-007"), ("USM-004", "USM-007")]
+
+
+def case_one_family_is_enough_where_no_other_is_configured(e):
+    "D66. With one family, or none named, one translation has to do."
+    for families in ((), ("claude",)):
+        o = project(e.source)
+        e.others.append(o)
+        _families(o, *families)
+        _shop(o)
+        _take(o, _reading(o, solved=[_CLASH]))
+        assert len(_opposed(o)) == 1 and o.ns["unread"]() == []
+        assert not o.ns["valid_reading"](_reading(o)), "it has been read"
+
+
+def case_a_draft_is_read_before_it_counts(e):
+    """D66. A reading takes in the pending revisions as if they were in force. A draft that contradicts a requirement in
+    force costs that requirement nothing, and goes to a human where the accept of its parent would have let it
+    through. Rejected, it is gone, and the earlier reading stands again."""
+    ns = e.ns
+    _families(e, mode="vibe")
+    _shop(e)
+    use_pass(e)
+    _take(e, _reading(e))
+    story = ns["ref"](ns["current"]("USM-003"))
+    e.drafts.append(e.result([e.item("USM-half", "acceptance_criterion", ["USM-003"],
+        "When a customer cancels a booking, the system shall pay back half the price.", depends_on=["DOM-002"])]))
+    u = ns["generate"]("derive", "usm", [story])
+    t, = u.outputs
+    x = ns["state"](t)
+    assert ns["unread"]() == [None] and ns["cascade"](x), "the accept of the story covers it"
+    _take(e, _reading(e, seen=[(["USM-004", t.id], "100 against 50")]))
+    assert ns["opposed"](x) and not ns["cascade"](x) and not ns["opposed"](ns["current"]("USM-004"))
+    full_pass(e, [t.id], replies=[(e.reply(t), [])])
+    assert x.lifecycle == "pending" and _status(e, "USM-004") == "ok"
+    assert {q.type for q in ns["entries"]() if t in q.targets and ns["entry_open"](q)} == {"contradiction", "approval"}
+    q, = _opposed(e)
+    full_pass(e, decisions=[e.decision("reject", entry=q.id, redirect=[t.id])])
+    assert x.lifecycle == "retired" and not _opposed(e) and ns["unread"]() == []
+    assert ns["current"]("USM-004") and not _owed(e, "USM-004")
+
+
+def case_a_ruled_draft_stays_where_the_other_is_replaced(e):
+    "D66. A reject that names the requirement in force leaves the draft as it was, and its accept approves no draft."
+    ns = e.ns
+    for action, redirect in (("reject", ["USM-004"]), ("accept", [])):
+        o = project(e.source)
+        e.others.append(o)
+        _shop(o)
+        o.files["USM-007"] = o.item("USM-007", "acceptance_criterion", ["USM-006"],
+                                    "When a customer cancels a booking, the system shall pay back a third.", depends_on=["DOM-002"])
+        full_pass(o)
+        t = o.edit("USM-007")
+        _take(o, _reading(o, seen=[_CLASH]))
+        q, = _opposed(o)
+        full_pass(o, decisions=[o.decision(action, entry=q.id, redirect=redirect)])
+        x = o.ns["state"](t)
+        assert x.lifecycle == "pending" and x.approved_by is None
+        assert _status(o, "USM-004") == ("drift" if redirect else "ok")
+
+
+def case_a_removal_in_draft_is_read_as_gone(e):
+    "D66. A pending removal takes its requirement out of the reading."
+    ns = e.ns
+    _shop(e)
+    e.files["USM-007"] = None
+    full_pass(e)
+    assert "USM-007" not in ids(ns["stated"]().requirements) and "USM-004" in ids(ns["stated"]().requirements)
+
+
+def case_an_unfit_reading_is_refused(e):
+    """D66. A reading holds a formula, or None, for every statement, names requirements that are statements, two or more
+    and each once, with a case, comes from a family that is asked and rests on the graph as it stands. Its translation is
+    one the solver can read."""
+    ns = e.ns
+    _families(e, "claude", "gpt")
+    _shop(e)
+    old = _reading(e)
+    e.change("PRD-002", "The system shall export names.")
+    con, tr = ns["contradiction"], ns["translation"]
+    bad = [old, _reading(e, "gemini"), _reading(e, model=" "),
+           _reading(e, translation=tr("claude 0", [], {k: None for k in ("PRD-001", "PRD-002", "USM-004")})),
+           _reading(e, translation=tr("what no solver can read", [], {k: None for k in ("PRD-001", "PRD-002", "USM-004", "USM-007")})),
+           _reading(e, seen=[_CLASH, (["USM-004"], "alone")]),
+           _reading(e, seen=[(["USM-004"], "alone")]), _reading(e, seen=[(["USM-004", "USM-004"], "twice")]),
+           _reading(e, seen=[(["USM-004", "DOM-002"], "a thing")]), _reading(e, seen=[(["USM-004", "USM-999"], "nobody")]),
+           _reading(e, seen=[(_CLASH[0], " ")])]
+    for r in bad:
+        assert not ns["valid_reading"](r)
+    c = _take(e, *bad)
+    assert c.readings == [] and not _opposed(e)
+    assert ns["valid_reading"](_reading(e, seen=[_CLASH])) and ns["valid_reading"](
+        _reading(e, translation=tr("claude 0", [], {k: None for k in ("PRD-001", "PRD-002", "USM-004", "USM-007")})))
+    full_pass(e)
+    wrong = {q.detail: q.id for q in ns["outstanding"]() if q.kind == "reading"}["gpt"]
+    c = full_pass(e, replies=[(_reading(e), [wrong])])
+    assert c.readings == [], "one family's reading is no answer to the other's request"
+
+
 def run(source, stop=False, limit=0):
     """Run every case on the implementation text: [(name, error or None)].
 
@@ -9746,6 +10128,44 @@ def run(source, stop=False, limit=0):
 
 # label -> (text in the implementation file, replacement)
 NAMED = {
+    "D66: only current requirements are read": (
+        "    for x in sorted(active(),key=lambda y:(y.id,y.revision)):\n",
+        "    for x in sorted((y for y in active() if y.lifecycle == \"current\"),key=lambda y:(y.id,y.revision)):\n"),
+    "D66: a reading rests on the statements alone": (
+        "capture({j.id for k in statements(g) for j,_ in says(g[k],g)},g,", "capture(statements(g),g,"),
+    "D66: a reading rests on the whole basis of the statements": (
+        "code_snapshot([],[],[],[]),closed=True)", "code_snapshot([],[],[],[]))"),
+    "D66: one family reads": ("config.families[:2] if f not in read", "config.families[:1] if f not in read"),
+    "D66: what one translation shows is enough": (
+        "both = [] if unread() else [p for p in rs[0].solved if all(", "both = [] if unread() else [p for p in rs[0].solved if any("),
+    "D66: what one translation shows counts before the other is in": (
+        "both = [] if unread() else [", "both = ["),
+    "D66: what a model sees needs the solver": (
+        "return [p for r in rs for p in r.seen] + both", "return both"),
+    "D66: a translation no solver can read counts": (
+        " == ids and solve(r.translation) is not None\n", " == ids\n"),
+    "D66: a contradiction already ruled on is asked again": (
+        "    q = next((e for e in entries() if about(e)),None) or attention_entry(\n",
+        "    q = next((e for e in entries() if about(e) and entry_open(e)),None) or attention_entry(\n"),
+    "D66: an editorial revision reopens a ruling": (
+        "all(equivalent(a,b) for a,b in zip(q.targets,ts))", "all(a == b for a,b in zip(q.targets,ts))"),
+    "D66: a draft costs the requirement in force its status": (
+        "               and (x.lifecycle == \"pending\" or in_force(q.targets)) for q in entries())",
+        "               for q in entries())"),
+    "D66: an upstream accept lets a contradiction through": (
+        "len(pending(x.id)) != 1 or opposed(x) or", "len(pending(x.id)) != 1 or"),
+    "D66: a contradiction leaves the status alone": (
+        "unresolved(r,\"gap\") or opposed(x) or requests_for(x)", "unresolved(r,\"gap\") or requests_for(x)"),
+    "D66: a reject may leave both as they are": (
+        "    if d.action == \"reject\" and on_contradiction(d) and not set(d.redirect) & ids_of(d.targets): return False\n", ""),
+    "D66: an accept of a contradiction approves the draft in it": (
+        "                    set_lifecycle(x,\"retired\")\n                continue\n", "                    set_lifecycle(x,\"retired\")\n"),
+    "D66: a ruled requirement is no drift": (
+        "return bool(ruled_out(x)) or any(", "return any("),
+    "D66: the rule above is not asked for": (
+        "            and x.id in d.redirect and x.id not in ids_of(d.targets)\n", "            and False\n"),
+    "D66: nothing recommends the reading that is due": (
+        "return \"reconcile\" if unread() or any(", "return \"reconcile\" if any("),
     "D61: a story may realize what its slice holds and not what its pack shows": (
         "for t in expected + h.pack.near + own if in_force([t])", "for t in expected + own if in_force([t])"),
     "D61: a component cannot let go of an interface that moved": (
@@ -10026,9 +10446,10 @@ NAMED = {
         ' | (set().union(*quiet) - set.intersection(*quiet))',
         ' | (quiet[-1] - quiet[0])'),
     "direct review: a review rests on the whole basis of what it reads": (
-        "    members = set(ids) if target else basis(ids,g)\n", "    members = basis(ids,g)\n"),
+        "    members = set(ids) if target or closed else basis(ids,g)\n",
+        "    members = set(ids) if closed else basis(ids,g)\n"),
     "direct review: a generation rests on its roots alone": (
-        "    members = set(ids) if target else basis(ids,g)\n", "    members = set(ids)\n"),
+        "    members = set(ids) if target or closed else basis(ids,g)\n", "    members = set(ids)\n"),
     "direct review: a review reads nothing its item relates to": (
         "    near = {i.id} | inputs(i,g)\n", "    near = {i.id}\n"),
     "direct review: a review reads its item's relations and not what binds it": (
@@ -10159,9 +10580,9 @@ NAMED = {
         'match_answers(c,answer_ids,u,qs)',
         'match_answers(c,answer_ids,u)'),
     'D56: an item whose answer is in draft fails the pass': (
-        '        require(x.status == "ok" or waiting(x) or requests_for(x) or approved(x)\n'
+        '        require(x.status == "ok" or waiting(x) or opposed(x) or requests_for(x) or approved(x)\n'
         '                or (x.lifecycle == "current" and (pending(x.id) or pending_below(x))))',
-        '        require(x.status == "ok" or waiting(x) or requests_for(x) or approved(x))'),
+        '        require(x.status == "ok" or waiting(x) or opposed(x) or requests_for(x) or approved(x))'),
     'D56: a lost relation voids the place again': (
         ' and f.detail[:1] != ("missing",) for f in blocks)',
         ' for f in blocks)'),
@@ -11016,7 +11437,7 @@ NAMED = {
         '        ids.update(x.id for x in active() if x.lifecycle == "pending")\n',
         '        pass\n'),
     'Codex 5, V8: one batch may accept two revisions of an item': (
-        '            or not unique([k.id for d in ds if d.action == "accept" for k in d.targets])):',
+        '            or not unique([k.id for d in ds if d.action == "accept" and not on_contradiction(d) for k in d.targets])):',
         '            ):'),
     'Codex 5, V9: evidence is signed without the input revisions': (
         'sorted(s.input_revisions),',
@@ -11548,7 +11969,9 @@ SWEPT = ("says", "shown", "scope", "run", "submission_findings", "matches", "che
          "covers", "runners", "deferral", "changed", "impact",
          "supplements", "check_supplement", "asked", "fulfilled", "owes", "continue_work", "exposed", "walk",
          "unwritten", "pending_below", "realization", "raise_entry",
-         "slice_current", "applicable", "linked", "reaches", "touches", "failures")
+         "slice_current", "applicable", "linked", "reaches", "touches", "failures",
+         "drafted", "statements", "stated", "made", "unread", "reading_pack", "valid_reading", "contradictions",
+         "on_contradiction", "ruled_out", "oppose", "opposed", "entry_open", "valid", "decide", "status", "recommend_next")
 
 OPERATORS = [
     (r"\band\b", "or"), (r"\bor\b", "and"), (r"==", "!="), (r"!=", "=="), (r"<=", ">="),

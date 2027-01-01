@@ -16,13 +16,13 @@ Local CLI and library calls exchange JSON. The `in` port carries submissions, re
 | `import` | Code and evidence paths, one tier, optional exact root refs | Scan summary and attributed pending candidates at that tier via I8 |
 | `generate` | A task that writes requirements or `handoff`, target tier, exact root refs, optional request ID | Generation line including failures, revisions or a handoff |
 | `check` | Requirement IDs, a submission or a supplement | Read-only findings and status per revision, or recorded evaluation and verdict (I8) |
-| `reconcile` | Changed IDs, entry tier, optional mode, reviews, reports and decisions | One pass including requirement-file edits, with any refusals (I9) |
+| `reconcile` | Changed IDs, entry tier, optional mode, reviews, readings, reports and decisions | One pass including requirement-file edits, with any refusals (I9) |
 | `query` | `attention` with optional `{since_change_id}`, `status` by IDs, tier or component, or `import` by change ID | Read-only projections below |
 
 | Projection | Content |
 |---|---|
 | `attention` | Open entries with the latest decision on each target, the paths of `unsubmitted` by component, the findings on decision records, and for the targets and refs of each entry their near requirements (I6 `near` at the requirement's tier), findings, reviews, runs, import evidence and impact. Rank by decreasing count of IDs reached by `walk`, then tier and ID. Include pending and held revisions and `digest` |
-| `status` | Mode, counts of components, distinct deciders and disputes, status and findings per revision, record findings, unsubmitted paths and `recommend_next`. Component scope uses its slice |
+| `status` | Mode, counts of components, distinct deciders and disputes, status and findings per revision, record findings, unsubmitted paths, the readings due (I7 `unread`) and `recommend_next`. Component scope uses its slice |
 | `import` | Scan summary, outcome, outputs with evidence and counts by confidence |
 
 ## I2. Identifiers, tiers and kinds
@@ -98,6 +98,10 @@ change(id, schema, at, continues[], entry_tier?, settings?: config, mode?, seed?
        work_id?, requirements[]: requirement_state, promoted[]: requirement_rev, records[], generations[]: generation,
        checks[]: evaluation(kind, target?: requirement_rev, scope[], inputs[]: requirement_rev, checks[], findings[]: finding),
        reviews[]: review(target: requirement_rev, basis: snapshot, model,family,agrees,same_meaning?,note?,gap?),
+       readings[]: reading(basis: snapshot, model,family,seen[]: contradiction(ids[],situation),
+                           translation: translation(declarations,facts[]: fact(sentence,formula),
+                                                    formulas{}: formula(condition,response)),
+                           solved[]: contradiction),
        decisions[]: decision(id,by,action,targets[]: requirement_rev,entry_id?,redirect[]?,reason,cites?),
        attention[]: attention_entry(id,type,targets[]: requirement_rev,refs[],reasons[]: str,options[]),
        requests[]: request(id,kind,subjects[]: subject,basis: snapshot,detail),
@@ -120,9 +124,10 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | `requirements`, `promoted`, `records` | Final states of touched refs, ordered promotions and new record IDs including appended ADRs. New refs start pending even if retired this pass |
 | `checks` | One evaluation per check run. `kind` is `graph`, `submission`, `import` or `review`. `target` is the pending revision a graph check projects or the revision an editorial review confirms, absent otherwise. `scope` holds a graph check's realization IDs, an import's paths or the key of the confirming review. Exact inputs, checks and findings. The line fixes code and record horizons |
 | `reviews` | Independent M4 judgment. `gap` is a nonblank string naming unmet obligations, separate from `agrees`. Nonblank note for dissent or design. Boolean `same_meaning` iff a base exists. Key `{change_id}/reviews/{index}` |
-| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect requirement IDs and reason. Redirected requirements are revisited. A decision on a report names no target and redirects nothing. On revisions a reject always redirects, a deferral may, and an accept redirects only through a dispute entry, where redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current |
-| `attention` | `proposal`, `approval`, `held`, `dispute`, `gap` or `report`. One target except reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps) |
-| `requests`, `answers` | A request is the receipt of an issued obligation, written once. Its REQ ID links subjects, basis and required result to a validated answer (row or submission locator), and I8 `outstanding` derives which requests are still owed. `kind` is `review`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
+| `readings` | One model's reading for contradictions (I7). `basis` is I7 `stated` when it was made. `seen` holds what the model found by reading, `translation` its formal reading in the form of the I7 solver table, with one entry in `formulas` for every EARS requirement read, None where the vocabulary cannot express it. The engine sets `solved`, what the solver finds in that translation. A `contradiction` holds two or more distinct IDs of EARS requirements and a nonblank `situation`: one concrete case in the words of the contract, with its values, and what each requirement demands in it. Key `{change_id}/readings/{index}` |
+| `decisions` | Human, `accept`, `reject` or `defer`, expanded refs, optional ATT ID, redirect requirement IDs and reason. Redirected requirements are revisited. A decision on a report names no target and redirects nothing. On revisions a reject always redirects, a deferral may, and an accept redirects only through a dispute entry, where redirecting to its own target requests that target's code repair once it is current and has code. `cites` is the review key a dispute or gap decision rules on, pending or current. An accept of a contradiction rules that its requirements hold together. A reject redirects to at least one of its requirements, which is to be replaced, and to any requirement above them that is to gain a child stating the ruling |
+| `attention` | `proposal`, `approval`, `held`, `dispute`, `gap`, `contradiction` or `report`. One target except contradictions, whose targets are the revisions that contradict each other, and reports citing IDs in `refs`. Latest row per ATT ID holds options and accumulated reasons (review keys for disputes and gaps, situations for contradictions) |
+| `requests`, `answers` | A request is the receipt of an issued obligation, written once. Its REQ ID links subjects, basis and required result to a validated answer (row or submission locator), and I8 `outstanding` derives which requests are still owed. `kind` is `review`, `reading`, `derive`, `realization`, `repair`, `code`, `evidence` or `handoff`, and `matches` (I8) fixes what answers each. A `reading` request has the graph as its subject and names in `detail` the family that is to read, None where none is configured. An `evidence` request on a rejected hot-fix asks for its replacement. `change.rounds` is the highest count reached this pass. `cost` totals model work |
 | `pack` | The M2 pack, by the fields in the table below. Refs in ID order, except `roots`, which keep the task's order. I4 fixes the rendering |
 | `generations` | One per `derive`, `agent`, `upward`, `repair`, `round`, `import` or `handoff` attempt, `ok` or `failed`. `inputs` is the M2 slice. Scan lists inspected files, languages, indexed tests and candidate count including zero |
 | `draft_result` | The result of a generation: whole I3 requirements with distinct IDs, each the exact ID of a requirement of the pack or the I2 label of a new requirement, at the task's tier, related as M2 Generation allows. A derived requirement names the first root among its parents or revises one of that root's children. Every task but `derive` gives a nonblank `reason` with its requirements. An import gives `evidence`, a map from each candidate ID to its `import_evidence`, and the scan `summary`. A handoff gives a nonblank `goal`, nonempty `reasons` and `invariants` of nonblank strings, and no requirements |
@@ -133,7 +138,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 |---|---|
 | `task`, `tier` | The task and its tier |
 | `common` | M2 common requirements, as live revisions |
-| `roots`, `targets`, `bases`, `review` | M2 targets: the governing requirements in their order, every target requirement, the bases that part names and, for a `round`, the key of the review it answers |
+| `roots`, `targets`, `bases`, `review` | M2 targets: the governing requirements in their order, every target requirement, the bases that part names and in `review`, for a `round`, the key of the review it answers and, for a `reading`, the key of its family's last reading |
 | `near` | M2 near requirements that are in neither `common` nor `targets` |
 | `records`, `signatures` | M2 decision records by ID, and M2 signatures as declarations |
 
@@ -143,6 +148,7 @@ code_snapshot(artifacts[],tests[],declared[],links[]: link(source,path,position,
 | Revision view, state or ref | `requirement`, ID and revision |
 | Artifact, signature, test, runner | `artifact` with path and hash, `signature` with qualified path, `test` or `runner` with ID |
 | Submission, test outcome, runner outcome | `submission` with work ID and evaluating CHG ID, adding `test` or `runner` for an outcome. Submission subjects resolve within the evaluating CHG line, array position in detail distinguishes duplicates |
+| The whole graph | `graph` with the empty string |
 | Decision record, plan entry | `record` with ID, `plan_entry` with path and position |
 | Code reference | `relation` with source path, position, relation kind and target, for incoming and retained links alike |
 
@@ -219,7 +225,7 @@ subject       = [ "the" SP ] entity ;
    The optional article takes precedence whenever present. *)
 ```
 
-**Packs.** A pack renders as one Markdown document with the top-level sections `# Method`, `# Common`, `# Task`, `# Near`, `# Decisions`, `# Signatures`, `# Bases` and `# Targets`, in that order, each present even when empty. `# Method` holds `method_text(task,tier)`. `# Task` is a fenced `yaml` block holding `task`, `tier` and `roots`, the roots as `{id}@{revision}` in their order, and for a `round` also `review` (the key of the review it answers), `note` and, when that review names a gap, `gap`. Requirements appear as requirement-file sections in ID order, each with its `revision` added to the `yaml` block, decision records in file order and signatures as declarations in path order. `# Method` is byte-identical for every pack with the same task and tier, and `# Common` for every pack of one tier while its requirements stay unchanged.
+**Packs.** A pack renders as one Markdown document with the top-level sections `# Method`, `# Common`, `# Task`, `# Near`, `# Decisions`, `# Signatures`, `# Bases` and `# Targets`, in that order, each present even when empty. `# Method` holds `method_text(task,tier)`. `# Task` is a fenced `yaml` block holding `task`, `tier` and `roots`, the roots as `{id}@{revision}` in their order, and for a `round` also `review` (the key of the review it answers), `note` and, when that review names a gap, `gap`, and for a `reading` that follows one of its family also `review` and that reading's `translation`. Requirements appear as requirement-file sections in ID order, each with its `revision` added to the `yaml` block, decision records in file order and signatures as declarations in path order. `# Method` is byte-identical for every pack with the same task and tier, and `# Common` for every pack of one tier while its requirements stay unchanged.
 
 **Test tags.** `test.tags[]` includes every whole `ears:{id}` (verifies) and `negative:{id}` (triggers the unwanted condition and checks the response) token in attributes, runner tags and immediately preceding comments. A token is whole when no letter, digit, `_` or `-` adjoins it. IDs are case-sensitive.
 
@@ -236,7 +242,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `commit(c)` | Freeze the states it touched, total the cost and publish atomically |
 | Trace | `lines()` | The change lines in order |
 |  | `history(field)` | The named array of every line, concatenated in order |
-|  | `key(v)` | The locator of a row: `submissions/{change_id}` once the evaluating change is assigned, `handoffs/{work_id}`, and `{change_id}/{array}/{index}` by occurrence for a logged review or generation |
+|  | `key(v)` | The locator of a row: `submissions/{change_id}` once the evaluating change is assigned, `handoffs/{work_id}`, and `{change_id}/{array}/{index}` by occurrence for a logged review, reading or generation |
 |  | `review_at(k)` | The review at a locator |
 | Values | `new_id(p)` | The next I2 identity for a prefix |
 |  | `prefix(id)` | The part of an ID before its hyphen |
@@ -278,6 +284,7 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `valid_shape(i)` | The local I2 to I4 schema holds: section uniqueness, tier, closed kind and typed fields |
 |  | `parts(i,parents=False)` | The M3 realization kind sets, tests and plan excluded. With `parents`: (groups of minimum, optional maximum and kinds, optional kinds) |
 | Evaluation | `emit(check,disposition,detail,*xs)` | Add an I3 finding to the innermost collection, one per fault and offending edge or position |
+|  | `solve(t)` | The contradictions an SMT solver finds in translation `t` by the query of the I7 solver table, one for each minimal set of two or more requirements, with `situation` giving the values it has and what each of the requirements makes of them. What the solver leaves undecided within its time limit adds nothing. The result is None, and the reading invalid, where `t` is not well formed or its facts allow no situation that triggers a requirement it has a formula for |
 |  | `names(f,x)` | Finding `f` has the exact revision of `x` among its subjects |
 |  | `result()` | Close the innermost collection and return its distinct findings |
 | Code | `inside(p,paths)` | `p` equals a prefix in `paths` or descends from one, by path segment |
@@ -297,9 +304,9 @@ One ordered prefix includes staged writes. Log values freeze on commit. Graphs m
 |  | `extract(a)` | The complete I7 extraction of snapshot `a`, or None |
 |  | `normalized(xs)` | Map from signature path to its artifact and normalized signature |
 | Task | `method_text(task,tier)` | The I6 method content for a task and its tier |
-|  | `draft(task,tier,roots,p,seed,paths,requests)` | One attempt on pack `p` and the requested outcomes, decoded to I3 types. Timeout, failure or a decoding error gives `ok` false. I8 judges admissibility. The author receives only the requested outcomes, without the request snapshots |
+|  | `draft(task,tier,roots,p,seed,paths,requests)` | One attempt on pack `p` and the requested outcomes, decoded to I3 types. Timeout, failure or a decoding error gives `ok` false. I8 judges admissibility. The author receives only the requested outcomes, without the request snapshots, and with an outcome that names a decision that decision and its entry |
 | Response | `round_reply(x,b)` | A review, “alternative” or timeout from one bounded exchange on the round and review packs, in fresh contexts on each call |
-|  | `send(q)` | Publish open requests on commit: a review request with its review pack for a fresh context, a gap request with the keyed review and its latest redirect |
+|  | `send(q)` | Publish open requests on commit: a review request with its review pack for a fresh context, a reading request with its reading pack for a fresh context, a gap request with the keyed review and its latest redirect, and a request whose detail names a decision with that decision and its entry |
 
 ```pseudo
 def load(store):
@@ -380,8 +387,8 @@ def proves(ids,g):
     below = closure(ids,realizing)
     return below | {d for k in below for d in g[k].depends_on if d in g}
 
-def capture(ids,g,a,target=None):
-    members = set(ids) if target else basis(ids,g)
+def capture(ids,g,a,target=None,closed=False):
+    members = set(ids) if target or closed else basis(ids,g)
     focus = {target.id} if target else members
     owned = [p for k in focus for p in g[k].owns]
     paths = {v.ref for v in a.artifacts if v.role != "plan" and inside(v.ref,owned)}
@@ -457,6 +464,7 @@ def valid_review(r,x):
 | All | codæ principles, result and problem report shapes, invariants and formats, transitive definitions from codæ and M2 |
 | Requirement generation | Each tier’s M3 kinds, legend, relations, subjects, prefix and applicable EARS grammar. System adds container layers and decision record format |
 | Review | Same tier content plus M4 criteria |
+| Reading | M2 Contradiction and Reading, the M4 `contradictions` check, EARS grammar and the I7 solver table |
 | Handoff | M7, M4 verified and its checks, test tags, bindings, configured runners and scopes, I7 `inputs_digest` |
 | Walk | M6 decisions, holds and review walk |
 
@@ -945,6 +953,64 @@ def failures(x):
     return [k for p,k in failed]
 ```
 
+**Contradictions**
+
+A reading judges what all EARS requirements say together, as the graph will stand once its pending revisions are in force. A revision that is read while it is pending is read once: its promotion leaves what was read unchanged. Two families read, each in a fresh context, or as many as are configured. What a model sees goes to a human at once. What the solver finds goes to a human where it follows from every translation, so that the error of one translator stays out.
+
+```pseudo
+def drafted():
+    g = {}
+    for x in sorted(active(),key=lambda y:(y.id,y.revision)):
+        g.pop(x.id,None)
+        if not revision_view(x).removed:
+            g[x.id] = revision_view(x)
+    return g
+
+def statements(g):
+    return {k for k in g if is_ears(g[k])}
+
+def stated():
+    g = drafted()
+    return capture({j.id for k in statements(g) for j,_ in says(g[k],g)},g,code_snapshot([],[],[],[]),closed=True)
+
+def made():
+    b = stated()
+    return [r for r in history("readings") if same(r.basis,b)]
+
+def unread():
+    if len(statements(drafted())) < 2: return []
+    read = {r.family for r in made()}
+    if not config.families: return [] if read else [None]
+    return [f for f in config.families[:2] if f not in read]
+
+def reading_pack(family):
+    b,last = stated(),[r for r in history("readings") if family in (None,r.family)]
+    return pack("reading",None,[],[],[],b.records,[],[],b.requirements,key(last[-1]) if last else None)
+
+def valid_reading(r):
+    ids = statements(drafted())
+    return (known(r) and (r.family in unread() or None in unread()) and same(r.basis,stated())
+            and set(r.translation.formulas) == ids and solve(r.translation) is not None
+            and all(nonblank(p.situation) and len(p.ids) > 1 and unique(p.ids) and set(p.ids) <= ids
+                    for p in r.seen))
+
+def contradictions():
+    rs = made()
+    both = [] if unread() else [p for p in rs[0].solved if all(
+        any(set(p.ids) == set(q.ids) for q in r.solved) for r in rs[1:])]
+    return [p for r in rs for p in r.seen] + both
+```
+
+| Solver | Rule |
+|---|---|
+| Language | SMT-LIB 2, settled by Z3 |
+| Vocabulary | `declarations` declares one symbol, named in the words of the contract, for each term, aggregate, entity, value object and actor the requirements speak of and for each property and action they give it. Requirements that use one term share its symbol, and distinct meanings have distinct symbols. The name of a symbol of the outcome, what the system then does, ends in `!`. Every other symbol belongs to the situation, what holds before the system responds |
+| Formula | `condition` joins the `Where`, `While`, `When` and `If` clauses and is true where there are none. `response` states what the requirement then demands of the outcome, for an invariant in every state |
+| Facts | `facts` holds what the requirements take for granted and leave unsaid, each as one sentence and one formula, such as that a refused request changes nothing. The situation of a contradiction that rests on a fact quotes its sentence |
+| Query | Requirements contradict each other where some situation that the facts allow meets every condition, and no outcome in it meets the facts and every response. The condition is met in that situation, so requirements whose triggers never occur together do not contradict each other |
+| Result | Each minimal set found. A result without contradictions shows none of the requirements to be free of them |
+| Carrying on | A formula stands while what its requirement says stands. A reading starts from its family's last translation and translates what changed |
+
 **Rust binding**
 
 | Part | Rule |
@@ -1109,6 +1175,9 @@ def code_paths(a,id):
 
 def matches(q,v=None):
     u,k,d = q.subjects[0],q.kind,q.detail
+    if u.type == "graph":
+        if v is None: return same(q.basis,stated()) and d in unread()
+        return isinstance(v,reading) and d in (None,v.family)
     g,a = live_graph(),accepted()
     ok = isinstance(v,submission) and v.verdict == "accept"
     if u.type == "submission":
@@ -1157,9 +1226,11 @@ def match_answers(c,ids,v,qs=None):
     if unique(ids) and len(qs) == len(ids) and all(matches(q,v) for q in qs):
         if isinstance(v,review):
             c.reviews.append(v)
+        if isinstance(v,reading):
+            c.readings.append(v)
         for q in qs:
             c.answers.append(answer(q.id,key(v)))
-            if q.kind == "realization" and isinstance(q.detail,str):
+            if q.kind == "realization" and isinstance(q.detail,str) and prefix(q.detail) == "CHG":
                 u = q.subjects[0]
                 count_round(c,state(requirement_rev(u.ref,u.revision)))
         return True
@@ -1220,7 +1291,7 @@ def unwritten(u,g):
     return g
 
 def cascade(x):
-    if (not lineage(x) or len(pending(x.id)) != 1 or (x.base is None and human_owned(tier(x.id)))
+    if (not lineage(x) or len(pending(x.id)) != 1 or opposed(x) or (x.base is None and human_owned(tier(x.id)))
             or x.approved_by not in [s.approved_by for s in sources(x)]):
         return False
     u,i = generation_of(x),revision_view(x)
@@ -1234,7 +1305,7 @@ def cascade(x):
             and same(x.sources,revision_basis(i,ids_of(writes),g | {k.id:revision_view(k) for k in roots},a)))
 
 def deferral(x):
-    ds = [d for d in history("decisions") if ref(x) in d.targets]
+    ds = [d for d in history("decisions") if ref(x) in d.targets and not on_contradiction(d)]
     return ds[-1] if ds and ds[-1].action == "defer" else None
 
 def holds(x):
@@ -1299,8 +1370,15 @@ def digest(since_change_id):
 def rulings(k):
     return [d for d in history("decisions") if d.cites and entry(d.entry_id).type == k]
 
+def on_contradiction(d):
+    return bool(d.entry_id) and entry(d.entry_id).type == "contradiction"
+
+def ruled_out(x):
+    return [d for d in history("decisions") if on_contradiction(d) and d.action == "reject"
+            and x.id in d.redirect and any(equivalent(k,ref(x)) for k in d.targets)]
+
 def replacing(x):
-    return any(d.action == "reject" and ref(x) in d.targets
+    return bool(ruled_out(x)) or any(d.action == "reject" and ref(x) in d.targets
                for d in rulings("dispute"))
 
 def unresolved(r,k):
@@ -1313,6 +1391,8 @@ def entry_open(q):
     if any(d.entry_id == q.id and d.action != "defer" for d in history("decisions")):
         return False
     if q.type == "report": return True
+    if q.type == "contradiction":
+        return all(k in map(ref,active()) or in_force([k]) for k in q.targets)
     x = state(q.targets[0])
     if x not in active(): return False
     if q.type in ("dispute","gap"):
@@ -1331,6 +1411,22 @@ def raise_entry(c,k,x,reasons,refs=[]):
         q = attention_entry(new_id("ATT"),k,ts,refs,[],options)
     q.reasons.extend(s for s in reasons if s not in q.reasons)
     put(c,q)
+
+def oppose(c,p):
+    g = drafted()
+    ts = sorted(ref(g[k]) for k in p.ids)
+    def about(q):
+        return len(q.targets) == len(ts) and all(equivalent(a,b) for a,b in zip(q.targets,ts))
+    q = next((e for e in entries() if about(e)),None) or attention_entry(
+        new_id("ATT"),"contradiction",ts,[],[],["accept","reject","defer"])
+    if entry_open(q) and p.situation not in q.reasons:
+        q.reasons.append(p.situation)
+        put(c,q)
+    return set(p.ids)
+
+def opposed(x):
+    return any(q.type == "contradiction" and entry_open(q) and any(equivalent(k,ref(x)) for k in q.targets)
+               and (x.lifecycle == "pending" or in_force(q.targets)) for q in entries())
 
 def waiting(x,k=None):
     return any(ref(x) in q.targets and (not k or q.type == k) and entry_open(q) for q in entries())
@@ -1351,16 +1447,18 @@ def valid(d):
     if not d.targets:
         return bool(q and q.type == "report" and not d.redirect)
     if d.action == "reject" and not d.redirect: return False
+    if d.action == "reject" and on_contradiction(d) and not set(d.redirect) & ids_of(d.targets): return False
     if d.redirect and (not set(d.redirect) <= known_ids() or
                        (d.action == "accept" and (not q or q.type != "dispute"))):
         return False
-    return all(state(k).lifecycle == "pending" or (q and q.type in ("dispute","gap")) for k in d.targets)
+    return all(state(k).lifecycle == "pending" or (q and q.type in ("dispute","gap","contradiction"))
+               for k in d.targets)
 
 def decide(c,ds):
     if (not all(valid(d) for d in ds)
-            or not unique([k for d in ds for k in d.targets])
+            or not unique([k for d in ds if not on_contradiction(d) for k in d.targets])
             or not unique([d.entry_id for d in ds if d.entry_id])
-            or not unique([k.id for d in ds if d.action == "accept" for k in d.targets])):
+            or not unique([k.id for d in ds if d.action == "accept" and not on_contradiction(d) for k in d.targets])):
         refuse(ds)
         return set()
     ids = set()
@@ -1370,6 +1468,10 @@ def decide(c,ds):
         for k in d.targets:
             x = state(k)
             ids.add(x.id)
+            if on_contradiction(d):
+                if x.lifecycle == "pending" and d.action == "reject" and x.id in d.redirect:
+                    set_lifecycle(x,"retired")
+                continue
             x.rounds,x.round_start = 0,None
             if d.entry_id and entry(d.entry_id).type in ("dispute","gap"):
                 d.cites = key(latest_review(x))
@@ -1435,7 +1537,7 @@ def owes(x,fs,c=None):
         return out
     if replacing(x):
         if not pending(x.id):
-            out.append(("repair","replacement"))
+            out.append(("repair",ruled_out(x)[-1].id if ruled_out(x) else "replacement"))
     elif unresolved(r,"gap") and not waiting(x,"gap") and not pending_below(x):
         out.append(("realization",key(r)))
     for f in fs:
@@ -1449,6 +1551,9 @@ def owes(x,fs,c=None):
     chain = [x]
     while editorial(chain[-1]):
         chain.append(state(requirement_rev(x.id,chain[-1].base)))
+    out += [("realization",d.id) for d in history("decisions") if on_contradiction(d) and d.action == "reject"
+            and x.id in d.redirect and x.id not in ids_of(d.targets)
+            and ((c and d in c.decisions) or any(asked(v,"realization",d.id) for v in chain))]
     for t in sorted({tier(i.id) for i in children(x,live_graph())}):
         if ((c and ref(x) in c.promoted and not editorial(x)) or any(asked(v,"derive",t) for v in chain)
                 ) and not any(fulfilled(v,"derive",t) for v in chain):
@@ -1476,7 +1581,7 @@ def status(x,fs):
     r = latest_review(x)
     if replacing(x) or unresolved(r,"dispute") or failures(x) or any(f.disposition == "block" for f in fs):
         return "drift"
-    if x.lifecycle == "pending" or fs or not r or unresolved(r,"gap") or requests_for(x):
+    if x.lifecycle == "pending" or fs or not r or unresolved(r,"gap") or opposed(x) or requests_for(x):
         return "unverified"
     return "ok"
 
@@ -1490,7 +1595,7 @@ def recommend_next(states):
     for x in states:
         for q in requests_for(x):
             return {"code":"check","evidence":"check","review":"reconcile"}.get(q.kind,"generate")
-    return "reconcile" if any(status(x,findings_about(x)) != "ok" for x in states) else None
+    return "reconcile" if unread() or any(status(x,findings_about(x)) != "ok" for x in states) else None
 ```
 
 **Pass**
@@ -1547,6 +1652,12 @@ def reconcile(ids,t,mode,replies,reports,ds):
                 create(i or requirement(**(now | {"removed":True})),"human",None,None,None)
             c.continues = [c.id]
     for r,answers in replies:
+        if isinstance(r,reading):
+            if valid_reading(r) and match_answers(c,answers,r):
+                r.solved = solve(r.translation)
+                for p in contradictions():
+                    ids.update(oppose(c,p))
+            continue
         x = lookup(r.target)
         if x and valid_review(r,x) and match_answers(c,answers,r):
             ids.add(x.id)
@@ -1599,6 +1710,8 @@ def reconcile_pass(c,ids,allow_promotion):
         if x.lifecycle == "pending":
             c.checks.append(inspect_graph(scope,x))
         continue_work(c,x,findings_about(x,final))
+    for f in unread():
+        ask(c,"reading",[subject("graph","")],stated(),f)
     for q in entries():
         d = deferral(state(q.targets[0])) if q.targets else None
         redirects = set(d.redirect or []) if d else set()
@@ -1606,7 +1719,7 @@ def reconcile_pass(c,ids,allow_promotion):
             put(c,q)
     for x in touched:
         x.status = status(x,findings_about(x,final))
-        require(x.status == "ok" or waiting(x) or requests_for(x) or approved(x)
+        require(x.status == "ok" or waiting(x) or opposed(x) or requests_for(x) or approved(x)
                 or (x.lifecycle == "current" and (pending(x.id) or pending_below(x))))
     c.requirements = touched + [x for x in changed_states() if x not in active()]
     c.continues = continued(c)

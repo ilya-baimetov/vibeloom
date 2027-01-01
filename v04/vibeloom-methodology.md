@@ -25,7 +25,7 @@
 | Two-way reconciliation | Propagation and one direction per resolution (M5) |
 | Climb the ladder | One rung per check (M4) |
 
-**Fit.** VibeLoom suits long-lived software, shared work and decisions worth keeping. Prompt-only work suits throwaway prototypes. Verification requires evidence and allows any development order. Formal proof, design tooling and deterministic compilation lie outside the methodology.
+**Fit.** VibeLoom suits long-lived software, shared work and decisions worth keeping. Prompt-only work suits throwaway prototypes. Verification requires evidence and allows any development order. Formal proof that code meets its requirements, design tooling and deterministic compilation lie outside the methodology.
 
 ## M2. Concepts
 
@@ -59,7 +59,7 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 | Proposal | A revision of any origin other than human edit and downward derivation. |
 | Change | One entry (M5) and the passes that follow from it. Its entry tier is the contract tier, system design or code where it starts. A shared continuation retains each originating change. |
 | Pass | One run of reconciliation over the requirements a change affects, recorded once in the trace. |
-| Reconciliation | Restoring agreement between neighbouring requirements, and between requirements and their code, after a change, in either direction (M5). Each disagreement ends in one resolution. |
+| Reconciliation | Restoring agreement among requirements, and between requirements and their code, after a change, in either direction (M5). Each disagreement ends in one resolution. |
 | Status | One of `ok`, `unverified` or `drift` (M5). Every new revision starts `unverified`. |
 
 | Lifecycle state | Meaning |
@@ -84,18 +84,20 @@ Terms defined in codæ keep their meaning. A row that repeats a codæ term refin
 |---|---|
 | Rule | One of the four obligations in M4. |
 | Check | A named evaluation of one obligation on one rung (M4). |
-| Evidence | Tests, runs, runner outcomes, extracted signatures and reviews. Currency follows the table below. |
+| Evidence | Tests, runs, runner outcomes, extracted signatures, reviews and readings. Currency follows the table below. |
 | Finding | A decidable or mechanical check result tied to exact subjects. Its disposition is `block` for a violation or `incomplete` for missing evidence. |
 | Verdict | Acceptance, rejection or a wait for submission evidence (M4). |
 | Review | Independent judgment of an exact revision against the review criteria (M4), what it rests on, existing realizations and relevant code. A review rests on its requirement and on the requirement's inputs: its parents, the requirements it depends on, departs from or separates and the requirements that bind it. It also rests on the requirement's children, on the requirements that separate it, and on the interfaces of its dependencies and their children in the domain tier. Each system-design input brings its child interfaces and system requirements. Each of these requirements is read with the terms it uses. What they rest on in turn does not follow. A review records agreement or reasoned dissent, any gap (an obligation the children leave unrefined or overstep), design judgments and any change of meaning from the base. |
+| Contradiction | Two or more EARS requirements, of any tiers and related or not, such that some situation triggers them all and no system could satisfy them all in it. Obligations whose triggers never occur together do not contradict each other, and neither do two things the product lets its users do. |
+| Reading | One model's search for contradictions among all EARS requirements at once, as they will stand once the pending revisions are in force. The model names those it finds in the text, and translates the requirements into formulas over one vocabulary, drawn from the contract's own terms, in which a formal solver finds those the translation implies (M4). Each comes with one concrete situation and what each requirement asks for in it. |
 | Dispute | A revision with unresolved dissent in its latest current review, or a current revision whose replacement a human requested. |
-| Independence | A reviewer is a different model from the author, from a different model family wherever another is configured. Each review starts in a fresh context and draws on its pack and the code alone. Tests always come from a different model family than the code they test. Models and families are told apart by name, exactly as configured and reported. |
+| Independence | A reviewer is a different model from the author, from a different model family wherever another is configured. Each review starts in a fresh context and draws on its pack and the code alone. Readings come from two model families, or from one where no other is configured, each in a fresh context. Tests always come from a different model family than the code they test. Models and families are told apart by name, exactly as configured and reported. |
 | Model round | An author’s answer to dissent or a gap and the reviewer’s response. |
 
 | Evidence input | Allowed differences |
 |---|---|
-| Applicable requirements, including bindings | Editorial revisions only, with identical membership and identical uses of each term's words. For a review these are the requirements it rests on, for a passing test the requirements that make up what its requirement says, as below. |
-| Decision records relevant to a review | Only the review’s own design justification may be added. |
+| Applicable requirements, including bindings | Editorial revisions only, with identical membership and identical uses of each term's words. For a review these are the requirements it rests on, for a passing test the requirements that make up what its requirement says, as below, and for a reading those that make up what each EARS requirement says. |
+| Decision records relevant to a review or a reading | Only the justification recorded with a design promotion may be added. |
 | Accepted code | Identical relevant paths, contents, roles, authorship and links. Reviews use only directly linked tests, signatures and code contracts plus a component’s own paths. Plan edits preserve slices and executable evidence. |
 
 A test's outcome rests on its requirement and on what was run. A test runs its own file, the code it exercises and the code within the basis of the components that own that code. A runner runs the code under it that the basis of the failed submission owns.
@@ -111,7 +113,7 @@ A failing outcome counts against accepted code where its submission changed none
 | Role | A responsibility held by an analyst, product manager, designer, product owner, architect, developer or independent reviewer. |
 | Mode | A project setting that names the tiers a human owns (M6). |
 | Decision | A human's reasoned `accept`, `reject` or `defer` on pending revisions or an attention entry (M6). A direct accept names the revision. An upstream accept is the accept that made a derivation's source current. |
-| Attention entry | A dispute, gap, proposal, pending approval, held accept or problem report awaiting a human, with targets, reasons and options. The attention view shows it with the near requirements, evidence and impact of its targets and cited requirements. Closes on resolution or loss of cause. |
+| Attention entry | A dispute, gap, contradiction, proposal, pending approval, held accept or problem report awaiting a human, with targets, reasons and options. The attention view shows it with the near requirements, evidence and impact of its targets and cited requirements. Closes on resolution or loss of cause. |
 | Digest | The revisions made current under an upstream accept since a given change. |
 | Review walk | The presentation of open attention entries to a human, one at a time (M6). |
 
@@ -119,7 +121,7 @@ A failing outcome counts against accepted code where its submission changed none
 
 | Concept | Definition |
 |---|---|
-| Task | One unit of work on its governing requirements, the requirements it is given: a generation, a review or delegated work. It reads one pack. |
+| Task | One unit of work on its governing requirements, the requirements it is given: a generation, a review or delegated work. A reading is a task on all EARS requirements. Each task reads one pack. |
 | Slice | A task's governing requirements, the system-design requirements that descend from them, the basis of all of these, the accepted decision records about any of them and the accepted code and tests owned by or linked to them. A generation's slice adds the requirements that bind what it writes. A handoff's slice adds the requirements that realize its governing requirements and the requirements those depend on, with the basis of both. A handoff stays current while its slice is unchanged. A downward derivation keeps its upstream accept at most while its slice changes only by revisions of its own generation taking force (M6). |
 | Pack | Everything a task reads of the methodology, the contract and the system design, in the parts below. |
 | Generation | A task that writes pending revisions or a handoff. Downward derivation uses current sources. Each revision relates only to requirements in the task's pack, and a task that needs one more takes it among its governing requirements. An import candidate may also relate to the candidates written with it, taking parents from the earlier ones. Each revision records its sources: the basis of the requirements it relates to, apart from those the same generation also writes, with the decision records and code that a slice would hold for them. Failure leaves a trace and zero revisions. |
@@ -140,7 +142,7 @@ A failing outcome counts against accepted code where its submission changed none
 |---|---|
 | Method | What the methodology requires of the task at its tier. |
 | Common requirements | The requirements every task of the tier reads: intent constraints and terms, or the whole intent tier for intent work. Story-map, UX and system-design work also read the bounded contexts. System-design work also reads the system design, the non-functional requirements and the product constraints. |
-| Targets | The task's governing requirements in their order, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design requirements that descend from them. A round adds the review it answers. |
+| Targets | The task's governing requirements in their order, with the base of each pending one and of a revision under review. A derivation adds their existing children at its tier. A handoff adds the system-design requirements that descend from them. A round adds the review it answers. A reading has the EARS requirements with everything that makes up what they say, and its family's last translation. |
 | Near requirements | Each target's parents, its children, its siblings at the task's tier, its dependencies with their interfaces and their children in the domain tier, the defaults it departs from, the containers it separates and the requirements that bind it. A handoff adds the requirements that realize its governing requirements, the requirements those depend on and the requirements that the signatures in its write scope realize. |
 | Decision records | The accepted decision records about any requirement in the pack. |
 | Signatures | The declared signatures that realize a target. A generation adds those of the near requirements of its tier, and system-design work and a handoff those of every near requirement. A handoff also adds those in its write scope. |
@@ -246,7 +248,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 |---|---|---|
 | `approved` | Every current contract and system-design revision became current through a human `accept`, given directly or under an upstream accept (M6). | The held conditions of M6, at every promotion |
 | `traced` | Every requirement has an ID, a kind, a form and permitted parents, and its relations meet M3. | `graph`, `ears-form` |
-| `verified` | Each revision has a current independent review and each current requirement its required realization. Code satisfies coverage, run and independence obligations, plus signatures and code contracts for bound languages. | `coverage`, `run`, `signatures`, `review` |
+| `verified` | Each revision has a current independent review and each current requirement its required realization. All EARS requirements together have current readings and hold no open contradiction. Code satisfies coverage, run and independence obligations, plus signatures and code contracts for bound languages. | `coverage`, `run`, `signatures`, `review`, `contradictions` |
 | `reconciled` | Each affected revision ends the pass `ok`, awaiting a human, requested evidence or the decision on a pending revision of its requirement or of a derivation from it, or approved and awaiting the next Reconcile operation (M5). | The reconciliation pass |
 
 | Check | Rung | Obligation |
@@ -257,6 +259,7 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | `run` | mechanical | All tests naming a requirement run and pass on current revisions. All runners in scope pass. Tests meet M2 independence. Code contracts stay active in the tested build. |
 | `signatures` | mechanical | In a bound language, declared and extracted signatures match across all governed code. Signatures and code contracts satisfy M3. |
 | `review` | heuristic | An independent model judges each revision against the review criteria below. |
+| `contradictions` | heuristic | No EARS requirements contradict each other, at one tier or across tiers, system design included. |
 
 **Review criteria.** Agreement requires all applicable criteria except Completeness, which judges the children separately. An accepted decision record about the requirement settles the point it decides.
 
@@ -276,6 +279,8 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 | Purpose | A root serves the product. A refinement serves a live parent. A removal addresses lost purpose. Purpose is judged independently of missing children. |
 | Measurable | A key result or metric states how it is measured. |
 | Evidence | Tests verify what they name, signatures fit the requirements they realize, every reason a requirement states, for being untestable or for not being realized yet, holds, and the reviewer's pack sufficed to judge them. |
+
+**Contradictions.** A review reads a requirement with what it rests on, so two requirements that share no relation may never meet in one. The `contradictions` check reads all EARS requirements together, in two complementary ways. A model's plain reading judges what the words intend. A formal solver, such as an SMT solver, works out what amounts, limits, times and combinations of several requirements imply. A solver is as reliable as the translation it is given, so what it finds counts where the translation of every reading implies it. What a model finds in the text counts at once. Neither way shows that no contradiction is left. The check asks a human and decides nothing itself.
 
 **Verdicts.** Only decidable and mechanical findings determine a submission's verdict, and only those the submission answers for: its scope, its test tags, tests for the EARS requirements it must verify, its runs, its signatures, every violation that it introduces or that names a requirement it cites as input, and every violation in the code references and, where it changes the plan, the plan entries of the code as it would stand. A requirement's other required realization and its plan citation count toward requirement status alone. A review's unresolved dissent causes `drift` (M5).
 
@@ -313,14 +318,14 @@ Every EARS subject belongs to its tier. Product and story-map subjects are "the 
 
 **Typical starts.** New projects start at intent with its terms, existing ones with import. Below the product tier the model comes first, then the story map, then UX. In `ux`, mockups lead product and story-map work. In `pm` and `ux`, product and UX evolve together until they agree.
 
-**Propagation.** A change affects the changed requirements, every requirement whose review rests on one of them (M2) and the other parents of their children, whose realization is judged again. A reason that is stated or withdrawn also affects every requirement it parks or frees. Where such a review leads to a revision of its requirement, that revision is a change in turn, so a change travels as far as it changes meaning. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision.
+**Propagation.** A change affects the changed requirements, every requirement whose review rests on one of them (M2) and the other parents of their children, whose realization is judged again. A reason that is stated or withdrawn also affects every requirement it parks or frees. Where such a review leads to a revision of its requirement, that revision is a change in turn, so a change travels as far as it changes meaning. `reconciled` (M4) applies to each affected current or pending revision. Only Reconcile promotes. Resolution requires `ok` for every surviving affected revision and a current reading of all EARS requirements.
 
 **Status.** Each evaluated revision has one status. The current revision sets the requirement's status.
 
 | Status | Meaning |
 |---|---|
-| `ok` | Current evidence confirms that the revision agrees with its upstream and downstream. |
-| `unverified` | The revision is pending, lacks coverage or needs current valid evidence. |
+| `ok` | Current evidence confirms that the revision agrees with its upstream and downstream, and no open contradiction names it. |
+| `unverified` | The revision is pending, lacks coverage, needs current valid evidence or stands in an open contradiction. |
 | `drift` | A dispute, a confirmed failure or a violation establishes disagreement. |
 
 Attention entries track pending decisions separately from status.
@@ -332,6 +337,7 @@ Attention entries track pending decisions separately from status.
 | Agreement | Resolution satisfies M4. UX holds interactions, domain invariants hold domain rules and system design holds system and API detail. |
 | Conflict with code | Each decision that upholds a revision cites the current independent review and binds that review alone. A decision record about the requirement carries its point to later reviews (M4). Once that revision is current and has code, a code repair the decision names stays due after later agreement. A confirmed failure on accepted code remains decisive until its requirement changes meaning or accepted work changes what was run (M2). |
 | Model rounds | Gaps and dissent share a limit per revision, three unless configured otherwise. The count resets on gap-free agreement and on a human decision on that revision. Dissent on changed inputs starts it again, while gaps count on, since every answer to a gap changes them. Unresolved cases go to a human at the limit. An alternative, or a reply to dissent that fails or times out, goes to a human at once. A failed response to a gap leaves the gap open and counts no round. |
+| Contradictions | Readings are due whenever what the EARS requirements say, or a decision record about them, changes by more than an editorial revision, and the promotion of a revision already read changes neither. Each contradiction found goes to a human as one question, with its situation, such as “a booking of 100 is cancelled: pay back 100 or 50?”. The question stays open until the human rules or one of its requirements changes meaning. Meanwhile it holds no direct accept and rejects no work, while an upstream accept waits for it. A pending revision in it leaves the status of the current requirements as it is. Where the requirements above leave the point open, the ruling becomes a requirement there, typically an invariant of the domain tier, so that every later requirement answers to it. |
 
 **One direction per resolution.** Upholding upstream is the default. Either other direction takes a direct human accept.
 
@@ -366,7 +372,7 @@ Attention entries track pending decisions separately from status.
 | Upward proposal | A direct accept. Model agreement only proposes. |
 | Import candidate | A direct accept, top-down (M8). |
 
-An upstream accept applies only to a sole pending revision with an agreeing current independent review and consistent executable evidence. Directly upstream of a requirement is what the replaced revision related to, what bound it and what its dependencies covered. In a tier that is not human-owned, what the rewrite newly relates to counts as well. No upstream accept covers a revision that states, changes or withdraws the reason why a requirement is not realized yet. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) or by revisions of that generation taking force, and each requirement it relates to that the same generation also revised is current at that revision.
+An upstream accept applies only to a sole pending revision with an agreeing current independent review, consistent executable evidence and no open contradiction. Directly upstream of a requirement is what the replaced revision related to, what bound it and what its dependencies covered. In a tier that is not human-owned, what the rewrite newly relates to counts as well. No upstream accept covers a revision that states, changes or withdraws the reason why a requirement is not realized yet. It holds while the slice of its generation and its own sources differ only as evidence inputs may (M2) or by revisions of that generation taking force, and each requirement it relates to that the same generation also revised is current at that revision.
 
 **Held conditions**
 
@@ -380,13 +386,13 @@ An upstream accept applies only to a sole pending revision with an agreeing curr
 
 A held direct accept stays visible with its reason and correction options. Approval establishes authority. Verification determines status.
 
-| Decision | Pending revision | Dispute on current revision | Gap on current revision | Report |
-|---|---|---|---|---|
-| `accept` | Authorize promotion once nothing holds the revision. Accepting through its dispute entry also upholds it against that dispute | Uphold, citing current review | Judge children complete while the cited review remains latest | Close |
-| `reject` | Retire | Request replacement, retaining drift until replaced | Name requirements to derive or edit | Close |
-| `defer` | Await another decision | Keep open | Keep open | Keep open |
+| Decision | Pending revision | Dispute on current revision | Gap on current revision | Contradiction | Report |
+|---|---|---|---|---|---|
+| `accept` | Authorize promotion once nothing holds the revision. Accepting through its dispute entry also upholds it against that dispute | Uphold, citing current review | Judge children complete while the cited review remains latest | Rule that its requirements hold together, for as long as none of them changes meaning | Close |
+| `reject` | Retire | Request replacement, retaining drift until replaced | Name requirements to derive or edit | Name at least one of its requirements to replace, and any requirement above that is to gain a child stating the ruling | Close |
+| `defer` | Await another decision | Keep open | Keep open | Keep open | Keep open |
 
-Each revision rejection names the requirements to revisit, and a deferral may. An accept through a dispute names what to repair: the requirement itself for its code, other requirements to revisit, or nothing, which overrules the dissent. Deferrals resurface in passes affecting their targets or cited requirements. Invalid decisions, repeated targets or entries, or competing accepts for one requirement invalidate the batch. The latest eligible direct accept wins per requirement. The held conditions apply again after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
+Each revision rejection names the requirements to revisit, and a deferral may. A requirement named to be replaced in a contradiction is in `drift` until its replacement is in force, or retires where it is still pending, and the repair and the new child both answer to the ruling. Ruling on a contradiction leaves the approval of its pending revisions to their own decisions. An accept through a dispute names what to repair: the requirement itself for its code, other requirements to revisit, or nothing, which overrules the dissent. Deferrals resurface in passes affecting their targets or cited requirements. Invalid decisions, repeated entries, and, apart from rulings on contradictions, repeated targets or competing accepts for one requirement invalidate the batch. The latest eligible direct accept wins per requirement. The held conditions apply again after each promotion. A human can overrule upstream approval by accepting an edit or replacement.
 
 **Attention.** A query for attention returns every open attention entry as the attention view shows it, every pending and held revision, every unsubmitted change, and the digest. Unattended agents report unresolved problems.
 
@@ -417,7 +423,7 @@ The product owner orders the plan. VibeLoom generates the contract and system de
 
 ## M8. Records
 
-**Traces.** The append-only history reconstructs the author, sources and generation of each agent-written revision, the decision that accepted each human edit, and every revision's approval and verification. Each pass records scope, checks performed, findings, reviews, decisions, requests and responses, attention, statuses, model rounds and cost. Standalone requirement checks and queries are read-only.
+**Traces.** The append-only history reconstructs the author, sources and generation of each agent-written revision, the decision that accepted each human edit, and every revision's approval and verification. Each pass records scope, checks performed, findings, reviews, readings with their translations, decisions, requests and responses, attention, statuses, model rounds and cost. Standalone requirement checks and queries are read-only.
 
 | Decision record property | Invariant |
 |---|---|
